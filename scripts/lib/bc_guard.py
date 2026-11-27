@@ -44,7 +44,12 @@ def _load_env(path: str) -> dict:
 
 
 class Guard:
-    def __init__(self, apply: bool = False, env_file: str = '.env.local'):
+    def __init__(self, apply: bool = False, env_file: str = '.env.local',
+                 allow_product_seo: bool = False):
+        # allow_product_seo: opt-in for scripts/live/update-product-meta.py only. Product SEO
+        # fields (page_title / meta_description) are store-wide, so this is the one sanctioned
+        # edit of existing product data (Arun, 27 Nov 2026: SEO team's meta sheet).
+        self.allow_product_seo = allow_product_seo
         env = _load_env(env_file)
         self.hash = env.get('BIGCOMMERCE_STORE_HASH')
         if self.hash != LIVE_STORE_HASH:
@@ -149,6 +154,12 @@ class Guard:
             return
 
         m = re.fullmatch(r'/v3/catalog/products/(\d+)', route)
+        if m and method == 'PUT' and self.allow_product_seo and body and \
+                set(body.keys()) <= {'page_title', 'meta_description'}:
+            for k, v in body.items():
+                if not isinstance(v, str) or not v.strip():
+                    raise GuardRefused(f'product {m.group(1)}: {k} must be a non-empty string')
+            return
         if m and method == 'PUT':
             if set(body.keys()) != {'categories'}:
                 raise GuardRefused(f'product {m.group(1)}: only "categories" may change, got {sorted(body)}')
