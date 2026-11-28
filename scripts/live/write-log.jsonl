@@ -7309,3 +7309,6 @@
 {"at": "2026-11-28T19:53:17.654339+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 26665, "channel_id": 1908757}], "result_ids": null}
 {"at": "2026-11-28T19:53:19.822104+00:00", "method": "PUT", "path": "/v3/catalog/products/26666", "body": {"categories": [94, 98, 806, 845, 853, 878]}, "result_ids": [26666]}
 {"at": "2026-11-28T19:53:21.297128+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 26666, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T19:55:46.754496+00:00", "method": "PUT", "path": "/v3/catalog/products/68336", "body": {"categories": [43, 806, 836, 856]}, "result_ids": [68336]}
+{"at": "2026-11-28T19:55:48.234849+00:00", "method": "PUT", "path": "/v3/catalog/products/68338", "body": {"categories": [94, 806, 853, 856]}, "result_ids": [68338]}
+{"at": "2026-11-28T19:55:50.539424+00:00", "method": "PUT", "path": "/v3/catalog/products/68337", "body": {"categories": [95, 806, 839, 856]}, "result_ids": [68337]}
