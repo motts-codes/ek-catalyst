@@ -757,6 +757,10 @@ const HERO_IMAGES: Record<string, { src: string; alt: string }> = {
   '/countertops/laminate': heroImage('sub-laminate', 'A laminate countertop'),
   '/countertops/prefabricated': heroImage('sub-prefabricated', 'A prefabricated countertop'),
   '/countertops/quartz': heroImage('sub-quartz', 'A quartz countertop'),
+  '/countertops/samples': heroImage(
+    'sub-countertop-samples',
+    'Five countertop samples standing on a white marble island',
+  ),
   '/sinks-faucets/accessories': heroImage('sub-sink-accessories', 'Sink accessories'),
   '/sinks-faucets/kitchen-faucets': heroImage('sub-kitchen-faucets', 'A kitchen faucet'),
   '/sinks-faucets/kitchen-sinks': heroImage('sub-kitchen-sinks', 'A kitchen sink'),
