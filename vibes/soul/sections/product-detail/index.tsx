@@ -368,9 +368,11 @@ export function ProductDetail<F extends Field>({
                               )}
                               {product.showRating && (
                                 // Rating number and "N reviews" toned to the same grey as the
-                                // brand line; the shared Rating primitive keeps its own defaults
-                                // everywhere else (product cards etc.).
-                                <div className="group/product-rating flex items-center gap-2 [&_span.text-contrast-400]:!text-contrast-300 [&_span.text-contrast-500]:!text-contrast-300">
+                                // SKU line (contrast-400); the shared Rating primitive keeps its
+                                // own defaults everywhere else (product cards etc.). With no
+                                // reviews yet the stars and "No reviews" are hidden and only
+                                // "Write a Review" remains.
+                                <div className="group/product-rating flex items-center gap-2 [&_span.text-contrast-500]:!text-contrast-400">
                                   <Stream
                                     fallback={<RatingSkeleton />}
                                     value={Streamable.all([
@@ -378,15 +380,22 @@ export function ProductDetail<F extends Field>({
                                       product.numberOfReviews,
                                     ])}
                                   >
-                                    {([rating, numberOfReviews]) => (
-                                      <RatingLink
-                                        numberOfReviews={numberOfReviews ?? 0}
-                                        rating={rating ?? 0}
-                                        scrollTargetId="reviews"
-                                      />
-                                    )}
+                                    {([rating, numberOfReviews]) =>
+                                      (numberOfReviews ?? 0) > 0 ? (
+                                        <>
+                                          <RatingLink
+                                            numberOfReviews={numberOfReviews ?? 0}
+                                            rating={rating ?? 0}
+                                            scrollTargetId="reviews"
+                                          />
+                                          <span
+                                            aria-hidden="true"
+                                            className="h-4 w-px bg-contrast-200"
+                                          />
+                                        </>
+                                      ) : null
+                                    }
                                   </Stream>
-                                  <span aria-hidden="true" className="h-4 w-px bg-contrast-200" />
                                   <ReviewForm
                                     action={reviewFormAction}
                                     formEmailLabel={reviewFormEmailLabel}
@@ -402,7 +411,7 @@ export function ProductDetail<F extends Field>({
                                     streamableProduct={{ name: product.title }}
                                     streamableUser={user}
                                     trigger={
-                                      <AnimatedUnderline className="cursor-pointer text-xs !font-normal text-contrast-300">
+                                      <AnimatedUnderline className="cursor-pointer text-xs !font-normal text-contrast-400">
                                         Write a Review
                                       </AnimatedUnderline>
                                     }
