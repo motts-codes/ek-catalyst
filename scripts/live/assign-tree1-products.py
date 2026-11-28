@@ -59,19 +59,48 @@ def find_named(nodes, name):
     return None
 
 
+ALIASES: dict[str, str] = {}
+
+
+def trail_to(nodes, target_id, trail=()):
+    """Ids from a tree root down to (and including) target_id, or None."""
+    for n in nodes:
+        here = trail + (n['id'],)
+        if n['id'] == target_id:
+            return list(here)
+        found = trail_to(n.get('children', []), target_id, here)
+        if found:
+            return found
+    return None
+
+
 def match_pairs(src_nodes, dst_nodes, dst_ancestors, wanted, pairs, missing):
-    """Recursively pair tree-1 nodes with same-named tree-3 nodes. Each pair carries the tree-3
-    ancestor ids (up to the parent) so nested leaves get PreFabricated + Countertops too."""
+    """Recursively pair tree-1 nodes with same-named tree-3 nodes (or --alias). Each pair carries
+    the tree-3 ancestor ids (up to the parent) so nested leaves get PreFabricated + Countertops too."""
     for c in src_nodes:
         if wanted and norm(c['name']) not in wanted:
             continue
-        m = next((d for d in dst_nodes if norm(d['name']) == norm(c['name'])), None)
+        target = ALIASES.get(norm(c['name']), norm(c['name']))
+        m = next((d for d in dst_nodes if norm(d['name']) == target), None)
         if not m:
             missing.append(c)
             continue
         if c.get('children'):
             match_pairs(c['children'], m.get('children', []), dst_ancestors + [m['id']], set(), pairs, missing)
         pairs.append((c, m, dst_ancestors))
+
+
+CAT_BATCH = 10      # products per batch category PUT (API max)
+CHAN_BATCH = 50     # channel assignments per PUT
+
+
+def flush(g, pending_cats, pending_chans, apply):
+    for i in range(0, len(pending_cats), CAT_BATCH):
+        g.write('PUT', '/v3/catalog/products', pending_cats[i:i + CAT_BATCH])
+    for i in range(0, len(pending_chans), CHAN_BATCH):
+        g.write('PUT', '/v3/catalog/products/channel-assignments', pending_chans[i:i + CHAN_BATCH])
+    pending_cats.clear()
+    pending_chans.clear()
 
 
 def main():
@@ -85,9 +114,15 @@ def main():
                     help='also add the tree-3 PARENT category (the storefront parent listing only shows '
                          'products assigned directly to it; searchSubCategories does not roll up)')
     ap.add_argument('--limit', type=int, default=0, help='stop after N products (0 = all)')
+    ap.add_argument('--alias', action='append', default=[], metavar='TREE1=TREE3',
+                    help='tree-1 subcategory name that matches a differently named tree-3 one, e.g. Knob=Knobs')
     ap.add_argument('--apply', action='store_true')
+    ap.add_argument('--verbose', action='store_true', help='print one line per product')
     a = ap.parse_args()
 
+    for pair in a.alias:
+        src, dst = pair.split('=', 1)
+        ALIASES[norm(src)] = norm(dst)
     g = Guard(apply=a.apply)
     t1 = g.get('/v3/catalog/trees/1/categories')['data']
     t3 = g.get(f'/v3/catalog/trees/{TREE_ID}/categories')['data']
@@ -98,7 +133,10 @@ def main():
 
     wanted = {norm(s) for s in a.sub}
     pairs, missing = [], []
-    match_pairs(p1.get('children', []), p3.get('children', []), [p3['id']], wanted, pairs, missing)
+    # With --also-parent a product gets every tree-3 ancestor (Cabinet Hardware > Handles & Knobs
+    # > Knobs), because each parent listing shows only products assigned directly to it.
+    ancestors = trail_to(t3, p3['id']) or [p3['id']]
+    match_pairs(p1.get('children', []), p3.get('children', []), ancestors, wanted, pairs, missing)
     for c in missing:
         print(f'  !! no tree-{TREE_ID} match for {c["id"]} {c["name"]!r} — skipped')
     if not pairs:
@@ -116,6 +154,7 @@ def main():
 
     counts = {'products': 0, 'cat_added': 0, 'cat_same': 0, 'chan_added': 0, 'chan_same': 0, 'hidden_skipped': 0}
     done = 0
+    pending_cats, pending_chans = [], []
     for src, dst, ancestors in pairs:
         prods = g.get_all(f'/v3/catalog/products?categories:in={src["id"]}'
                           f'&include_fields=name,sku,categories,is_visible')
@@ -137,23 +176,27 @@ def main():
             add = want - set(p['categories'])
             if not add:
                 counts['cat_same'] += 1
-                print(f'{tag}: category ok')
+                if a.verbose:
+                    print(f'{tag}: category ok')
             else:
                 counts['cat_added'] += 1
-                print(f'{tag}: + category {sorted(add)}')
-                g.write('PUT', f'/v3/catalog/products/{p["id"]}',
-                        {'categories': sorted(set(p['categories']) | want)})
+                if a.verbose:
+                    print(f'{tag}: + category {sorted(add)}')
+                pending_cats.append({'id': p['id'], 'categories': sorted(set(p['categories']) | want)})
             if p['id'] in on_channel:
                 counts['chan_same'] += 1
             else:
                 counts['chan_added'] += 1
-                g.write('PUT', '/v3/catalog/products/channel-assignments',
-                        [{'product_id': p['id'], 'channel_id': CHANNEL_ID}])
+                pending_chans.append({'product_id': p['id'], 'channel_id': CHANNEL_ID})
+            if len(pending_cats) >= CAT_BATCH * 5 or len(pending_chans) >= CHAN_BATCH:
+                flush(g, pending_cats, pending_chans, a.apply)
+                print(f'  ... {counts["products"]} products so far', file=sys.stderr)
             if a.apply:
                 with open(PROGRESS, 'a') as f:
                     f.write(json.dumps({'product_id': p['id'], 'sku': p['sku'], 'from': src['id'],
                                         'to': dst['id'], 'channel': CHANNEL_ID}) + '\n')
 
+    flush(g, pending_cats, pending_chans, a.apply)
     print('\n' + ('APPLIED' if a.apply else 'DRY RUN'), json.dumps(counts))
 
 

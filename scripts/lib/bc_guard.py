@@ -185,6 +185,29 @@ class Guard:
                         raise GuardRefused(f'product {item["id"]}: {k} must be a non-empty string')
             return
 
+        if route == '/v3/catalog/products' and method == 'PUT':
+            # Batch category update (<=10 products per request): same rule as the single-product
+            # "categories" rule below — never removes a category, adds only tree-3 categories —
+            # checked against the live state with one GET for the whole batch.
+            if not isinstance(body, list) or not body or len(body) > 10:
+                raise GuardRefused('batch product PUT needs a list of 1-10 items')
+            for item in body:
+                if not isinstance(item, dict) or not isinstance(item.get('id'), int) or \
+                        set(item) != {'id', 'categories'}:
+                    raise GuardRefused(f'batch product item must be {{id, categories}}: {item}')
+            ids = ','.join(str(item['id']) for item in body)
+            cur = {p['id']: set(p['categories']) for p in
+                   self.get(f'/v3/catalog/products?id:in={ids}&include_fields=categories&limit=50')['data']}
+            for item in body:
+                if item['id'] not in cur:
+                    raise GuardRefused(f'product {item["id"]}: not found')
+                new = set(int(x) for x in item['categories'])
+                if not cur[item['id']] <= new:
+                    raise GuardRefused(f'product {item["id"]}: would REMOVE categories {sorted(cur[item["id"]] - new)}')
+                if not (new - cur[item['id']]) <= self.tree_ids:
+                    raise GuardRefused(f'product {item["id"]}: added categories outside tree {TREE_ID}: {sorted(new - cur[item["id"]] - self.tree_ids)}')
+            return
+
         m = re.fullmatch(r'/v3/catalog/products/(\d+)', route)
         if m and method == 'PUT' and self.allow_product_seo and body and \
                 set(body.keys()) <= {'page_title', 'meta_description'}:
