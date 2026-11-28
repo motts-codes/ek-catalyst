@@ -4,6 +4,7 @@ import {
   DEFAULT_CATEGORY_CONTENT,
   getCategoryContent,
   heroImageFor,
+  tileImageFor,
 } from '~/lib/category/category-content';
 import { FREE_DESIGN_HREF } from '~/lib/home/home-content';
 import { type CategoryHeaderDefaults } from '~/lib/makeswift/components/section-defaults';
@@ -82,8 +83,10 @@ export function getCategoryHeaderDefaults({
       : subcategories.map((child) => ({
           name: child.name,
           href: child.path,
-          // BigCommerce image first, else the mega-menu tile with the same name.
-          image: toImage(child.image, child.name) ?? navImageFor(child.name),
+          // BigCommerce image first, else the tile photo supplied for this path, else the
+          // mega-menu tile with the same name.
+          image:
+            toImage(child.image, child.name) ?? tileImageFor(child.path) ?? navImageFor(child.name),
         })),
     brands: content.brands,
     chipGroups: content.chipGroups,

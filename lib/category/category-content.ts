@@ -788,6 +788,20 @@ const HERO_IMAGES: Record<string, { src: string; alt: string }> = {
   '/windows/replacement': heroImage('sub-windows-replacement', 'A replacement window'),
 };
 
+// "Shop by" tile photos for subcategories that have no image in BigCommerce and no mega-menu
+// tile of the same name, keyed by category path.
+const SUBCATEGORY_TILE_IMAGES: Record<string, { src: string; alt: string }> = {
+  '/countertops/samples': tileImage(
+    'countertop-samples',
+    'Five countertop samples fanned out: white marble, cream, grey, speckled granite and charcoal',
+  ),
+};
+
+// The "shop by" tile photo for a subcategory path, if one is supplied here.
+export function tileImageFor(path: string): { src: string; alt: string } | undefined {
+  return SUBCATEGORY_TILE_IMAGES[`/${path.split('/').filter(Boolean).join('/')}`];
+}
+
 // The hero photo for a category path ("/bath/", "/countertops/granite"), if one is supplied.
 export function heroImageFor(path: string): { src: string; alt: string } | undefined {
   return HERO_IMAGES[`/${path.split('/').filter(Boolean).join('/')}`];
