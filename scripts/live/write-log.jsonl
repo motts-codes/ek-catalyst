@@ -7312,3 +7312,4 @@
 {"at": "2026-11-28T19:55:46.754496+00:00", "method": "PUT", "path": "/v3/catalog/products/68336", "body": {"categories": [43, 806, 836, 856]}, "result_ids": [68336]}
 {"at": "2026-11-28T19:55:48.234849+00:00", "method": "PUT", "path": "/v3/catalog/products/68338", "body": {"categories": [94, 806, 853, 856]}, "result_ids": [68338]}
 {"at": "2026-11-28T19:55:50.539424+00:00", "method": "PUT", "path": "/v3/catalog/products/68337", "body": {"categories": [95, 806, 839, 856]}, "result_ids": [68337]}
+{"at": "2026-11-28T20:37:44.956549+00:00", "method": "PUT", "path": "/v3/catalog/trees/categories", "body": [{"category_id": 836, "sort_order": 1}, {"category_id": 853, "sort_order": 2}, {"category_id": 839, "sort_order": 3}, {"category_id": 845, "sort_order": 4}, {"category_id": 856, "sort_order": 5}], "result_ids": null}
