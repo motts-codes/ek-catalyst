@@ -55,11 +55,11 @@ export const ReviewForm = ({
   formModalTitle = 'Write a review',
   formSubmitLabel = 'Submit',
   formCancelLabel = 'Cancel',
-  formRatingLabel = 'Rating',
-  formTitleLabel = 'Title',
-  formReviewLabel = 'Review',
-  formNameLabel = 'Name',
-  formEmailLabel = 'Email',
+  formRatingLabel = 'Your rating',
+  formTitleLabel = 'Review title',
+  formReviewLabel = 'Your review',
+  formNameLabel = 'Your name',
+  formEmailLabel = 'Email (not shown publicly)',
   streamableProduct,
   streamableImages,
   streamableUser,
@@ -102,6 +102,7 @@ export const ReviewForm = ({
   const authorControl = useInputControl(fields.author);
   const emailControl = useInputControl(fields.email);
 
+  const formProps = getFormProps(form);
   const isEmailDisabled = user.email !== '';
   const isAuthorDisabled = user.name !== '';
 
@@ -156,9 +157,17 @@ export const ReviewForm = ({
         </div>
         <div className="min-w-0 flex-1">
           <form
-            {...getFormProps(form)}
+            {...formProps}
             action={formAction}
-            className="flex w-full flex-col gap-5"
+            className="flex w-full flex-col gap-3"
+            onSubmit={(event) => {
+              // The modal is portaled to <body>, but React still bubbles this submit through the
+              // component tree to the product detail <form> that wraps the trigger, whose conform
+              // handler throws on a submit from a foreign form. Stop it before conform runs (its
+              // own onSubmit option is skipped on validation failure, so it cannot do this).
+              event.stopPropagation();
+              formProps.onSubmit(event);
+            }}
             ref={formRef}
           >
             <input name="productEntityId" type="hidden" value={productId} />
@@ -174,45 +183,49 @@ export const ReviewForm = ({
               value={typeof ratingControl.value === 'string' ? ratingControl.value : ''}
             />
             <Input
+              aria-label={formTitleLabel}
               errors={fields.title.errors}
-              label={formTitleLabel}
               name={fields.title.name}
               onBlur={titleControl.blur}
               onChange={(e) => titleControl.change(e.currentTarget.value)}
               onFocus={titleControl.focus}
+              placeholder={formTitleLabel}
               required={fields.title.required}
               type="text"
               value={typeof titleControl.value === 'string' ? titleControl.value : ''}
             />
             <Textarea
+              aria-label={formReviewLabel}
               errors={fields.text.errors}
-              label={formReviewLabel}
               name={fields.text.name}
               onBlur={textControl.blur}
               onChange={(e) => textControl.change(e.currentTarget.value)}
               onFocus={textControl.focus}
+              placeholder={formReviewLabel}
               required={fields.text.required}
               value={typeof textControl.value === 'string' ? textControl.value : ''}
             />
             <Input
+              aria-label={formNameLabel}
               errors={fields.author.errors}
-              label={formNameLabel}
               name={fields.author.name}
               onBlur={authorControl.blur}
               onChange={(e) => authorControl.change(e.currentTarget.value)}
               onFocus={authorControl.focus}
+              placeholder={formNameLabel}
               readOnly={isAuthorDisabled}
               required={fields.author.required}
               type="text"
               value={typeof authorControl.value === 'string' ? authorControl.value : ''}
             />
             <Input
+              aria-label={formEmailLabel}
               errors={fields.email.errors}
-              label={formEmailLabel}
               name={fields.email.name}
               onBlur={emailControl.blur}
               onChange={(e) => emailControl.change(e.currentTarget.value)}
               onFocus={emailControl.focus}
+              placeholder={formEmailLabel}
               readOnly={isEmailDisabled}
               required={fields.email.required}
               type="email"

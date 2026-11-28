@@ -37,7 +37,7 @@ export const RateTrigger = forwardRef<HTMLButtonElement, Props>(function RateTri
         {(numberOfReviews) =>
           (numberOfReviews ?? 0) === 0 ? (
             <Rating
-              className="[&_svg]:transition-colors [&_svg]:duration-300 group-hover/rate:[&_svg]:!text-primary"
+              className="[&_svg]:transition-colors [&_svg]:duration-300 group-hover/rate:[&_svg]:!text-primary [&_svg_path]:[stroke-opacity:1]"
               rating={0}
               showRating={false}
             />

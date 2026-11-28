@@ -325,7 +325,7 @@ export function ProductDetail<F extends Field>({
                                     (product.subtitleHref ? (
                                       <Link
                                         className={clsx(
-                                          'mt-1 inline-block font-[family-name:var(--product-detail-subtitle-font-family,var(--font-family-mono))] text-[10px] uppercase text-contrast-300',
+                                          'mt-1 inline-block font-[family-name:var(--product-detail-subtitle-font-family,var(--font-family-mono))] text-[10px] uppercase text-contrast-400',
                                           // Same animated red-underline hover as breadcrumbs / trust links.
                                           animatedUnderlineClassName,
                                         )}
@@ -334,7 +334,7 @@ export function ProductDetail<F extends Field>({
                                         Shop {product.subtitle}
                                       </Link>
                                     ) : (
-                                      <p className="mt-1 font-[family-name:var(--product-detail-subtitle-font-family,var(--font-family-mono))] text-[10px] uppercase text-contrast-300">
+                                      <p className="mt-1 font-[family-name:var(--product-detail-subtitle-font-family,var(--font-family-mono))] text-[10px] uppercase text-contrast-400">
                                         {product.subtitle}
                                       </p>
                                     ))}
@@ -374,7 +374,7 @@ export function ProductDetail<F extends Field>({
                                 // reviews yet the score and "No reviews" are dropped and the
                                 // five empty stars + "Write a Review" together open the review
                                 // form (RateTrigger).
-                                <div className="group/product-rating flex items-center gap-2 [&_span.text-contrast-500]:!text-contrast-400">
+                                <div className="group/product-rating flex items-center gap-2 [&_span.text-contrast-500]:!text-contrast-400 [&_svg_path]:[stroke-opacity:1]">
                                   <Stream
                                     fallback={<RatingSkeleton />}
                                     value={Streamable.all([
