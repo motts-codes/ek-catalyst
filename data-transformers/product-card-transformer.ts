@@ -15,7 +15,11 @@ import {
 import { ExistingResultType } from '~/client/util';
 import { ProductCardFragment } from '~/components/product-card/fragment';
 import { WishlistItemProductFragment } from '~/components/wishlist/fragment';
-import { COUNTERTOP_PRICE_UNIT, isQuotedCountertop } from '~/lib/countertops/quote-form';
+import {
+  COUNTERTOP_PRICE_UNIT,
+  isQuotedCountertop,
+  materialFromCategoryPaths,
+} from '~/lib/countertops/quote-form';
 
 import { pricesTransformer, TaxDisplay } from './prices-transformer';
 
@@ -158,14 +162,15 @@ const getCustomFieldValue = (
   return value !== undefined && value !== '' ? value : undefined;
 };
 
+const categoryPaths = (
+  product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
+): string[] =>
+  'categories' in product ? removeEdgesAndNodes(product.categories).map((c) => c.path) : [];
+
 const isQuoteOnly = (
   product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
-): boolean => {
-  const paths =
-    'categories' in product ? removeEdgesAndNodes(product.categories).map((c) => c.path) : [];
-
-  return isQuotedCountertop(paths, getCustomFieldValue(product, '__quote_only'));
-};
+): boolean =>
+  isQuotedCountertop(categoryPaths(product), getCustomFieldValue(product, '__quote_only'));
 
 const plural = (noun: string, count: number): string => {
   if (count === 1) return noun;
@@ -317,6 +322,9 @@ export const singleProductCardTransformer = (
     // replaces the cart CTA and the delivery line is hidden; the price reads per sq. ft. unless
     // __price_unit says otherwise.
     quoteOnly: isQuoteOnly(product),
+    quoteMaterial: isQuoteOnly(product)
+      ? materialFromCategoryPaths(categoryPaths(product))
+      : undefined,
     priceUnit:
       getCustomFieldValue(product, '__price_unit') ??
       (isQuoteOnly(product) ? COUNTERTOP_PRICE_UNIT : undefined),

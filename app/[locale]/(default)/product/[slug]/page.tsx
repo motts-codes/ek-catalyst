@@ -23,6 +23,7 @@ import {
   COUNTERTOP_PHONE,
   COUNTERTOP_PRICE_UNIT,
   isQuotedCountertop,
+  materialFromCategoryPaths,
   quotePageHref,
 } from '~/lib/countertops/quote-form';
 import { getPreferredCurrencyCode } from '~/lib/currency';
@@ -883,7 +884,10 @@ export default async function Product({ params, searchParams }: Props) {
           quoteOnly={
             quoteOnly
               ? {
-                  quoteHref: quotePageHref(baseProduct.name),
+                  quoteHref: quotePageHref(
+                    baseProduct.name,
+                    materialFromCategoryPaths(categoryPaths),
+                  ),
                   phoneHref: COUNTERTOP_PHONE.href,
                   phoneLabel: COUNTERTOP_PHONE.label,
                 }

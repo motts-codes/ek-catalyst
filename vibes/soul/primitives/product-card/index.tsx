@@ -76,6 +76,8 @@ export interface Product {
   quoteOnly?: boolean;
   /** Unit shown after the price, e.g. "sq. ft.". */
   priceUnit?: string;
+  /** Quote-only: the material the quote form should open on (granite, quartz, sample…). */
+  quoteMaterial?: string;
 }
 
 export interface ProductCardProps {
@@ -167,6 +169,7 @@ export function ProductCard({
     cardVariants,
     quoteOnly = false,
     priceUnit,
+    quoteMaterial,
     inventoryMessage,
     outOfStock = false,
     rating,
@@ -358,6 +361,7 @@ export function ProductCard({
                     outOfStock={outOfStock}
                     productName={title}
                     quoteHref={quoteHref}
+                    quoteMaterial={quoteMaterial}
                     quoteOnly={quoteOnly}
                     requiredOptions={requiredOptions}
                     requiresOptions={requiresOptions}
@@ -409,6 +413,7 @@ export function ProductCard({
 export function CardCta({
   quoteOnly,
   quoteHref,
+  quoteMaterial,
   productName,
   href,
   id,
@@ -422,6 +427,8 @@ export function CardCta({
   quoteHref?: string;
   /** Named in the quote link (?product=…) so the quote form knows which stone. */
   productName?: string;
+  /** Carried in the quote link (&material=…) so the form opens on the right material. */
+  quoteMaterial?: string;
   href: string;
   id: string;
   requiresOptions?: boolean;
@@ -429,10 +436,17 @@ export function CardCta({
   addToCartAction?: ProductCardAddToCartAction;
 }) {
   if (quoteOnly) {
-    // A page URL (the quote page) gets the product name appended; an in-page anchor is left as is.
+    // A page URL (the quote page) gets the product name and material appended; an in-page anchor
+    // is left as is.
+    const params = new URLSearchParams();
+
+    if (productName) params.set('product', productName);
+    if (quoteMaterial) params.set('material', quoteMaterial);
+
+    const query = params.toString();
     const target =
-      quoteHref && !quoteHref.startsWith('#') && productName
-        ? `${quoteHref}${quoteHref.includes('?') ? '&' : '?'}product=${encodeURIComponent(productName)}`
+      quoteHref && !quoteHref.startsWith('#') && query
+        ? `${quoteHref}${quoteHref.includes('?') ? '&' : '?'}${query}`
         : (quoteHref ?? href);
 
     return (

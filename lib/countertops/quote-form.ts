@@ -12,15 +12,71 @@ export const QUOTE_ANCHOR = 'request-a-quote';
 /** The one countertop quote page; cards, PDPs and category bands all send shoppers here. */
 export const QUOTE_PAGE_HREF = '/countertops/get-a-quote';
 
-// The quote page with the stone being quoted carried in the URL (the form names it).
-export function quotePageHref(product?: string): string {
-  return product ? `${QUOTE_PAGE_HREF}?product=${encodeURIComponent(product)}` : QUOTE_PAGE_HREF;
+// The quote page with the stone being quoted carried in the URL (the form names it and
+// pre-selects its material).
+export function quotePageHref(product?: string, material?: string): string {
+  const params = new URLSearchParams();
+
+  if (product) params.set('product', product);
+  if (material) params.set('material', material);
+
+  const query = params.toString();
+
+  return query ? `${QUOTE_PAGE_HREF}?${query}` : QUOTE_PAGE_HREF;
 }
 
 export const COUNTERTOP_PHONE = { label: 'Call to order', href: 'tel:+18602471000' };
 
 /** Shown after a quoted countertop's price when the product has no __price_unit custom field. */
 export const COUNTERTOP_PRICE_UNIT = 'sq. ft.';
+
+/** The quote form's material choices; cards and PDPs pre-select one from the product's category. */
+export const COUNTERTOP_MATERIALS = [
+  { label: 'Granite', value: 'granite' },
+  { label: 'Quartz', value: 'quartz' },
+  { label: 'Laminate', value: 'laminate' },
+  { label: 'Prefabricated', value: 'prefab' },
+  { label: 'Sample', value: 'sample' },
+  { label: 'Not sure yet', value: 'unsure' },
+] as const;
+
+export type CountertopMaterial = (typeof COUNTERTOP_MATERIALS)[number]['value'];
+
+export function asCountertopMaterial(value?: string | null): CountertopMaterial | undefined {
+  const v = value?.trim().toLowerCase();
+
+  return COUNTERTOP_MATERIALS.find((m) => m.value === v)?.value;
+}
+
+// Material from the product's category paths. Samples and prefab first: a sample also sits in its
+// stone's category, and a prefab slab in both Granite and Prefabricated > Granite.
+export function materialFromCategoryPaths(
+  paths: ReadonlyArray<string | null | undefined>,
+): CountertopMaterial | undefined {
+  const has = (segment: string) =>
+    paths.some((p) => typeof p === 'string' && p.startsWith(`/countertops/${segment}`));
+
+  if (has('samples')) return 'sample';
+  if (has('prefabricated')) return 'prefab';
+  if (has('granite')) return 'granite';
+  if (has('quartz')) return 'quartz';
+  if (has('laminate')) return 'laminate';
+
+  return undefined;
+}
+
+// Fallback when the quote link carries only the product name (older links, typed URLs).
+export function materialFromProductName(name?: string): CountertopMaterial | undefined {
+  const n = name?.toLowerCase() ?? '';
+
+  if (n.includes('sample')) return 'sample';
+  if (n.includes('pre-fab') || n.includes('prefab') || n.includes('pre fab')) return 'prefab';
+  if (n.includes('granite')) return 'granite';
+  if (n.includes('quartz')) return 'quartz';
+  if (n.includes('laminate')) return 'laminate';
+
+  return undefined;
+}
 
 // Any category path inside Countertops. Samples included: on the live store they carry the same
 // "contact for pricing" / not-purchasable setup as the slabs, so a cart would only render
@@ -70,13 +126,7 @@ export const COUNTERTOP_QUOTE_FIELDS: QuoteFields = [
       type: 'select',
       name: 'material',
       label: 'Material',
-      options: [
-        { label: 'Granite', value: 'granite' },
-        { label: 'Quartz', value: 'quartz' },
-        { label: 'Laminate', value: 'laminate' },
-        { label: 'Prefabricated', value: 'prefab' },
-        { label: 'Not sure yet', value: 'unsure' },
-      ],
+      options: [...COUNTERTOP_MATERIALS],
     },
     {
       type: 'text',
@@ -100,9 +150,23 @@ export const COUNTERTOP_QUOTE_FIELDS: QuoteFields = [
   { type: 'textarea', name: 'notes', label: 'Anything else: color, edge, timing' },
 ];
 
-// The same form with the chosen stone carried along (PDP), so the quote names the product.
-export function countertopQuoteFields(product?: string): QuoteFields {
-  if (!product) return COUNTERTOP_QUOTE_FIELDS;
+// The same form with the chosen stone carried along (card / PDP link), so the quote names the
+// product and opens on its material.
+export function countertopQuoteFields(
+  product?: string,
+  material?: CountertopMaterial,
+): QuoteFields {
+  const withMaterial: QuoteFields = material
+    ? COUNTERTOP_QUOTE_FIELDS.map((row) =>
+        Array.isArray(row)
+          ? row.map((f): Field =>
+              f.type === 'select' && f.name === 'material' ? { ...f, defaultValue: material } : f,
+            )
+          : row,
+      )
+    : COUNTERTOP_QUOTE_FIELDS;
 
-  return [{ type: 'hidden', name: 'product', defaultValue: product }, ...COUNTERTOP_QUOTE_FIELDS];
+  if (!product) return withMaterial;
+
+  return [{ type: 'hidden', name: 'product', defaultValue: product }, ...withMaterial];
 }

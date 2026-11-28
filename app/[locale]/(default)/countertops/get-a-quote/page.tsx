@@ -5,9 +5,11 @@ import { CabinetFaq } from '@/vibes/soul/sections/cabinet-faq';
 import { CountertopQuote } from '@/vibes/soul/sections/countertop-quote';
 import { PageBreadcrumbs, PageHero, Prose, StepsRow } from '@/vibes/soul/sections/page-kit';
 import {
+  asCountertopMaterial,
   COUNTERTOP_PHONE,
   COUNTERTOP_QUOTE_IMAGE,
   countertopQuoteFields,
+  materialFromProductName,
   QUOTE_ANCHOR,
   QUOTE_PAGE_HREF,
 } from '~/lib/countertops/quote-form';
@@ -27,13 +29,19 @@ export default async function CountertopQuotePage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ product?: string }>;
+  searchParams: Promise<{ product?: string; material?: string }>;
 }) {
-  const [{ locale }, { product: rawProduct }] = await Promise.all([params, searchParams]);
+  const [{ locale }, { product: rawProduct, material: rawMaterial }] = await Promise.all([
+    params,
+    searchParams,
+  ]);
 
   setRequestLocale(locale);
 
   const product = rawProduct?.trim().slice(0, 120) || undefined;
+  // Material pre-selected from the link (card / PDP know the category); otherwise guessed from
+  // the product name; otherwise the shopper picks.
+  const material = asCountertopMaterial(rawMaterial) ?? materialFromProductName(product);
 
   return (
     <>
@@ -90,7 +98,7 @@ export default async function CountertopQuotePage({
       />
       <CountertopQuote
         action={submitQuoteLead}
-        fields={countertopQuoteFields(product)}
+        fields={countertopQuoteFields(product, material)}
         id={QUOTE_ANCHOR}
         image={COUNTERTOP_QUOTE_IMAGE}
         product={product}
