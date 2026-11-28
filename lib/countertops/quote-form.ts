@@ -99,6 +99,28 @@ export function isQuotedCountertop(
   return categoryPaths.some(isCountertopPath);
 }
 
+// Live countertop descriptions end with "<p><a href=\"tel:…\">Please call 860-247-1000 for
+// pricing</a></p>", and most hold nothing else but the product name. The PDP has its own quote
+// and call buttons, so that line goes, and the description goes entirely when only the name is
+// left (no "About this item" block for a one-line echo of the title).
+export function stripCountertopPricingNote(html: string, productName: string): string {
+  const stripped = html
+    .replace(/<p>\s*(?:<a[^>]*>)?\s*Please call[^<]*for pricing\s*(?:<\/a>)?\s*<\/p>/gi, '')
+    .replace(/(?:<a[^>]*>)?\s*Please call[^<]*for pricing\s*(?:<\/a>)?/gi, '')
+    .trim();
+  const text = stripped
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Nothing left, or only (part of) the product name ("White Valley" under "Sample Granite
+  // White Valley"): no description at all.
+  if (text === '' || productName.toLowerCase().includes(text.toLowerCase())) return '';
+
+  return stripped;
+}
+
 /** One photo for the quote card everywhere (listing, PDP): the countertops hero, not the swatch. */
 export const COUNTERTOP_QUOTE_IMAGE = heroImageFor('/countertops');
 

@@ -25,6 +25,7 @@ import {
   isQuotedCountertop,
   materialFromCategoryPaths,
   quotePageHref,
+  stripCountertopPricingNote,
 } from '~/lib/countertops/quote-form';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
@@ -269,6 +270,10 @@ export default async function Product({ params, searchParams }: Props) {
   );
   const quoteOnly = isQuotedCountertop(categoryPaths, customField('__quote_only'));
   const priceUnit = customField('__price_unit') ?? (quoteOnly ? COUNTERTOP_PRICE_UNIT : undefined);
+  // Quote-only products lose the "Please call … for pricing" line (the buttons say it).
+  const description = quoteOnly
+    ? stripCountertopPricingNote(baseProduct.description, baseProduct.name)
+    : baseProduct.description;
 
   // "N bought in past month" social-proof count, from the __bought_last_month custom field.
   // Framework is real (see docs/BOUGHT-COUNT-SYNC.md): a scheduled job will write actual last-30-day
@@ -854,10 +859,10 @@ export default async function Product({ params, searchParams }: Props) {
             title: baseProduct.name,
             // No description (e.g. countertops) -> no "About this item" block at all.
             description:
-              baseProduct.description.trim() === '' ? null : (
+              description.trim() === '' ? null : (
                 <div
                   dangerouslySetInnerHTML={{
-                    __html: rewriteWysiwygContentUrls(baseProduct.description),
+                    __html: rewriteWysiwygContentUrls(description),
                   }}
                 />
               ),

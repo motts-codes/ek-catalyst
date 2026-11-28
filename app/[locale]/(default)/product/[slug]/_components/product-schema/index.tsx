@@ -69,12 +69,19 @@ export const ProductSchema = ({ product, taxDisplay }: Props) => {
 
   const availability = Availability[product.availabilityV2.status];
 
+  // The live countertop descriptions end with "Please call 860-247-1000 for pricing"; the PDP
+  // hides that line (the quote / call buttons say it), so the schema does too.
+  const description = product.plainTextDescription
+    .replace(/\s*Please call[^.]*?for pricing\.?/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
   const productSchema: WithContext<ProductSchemaType> = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
     url: product.path,
-    description: product.plainTextDescription,
+    ...(description && { description }),
     ...(brand && { brand }),
     ...(aggregateRating && { aggregateRating }),
     ...image,
