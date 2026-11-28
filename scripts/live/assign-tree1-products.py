@@ -156,6 +156,10 @@ def main():
     done = 0
     pending_cats, pending_chans = [], []
     for src, dst, ancestors in pairs:
+        # Flush before reading the next subcategory: a product in two tree-1 subcategories (a
+        # knob that is also listed as a pull) must be re-read with the first pass's categories,
+        # or the second pass would send a list without them and the guard would refuse it.
+        flush(g, pending_cats, pending_chans, a.apply)
         prods = g.get_all(f'/v3/catalog/products?categories:in={src["id"]}'
                           f'&include_fields=name,sku,categories,is_visible')
         print(f'\n== {src["name"]}: tree-1 {src["id"]} -> tree-{TREE_ID} {dst["id"]}'
