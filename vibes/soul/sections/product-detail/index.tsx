@@ -25,6 +25,7 @@ import {
   type QuoteActions,
   StockDisplayData,
 } from './product-detail-form';
+import { RateTrigger } from './rate-trigger';
 import { RatingLink } from './rating-link';
 import { Field } from './schema';
 
@@ -370,8 +371,9 @@ export function ProductDetail<F extends Field>({
                                 // Rating number and "N reviews" toned to the same grey as the
                                 // SKU line (contrast-400); the shared Rating primitive keeps its
                                 // own defaults everywhere else (product cards etc.). With no
-                                // reviews yet the stars and "No reviews" are hidden and only
-                                // "Write a Review" remains.
+                                // reviews yet the score and "No reviews" are dropped and the
+                                // five empty stars + "Write a Review" together open the review
+                                // form (RateTrigger).
                                 <div className="group/product-rating flex items-center gap-2 [&_span.text-contrast-500]:!text-contrast-400">
                                   <Stream
                                     fallback={<RatingSkeleton />}
@@ -411,9 +413,9 @@ export function ProductDetail<F extends Field>({
                                     streamableProduct={{ name: product.title }}
                                     streamableUser={user}
                                     trigger={
-                                      <AnimatedUnderline className="cursor-pointer text-xs !font-normal text-contrast-400">
-                                        Write a Review
-                                      </AnimatedUnderline>
+                                      <RateTrigger
+                                        streamableNumberOfReviews={product.numberOfReviews ?? 0}
+                                      />
                                     }
                                   />
                                 </div>
