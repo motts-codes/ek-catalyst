@@ -16,11 +16,19 @@ Catalyst channel alike. Dry-run by default; --apply performs the PUTs through li
   python3 scripts/live/update-product-meta.py rows.csv --sku 2SSFILHOSE
   python3 scripts/live/update-product-meta.py rows.csv --limit 1 --columns new
   python3 scripts/live/update-product-meta.py rows.csv --apply
+  python3 scripts/live/update-product-meta.py rows.csv --start 27 --limit 25 --apply   # batch 2
+
+Batches: --start is the SHEET row number (header = row 1, first product = row 2) to begin at;
+--limit caps how many data rows are processed from there. Each run appends a line to
+scripts/live/product-meta-progress.jsonl (rows covered, counts, mode) so the next batch can
+pick up where the last one stopped.
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
+import json
 import os
 import sys
 import urllib.parse
@@ -33,6 +41,7 @@ COLS = {
     'new': ('New Meta Title', 'New Meta Description'),
 }
 FIELDS = 'id,name,sku,page_title,meta_description,custom_url,is_visible'
+PROGRESS = os.path.join(os.path.dirname(__file__), 'product-meta-progress.jsonl')
 
 
 def path_of(url: str) -> str:
@@ -79,7 +88,8 @@ def main():
     ap.add_argument('csv')
     ap.add_argument('--columns', choices=COLS, default='updated', help='which sheet pair to use')
     ap.add_argument('--sku', help='only this SKU')
-    ap.add_argument('--limit', type=int, help='only the first N data rows')
+    ap.add_argument('--start', type=int, default=2, help='sheet row number to start at (default 2)')
+    ap.add_argument('--limit', type=int, help='only N data rows (from --start)')
     ap.add_argument('--apply', action='store_true', help='perform the PUTs (default: dry-run)')
     a = ap.parse_args()
 
@@ -90,8 +100,12 @@ def main():
     rows = list(load_rows(a.csv, title_col, desc_col))
     if a.sku:
         rows = [r for r in rows if r['sku'] == a.sku]
+    rows = [r for r in rows if r['row'] >= a.start]
     if a.limit:
         rows = rows[:a.limit]
+    if not rows:
+        sys.exit('no rows selected')
+    print(f'rows {rows[0]["row"]}-{rows[-1]["row"]} ({len(rows)} data rows)\n')
 
     counts = {'changed': 0, 'unchanged': 0, 'skipped': 0}
     for r in rows:
@@ -128,6 +142,13 @@ def main():
             counts['unchanged'] += 1
         print()
     print(counts)
+    with open(PROGRESS, 'a', encoding='utf-8') as f:
+        f.write(json.dumps({'at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
+                            'mode': 'apply' if a.apply else 'dry-run', 'columns': a.columns,
+                            'csv': os.path.basename(a.csv), 'first_row': rows[0]['row'],
+                            'last_row': rows[-1]['row'], 'next_start': rows[-1]['row'] + 1,
+                            **counts}) + '\n')
+    print(f'next batch: --start {rows[-1]["row"] + 1}')
 
 
 if __name__ == '__main__':

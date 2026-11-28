@@ -1,0 +1,2 @@
+{"at": "2026-11-28T09:18:24+00:00", "mode": "dry-run", "columns": "updated", "csv": "meta-products-v2.csv", "first_row": 2, "last_row": 26, "next_start": 27, "changed": 24, "unchanged": 1, "skipped": 0}
+{"at": "2026-11-28T09:19:31+00:00", "mode": "apply", "columns": "updated", "csv": "meta-products-v2.csv", "first_row": 2, "last_row": 26, "next_start": 27, "changed": 24, "unchanged": 1, "skipped": 0}
