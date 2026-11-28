@@ -5518,3 +5518,73 @@
 {"at": "2026-11-28T15:38:44.964742+00:00", "method": "PUT", "path": "/v3/catalog/products", "body": [{"id": 68800, "page_title": "United 7400 Series 20\u00be\" x 14\u00bd\" Vinyl Sliding Window - SL2115", "meta_description": "In the 20 in. - 24 in. width range, this 20\u00be x 14\u00bd in. white vinyl slider from United's 7400 Series has a half screen."}, {"id": 68803, "page_title": "United 7400 Series 20\u00be\" x 16\u00bd\" Sliding Window - SL2117", "meta_description": "Sized 20\u00be x 16\u00bd in., this white vinyl United 7400 Series slider has a half screen for the 20 in. - 24 in. width range."}, {"id": 68806, "page_title": "United 7400 Series 23\u00be\" x 14\u00bd\" Sliding Window - SL2415", "meta_description": "A 23\u00be x 14\u00bd in. white vinyl slider from the United 7400 Series, with a half screen, for the 20 in. - 24 in. width range."}, {"id": 68807, "page_title": "United 7400 Series 23\u00be\" x 16\u00bd\" Sliding Window - SL2417", "meta_description": "United's 7400 Series slider in 23\u00be x 16\u00bd in., in white vinyl with a half screen and a 20 in. - 24 in. width range."}, {"id": 68808, "page_title": "United 7400 Series 27\u00be\" x 14\u00bd\" Sliding Window - SL2815", "meta_description": "Measuring 27\u00be x 14\u00bd in., this white vinyl United 7400 Series slider comes with a half screen."}, {"id": 68809, "page_title": "United 7400 Series 27\u00be\" x 16\u00bd\" Sliding Window - SL2817", "meta_description": "At 27\u00be x 16\u00bd in., this white vinyl sliding window from United's 7400 Series comes with a half screen."}, {"id": 68810, "page_title": "United 7400 Series 39\u00be\" x 39\u00bd\" Low-E Slider Window - SL4040", "meta_description": "Low-E Argon and a half screen come with this 39\u00be x 39\u00bd in. white vinyl United 7400 Series slider, for widths over 36 in."}, {"id": 62297, "page_title": "Crystal 59-\u00bd\" x 79-\u00bd\" Vinyl Sliding Patio Door - PDOOR5R", "meta_description": "Crystal 1600 Series white vinyl sliding patio door, 59-\u00bd\" W x 79-\u00bd\" H, with Low-E argon glass and a half screen, model PDOOR5R. Shop Express Kitchens today."}], "result_ids": [68800, 68803, 68806, 68807, 68808, 68809, 68810, 62297]}
 {"at": "2026-11-28T18:45:59.488451+00:00", "method": "PUT", "path": "/v3/catalog/products/28495", "body": {"categories": [146, 873]}, "result_ids": [28495]}
 {"at": "2026-11-28T18:46:00.184711+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 28495, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:55:37.003005+00:00", "method": "PUT", "path": "/v3/catalog/products/28427", "body": {"categories": [146, 873]}, "result_ids": [28427]}
+{"at": "2026-11-28T18:55:37.718042+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 28427, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:55:39.324906+00:00", "method": "PUT", "path": "/v3/catalog/products/28493", "body": {"categories": [146, 873]}, "result_ids": [28493]}
+{"at": "2026-11-28T18:55:40.175992+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 28493, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:55:41.706786+00:00", "method": "PUT", "path": "/v3/catalog/products/28494", "body": {"categories": [146, 873]}, "result_ids": [28494]}
+{"at": "2026-11-28T18:55:43.283272+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 28494, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:55:46.647415+00:00", "method": "PUT", "path": "/v3/catalog/products/28496", "body": {"categories": [146, 873]}, "result_ids": [28496]}
+{"at": "2026-11-28T18:55:47.547784+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 28496, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:55:49.083875+00:00", "method": "PUT", "path": "/v3/catalog/products/50162", "body": {"categories": [146, 873]}, "result_ids": [50162]}
+{"at": "2026-11-28T18:55:49.804354+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 50162, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:55:51.438415+00:00", "method": "PUT", "path": "/v3/catalog/products/50163", "body": {"categories": [146, 873]}, "result_ids": [50163]}
+{"at": "2026-11-28T18:55:52.930641+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 50163, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:55:55.888988+00:00", "method": "PUT", "path": "/v3/catalog/products/50164", "body": {"categories": [146, 873]}, "result_ids": [50164]}
+{"at": "2026-11-28T18:55:56.565331+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 50164, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:55:58.651211+00:00", "method": "PUT", "path": "/v3/catalog/products/50572", "body": {"categories": [146, 873]}, "result_ids": [50572]}
+{"at": "2026-11-28T18:55:59.335635+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 50572, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:00.809576+00:00", "method": "PUT", "path": "/v3/catalog/products/50577", "body": {"categories": [146, 873]}, "result_ids": [50577]}
+{"at": "2026-11-28T18:56:02.333639+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 50577, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:04.765780+00:00", "method": "PUT", "path": "/v3/catalog/products/50581", "body": {"categories": [146, 322, 873]}, "result_ids": [50581]}
+{"at": "2026-11-28T18:56:05.484468+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 50581, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:07.600581+00:00", "method": "PUT", "path": "/v3/catalog/products/50609", "body": {"categories": [146, 322, 873]}, "result_ids": [50609]}
+{"at": "2026-11-28T18:56:08.433457+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 50609, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:10.764114+00:00", "method": "PUT", "path": "/v3/catalog/products/50612", "body": {"categories": [146, 873]}, "result_ids": [50612]}
+{"at": "2026-11-28T18:56:12.208918+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 50612, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:14.405037+00:00", "method": "PUT", "path": "/v3/catalog/products/50626", "body": {"categories": [146, 873]}, "result_ids": [50626]}
+{"at": "2026-11-28T18:56:15.087435+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 50626, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:17.449541+00:00", "method": "PUT", "path": "/v3/catalog/products/50630", "body": {"categories": [146, 873]}, "result_ids": [50630]}
+{"at": "2026-11-28T18:56:18.121129+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 50630, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:21.166911+00:00", "method": "PUT", "path": "/v3/catalog/products/50631", "body": {"categories": [146, 873]}, "result_ids": [50631]}
+{"at": "2026-11-28T18:56:22.616591+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 50631, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:25.746430+00:00", "method": "PUT", "path": "/v3/catalog/products/50639", "body": {"categories": [146, 873]}, "result_ids": [50639]}
+{"at": "2026-11-28T18:56:27.318553+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 50639, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:28.751876+00:00", "method": "PUT", "path": "/v3/catalog/products/61399", "body": {"categories": [146, 873]}, "result_ids": [61399]}
+{"at": "2026-11-28T18:56:29.756201+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61399, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:32.115452+00:00", "method": "PUT", "path": "/v3/catalog/products/61400", "body": {"categories": [146, 873]}, "result_ids": [61400]}
+{"at": "2026-11-28T18:56:32.825924+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61400, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:34.350388+00:00", "method": "PUT", "path": "/v3/catalog/products/61401", "body": {"categories": [146, 873]}, "result_ids": [61401]}
+{"at": "2026-11-28T18:56:35.169370+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61401, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:36.596844+00:00", "method": "PUT", "path": "/v3/catalog/products/61561", "body": {"categories": [146, 873]}, "result_ids": [61561]}
+{"at": "2026-11-28T18:56:37.295039+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61561, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:39.635427+00:00", "method": "PUT", "path": "/v3/catalog/products/61562", "body": {"categories": [146, 873]}, "result_ids": [61562]}
+{"at": "2026-11-28T18:56:40.416842+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61562, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:42.654579+00:00", "method": "PUT", "path": "/v3/catalog/products/61563", "body": {"categories": [146, 873]}, "result_ids": [61563]}
+{"at": "2026-11-28T18:56:43.343951+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61563, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:46.338335+00:00", "method": "PUT", "path": "/v3/catalog/products/61564", "body": {"categories": [146, 873]}, "result_ids": [61564]}
+{"at": "2026-11-28T18:56:47.041552+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61564, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:50.005980+00:00", "method": "PUT", "path": "/v3/catalog/products/61565", "body": {"categories": [146, 873]}, "result_ids": [61565]}
+{"at": "2026-11-28T18:56:50.713603+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61565, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:53.097074+00:00", "method": "PUT", "path": "/v3/catalog/products/61566", "body": {"categories": [146, 873]}, "result_ids": [61566]}
+{"at": "2026-11-28T18:56:53.901821+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61566, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:55.390990+00:00", "method": "PUT", "path": "/v3/catalog/products/61567", "body": {"categories": [146, 873]}, "result_ids": [61567]}
+{"at": "2026-11-28T18:56:56.881730+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61567, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:56:58.482210+00:00", "method": "PUT", "path": "/v3/catalog/products/61568", "body": {"categories": [146, 873]}, "result_ids": [61568]}
+{"at": "2026-11-28T18:56:59.288106+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61568, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:57:00.862325+00:00", "method": "PUT", "path": "/v3/catalog/products/61591", "body": {"categories": [146, 873]}, "result_ids": [61591]}
+{"at": "2026-11-28T18:57:02.426143+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61591, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:57:04.691223+00:00", "method": "PUT", "path": "/v3/catalog/products/61820", "body": {"categories": [146, 873]}, "result_ids": [61820]}
+{"at": "2026-11-28T18:57:06.168163+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61820, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:57:07.680082+00:00", "method": "PUT", "path": "/v3/catalog/products/61821", "body": {"categories": [146, 873]}, "result_ids": [61821]}
+{"at": "2026-11-28T18:57:09.252923+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61821, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:57:12.434220+00:00", "method": "PUT", "path": "/v3/catalog/products/61822", "body": {"categories": [146, 873]}, "result_ids": [61822]}
+{"at": "2026-11-28T18:57:13.118460+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61822, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:57:15.408999+00:00", "method": "PUT", "path": "/v3/catalog/products/61823", "body": {"categories": [146, 873]}, "result_ids": [61823]}
+{"at": "2026-11-28T18:57:16.117791+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61823, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:57:19.283629+00:00", "method": "PUT", "path": "/v3/catalog/products/61824", "body": {"categories": [146, 873]}, "result_ids": [61824]}
+{"at": "2026-11-28T18:57:20.878859+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61824, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:57:22.352299+00:00", "method": "PUT", "path": "/v3/catalog/products/61825", "body": {"categories": [146, 873]}, "result_ids": [61825]}
+{"at": "2026-11-28T18:57:23.987838+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 61825, "channel_id": 1908757}], "result_ids": null}
+{"at": "2026-11-28T18:57:27.091528+00:00", "method": "PUT", "path": "/v3/catalog/products/75050", "body": {"categories": [146, 873]}, "result_ids": [75050]}
+{"at": "2026-11-28T18:57:27.765921+00:00", "method": "PUT", "path": "/v3/catalog/products/channel-assignments", "body": [{"product_id": 75050, "channel_id": 1908757}], "result_ids": null}
