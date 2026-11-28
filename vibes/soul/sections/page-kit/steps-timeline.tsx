@@ -7,6 +7,8 @@ interface Props {
   steps: Array<{ title: string; description: string }>;
   /** `row`: from tablet up the steps sit side by side with the line running across. */
   layout?: 'column' | 'row';
+  /** Inside the EK red box: white numbers on the panel red, a translucent white line. */
+  onRed?: boolean;
   className?: string;
 }
 
@@ -14,7 +16,7 @@ const STEP_DELAY_MS = 220;
 
 // Numbered steps down a line: each number is joined to the next by a hairline, and the steps
 // appear one after another once the list scrolls into view (all at once with reduced motion).
-export function StepsTimeline({ steps, layout = 'column', className }: Props) {
+export function StepsTimeline({ steps, layout = 'column', onRed = false, className }: Props) {
   const list = useRef<HTMLOListElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -75,7 +77,8 @@ export function StepsTimeline({ steps, layout = 'column', className }: Props) {
               <span
                 aria-hidden
                 className={clsx(
-                  'absolute left-4 top-8 h-[calc(100%+2rem)] w-px origin-top -translate-x-px bg-[#fcb6bb] transition-transform duration-500 ease-out motion-reduce:transition-none',
+                  'absolute left-4 top-8 h-[calc(100%+2rem)] w-px origin-top -translate-x-px transition-transform duration-500 ease-out motion-reduce:transition-none',
+                  onRed ? 'bg-white/40' : 'bg-[#fcb6bb]',
                   // Side by side: the line runs from this number across the gap to the next one.
                   row &&
                     '@3xl:left-8 @3xl:top-4 @3xl:h-px @3xl:w-[calc(100%+2.5rem-2rem)] @3xl:origin-left @3xl:-translate-y-px @3xl:translate-x-0',
@@ -85,7 +88,14 @@ export function StepsTimeline({ steps, layout = 'column', className }: Props) {
                 style={{ transitionDelay: shown ? `${index * STEP_DELAY_MS + 150}ms` : '0ms' }}
               />
             )}
-            <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--button-primary-background,#d90716)] text-sm font-bold text-white ring-4 ring-white">
+            <span
+              className={clsx(
+                'relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ring-4',
+                onRed
+                  ? 'bg-white text-[#9f3632] ring-[#9f3632]'
+                  : 'bg-[var(--button-primary-background,#d90716)] text-white ring-white',
+              )}
+            >
               {index + 1}
             </span>
             <div className={clsx('pt-1', row && '@3xl:pt-0')}>
@@ -94,7 +104,14 @@ export function StepsTimeline({ steps, layout = 'column', className }: Props) {
               >
                 {step.title}
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-contrast-500">{step.description}</p>
+              <p
+                className={clsx(
+                  'mt-1 text-sm leading-relaxed',
+                  onRed ? 'text-white/85' : 'text-contrast-500',
+                )}
+              >
+                {step.description}
+              </p>
             </div>
           </li>
         );

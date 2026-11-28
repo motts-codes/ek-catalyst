@@ -54,7 +54,7 @@ export default async function CountertopQuotePage({
       <PageHero
         actions={[
           { label: 'Request my quote', href: `#${QUOTE_ANCHOR}`, primary: true },
-          { label: 'Call 860-247-1000', href: COUNTERTOP_PHONE.href },
+          { label: 'Call 860-247-1000', href: COUNTERTOP_PHONE.href, style: 'outline' },
         ]}
         chipStyle="checks"
         chips={[
@@ -74,6 +74,7 @@ export default async function CountertopQuotePage({
         title={product ? `Request a quote for ${product}` : 'Get your countertop quote'}
       />
       <StepsRow
+        layout="timeline"
         look="red-box"
         note="Prefer to talk? Call 860-247-1000 and we can take the measurements and the order with you."
         steps={[

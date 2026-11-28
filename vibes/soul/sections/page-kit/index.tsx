@@ -15,6 +15,7 @@ import { Image } from '~/components/image';
 import { Link } from '~/components/link';
 
 import { AudienceAccordion, type AudienceAccordionItem } from './audience-accordion';
+import { StepsTimeline } from './steps-timeline';
 import { StoryTimelineList } from './story-timeline';
 
 // Building blocks shared by the content pages (about, financing, showrooms, resources…), in the
@@ -927,11 +928,15 @@ export function StepsRow({
   note,
   tint = false,
   look = 'band',
+  layout = 'grid',
   className,
 }: {
   kicker?: string;
   title: string;
   steps: RowStep[];
+  /** `timeline`: numbered discs joined by a line that draws in as the row scrolls into view,
+   *  all steps on one row from tablet up (4 columns for 4 steps). */
+  layout?: 'grid' | 'timeline';
   /** Buttons under the steps ("Start a claim"). */
   actions?: PageAction[];
   /** One quiet line beside or under the buttons ("Prefer to talk? Call or text…"). */
@@ -945,34 +950,38 @@ export function StepsRow({
   const onRed = look === 'red-box';
   const body = (
     <>
-      <ol className="grid gap-6 @xl:grid-cols-3 @xl:gap-8">
-        {steps.map((step, i) => (
-          <li className="flex gap-4" key={step.title}>
-            <span
-              aria-hidden
-              className={clsx(
-                'font-heading text-4xl font-bold leading-none',
-                onRed ? 'text-white' : 'text-[var(--button-primary-background,#d90716)]',
-              )}
-            >
-              {i + 1}
-            </span>
-            <div className="pt-1">
-              <h3 className="font-heading text-base font-semibold leading-tight @xl:text-lg">
-                {step.title}
-              </h3>
-              <p
+      {layout === 'timeline' ? (
+        <StepsTimeline layout="row" onRed={onRed} steps={steps} />
+      ) : (
+        <ol className="grid gap-6 @xl:grid-cols-3 @xl:gap-8">
+          {steps.map((step, i) => (
+            <li className="flex gap-4" key={step.title}>
+              <span
+                aria-hidden
                 className={clsx(
-                  'mt-1.5 text-sm leading-relaxed',
-                  onRed ? 'text-white/85' : 'text-contrast-500',
+                  'font-heading text-4xl font-bold leading-none',
+                  onRed ? 'text-white' : 'text-[var(--button-primary-background,#d90716)]',
                 )}
               >
-                {step.description}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ol>
+                {i + 1}
+              </span>
+              <div className="pt-1">
+                <h3 className="font-heading text-base font-semibold leading-tight @xl:text-lg">
+                  {step.title}
+                </h3>
+                <p
+                  className={clsx(
+                    'mt-1.5 text-sm leading-relaxed',
+                    onRed ? 'text-white/85' : 'text-contrast-500',
+                  )}
+                >
+                  {step.description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
       {(actions.length > 0 || Boolean(note)) && (
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Actions actions={actions} onRed={onRed} />
