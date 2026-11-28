@@ -17,7 +17,31 @@ export function quotePageHref(product?: string): string {
   return product ? `${QUOTE_PAGE_HREF}?product=${encodeURIComponent(product)}` : QUOTE_PAGE_HREF;
 }
 
-export const COUNTERTOP_PHONE = { label: 'Call to submit request', href: 'tel:+18602471000' };
+export const COUNTERTOP_PHONE = { label: 'Call to order', href: 'tel:+18602471000' };
+
+/** Shown after a quoted countertop's price when the product has no __price_unit custom field. */
+export const COUNTERTOP_PRICE_UNIT = 'sq. ft.';
+
+// Any category path inside Countertops. Samples included: on the live store they carry the same
+// "contact for pricing" / not-purchasable setup as the slabs, so a cart would only render
+// "Unavailable". A sample EK does open for online sale gets `__quote_only = no` on the product.
+export const isCountertopPath = (path: string | null | undefined): boolean =>
+  typeof path === 'string' && path.startsWith('/countertops');
+
+// Quoted, not carted: a product in any Countertops category (slabs, prefab, laminate, samples).
+// Derived from the live store's categories so no per-product field is needed; the __quote_only
+// custom field ("yes" / "no") is an explicit override either way.
+export function isQuotedCountertop(
+  categoryPaths: ReadonlyArray<string | null | undefined>,
+  quoteOnlyField?: string,
+): boolean {
+  const field = quoteOnlyField?.trim().toLowerCase();
+
+  if (field === 'yes') return true;
+  if (field === 'no') return false;
+
+  return categoryPaths.some(isCountertopPath);
+}
 
 /** One photo for the quote card everywhere (listing, PDP): the countertops hero, not the swatch. */
 export const COUNTERTOP_QUOTE_IMAGE = heroImageFor('/countertops');

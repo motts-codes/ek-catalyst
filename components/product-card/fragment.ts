@@ -26,6 +26,14 @@ export const ProductCardFragment = graphql(
         name
         path
       }
+      # Category paths decide the quote-only (countertop) CTA; see lib/countertops/quote-form.
+      categories(first: 10) {
+        edges {
+          node {
+            path
+          }
+        }
+      }
       # Marketing-flag custom fields (__is_bestseller / __is_trending / __is_new) drive the card
       # badges. first: 50 (API max) so they aren't dropped on products with many custom fields.
       customFields(first: 50) {

@@ -48,7 +48,7 @@ import {
 } from '~/lib/cabinets/type-filter-fallback';
 import { pickFaq } from '~/lib/category/category-faq';
 import { parseSeoContent } from '~/lib/category/category-seo';
-import { QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form';
+import { isCountertopPath, QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { EditableSection } from '~/lib/makeswift/components/editable-section';
@@ -388,11 +388,8 @@ function programCrumbs(program: Program | undefined) {
 
 // Countertops are quoted, not carted: their cards send shoppers to the quote page (with the
 // product named), the header points carry the per-square-foot prices (lib/category/category-content),
-// and a closing band repeats the quote path for anyone who did not pick a product. Samples stay
-// carted.
-const isCountertopPath = (path: string) =>
-  path.startsWith('/countertops') && !path.startsWith('/countertops/samples');
-
+// and a closing band repeats the quote path for anyone who did not pick a product. Samples too:
+// on the live store they are "contact for pricing" like the slabs (lib/countertops/quote-form).
 const quoteHrefFor = (path: string) => (isCountertopPath(path) ? QUOTE_PAGE_HREF : undefined);
 
 function CountertopQuoteBand({ path }: { path: string }) {

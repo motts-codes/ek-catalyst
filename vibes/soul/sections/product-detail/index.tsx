@@ -430,7 +430,9 @@ export function ProductDetail<F extends Field>({
                                         price={price ?? ''}
                                         showSavings
                                       />
-                                      {Boolean(priceUnit) && (
+                                      {/* No unit without a price (price-hidden "contact for
+                                          pricing" products, e.g. the live countertops). */}
+                                      {Boolean(priceUnit) && price != null && price !== '' && (
                                         <span className="text-sm text-contrast-500">
                                           / {priceUnit}
                                         </span>

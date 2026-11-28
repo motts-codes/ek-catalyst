@@ -15,6 +15,7 @@ import {
 import { ExistingResultType } from '~/client/util';
 import { ProductCardFragment } from '~/components/product-card/fragment';
 import { WishlistItemProductFragment } from '~/components/wishlist/fragment';
+import { COUNTERTOP_PRICE_UNIT, isQuotedCountertop } from '~/lib/countertops/quote-form';
 
 import { pricesTransformer, TaxDisplay } from './prices-transformer';
 
@@ -155,6 +156,15 @@ const getCustomFieldValue = (
     ?.value.trim();
 
   return value !== undefined && value !== '' ? value : undefined;
+};
+
+const isQuoteOnly = (
+  product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
+): boolean => {
+  const paths =
+    'categories' in product ? removeEdgesAndNodes(product.categories).map((c) => c.path) : [];
+
+  return isQuotedCountertop(paths, getCustomFieldValue(product, '__quote_only'));
 };
 
 const plural = (noun: string, count: number): string => {
@@ -303,10 +313,13 @@ export const singleProductCardTransformer = (
     salePercent: getSalePercent(product),
     deliveryMessage: getDeliveryMessage(product),
     specLine: getSpecLine(product),
-    // Quote-only products (countertops): __quote_only = yes swaps the cart CTA for "Request a
-    // quote" and hides the delivery line; __price_unit (e.g. "sq. ft.") is shown after the price.
-    quoteOnly: getCustomFieldValue(product, '__quote_only')?.toLowerCase() === 'yes',
-    priceUnit: getCustomFieldValue(product, '__price_unit'),
+    // Quote-only products (countertops, by category; __quote_only overrides): "Request a quote"
+    // replaces the cart CTA and the delivery line is hidden; the price reads per sq. ft. unless
+    // __price_unit says otherwise.
+    quoteOnly: isQuoteOnly(product),
+    priceUnit:
+      getCustomFieldValue(product, '__price_unit') ??
+      (isQuoteOnly(product) ? COUNTERTOP_PRICE_UNIT : undefined),
     requiresOptions:
       'productOptions' in product
         ? removeEdgesAndNodes(product.productOptions).some((o) => o.isRequired)

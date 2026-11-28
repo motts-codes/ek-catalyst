@@ -19,7 +19,12 @@ import { productCardTransformer } from '~/data-transformers/product-card-transfo
 import { productInfoFeaturesTransformer } from '~/data-transformers/product-info-features-transformer';
 import { productOptionsTransformer } from '~/data-transformers/product-options-transformer';
 import { EK_PHONE } from '~/lib/contact/phone';
-import { COUNTERTOP_PHONE, quotePageHref } from '~/lib/countertops/quote-form';
+import {
+  COUNTERTOP_PHONE,
+  COUNTERTOP_PRICE_UNIT,
+  isQuotedCountertop,
+  quotePageHref,
+} from '~/lib/countertops/quote-form';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { ProductDetail } from '~/lib/makeswift/components/product-detail';
@@ -250,14 +255,19 @@ export default async function Product({ params, searchParams }: Props) {
     .find((field) => field.name === '__delivery')
     ?.value?.trim();
 
-  // Countertops: __quote_only = yes swaps the purchase panel for "Request a quote" + phone, and the
-  // quote form renders under the product; __price_unit (e.g. "sq. ft.") follows the price.
+  // Countertops are quoted, not carted: a product in any Countertops category (Samples excepted)
+  // gets "Request a quote" + "Call to order" instead of the purchase panel, and its price reads
+  // per sq. ft. Decided from the category paths (lib/countertops/quote-form); the __quote_only /
+  // __price_unit custom fields override when present.
   const customField = (name: string) =>
     removeEdgesAndNodes(baseProduct.customFields)
       .find((field) => field.name === name)
       ?.value.trim();
-  const quoteOnly = customField('__quote_only')?.toLowerCase() === 'yes';
-  const priceUnit = customField('__price_unit');
+  const categoryPaths = categories.flatMap((category) =>
+    removeEdgesAndNodes(category.breadcrumbs).map((crumb) => crumb.path),
+  );
+  const quoteOnly = isQuotedCountertop(categoryPaths, customField('__quote_only'));
+  const priceUnit = customField('__price_unit') ?? (quoteOnly ? COUNTERTOP_PRICE_UNIT : undefined);
 
   // "N bought in past month" social-proof count, from the __bought_last_month custom field.
   // Framework is real (see docs/BOUGHT-COUNT-SYNC.md): a scheduled job will write actual last-30-day
