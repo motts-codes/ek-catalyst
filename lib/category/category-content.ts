@@ -98,8 +98,8 @@ const PICKUP_POINTS: CategoryPoint[] = [
 ];
 
 // Countertops are quoted, not carted: no stock / shipping / returns promises. The points row
-// carries the per-square-foot prices and the quote path instead (every countertop category
-// except Samples, which are ordered from the cart like anything else).
+// carries the per-square-foot prices and the quote path instead (every countertop category,
+// Samples included: on the live store they are "contact for pricing" like the slabs).
 const COUNTERTOP_POINTS: CategoryPoint[] = [
   { icon: 'price', label: 'Granite from $49.99 · Quartz from $59.99 per sq ft' },
   { icon: 'clock', label: 'Quotes back within 1 business day' },
@@ -109,8 +109,7 @@ const COUNTERTOP_POINTS: CategoryPoint[] = [
 const COUNTERTOP_FINE =
   'Per square foot, supplied and delivered; your installer fits it. Every top is quoted to your kitchen.';
 
-const isQuotedCountertopPath = (key: string) =>
-  key.startsWith('/countertops') && !key.startsWith('/countertops/samples');
+const isQuotedCountertopPath = (key: string) => key.startsWith('/countertops');
 
 export const DEFAULT_CATEGORY_CONTENT: Required<Pick<CategoryContent, 'subTitle' | 'points'>> &
   Pick<CategoryContent, 'fine'> = {
