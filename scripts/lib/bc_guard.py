@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+import time as _time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -71,12 +72,27 @@ class Guard:
             headers={'X-Auth-Token': self._token, 'Accept': 'application/json',
                      'Content-Type': 'application/json'},
         )
-        try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                raw = r.read()
-                return json.loads(raw) if raw else {}
-        except urllib.error.HTTPError as e:
-            raise RuntimeError(f'{method} {path} -> HTTP {e.code}: {e.read()[:600].decode()}') from None
+        for attempt in range(6):
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    raw = r.read()
+                    return json.loads(raw) if raw else {}
+            except urllib.error.HTTPError as e:
+                if e.code == 429 or (e.code >= 500 and attempt < 5):
+                    # Rate limited (or transient upstream error): wait for the window to reset.
+                    reset_ms = e.headers.get('X-Rate-Limit-Time-Reset-Ms')
+                    wait = min(int(reset_ms) / 1000 if reset_ms else 2 ** attempt, 60)
+                    print(f'  ... HTTP {e.code} on {method} {path}; waiting {wait:.1f}s', file=sys.stderr)
+                    _time.sleep(wait + 0.5)
+                    continue
+                raise RuntimeError(f'{method} {path} -> HTTP {e.code}: {e.read()[:600].decode()}') from None
+            except (urllib.error.URLError, TimeoutError) as e:
+                if attempt < 5:
+                    print(f'  ... {e} on {method} {path}; retrying', file=sys.stderr)
+                    _time.sleep(2 ** attempt)
+                    continue
+                raise
+        raise RuntimeError(f'{method} {path}: gave up after repeated HTTP 429/5xx')
 
     def get(self, path: str):
         return self._req('GET', path)
@@ -151,6 +167,22 @@ class Guard:
             for a in body:
                 if int(a.get('channel_id', -1)) != CHANNEL_ID:
                     raise GuardRefused(f'channel assignment to {a.get("channel_id")} refused (only {CHANNEL_ID})')
+            return
+
+        if route == '/v3/catalog/products' and method == 'PUT' and self.allow_product_seo:
+            # Batch SEO update (<=10 products per request). Same field whitelist as the
+            # single-product rule below; each item must carry an integer id.
+            if not isinstance(body, list) or not body or len(body) > 10:
+                raise GuardRefused('batch product SEO PUT needs a list of 1-10 items')
+            for item in body:
+                if not isinstance(item, dict) or not isinstance(item.get('id'), int):
+                    raise GuardRefused(f'batch product SEO item without integer id: {item}')
+                fields = set(item) - {'id'}
+                if not fields or not fields <= {'page_title', 'meta_description'}:
+                    raise GuardRefused(f'product {item["id"]}: only page_title/meta_description may change, got {sorted(fields)}')
+                for k in fields:
+                    if not isinstance(item[k], str) or not item[k].strip():
+                        raise GuardRefused(f'product {item["id"]}: {k} must be a non-empty string')
             return
 
         m = re.fullmatch(r'/v3/catalog/products/(\d+)', route)
