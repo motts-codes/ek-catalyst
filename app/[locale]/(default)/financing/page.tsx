@@ -13,12 +13,9 @@ import {
 import { Image } from '~/components/image';
 import { FREE_DESIGN_HREF } from '~/lib/home/home-content';
 import { FINANCING_PLANS, monthlyExample } from '~/lib/pages/financing';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Kitchen Financing through GreenSky',
-  description:
-    'Spread the cost of your kitchen with GreenSky financing: fixed rates from 9.99% APR, promo plans that waive interest and terms up to 180 months. Apply in any showroom.',
-};
+export const metadata: Metadata = pageMeta('/financing');
 
 const SHOWROOMS_HREF = '/showrooms';
 

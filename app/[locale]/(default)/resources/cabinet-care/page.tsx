@@ -8,12 +8,9 @@ import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { CheckTable, PageBreadcrumbs, PageHero, Prose } from '@/vibes/soul/sections/page-kit';
 import { Image } from '~/components/image';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Cabinet Care & Maintenance',
-  description:
-    'How to clean painted, stained and slab doors, adjust hinges and drawers, touch up a chip, what never to use, and what the warranty covers.',
-};
+export const metadata: Metadata = pageMeta('/resources/cabinet-care');
 
 const CONTACT_HREF = '/contact';
 const WARRANTY_HREF = '/warranty';

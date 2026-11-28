@@ -3,12 +3,9 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { OfferPage } from '@/vibes/soul/sections/offer-page';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Up to $500 Toward Your Countertop',
-  description:
-    'Buy $3,000 or more of Star Cabinets and get up to $500 toward your countertop, in full from $5,000. Granite from $49.99, quartz from $59.99 a sq ft. Until Dec 31, 2026.',
-};
+export const metadata: Metadata = pageMeta('/offers-countertop');
 
 // Offer page for the Star countertop credit (until Dec 31, 2026). Linked from the "Offers" row
 // on Star collection pages via the offers registry in /cabinet-admin (scope: product line Star).

@@ -18,8 +18,10 @@ import {
   pmFirstName,
   seoCopy,
   type Showroom,
+  showroomHref,
   SHOWROOMS,
 } from '~/lib/pages/showrooms';
+import { isPageMetaPath, pageMeta } from '~/lib/seo/page-meta';
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -46,10 +48,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!showroom) return {};
 
+  const path = showroomHref(showroom.slug);
+
+  if (isPageMetaPath(path)) return pageMeta(path);
+
+  // A showroom the SEO sheet does not list yet.
   const street = showroom.address.split(',')[0] ?? showroom.address;
 
   return {
-    // Longest name (New London) keeps the full title inside 60 characters with the brand suffix.
     title: `${showroom.name}, CT Kitchen Cabinet Showroom`,
     description: `Visit Express Kitchens at ${street} in ${showroom.name}, CT. Walk through full kitchens, hold the doors, and leave with your kitchen priced. Walk-ins welcome.`,
   };

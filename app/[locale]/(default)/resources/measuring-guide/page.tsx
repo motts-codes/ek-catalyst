@@ -10,12 +10,9 @@ import { FinePrint, PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page
 import { StepsAccordion } from '@/vibes/soul/sections/page-kit/steps-accordion';
 import { Image } from '~/components/image';
 import { ESTIMATOR_HREF, FREE_DESIGN_HREF } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'How to measure your kitchen for cabinets',
-  description:
-    'Measure your kitchen in 20 minutes with a tape measure and your phone. Six simple steps, and a project manager checks every number before you order.',
-};
+export const metadata: Metadata = pageMeta('/resources/measuring-guide');
 
 // Arun's copy of 27 Oct 2026. "Project manager" is EK's real role: the showroom staff member
 // who designs the kitchen with the customer. Turnaround times are typical and to be confirmed.

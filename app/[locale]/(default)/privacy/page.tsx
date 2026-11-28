@@ -4,12 +4,9 @@ import { setRequestLocale } from 'next-intl/server';
 import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
 import { LegalDocument } from '@/vibes/soul/sections/page-kit/legal';
 import { PRIVACY_SECTIONS } from '~/lib/pages/legal';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy',
-  description:
-    'How Express Kitchens collects, uses and protects your information, which cookies this site sets, and how to reach us about your data.',
-};
+export const metadata: Metadata = pageMeta('/privacy');
 
 export default async function Privacy({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

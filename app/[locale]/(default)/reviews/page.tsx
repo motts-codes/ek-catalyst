@@ -8,12 +8,9 @@ import { ReviewSpotlight } from '@/vibes/soul/sections/review-spotlight';
 import { MetricsTicker } from '@/vibes/soul/sections/why-us-scroll';
 import { FREE_DESIGN_HREF, HOME_REVIEWS, SHOWROOMS } from '~/lib/home/home-content';
 import { SPOTLIGHT_REVIEWS } from '~/lib/pages/reviews';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Customer Reviews',
-  description:
-    'Thousands of homeowners have planned, ordered and lived with Express Kitchens cabinets over 110 years. What they say about our designers, delivery, prices and the cabinets.',
-};
+export const metadata: Metadata = pageMeta('/reviews');
 
 const BEST_SELLERS = { label: 'See our best-selling kitchens', href: '/inspiration/best-sellers' };
 

@@ -3,11 +3,9 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Appointment Requested',
-  robots: { index: false },
-};
+export const metadata: Metadata = pageMeta('/book/confirmed', { robots: { index: false } });
 
 export default async function BookConfirmed({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

@@ -13,12 +13,9 @@ import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { doorsFor, TEN_BY_TEN_CABINETS } from '~/lib/estimator/ten-by-ten';
 import { buildEstimatorVisuals } from '~/lib/estimator/ten-by-ten-visuals';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Kitchen Estimator: Price Your Kitchen',
-  description:
-    'Pick a kitchen shape, a cabinet line, a door style and a color, and see the 10×10 price, the price per linear foot and a monthly payment. No email, no sales call.',
-};
+export const metadata: Metadata = pageMeta('/mykitchen/price-my-kitchen');
 
 // The three reasons a 10×10 is the yardstick, each with its icon.
 const WHY_CARDS = [

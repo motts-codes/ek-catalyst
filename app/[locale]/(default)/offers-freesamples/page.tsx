@@ -3,12 +3,9 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { OfferPage } from '@/vibes/soul/sections/offer-page';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'First 2 Door Samples Free',
-  description:
-    'Hold the real door before you choose. Your first 2 door samples are free with code FREESAMPLES.',
-};
+export const metadata: Metadata = pageMeta('/offers-freesamples');
 
 // Offer page for the free-samples promotion (no end date). Linked from the "Offers" row
 // on every cabinet collection page via the offers registry in /cabinet-admin.

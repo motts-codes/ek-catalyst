@@ -1,3 +1,4 @@
+import { Metadata } from 'next';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import { SearchParams } from 'nuqs';
 import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/server';
@@ -10,6 +11,7 @@ import { WishlistsSection } from '@/vibes/soul/sections/wishlists-section';
 import { ExistingResultType } from '~/client/util';
 import { defaultPageInfo, pageInfoTransformer } from '~/data-transformers/page-info-transformer';
 import { wishlistsTransformer } from '~/data-transformers/wishlists-transformer';
+import { pageMeta } from '~/lib/seo/page-meta';
 import { isMobileUser } from '~/lib/user-agent';
 
 import { NewWishlistButton } from './_components/new-wishlist-button';
@@ -21,6 +23,8 @@ import {
   getRenameWishlistModal,
 } from './modals';
 import { getCustomerWishlists } from './page-data';
+
+export const metadata: Metadata = pageMeta('/account/wishlists');
 
 interface Props {
   params: Promise<{ locale: string }>;

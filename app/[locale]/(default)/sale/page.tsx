@@ -9,12 +9,9 @@ import {
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Sale: Cabinets, Appliances and More',
-  description:
-    'Everything with a sale price on it right now: cabinets, closets, appliances, windows and accessories.',
-};
+export const metadata: Metadata = pageMeta('/sale');
 
 export default async function Sale({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

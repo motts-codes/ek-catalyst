@@ -1,4 +1,3 @@
-import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
 import { type CabinetProgram, getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
@@ -12,10 +11,6 @@ import { ExplainerV2Page } from './explainer-v2';
 // and who it suits. Linked from the listing banners and the Cabinets hub; shopping stays on
 // /cabinets/<program>-cabinets. Copy lives in lib/cabinets/explainer-v2-content.ts; only the
 // priced collection's figures and photo are live.
-
-export function explainerMetadata(program: CabinetProgram): Metadata {
-  return EXPLAINER_V2[program].meta;
-}
 
 export async function ExplainerFor({
   program,

@@ -7,12 +7,9 @@ import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Secure Shopping',
-  description:
-    'Your payment is protected start to finish: a PCI DSS Level 1 certified checkout, encryption on every page, and card details that never touch our servers.',
-};
+export const metadata: Metadata = pageMeta('/secure-shopping');
 
 export default async function SecureShopping({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

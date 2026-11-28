@@ -6,6 +6,7 @@ import { redirect } from '~/i18n/routing';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
+import { pageMeta } from '~/lib/seo/page-meta';
 
 import { getGiftCertificatesData } from './page-data';
 
@@ -16,14 +17,12 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
 
-  const t = await getTranslations({ locale, namespace: 'GiftCertificates' });
   const makeswiftMetadata = await getMakeswiftPageMetadata({ path: '/gift-certificates', locale });
+  const seo = pageMeta('/gift-certificates');
 
   return {
-    title: makeswiftMetadata?.title || t('title') || 'Gift certificates',
-    description:
-      makeswiftMetadata?.description ||
-      'Express Kitchens gift certificates are delivered by email and redeemed at checkout on cabinets, countertops, appliances and everything else in the store.',
+    title: makeswiftMetadata?.title ? { absolute: makeswiftMetadata.title } : seo.title,
+    description: makeswiftMetadata?.description || seo.description,
     alternates: await getMetadataAlternates({ path: '/gift-certificates', locale }),
   };
 }

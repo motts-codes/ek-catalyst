@@ -6,12 +6,9 @@ import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { PageBreadcrumbs, PageHero, Prose } from '@/vibes/soul/sections/page-kit';
 import { SHOWROOMS } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Clearance: Floor-Model and Overstock Sets',
-  description:
-    'Floor-model and overstock kitchen and bath sets at deeply discounted prices. Limited stock, sold as is. Call to check availability.',
-};
+export const metadata: Metadata = pageMeta('/clearance-sale');
 
 const SETS = [
   {

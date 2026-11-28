@@ -13,12 +13,9 @@ import { contactRows, SHOWROOM_OPTIONS } from '~/lib/forms/fields';
 import { submitDesignLead } from '~/lib/forms/submit-lead';
 import { HOME_REVIEWS, SAMPLES_HREF, SAMPLES_VIDEO } from '~/lib/home/home-content';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Free Kitchen Design Consult',
-  description:
-    'A designer goes through your kitchen with you and gives you an itemized quote, priced RTA and assembled, in a showroom or on a video call. Free, no deposit, no obligation.',
-};
+export const metadata: Metadata = pageMeta('/mykitchen/free-design-consult');
 
 // Arun's brief of 27 Oct 2026 (revised the same day: quote-led copy, same-day reply, the $85
 // Connecticut measuring visit). To confirm with EK: the one review figure used across the site.

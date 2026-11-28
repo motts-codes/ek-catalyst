@@ -16,12 +16,9 @@ import {
   SHOWROOMS as SHOWROOM_LINKS,
 } from '~/lib/home/home-content';
 import { SHOWROOMS } from '~/lib/pages/showrooms';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Showrooms in Connecticut',
-  description:
-    'Six Express Kitchens showrooms across Connecticut. Walk through full kitchens, hold the doors, and have a designer price your kitchen while you are there. Walk-ins welcome.',
-};
+export const metadata: Metadata = pageMeta('/showrooms');
 
 export default async function Showrooms({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

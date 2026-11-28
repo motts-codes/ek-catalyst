@@ -12,6 +12,7 @@ import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getDeliveryZip } from '~/lib/delivery/zip';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { Slot } from '~/lib/makeswift/slot';
+import { pageMeta } from '~/lib/seo/page-meta';
 import { exists } from '~/lib/utils';
 
 import { restoreLineItem } from './_actions/restore-line-item';
@@ -79,12 +80,12 @@ function changeOptionsHref(item: {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
 
-  const t = await getTranslations({ locale, namespace: 'Cart' });
   const makeswiftMetadata = await getMakeswiftPageMetadata({ path: '/cart', locale });
+  const seo = pageMeta('/cart');
 
   return {
-    title: makeswiftMetadata?.title || t('title'),
-    description: makeswiftMetadata?.description || undefined,
+    title: makeswiftMetadata?.title ? { absolute: makeswiftMetadata.title } : seo.title,
+    description: makeswiftMetadata?.description || seo.description,
   };
 }
 
@@ -423,12 +424,12 @@ export default async function Cart({ params }: Props) {
               : undefined
           }
           incrementLineItemLabel={t('increment')}
-          quantityLabel={t('quantity')}
           itemLabels={{ one: t('itemOne'), other: t('itemOther') }}
           key={`${cart.entityId}-${cart.version}`}
           lineItemAction={updateLineItem}
           lineItemActionPendingLabel={t('cartUpdateInProgress')}
           offersLabel={t('CheckoutSummary.offersAndRewards')}
+          quantityLabel={t('quantity')}
           restoreLineItemAction={restoreLineItem}
           shipping={{
             action: updateShippingInfo,

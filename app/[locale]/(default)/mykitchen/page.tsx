@@ -31,13 +31,9 @@ import {
   STEPS_SECTION,
   TWO_WAYS,
 } from '~/lib/pages/mykitchen-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  // The site template appends " - Express Kitchens".
-  title: 'Your Whole Kitchen From One Supplier',
-  description:
-    'Cabinets, countertops, appliances, sinks and hardware that fit together, in stock and ready to order online. See your price in four steps. Free shipping over $2,500.',
-};
+export const metadata: Metadata = pageMeta('/mykitchen');
 
 // The whole-kitchen hub, on the /cabinets layout: story-band hero, proof strip, one feature row
 // per category, the two ways to get there (online first), five steps, the cost band, reviews,

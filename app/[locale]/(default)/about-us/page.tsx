@@ -15,12 +15,9 @@ import { ShowroomMapBand } from '@/vibes/soul/sections/showroom-map-band';
 import { MetricsTicker } from '@/vibes/soul/sections/why-us-scroll';
 import { EK_METRICS, FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import { getShowroom, SHOWROOMS as SHOWROOM_DETAILS, showroomHref } from '~/lib/pages/showrooms';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'About Express Kitchens',
-  description:
-    'Two families, four generations and more than a century of kitchens. Meet the Project Managers, cabinetmakers and Bristol team behind every Express Kitchens order.',
-};
+export const metadata: Metadata = pageMeta('/about-us');
 
 // The Project Managers quoted on this page, with their portraits from the showroom data.
 const pmPerson = (slug: string, quote: string): Person => {

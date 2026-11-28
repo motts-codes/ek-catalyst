@@ -4,12 +4,9 @@ import { setRequestLocale } from 'next-intl/server';
 import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
 import { LegalDocument } from '@/vibes/soul/sections/page-kit/legal';
 import { TERMS_SECTIONS } from '~/lib/pages/legal';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Terms of Use',
-  description:
-    'The terms for using this site and ordering from Express Kitchens: orders, payment, delivery, returns and what we ask of you.',
-};
+export const metadata: Metadata = pageMeta('/terms');
 
 export default async function Terms({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

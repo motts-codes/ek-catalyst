@@ -6,12 +6,9 @@ import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
 import { EXPLAINER_V2_HREF } from '~/lib/cabinets/explainer-v2-content';
 import { ESTIMATOR_HREF, FREE_DESIGN_HREF, SAMPLES_HREF, SHOWROOMS } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Kitchen Planning Guides and Tools',
-  description:
-    'Guides, tools and straight answers for planning a kitchen: RTA vs assembled, the 10×10 kitchen, pricing, measuring, samples, financing, shipping, care and warranty.',
-};
+export const metadata: Metadata = pageMeta('/resources');
 
 // Copy checked against EK's policy pages and their Oct 27 answers. Each card points at the page
 // that holds the full answer, and its photo is that page's hero. Learn and Plan are plain cards

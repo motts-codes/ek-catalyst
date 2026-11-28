@@ -6,6 +6,7 @@ import { redirect } from '~/i18n/routing';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
+import { pageMeta } from '~/lib/seo/page-meta';
 
 import { getGiftCertificatesData } from '../page-data';
 
@@ -23,11 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
   });
 
+  const seo = pageMeta('/gift-certificates/balance');
+
   return {
-    title: makeswiftMetadata?.title || 'Check Your Gift Certificate Balance',
-    description:
-      makeswiftMetadata?.description ||
-      'Express Kitchens gift certificates are delivered by email and redeemed at checkout on cabinets, countertops, appliances and everything else in the store.',
+    title: makeswiftMetadata?.title ? { absolute: makeswiftMetadata.title } : seo.title,
+    description: makeswiftMetadata?.description || seo.description,
     alternates: await getMetadataAlternates({ path: '/gift-certificates/balance', locale }),
   };
 }

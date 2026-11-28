@@ -2,8 +2,9 @@ import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
 import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = { title: 'Quote request received', robots: { index: false } };
+export const metadata: Metadata = pageMeta('/quote/confirmed', { robots: { index: false } });
 
 export default async function QuoteConfirmed({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

@@ -4,12 +4,9 @@ import { setRequestLocale } from 'next-intl/server';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { LinkCards, PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
 import { FREE_DESIGN_HREF, SAMPLES_HREF, SHOWROOMS } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Kitchen Visualizer',
-  description:
-    'See a finish in a room before you buy. The visualizer is on its way; until then, the finished kitchens gallery and free samples get you most of the way there.',
-};
+export const metadata: Metadata = pageMeta('/mykitchen/visualize-my-kitchen');
 
 // Reserved for the third-party visualizer embed (final phase). Until it's chosen, this page
 // sends people to the two things that answer the same question today.

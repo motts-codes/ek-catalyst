@@ -6,12 +6,10 @@ import { FaqSchema } from '@/vibes/soul/sections/faq/faq-schema';
 import { FaqExplorer } from '@/vibes/soul/sections/faq-explorer';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
-import { FAQ_CLOSING, FAQ_GROUPS, FAQ_HERO, FAQ_META_DESCRIPTION } from '~/lib/pages/faq';
+import { FAQ_CLOSING, FAQ_GROUPS, FAQ_HERO } from '~/lib/pages/faq';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Frequently Asked Questions',
-  description: FAQ_META_DESCRIPTION,
-};
+export const metadata: Metadata = pageMeta('/faq');
 
 // Strips the inline links out of an answer for the FAQPage structured data.
 const plain = (answer: string) => answer.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim();

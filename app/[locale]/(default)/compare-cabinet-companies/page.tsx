@@ -9,12 +9,9 @@ import { ReviewGrid } from '@/vibes/soul/sections/page-kit/media';
 import { StepsAccordion } from '@/vibes/soul/sections/page-kit/steps-accordion';
 import { StepsTimeline } from '@/vibes/soul/sections/page-kit/steps-timeline';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'How We Compare to Other Cabinet Sellers',
-  description:
-    'Who makes the cabinet, how long you wait, whether you can see it first, and price match. Express Kitchens side by side with big-box stores, online sellers and custom shops.',
-};
+export const metadata: Metadata = pageMeta('/compare-cabinet-companies');
 
 // The comparison is on what is true of each type of seller (who makes it, whether it is in stock,
 // whether you can see it first), never on competitors' prices: every EK cell can be backed up and

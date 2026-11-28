@@ -30,6 +30,7 @@ import {
 import { EditableSection } from '~/lib/makeswift/components/editable-section';
 import { CATEGORY_CAROUSEL_TYPE, HERO_SPLIT_TYPE } from '~/lib/makeswift/components/section-types';
 import { Slot } from '~/lib/makeswift/slot';
+import { pageMeta } from '~/lib/seo/page-meta';
 
 interface Params {
   locale: string;
@@ -39,13 +40,7 @@ interface Props {
   params: Promise<Params>;
 }
 
-export function generateMetadata(): Metadata {
-  return {
-    title: 'Pro: Contractors, Designers and Builders',
-    description:
-      'Special pricing for contractors and builders, 50,000+ cabinets in stock, and ship dates you can quote. Express Kitchens for the trade. Call or text 860-247-1000, 24/7.',
-  };
-}
+export const metadata: Metadata = pageMeta('/pro');
 
 export function generateStaticParams(): Params[] {
   return locales.map((locale) => ({ locale }));

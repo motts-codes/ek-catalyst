@@ -27,11 +27,11 @@ import {
   TEN_BY_TEN_LIST,
   TEN_BY_TEN_MAP_IMAGES,
   TEN_BY_TEN_MAP_ITEMS,
-  TEN_BY_TEN_META,
   TEN_BY_TEN_PAGE_HREF,
 } from '~/lib/pages/ten-by-ten-kitchen';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = TEN_BY_TEN_META;
+export const metadata: Metadata = pageMeta('/resources/ten-by-ten-kitchen');
 
 const RED = 'text-[var(--button-primary-background,#d90716)]';
 // The site's outline button on red: white outline, filling white with red text on hover.

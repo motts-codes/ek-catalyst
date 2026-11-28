@@ -2,8 +2,9 @@ import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
 import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = { title: 'Message sent', robots: { index: false } };
+export const metadata: Metadata = pageMeta('/contact/confirmed', { robots: { index: false } });
 
 export default async function ContactConfirmed({
   params,

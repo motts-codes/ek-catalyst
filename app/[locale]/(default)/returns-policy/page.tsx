@@ -18,12 +18,9 @@ import { Link } from '~/components/link';
 import { contactRows } from '~/lib/forms/fields';
 import { submitReturnLead } from '~/lib/forms/submit-lead';
 import { SAMPLES_HREF } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Returns Policy',
-  description:
-    'Unopened items can come back within 30 days with a 30% restocking fee once we approve the return. What qualifies, how to start one, and what to do about damage on arrival.',
-};
+export const metadata: Metadata = pageMeta('/returns-policy');
 
 const PHONE_HREF = 'tel:+18602471000';
 

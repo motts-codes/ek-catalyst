@@ -6,12 +6,9 @@ import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
 import { ShowroomMapBand } from '@/vibes/soul/sections/showroom-map-band';
 import { SHOWROOMS } from '~/lib/pages/showrooms';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Customer Support',
-  description:
-    'Call or text 860-247-1000 any time. Order status and changes, Bristol pickups, delivery damage, and the policies that answer most questions.',
-};
+export const metadata: Metadata = pageMeta('/support');
 
 // Hero, order help, the six policy cards, showroom band. No form here: "Send a message" goes
 // to /contact, the one form on the site (it already asks for an order number). The phones are

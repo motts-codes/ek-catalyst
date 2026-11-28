@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { AccountSettingsSection } from '@/vibes/soul/sections/account-settings';
+import { pageMeta } from '~/lib/seo/page-meta';
 
 import { changePassword } from './_actions/change-password';
 import { updateCustomer } from './_actions/update-customer';
@@ -14,15 +15,7 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-
-  const t = await getTranslations({ locale, namespace: 'Account.Settings' });
-
-  return {
-    title: t('title'),
-  };
-}
+export const metadata: Metadata = pageMeta('/account/settings');
 
 export default async function Settings({ params }: Props) {
   const { locale } = await params;

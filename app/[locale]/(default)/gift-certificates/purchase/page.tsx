@@ -10,6 +10,7 @@ import { redirect } from '~/i18n/routing';
 import { BRAND_NAME } from '~/lib/brand';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
+import { pageMeta } from '~/lib/seo/page-meta';
 
 import { addGiftCertificateToCart } from './_actions/add-to-cart';
 import { getGiftCertificatePurchaseData } from './page-data';
@@ -22,9 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
 
   return {
-    title: 'Buy a Digital Gift Certificate',
-    description:
-      'Express Kitchens gift certificates are delivered by email and redeemed at checkout on cabinets, countertops, appliances and everything else in the store.',
+    ...pageMeta('/gift-certificates/purchase'),
     alternates: await getMetadataAlternates({ path: '/gift-certificates/purchase', locale }),
   };
 }

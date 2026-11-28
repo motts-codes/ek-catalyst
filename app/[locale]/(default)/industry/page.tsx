@@ -4,12 +4,9 @@ import { setRequestLocale } from 'next-intl/server';
 import { LinkCards, PageBreadcrumbs, PageHero, StatsRow } from '@/vibes/soul/sections/page-kit';
 import { ProjectGrid } from '@/vibes/soul/sections/page-kit/media';
 import { PROJECTS } from '~/lib/pages/projects';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Industries: Beyond Retail',
-  description:
-    'The same Connecticut-made cabinets at a different scale: retail, the factory outlet, multifamily, wholesale and commercial.',
-};
+export const metadata: Metadata = pageMeta('/industry');
 
 export default async function Industry({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

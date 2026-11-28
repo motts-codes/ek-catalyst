@@ -8,12 +8,9 @@ import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
 import { EXPLAINER_V2_HREF } from '~/lib/cabinets/explainer-v2-content';
 import { ESTIMATOR_HREF } from '~/lib/home/home-content';
 import { CABINET_GLOSSARY, CABINET_GLOSSARY_HREF } from '~/lib/pages/cabinet-glossary';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Kitchen cabinet glossary',
-  description:
-    'Plain-English definitions of kitchen cabinet terms, from RTA and face frames to undermount glides, fillers and overlay doors.',
-};
+export const metadata: Metadata = pageMeta('/help/cabinet-glossary');
 
 // The glossary: a text hero, then the explorer (sticky search + group pills, accordion groups,
 // anchored terms), then three places the words lead.

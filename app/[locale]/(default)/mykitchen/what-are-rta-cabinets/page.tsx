@@ -1,12 +1,14 @@
 import { Metadata } from 'next';
 
-import { ExplainerFor, explainerMetadata } from '../_explainer/page-for';
+import { pageMeta } from '~/lib/seo/page-meta';
+
+import { ExplainerFor } from '../_explainer/page-for';
 
 interface Props {
   params: Promise<{ locale: string }>;
 }
 
-export const metadata: Metadata = explainerMetadata('rta');
+export const metadata: Metadata = pageMeta('/mykitchen/what-are-rta-cabinets');
 
 // "What are RTA cabinets?" — the ready-to-assemble explainer.
 export default async function WhatAreRtaCabinets({ params }: Props) {

@@ -11,12 +11,9 @@ import { OUTLINE_RED_BUTTON, PageBreadcrumbs, PageHero } from '@/vibes/soul/sect
 import { Image } from '~/components/image';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Free Door Samples',
-  description:
-    'Hold a piece of the real door, in the real finish, in your own light. Your first two quarter-door samples are free with code FREESAMPLES.',
-};
+export const metadata: Metadata = pageMeta('/samples');
 
 // One card per collection: the door-sample photo on white, the collection name and a red
 // outline order button. The card lifts with a soft shadow on hover.

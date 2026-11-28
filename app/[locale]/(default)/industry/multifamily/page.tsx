@@ -13,12 +13,9 @@ import { MetricsTicker } from '@/vibes/soul/sections/why-us-scroll';
 import { industryFields } from '~/lib/forms/industry-fields';
 import { submitIndustryLead } from '~/lib/forms/submit-lead';
 import { PROJECT_LOGOS } from '~/lib/pages/project-logos';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Multifamily Kitchens: Five-Day Delivery',
-  description:
-    'Five-day kitchens from 50,000+ in-stock cabinets, with countertops, appliances and installation on one PO, so your units are back on the market sooner.',
-};
+export const metadata: Metadata = pageMeta('/industry/multifamily');
 
 // Final copy, 5 Nov 2026. Two figures are still with EK to confirm (100,000+ units delivered,
 // 300+ property managers). If they don't hold, replace those two stats with "10,000+ linear feet

@@ -16,12 +16,9 @@ import {
   Prose,
   StepsRow,
 } from '@/vibes/soul/sections/page-kit';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Cabinet Warranty',
-  description:
-    "Every cabinet is covered for 1 year from the date of purchase against defects in materials and workmanship. What's covered, what isn't, and how to make a claim.",
-};
+export const metadata: Metadata = pageMeta('/warranty');
 
 const CLAIM_HREF = '/contact';
 const PHONE = { label: 'Call or text 860-247-1000', href: 'tel:+18602471000' };

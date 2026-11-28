@@ -10,12 +10,9 @@ import { Link } from '~/components/link';
 import { AUDIENCE_OPTIONS, ZIP_MESSAGE, ZIP_PATTERN } from '~/lib/forms/fields';
 import { submitContactLead } from '~/lib/forms/submit-lead';
 import { FACTORY_OUTLET_URL } from '~/lib/home/pro-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Contact Express Kitchens',
-  description:
-    'Call or text 860-247-1000 any time, day or night, email us, visit a showroom or the Bristol outlet, or send a message and the right person gets back to you.',
-};
+export const metadata: Metadata = pageMeta('/contact');
 
 // The customer email is still to be confirmed by EK; support@ is the address the site uses
 // elsewhere (secure shopping).

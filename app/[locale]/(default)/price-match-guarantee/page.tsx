@@ -5,12 +5,9 @@ import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { OfferPage } from '@/vibes/soul/sections/offer-page';
 import { PageBreadcrumbs, Prose } from '@/vibes/soul/sections/page-kit';
 import { SHOWROOMS } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Price Match Guarantee',
-  description:
-    "Bring any competitor cabinet quote of $3,000 or more to a showroom. We beat it, plywood boxes and soft-close hardware included, or you get a $500 credit. Until Nov 30, 2026.",
-};
+export const metadata: Metadata = pageMeta('/price-match-guarantee');
 
 // The live offer (until Nov 30, 2026): in-store, at the showrooms, on Star Cabinetry cabinets
 // and countertops. The "upgrades" are EK's standard features priced against the competitor's

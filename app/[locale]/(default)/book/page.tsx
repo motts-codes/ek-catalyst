@@ -8,12 +8,9 @@ import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
 import { contactRows, SHOWROOM_OPTIONS } from '~/lib/forms/fields';
 import { submitBookingLead } from '~/lib/forms/submit-lead';
 import { getShowroom, SHOWROOMS } from '~/lib/pages/showrooms';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Book a Showroom Appointment',
-  description:
-    'Pick a showroom, a day and a time, and a Project Manager will plan and price your kitchen with you. About 60–90 minutes, no deposit, no obligation.',
-};
+export const metadata: Metadata = pageMeta('/book');
 
 // Appointment slots are 90 minutes, from opening to the last slot that finishes by 6 PM.
 const TIME_OPTIONS = ['9:00 AM', '10:30 AM', '12:00 PM', '1:30 PM', '3:00 PM', '4:30 PM'].map(

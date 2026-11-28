@@ -6,12 +6,9 @@ import { PageBreadcrumbs, PageHero, Prose } from '@/vibes/soul/sections/page-kit
 import { VideoGrid } from '@/vibes/soul/sections/page-kit/media';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import type { Video } from '~/lib/pages/projects';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'How-To Videos',
-  description:
-    'Watch our cabinets and closet units go together step by step: base cabinets, lazy susans, corner walls, tall utility cabinets, roll-out trays and closet units.',
-};
+export const metadata: Metadata = pageMeta('/resources/how-to-videos');
 
 const YOUTUBE_CHANNEL = 'https://www.youtube.com/@expresskitchensct';
 const PLAYLIST_HREF =

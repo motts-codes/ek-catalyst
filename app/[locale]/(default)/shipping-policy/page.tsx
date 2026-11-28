@@ -20,6 +20,7 @@ import { Image } from '~/components/image';
 import { Link } from '~/components/link';
 import { SHIP_CATEGORIES, shipsIn } from '~/lib/pages/shipping';
 import { directionsHref, getShowroom } from '~/lib/pages/showrooms';
+import { pageMeta } from '~/lib/seo/page-meta';
 
 const PHONE = { label: 'Call or text 860-247-1000', href: 'tel:+18602471000' };
 
@@ -37,11 +38,7 @@ const SHIP_ROWS = SHIP_CATEGORIES.map((c) => [`!${c.name}`, shipsIn(c), DELIVERY
 // EK hasn't said: no booking call, delivery-window text, truck size, access or redelivery fees,
 // damage windows, replacement promise, or rush shipping. Installation isn't mentioned, except in
 // the fine print, which is EK's own policy wording. Free-shipping conditions still to confirm.
-export const metadata: Metadata = {
-  title: 'Shipping, Delivery & Pickup',
-  description:
-    'How cabinets, closets, windows and appliances get to you: ship times, ground-floor delivery to the 48 contiguous states, pickup in Bristol, and what to check on delivery day.',
-};
+export const metadata: Metadata = pageMeta('/shipping-policy');
 
 export default async function ShippingPolicy({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

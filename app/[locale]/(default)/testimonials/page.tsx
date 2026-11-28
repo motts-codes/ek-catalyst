@@ -7,12 +7,9 @@ import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
 import { VideoGrid } from '@/vibes/soul/sections/page-kit/media';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import type { Video } from '~/lib/pages/projects';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Video Testimonials',
-  description:
-    'Real customers, filmed in the kitchens we built for them. No script: what they wanted, what they worried about and how it turned out.',
-};
+export const metadata: Metadata = pageMeta('/testimonials');
 
 // The featured film is EK's own "Happiness is crafted" (self-hosted, Oct 2026); the rest are
 // EK's YouTube testimonials. Names and towns are as the video titles give them.

@@ -5,11 +5,9 @@ import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
 import { Link } from '~/components/link';
 import { SITEMAP } from '~/lib/pages/sitemap';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Sitemap',
-  description: 'Every page on the Express Kitchens site, in one place.',
-};
+export const metadata: Metadata = pageMeta('/sitemap');
 
 export default async function Sitemap({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

@@ -9,6 +9,7 @@ import { FeaturedBlogPostList } from '@/vibes/soul/sections/featured-blog-post-l
 import { defaultPageInfo, pageInfoTransformer } from '~/data-transformers/page-info-transformer';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
+import { pageMeta } from '~/lib/seo/page-meta';
 
 import { getBlog, getBlogPosts } from './page-data';
 
@@ -29,23 +30,15 @@ const searchParamsCache = createSearchParamsCache({
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
 
-  const t = await getTranslations({ locale, namespace: 'Blog' });
   const blog = await getBlog();
   const makeswiftMetadata = await getMakeswiftPageMetadata({ path: '/blog', locale });
+  const seo = pageMeta('/blog');
 
-  // BigCommerce names the blog plain "Blog" with no description, so the generic values fall
-  // through to copy written for search (≤41 chars before the brand suffix, ≤175 chars).
-  const description =
-    makeswiftMetadata?.description ||
-    (blog?.description && blog.description.length > 150
-      ? `${blog.description.substring(0, 150)}...`
-      : blog?.description) ||
-    'Ideas and guides for the kitchen you are planning: cabinet styles, layouts, materials, budgets, and what to expect from ordering to the day it arrives.';
-  const genericName = !blog?.name || blog.name === t('title');
-
+  // BigCommerce names the blog plain "Blog" with no description, so the SEO team's copy
+  // (lib/seo/page-meta.ts) is used unless Makeswift sets its own.
   return {
-    title: makeswiftMetadata?.title || (genericName ? 'Kitchen Ideas and Guides Blog' : blog.name),
-    ...(description && { description }),
+    title: makeswiftMetadata?.title ? { absolute: makeswiftMetadata.title } : seo.title,
+    description: makeswiftMetadata?.description || seo.description,
     ...(blog?.path && { alternates: await getMetadataAlternates({ path: blog.path, locale }) }),
   };
 }

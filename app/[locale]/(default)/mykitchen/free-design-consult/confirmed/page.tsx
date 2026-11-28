@@ -4,8 +4,11 @@ import { setRequestLocale } from 'next-intl/server';
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
 import { SAMPLES_HREF } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = { title: 'Request received', robots: { index: false } };
+export const metadata: Metadata = pageMeta('/mykitchen/free-design-consult/confirmed', {
+  robots: { index: false },
+});
 
 export default async function FreeDesignConfirmed({
   params,
@@ -60,8 +63,7 @@ export default async function FreeDesignConfirmed({
           },
           {
             title: 'Anything you have saved',
-            description:
-              'Screenshots, a color, a kitchen you liked. It gives us a starting point.',
+            description: 'Screenshots, a color, a kitchen you liked. It gives us a starting point.',
             image: {
               src: '/images/pages/design-consult/saved-screenshots.jpg',
               alt: 'A phone showing saved kitchen photos',

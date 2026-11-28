@@ -7,12 +7,9 @@ import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { Actions, PageBreadcrumbs, PageHero, Prose, RedBox } from '@/vibes/soul/sections/page-kit';
 import { Link } from '~/components/link';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Find an Installer',
-  description:
-    'We install showroom orders in Connecticut. Ordering online? How to find a good installer and what to ask.',
-};
+export const metadata: Metadata = pageMeta('/find-a-pro');
 
 const DIRECTORY_HREF =
   'https://www.contractors.com/g/contractor-search/?category=Additions+and+Remodels&subcategory=Remodel%20-%20Multiple%20Rooms';

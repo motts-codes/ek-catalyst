@@ -17,6 +17,7 @@ import {
 import { forAudience } from '~/lib/forms/trade-only-fields';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
 import { getRecaptchaSiteKey } from '~/lib/recaptcha';
+import { pageMeta } from '~/lib/seo/page-meta';
 import { exists } from '~/lib/utils';
 
 import { checkRegisterStep } from './_actions/check-register-step';
@@ -28,15 +29,7 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-
-  const t = await getTranslations({ locale, namespace: 'Auth.Register' });
-
-  return {
-    title: t('title'),
-  };
-}
+export const metadata: Metadata = pageMeta('/register');
 
 // There is currently a GraphQL gap where the "Exclusive Offers" field isn't accounted for
 // during customer registration, so the field should not be shown on the Catalyst storefront until it is hooked up.

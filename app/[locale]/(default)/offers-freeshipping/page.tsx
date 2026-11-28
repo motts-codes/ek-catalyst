@@ -5,12 +5,9 @@ import { CabinetFaq } from '@/vibes/soul/sections/cabinet-faq';
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { CategoryPoints } from '@/vibes/soul/sections/category-hero';
 import { FinePrint, PageBreadcrumbs, PageHero, Prose } from '@/vibes/soul/sections/page-kit';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Free Shipping Offer',
-  description:
-    'Free shipping on cabinet orders above $2,500. Assembled or ready-to-assemble, delivered to your door with no delivery charge.',
-};
+export const metadata: Metadata = pageMeta('/offers-freeshipping');
 
 // Offer page for the free-shipping promotion. Linked from the "Offers" row on every cabinet
 // collection page via the offers registry in /cabinet-admin.

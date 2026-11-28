@@ -3,12 +3,9 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { OfferStack, type OfferStackItem } from '@/vibes/soul/sections/offer-stack';
 import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Current Offers and Promotions',
-  description:
-    'Free appliance credit, up to $500 toward your countertop, our price match and free door samples.',
-};
+export const metadata: Metadata = pageMeta('/promotions');
 
 const NOV = 'Until November 30, 2026';
 const DEC = 'Until December 31, 2026';

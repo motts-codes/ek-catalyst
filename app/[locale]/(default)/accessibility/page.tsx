@@ -8,12 +8,9 @@ import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { LeadFormCard } from '@/vibes/soul/sections/lead-form-card';
 import { PageBreadcrumbs, PageHero, RedBox } from '@/vibes/soul/sections/page-kit';
 import { submitSupportLead } from '~/lib/forms/submit-lead';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Accessibility Statement',
-  description:
-    "We're working toward WCAG 2.2 AA across this site. If something gets in your way, call or text 860-247-1000 or tell us online, and we'll fix it or help you another way.",
-};
+export const metadata: Metadata = pageMeta('/accessibility');
 
 // Phone is the one contact we can verify (10-digit US check); email stays optional for anyone who
 // needs a written channel, which on this form matters.

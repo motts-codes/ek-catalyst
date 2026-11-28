@@ -12,6 +12,7 @@ import { facetsTransformer } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
+import { pageMeta } from '~/lib/seo/page-meta';
 import { cardWishlistAction } from '~/lib/wishlist/card-wishlist-action';
 import { getSavedItems } from '~/lib/wishlist/saved-items';
 
@@ -65,12 +66,12 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
 
-  const t = await getTranslations({ locale, namespace: 'Faceted.Search' });
   const makeswiftMetadata = await getMakeswiftPageMetadata({ path: '/search', locale });
+  const seo = pageMeta('/search');
 
   return {
-    title: makeswiftMetadata?.title || t('title'),
-    description: makeswiftMetadata?.description || undefined,
+    title: makeswiftMetadata?.title ? { absolute: makeswiftMetadata.title } : seo.title,
+    description: makeswiftMetadata?.description || seo.description,
   };
 }
 

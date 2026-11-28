@@ -20,12 +20,9 @@ import {
   SHOWROOMS,
   THREE_WAYS,
 } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Why Express Kitchens',
-  description:
-    'Six reasons to buy your kitchen from the company that makes it: built and stocked in Connecticut, six showrooms, prices on the page, free design and two-week shipping.',
-};
+export const metadata: Metadata = pageMeta('/why-express-kitchens');
 
 export default async function WhyExpressKitchens({
   params,

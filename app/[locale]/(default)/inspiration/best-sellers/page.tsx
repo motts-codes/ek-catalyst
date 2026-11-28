@@ -9,12 +9,9 @@ import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { FREE_DESIGN_HREF, HOME_REVIEWS, SHOWROOMS } from '~/lib/home/home-content';
 import { galleryKitchens, resolveGalleryColumns } from '~/lib/inspiration/kitchen-gallery-data';
 import { getBestSellersGallery } from '~/lib/inspiration/kitchen-gallery-read';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Best-Selling Kitchen Designs',
-  description:
-    'The kitchens people order most, as a gallery. Tap any kitchen for the collection, finish and how it’s built, then open the collection.',
-};
+export const metadata: Metadata = pageMeta('/inspiration/best-sellers');
 
 export default async function BestSellers({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

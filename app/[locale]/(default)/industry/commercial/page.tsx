@@ -16,12 +16,9 @@ import { industryFields } from '~/lib/forms/industry-fields';
 import { submitIndustryLead } from '~/lib/forms/submit-lead';
 import { COMMERCIAL_PROJECTS } from '~/lib/pages/commercial-projects';
 import { PROJECT_LOGOS } from '~/lib/pages/project-logos';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Commercial Cabinets, WBE/MBE Certified',
-  description:
-    'Hit your date on every unit. Cabinets, countertops, appliances and installation from one supplier, with pricing in 48 hours. WBE/MBE certified, across CT, NY, NJ, MA and RI.',
-};
+export const metadata: Metadata = pageMeta('/industry/commercial');
 
 // Outcome-led copy, 5 Nov 2026 (docs: ek-commercial-page-copy.md). Still with EK: the
 // capabilities PDF (button left off until the file exists), logo permissions, whether installation

@@ -42,6 +42,7 @@ import { CATEGORY_CAROUSEL_TYPE, HERO_SPLIT_TYPE } from '~/lib/makeswift/compone
 import { Slot } from '~/lib/makeswift/slot';
 import { SHOWROOMS as SHOWROOM_DETAILS } from '~/lib/pages/showrooms';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
+import { PAGE_META } from '~/lib/seo/page-meta';
 
 import { productCardAddToCartAction } from './(faceted)/product-card-add-to-cart';
 import { getBlogPosts } from './blog/page-data';
@@ -61,17 +62,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     // Absolute: the home title names the brand itself, so the layout's "- Express Kitchens"
     // suffix is not added again.
-    title: {
-      // The live site's title, kept for continuity (per Arun, 26 Nov 2026).
-      absolute:
-        metadata?.title ??
-        'Best Kitchen Cabinets Remodelling & Bathroom Vanities | Express Kitchens',
-    },
+    // The SEO team's title (lib/seo/page-meta.ts) unless Makeswift sets one.
+    title: { absolute: metadata?.title ?? PAGE_META['/'].title },
     // Makeswift's description for "/" is a stub ("Express"); only a real sentence overrides ours.
     description:
       (metadata?.description?.trim().length ?? 0) >= 40
         ? metadata?.description
-        : 'Upgrade your home with best kitchen remodeling, premium kitchen cabinets, & stylish bathroom vanities. Smart designs, quality craftsmanship, and affordable solutions.',
+        : PAGE_META['/'].description,
     alternates: await getMetadataAlternates({ path: '/', locale }),
   };
 }

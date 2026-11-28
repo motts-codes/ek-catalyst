@@ -7,6 +7,7 @@ import { SignInSection } from '@/vibes/soul/sections/sign-in-section';
 import { buildConfig } from '~/build-config/reader';
 import { ForceRefresh } from '~/components/force-refresh';
 import { Slot } from '~/lib/makeswift/slot';
+import { pageMeta } from '~/lib/seo/page-meta';
 
 import { login } from './_actions/login';
 
@@ -18,15 +19,7 @@ interface Props {
   }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-
-  const t = await getTranslations({ locale, namespace: 'Auth.Login' });
-
-  return {
-    title: t('title'),
-  };
-}
+export const metadata: Metadata = pageMeta('/login');
 
 export default async function Login({ params, searchParams }: Props) {
   const { locale } = await params;

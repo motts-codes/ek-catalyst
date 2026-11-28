@@ -6,14 +6,9 @@ import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
 import { PhotoGallery, ProjectGrid } from '@/vibes/soul/sections/page-kit/media';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import { PROJECTS } from '~/lib/pages/projects';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Finished Kitchens: Inspiration',
-  description:
-    'Real kitchens in Connecticut homes. Every photo names the collection and finish and links to it.',
-  // Hidden at the client's request (27 Oct 2026): out of the nav, footer and sitemap, not indexed.
-  robots: { index: false },
-};
+export const metadata: Metadata = pageMeta('/inspiration', { robots: { index: false } });
 
 export default async function Inspiration({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

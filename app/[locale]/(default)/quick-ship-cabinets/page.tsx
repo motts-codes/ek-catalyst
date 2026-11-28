@@ -9,14 +9,9 @@ import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { PageBreadcrumbs, PageHero, Prose, StepsRow } from '@/vibes/soul/sections/page-kit';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
+import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = {
-  title: 'Quick Ship Cabinets: Ships Next Day',
-  description:
-    'Fully assembled, all-plywood cabinets in stock and shipped the next business day: Avon, Madison, Birmingham, Cambridge, Derry and Eden, plus handles, sinks and faucets.',
-  // Hidden at the client's request (27 Oct 2026): out of the nav, footer and sitemap, not indexed.
-  robots: { index: false },
-};
+export const metadata: Metadata = pageMeta('/quick-ship-cabinets', { robots: { index: false } });
 
 // The six collections EK ships next day (expresskitchens.com/ships-next-day): assembled only.
 // Matched by collection slug on the Catalyst tree. Eden and Madison exist as Euro Max and Euro

@@ -14,6 +14,7 @@ import {
 } from '~/data-transformers/form-field-transformer/utils';
 import { forAudience } from '~/lib/forms/trade-only-fields';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
+import { pageMeta } from '~/lib/seo/page-meta';
 import { exists } from '~/lib/utils';
 
 import { addressAction } from './_actions/address-action';
@@ -28,15 +29,7 @@ interface Props {
   }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-
-  const t = await getTranslations({ locale, namespace: 'Account.Addresses' });
-
-  return {
-    title: t('title'),
-  };
-}
+export const metadata: Metadata = pageMeta('/account/addresses');
 
 export default async function Addresses({ params, searchParams }: Props) {
   const { locale } = await params;

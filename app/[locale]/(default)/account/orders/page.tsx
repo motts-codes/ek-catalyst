@@ -1,10 +1,14 @@
+import { Metadata } from 'next';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Order, OrderList } from '@/vibes/soul/sections/order-list';
 import { ordersTransformer } from '~/data-transformers/orders-transformer';
 import { defaultPageInfo, pageInfoTransformer } from '~/data-transformers/page-info-transformer';
+import { pageMeta } from '~/lib/seo/page-meta';
 
 import { getCustomerOrders } from './page-data';
+
+export const metadata: Metadata = pageMeta('/account/orders');
 
 interface Props {
   params: Promise<{ locale: string }>;
