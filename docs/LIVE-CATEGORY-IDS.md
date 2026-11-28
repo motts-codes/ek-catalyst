@@ -26,6 +26,8 @@ old→new map is `scripts/live/category-id-map.json`. Cabinets parent = **804** 
 | **803** | 888        | Cabinet Hardware            | `/cabinet-hardware/`                                |
 | **863** | 891        | ↳ Accessories               | `/cabinet-hardware/accessories/`                    |
 | **837** | 889        | ↳ Handles & Knobs           | `/cabinet-hardware/handles-knobs/`                  |
+| **887** | —          | ↳ ↳ Knobs                   | `/cabinet-hardware/handles-knobs/knobs/`            |
+| **888** | —          | ↳ ↳ Pulls                   | `/cabinet-hardware/handles-knobs/pulls/`            |
 | **861** | 890        | ↳ Tiles                     | `/cabinet-hardware/tiles/`                          |
 | **804** | 863        | Cabinets                    | `/cabinets/`                                        |
 | **809** | 864        | ↳ Avon Painted White        | `/cabinets/avon/`                                   |
@@ -93,6 +95,8 @@ old→new map is `scripts/live/category-id-map.json`. Cabinets parent = **804** 
 - [x] Metafields: done 8 Nov 2026 with `scripts/live/import-category-metafields.py` (579 category metafields on 804 + 38 collections, same namespaces/keys/permission sets as the sandbox; idempotent re-run reports 0 changes). 38 `content.short_description` values still reference the sandbox image host; re-host before the sandbox is retired. Non-cabinet categories done the same day with `--scope non-cabinets`: 42 metafields (34 `seo.content`, 8 `faq.list`) on 34 categories; `--scope all` dry run reports 0 changes.
 - [ ] Products: no sandbox products move over. Existing live products are **mirrored from the Stencil tree 1** with `scripts/live/assign-tree1-products.py` (29 Nov 2026, Arun's go-ahead): per parent, one subcategory at a time, tree-1 subcategory → tree-3 subcategory **by name**, every product (hidden ones too, so a later visibility flip shows on both sites), plus the tree-3 **parent** (`--also-parent`: the parent listing shows only products assigned directly to it; search's `searchSubCategories` does not roll up) and the channel 1908757 assignment. Additive, idempotent, guard-checked; re-run to catch products the team adds later.
   - [x] Appliances 801: 10 subcategories, 637 products (375 visible), parent + sub + channel. Fridges & Freezers (192) were already done the same way before.
+  - [x] Countertops 806: Granite/Quartz/Laminate/PreFabricated(+2 nested) from tree-1 "Kitchen Countertops" (`--parent3`), 208 products; 3 samples also in Samples 856 (29 Nov).
+  - [x] Cabinet Hardware > Handles & Knobs 837: Knobs 887 / Pulls 888 created 29 Nov (mirroring tree-1 Cabinets > Handles > Knob 521 / Pull 522, 7,119 products, `--alias Knob=Knobs --alias Pull=Pulls`). Tree-1 Handles > Hardware (523, 7 backplates/screws/template) has no tree-3 home yet. **Tick Knobs and Pulls in Category Access for the Retail (7) and Guest (41) customer groups.**
   - [ ] Other parents (Bath, Cabinet Hardware, Sinks & Faucets, Windows, Countertops, Closets): same command with `--parent <name>`; check tree-1 subcategory names match tree 3 first (the script lists unmatched ones).
   - Post-processing per category (Program custom field, `__is_*` badges, `__delivery`, swatches, program_sibling / pdp.features) stays dry-run first, additive.
 - [ ] Facets, stock-display setting, redirects: see LIVE-MIGRATION.md.
