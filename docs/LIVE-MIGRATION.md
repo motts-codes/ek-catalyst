@@ -52,10 +52,15 @@ Companion docs: [CABINET-REPLICATION.md](CABINET-REPLICATION.md) (cabinet featur
       the channel's tree. Note every id.
 - [ ] (Arun) Add each collection's live products (RTA and Assembled variants, accessories) to its category
       **and** to the channel.
-- [ ] Set the **`Program` product custom field** (`Assembled` / `RTA`, both for accessories) —
-      the data half of the program filter:
-      `python scripts/set-program-custom-field.py --category <collection-id> --dry-run` then run for
-      real. (Reads `BIGCOMMERCE_STORE_HASH` + `CATALYST_ACCESS_TOKEN` from `.env.local`.)
+- [x] Set the **`Program` product custom field** (`Assembled` / `RTA`, both for the shared
+      accessories) per collection from its two tree-1 categories, then mirror both into the tree-3
+      collection + channel (Avon pilot 29 Nov 2026: B12 57502 Assembled + 57831 RTA, verified both
+      program views on /cabinets/avon):
+      `python3 scripts/live/set-cabinet-program.py --assembled 430 --rta 290 --apply`
+      `python3 scripts/live/assign-tree1-products.py --parent 430 --parent3 809 --self --apply` (and 290).
+      The Program facet is enabled on channel 1908757 (swapped for `__sale_text`; the channel is at
+      BigCommerce's 12-filter cap, so Cabinets Width needs another swap). The index takes ~2 minutes
+      to pick up a new product or facet.
 - [ ] Seed the **parent-level** metafields (attribute master-lists + program FAQ):
       `python scripts/seed-cabinet-metafields.py parent --category <cabinets-parent-id>`
 - [ ] Seed each **collection's** metafields (pricing, delivery, spec selections, FAQ, content,
