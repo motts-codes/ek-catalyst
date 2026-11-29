@@ -20,6 +20,7 @@ import {
   isQuotedCountertop,
   materialFromCategoryPaths,
 } from '~/lib/countertops/quote-form';
+import { deliveryMessageFor } from '~/lib/delivery/delivery-message';
 
 import { pricesTransformer, TaxDisplay } from './prices-transformer';
 
@@ -130,22 +131,6 @@ const getHoverImage = (
   return next ? { src: next.url, alt: next.altText || product.name } : undefined;
 };
 
-// Delivery/pickup message from the __delivery custom field (e.g. "Same Day Pickup", "2 Day pickup").
-// Shown on the card after the price. Absent -> nothing shown.
-const getDeliveryMessage = (
-  product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
-): string | undefined => {
-  if (!('customFields' in product)) {
-    return undefined;
-  }
-
-  const value = removeEdgesAndNodes(product.customFields)
-    .find((f) => f.name === '__delivery')
-    ?.value.trim();
-
-  return value !== undefined && value !== '' ? value : undefined;
-};
-
 // A trimmed custom-field value, or undefined when absent/empty.
 const getCustomFieldValue = (
   product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
@@ -171,6 +156,13 @@ const isQuoteOnly = (
   product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
 ): boolean =>
   isQuotedCountertop(categoryPaths(product), getCustomFieldValue(product, '__quote_only'));
+
+// Delivery/pickup message shown on the card after the price: the __delivery custom field (e.g.
+// "Same Day Pickup"), else the category default (Appliances/Windows: "2-Day Pickup"), else nothing.
+const getDeliveryMessage = (
+  product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
+): string | undefined =>
+  deliveryMessageFor(categoryPaths(product), getCustomFieldValue(product, '__delivery'));
 
 const plural = (noun: string, count: number): string => {
   if (count === 1) return noun;

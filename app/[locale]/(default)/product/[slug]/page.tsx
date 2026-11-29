@@ -28,6 +28,7 @@ import {
   stripCountertopPricingNote,
 } from '~/lib/countertops/quote-form';
 import { getPreferredCurrencyCode } from '~/lib/currency';
+import { deliveryMessageFor } from '~/lib/delivery/delivery-message';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { ProductDetail } from '~/lib/makeswift/components/product-detail';
 import { getRecaptchaSiteKey } from '~/lib/recaptcha';
@@ -251,12 +252,6 @@ export default async function Product({ params, searchParams }: Props) {
     .find((field) => field.name === '__fulfillment')
     ?.value?.trim();
 
-  // The __delivery custom field drives the first trust-block row (e.g. "Same Day Pickup").
-  // Absent -> the row falls back to its default label.
-  const deliveryMessage = removeEdgesAndNodes(baseProduct.customFields)
-    .find((field) => field.name === '__delivery')
-    ?.value?.trim();
-
   // Countertops are quoted, not carted: a product in any Countertops category (Samples excepted)
   // gets "Request a quote" + "Call to order" instead of the purchase panel, and its price reads
   // per sq. ft. Decided from the category paths (lib/countertops/quote-form); the __quote_only /
@@ -269,6 +264,9 @@ export default async function Product({ params, searchParams }: Props) {
     removeEdgesAndNodes(category.breadcrumbs).map((crumb) => crumb.path),
   );
   const quoteOnly = isQuotedCountertop(categoryPaths, customField('__quote_only'));
+  // First trust-block row (e.g. "2-Day Pickup"): the __delivery custom field, else the category
+  // default (lib/delivery/delivery-message). Absent -> the row falls back to "Shipping policy".
+  const deliveryMessage = deliveryMessageFor(categoryPaths, customField('__delivery'));
   const priceUnit = customField('__price_unit') ?? (quoteOnly ? COUNTERTOP_PRICE_UNIT : undefined);
   // Quote-only products lose the "Please call … for pricing" line (the buttons say it).
   const description = quoteOnly
@@ -927,7 +925,9 @@ export default async function Product({ params, searchParams }: Props) {
         nextLabel={t('RelatedProducts.nextProducts')}
         previousLabel={t('RelatedProducts.previousProducts')}
         products={streameableRelatedProducts}
-        savedItems={Streamable.from(async () => getSavedItems(await getSessionCustomerAccessToken()))}
+        savedItems={Streamable.from(async () =>
+          getSavedItems(await getSessionCustomerAccessToken()),
+        )}
         scrollbarLabel={t('RelatedProducts.scrollbar')}
         title={t('RelatedProducts.title')}
         wishlistAction={cardWishlistAction}
