@@ -1,46 +1,58 @@
 import { clsx } from 'clsx';
 
+/**
+ * `neutral` (default): grey stars, filled solid. `brand`: a thin red outline with a light red fill,
+ * the quieter look the product cards use.
+ */
+export type RatingTone = 'neutral' | 'brand';
+
 export interface Props {
   showRating?: boolean;
   rating: number;
   numberOfReviews?: number;
   showNumberOfReviews?: boolean;
   className?: string;
+  /** Star size in px (the SVG is 20 on a 20 viewBox). */
+  size?: number;
+  tone?: RatingTone;
 }
 
 interface StarType {
   type: 'empty' | 'half' | 'full';
+  size?: number;
+  tone?: RatingTone;
 }
 
-export const Star = ({ type }: StarType) => {
+const STAR =
+  'M9.99984 1.66669L12.5748 6.88335L18.3332 7.72502L14.1665 11.7834L15.1498 17.5167L9.99984 14.8084L4.84984 17.5167L5.83317 11.7834L1.6665 7.72502L7.42484 6.88335L9.99984 1.66669Z';
+const STAR_LEFT_HALF =
+  'M10.0003 1.6665V14.8082L4.85033 17.5165L5.83366 11.7832L1.66699 7.72484L7.42533 6.88317L10.0003 1.6665Z';
+
+// Brand tone: the outline is the brand red (currentColor), the fill a light tint of it.
+const BRAND_FILL = 'var(--rating-brand-fill, #f9d0d4)';
+
+export const Star = ({ type, size = 20, tone = 'neutral' }: StarType) => {
+  const fill = tone === 'brand' ? BRAND_FILL : 'currentColor';
   const paths = {
     empty: (
       <path
-        d="M9.99984 1.66669L12.5748 6.88335L18.3332 7.72502L14.1665 11.7834L15.1498 17.5167L9.99984 14.8084L4.84984 17.5167L5.83317 11.7834L1.6665 7.72502L7.42484 6.88335L9.99984 1.66669Z"
+        d={STAR}
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        strokeOpacity="0.4"
+        strokeOpacity={tone === 'brand' ? 0.6 : 0.4}
       />
     ),
     half: (
       <>
-        <path
-          d="M9.99984 1.66669L12.5748 6.88335L18.3332 7.72502L14.1665 11.7834L15.1498 17.5167L9.99984 14.8084L4.84984 17.5167L5.83317 11.7834L1.6665 7.72502L7.42484 6.88335L9.99984 1.66669Z"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M10.0003 1.6665V14.8082L4.85033 17.5165L5.83366 11.7832L1.66699 7.72484L7.42533 6.88317L10.0003 1.6665Z"
-          fill="currentColor"
-        />
+        <path d={STAR} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={STAR_LEFT_HALF} fill={fill} />
       </>
     ),
     full: (
       <path
-        d="M9.99984 1.66669L12.5748 6.88335L18.3332 7.72502L14.1665 11.7834L15.1498 17.5167L9.99984 14.8084L4.84984 17.5167L5.83317 11.7834L1.6665 7.72502L7.42484 6.88335L9.99984 1.66669Z"
-        fill="currentColor"
+        d={STAR}
+        fill={fill}
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -50,11 +62,14 @@ export const Star = ({ type }: StarType) => {
 
   return (
     <svg
-      className="inline-block text-contrast-400"
+      className={clsx(
+        'inline-block',
+        tone === 'brand' ? 'text-[var(--button-primary-background,#d90716)]' : 'text-contrast-400',
+      )}
       fill="none"
-      height={20}
+      height={size}
       viewBox="0 0 20 20"
-      width={20}
+      width={size}
     >
       {paths[type]}
     </svg>
@@ -67,6 +82,8 @@ export const Rating = function Rating({
   numberOfReviews,
   showNumberOfReviews = true,
   className,
+  size,
+  tone,
 }: Readonly<Props>) {
   const adjustedRating = Math.min(rating, 5);
 
@@ -80,7 +97,7 @@ export const Rating = function Rating({
   return (
     <div className={clsx('flex items-center', className)}>
       {stars.map((type, index) => (
-        <Star key={index} type={type} />
+        <Star key={index} size={size} tone={tone} type={type} />
       ))}
 
       {showRating && (

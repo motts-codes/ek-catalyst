@@ -337,7 +337,13 @@ export function ProductCard({
               <CardPrice colorScheme={colorScheme} price={price} unit={priceUnit} />
               <DeliveryLine message={deliveryMessage} />
               {showRating && typeof rating === 'number' && rating > 0 && (
-                <Rating className="mb-2 mt-1" numberOfReviews={numberOfReviews} rating={rating} />
+                <Rating
+                  className="mb-2 mt-1"
+                  numberOfReviews={numberOfReviews}
+                  rating={rating}
+                  size={14}
+                  tone="brand"
+                />
               )}
               <span
                 className={clsx(
