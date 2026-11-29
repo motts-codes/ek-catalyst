@@ -42,6 +42,16 @@ Gives each per-finish (Prism) colour in the 863 `attributes.colors` master list 
 "Choose a finish" chips light → dark by it. Dry run by default; `--apply` writes, `--force`
 re-measures colours that already have a hex.
 
+
+## live/set-cabinet-color-hex.py
+
+Fills `hex` on named colours in the cabinet colour master list (`attributes.colors` on the
+Cabinets parent, `CABINETS_CATEGORY_ID`, 804 on the live store). For colours with no swatch
+image: Arun sends flat swatch screenshots, `--image "Name=shot.png"` samples the square (median of
+a 60×60 patch at 60,50; `--patch` moves it), `--set "Name=#hex"` / `--csv` take values directly.
+Only the named rows' `hex` changes; names must match the list. Dry run by default, `--apply`
+writes through `lib/bc_guard.py`. First batch 29 Nov 2026: the nine Perfect Matte colours.
+
 ## write-how-built.ts
 
 Writes the customer-facing "How it's built" copy (`content.how_built_by_program`) for every
