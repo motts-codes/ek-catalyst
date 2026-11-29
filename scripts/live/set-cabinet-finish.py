@@ -69,14 +69,14 @@ def main():
         if finish is None:
             print(f'!! {cid} {cat["name"]!r}: no master-list colour for it, skipped')
             continue
-        prods = g.get_all(f'/v3/catalog/products?categories:in={cid}&include_fields=name,sku')
+        # include=custom_fields: the existing fields arrive with the list, no per-product read.
+        prods = g.get_all(f'/v3/catalog/products?categories:in={cid}&include=custom_fields&include_fields=name,sku')
         if a.product:
             prods = [p for p in prods if p['id'] in a.product]
         print(f'== {cid} {cat["name"]} -> {FIELD} = {finish!r} ({len(prods)} products)')
         for p in prods:
             counts['checked'] += 1
-            have = [f['value'] for f in g.get(f'/v3/catalog/products/{p["id"]}/custom-fields')['data']
-                    if f['name'] == FIELD]
+            have = [f['value'] for f in p.get('custom_fields', []) if f['name'] == FIELD]
             if finish in have:
                 counts['already'] += 1
                 if a.verbose:

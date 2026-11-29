@@ -36,8 +36,10 @@ PROGRESS = os.path.join(os.path.dirname(__file__), 'set-cabinet-program-progress
 def products_in(g: Guard, cid: int) -> dict[int, dict]:
     if not cid:
         return {}
+    # include=custom_fields brings every product's fields in the same page (250 per call), so no
+    # per-product read is needed to know what it already has.
     return {p['id']: p for p in g.get_all(f'/v3/catalog/products?categories:in={cid}'
-                                          f'&include_fields=name,sku,categories,is_visible')}
+                                          f'&include=custom_fields&include_fields=name,sku,categories,is_visible')}
 
 
 def main():
@@ -72,8 +74,7 @@ def main():
         if a.limit and n >= a.limit:
             break
         p = asm.get(pid) or rta[pid]
-        have = {f['value'] for f in g.get(f'/v3/catalog/products/{pid}/custom-fields')['data']
-                if f['name'] == 'Program'}
+        have = {f['value'] for f in p.get('custom_fields', []) if f['name'] == 'Program'}
         counts['checked'] += 1
         missing = sorted(want - have)
         counts['already'] += len(want & have)
