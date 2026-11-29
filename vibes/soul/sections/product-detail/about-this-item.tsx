@@ -35,7 +35,10 @@ export function AboutThisItem({ children }: { children: ReactNode }) {
         </span>
       </button>
       {open && (
-        <div className="prose prose-sm mt-2 max-w-none [&>div>*:first-child]:mt-0 [&>div>*:last-child]:mb-0 [&_li]:before:mr-2 [&_li]:before:content-['–'] [&_ul>li]:pl-0 [&_ul]:list-none [&_ul]:pl-0">
+        // The live store wraps many cabinet descriptions in a layout <table>; the typography
+        // plugin would shrink that to 12px with tight leading and add cell padding and row
+        // rules, so tables are flattened back to body copy (14px / 24px, as a <p> gets).
+        <div className="prose prose-sm mt-2 max-w-none [&>div>*:first-child]:mt-0 [&>div>*:last-child]:mb-0 [&_li]:before:mr-2 [&_li]:before:content-['–'] [&_table]:my-0 [&_table]:text-sm [&_table]:leading-6 [&_tbody]:border-0 [&_td]:p-0 [&_td]:align-top [&_th]:p-0 [&_tr]:border-0 [&_ul>li]:pl-0 [&_ul]:list-none [&_ul]:pl-0">
           {children}
         </div>
       )}
