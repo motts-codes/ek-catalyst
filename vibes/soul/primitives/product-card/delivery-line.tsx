@@ -1,7 +1,6 @@
 import { clsx } from 'clsx';
-import { LucideIcon, MessageSquareQuote, PencilRuler, Truck } from 'lucide-react';
+import { LucideIcon, MessageSquareQuote, Package, PencilRuler, Truck } from 'lucide-react';
 
-import { HandTruckIcon } from '@/vibes/soul/primitives/icons/hand-truck';
 import { deliveryIconKind, type DeliveryIconKind } from '~/lib/delivery/delivery-message';
 
 const LUCIDE: Record<Exclude<DeliveryIconKind, 'pickup'>, LucideIcon> = {
@@ -16,7 +15,7 @@ const LUCIDE: Record<Exclude<DeliveryIconKind, 'pickup'>, LucideIcon> = {
 export function DeliveryIcon({ message, className }: { message: string; className?: string }) {
   const kind = deliveryIconKind(message);
 
-  if (kind === 'pickup') return <HandTruckIcon className={className} strokeWidth={1.5} />;
+  if (kind === 'pickup') return <Package aria-hidden className={className} strokeWidth={1.5} />;
 
   const Icon = LUCIDE[kind];
 
