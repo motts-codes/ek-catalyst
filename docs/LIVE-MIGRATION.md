@@ -105,6 +105,11 @@ Keep every double-underscore field: the PDP spec table filters them out on purpo
 - [ ] `next.config.ts` redirects: the old `/cabinets/shop/*` redirects are `permanent: false`; flip
       to `true` (308) at launch. Add any legacy-URL redirects from the old site here or in
       BigCommerce.
+- [ ] **Category URL map** (29 Nov 2026): every live category → Catalyst URL is in
+      [redirects/category-redirects.csv](redirects/category-redirects.csv) (223 rows: 13 unchanged,
+      185 redirect, 25 to decide); see [redirects/README.md](redirects/README.md). Decide the 25
+      `review` rows, then load the redirects onto the Catalyst site at go-live. Product and brand
+      URLs do not change.
 - [ ] Nav/footer `#` placeholders → real paths as pages come online (see §1).
 
 ---

@@ -1,0 +1,224 @@
+old_url,new_url,status,live_id,live_category,live_visible,products_total,products_visible,catalyst_id,catalyst_category,matched_by,note
+/cabinets/,/cabinets,unchanged,21,Cabinets,yes,0,0,804,Cabinets,parent-map,
+/cabinets/assembled/,/cabinets/assembled-cabinets,redirect,429,Cabinets > Assembled,no,0,0,,,explicit,Assembled listing is a code page
+/cabinets/assembled/avon/,/cabinets/avon?program=assembled,redirect,430,Cabinets > Assembled > Avon,yes,378,357,809,Avon Painted White,cabinet collection,
+/cabinets/assembled/barcelona/,/cabinets/barcelona?program=assembled,redirect,433,Cabinets > Assembled > Barcelona,yes,434,351,810,Barcelona,cabinet collection,
+/cabinets/assembled/beacon-hill/,/cabinets/beacon-hill?program=assembled,redirect,436,Cabinets > Assembled > Beacon Hill,yes,262,261,811,Beacon Hill,cabinet collection,
+/cabinets/assembled/birmingham/,/cabinets/birmingham?program=assembled,redirect,446,Cabinets > Assembled > Birmingham,yes,399,358,812,Birmingham,cabinet collection,
+/cabinets/assembled/brunswick/,/cabinets/brunswick?program=assembled,redirect,447,Cabinets > Assembled > Brunswick,yes,391,220,813,Brunswick,cabinet collection,
+/cabinets/assembled/cambridge/,/cabinets/cambridge?program=assembled,redirect,439,Cabinets > Assembled > Cambridge,yes,252,244,814,Cambridge,cabinet collection,
+/cabinets/assembled/derry/,/cabinets/derry-stratus?program=assembled,redirect,440,Cabinets > Assembled > Derry,yes,400,318,815,Derry Stratus,cabinet collection,
+/cabinets/assembled/dover/,/cabinets/dover?program=assembled,redirect,450,Cabinets > Assembled > Dover,yes,439,374,816,Dover,cabinet collection,
+/cabinets/assembled/dublin/,/cabinets/dublin?program=assembled,redirect,451,Cabinets > Assembled > Dublin,yes,362,292,817,Dublin,cabinet collection,
+/cabinets/assembled/edinburgh/,/cabinets/edinburgh?program=assembled,redirect,441,Cabinets > Assembled > Edinburgh,yes,416,338,818,Edinburgh,cabinet collection,
+/cabinets/assembled/em-eden/,/cabinets/euro-max-eden?program=assembled,redirect,638,Cabinets > Assembled > EM Eden,yes,342,342,819,Euro Max Eden,cabinet collection,
+/cabinets/assembled/lasalle/,/cabinets/lasalle?program=assembled,redirect,455,Cabinets > Assembled > LaSalle,yes,394,354,840,Lasalle,cabinet collection,
+/cabinets/assembled/lexington/,/cabinets/lexington?program=assembled,redirect,442,Cabinets > Assembled > Lexington,yes,393,322,841,Lexington,cabinet collection,
+/cabinets/assembled/mero/,/cabinets/mero?program=assembled,redirect,443,Cabinets > Assembled > Mero,yes,411,361,842,Mero,cabinet collection,
+/cabinets/assembled/northampton/,/cabinets/northampton?program=assembled,redirect,612,Cabinets > Assembled > Northampton,yes,361,350,844,Northampton,cabinet collection,
+/cabinets/assembled/prism-avon-cappuccino/,/cabinets/prism-avon?program=assembled,redirect,600,Cabinets > Assembled > PRISM-AVON CAPPUCCINO,yes,327,327,846,Prism Avon,cabinet collection,
+/cabinets/assembled/prism-avon-chantilly/,/cabinets/prism-avon?program=assembled,redirect,601,Cabinets > Assembled > PRISM-AVON CHANTILLY,yes,327,327,846,Prism Avon,cabinet collection,
+/cabinets/assembled/prism-avon-charcoal/,/cabinets/prism-avon?program=assembled,redirect,607,Cabinets > Assembled > PRISM-AVON CHARCOAL,yes,327,327,846,Prism Avon,cabinet collection,
+/cabinets/assembled/prism-avon-forest/,/cabinets/prism-avon?program=assembled,redirect,602,Cabinets > Assembled > PRISM-AVON FOREST,yes,327,327,846,Prism Avon,cabinet collection,
+/cabinets/assembled/prism-avon-french-vanilla/,/cabinets/prism-avon?program=assembled,redirect,603,Cabinets > Assembled > PRISM-AVON FRENCH VANILLA,yes,327,327,846,Prism Avon,cabinet collection,
+/cabinets/assembled/prism-avon-hurricane/,/cabinets/prism-avon?program=assembled,redirect,606,Cabinets > Assembled > PRISM-AVON HURRICANE,yes,327,327,846,Prism Avon,cabinet collection,
+/cabinets/assembled/prism-avon-lakehouse/,/cabinets/prism-avon?program=assembled,redirect,604,Cabinets > Assembled > PRISM-AVON LAKEHOUSE,yes,327,327,846,Prism Avon,cabinet collection,
+/cabinets/assembled/prism-avon-midnight/,/cabinets/prism-avon?program=assembled,redirect,608,Cabinets > Assembled > PRISM-AVON MIDNIGHT,yes,327,327,846,Prism Avon,cabinet collection,
+/cabinets/assembled/prism-avon-olive/,/cabinets/prism-avon?program=assembled,redirect,605,Cabinets > Assembled > PRISM-AVON OLIVE,yes,327,327,846,Prism Avon,cabinet collection,
+/cabinets/assembled/prism-avon-stratus/,/cabinets/prism-avon?program=assembled,redirect,599,Cabinets > Assembled > PRISM-AVON STRATUS,yes,327,327,846,Prism Avon,cabinet collection,
+/cabinets/assembled/prism-beacon-hill-cappuccino/,/cabinets/prism-beacon-hill?program=assembled,redirect,590,Cabinets > Assembled > PRISM-BEACON HILL CAPPUCCINO,yes,249,249,847,Prism Beacon Hill,cabinet collection,
+/cabinets/assembled/prism-beacon-hill-chantilly/,/cabinets/prism-beacon-hill?program=assembled,redirect,591,Cabinets > Assembled > PRISM-BEACON HILL CHANTILLY,yes,249,249,847,Prism Beacon Hill,cabinet collection,
+/cabinets/assembled/prism-beacon-hill-charcoal/,/cabinets/prism-beacon-hill?program=assembled,redirect,597,Cabinets > Assembled > PRISM-BEACON HILL CHARCOAL,yes,249,248,847,Prism Beacon Hill,cabinet collection,
+/cabinets/assembled/prism-beacon-hill-forest/,/cabinets/prism-beacon-hill?program=assembled,redirect,592,Cabinets > Assembled > PRISM-BEACON HILL FOREST,yes,249,249,847,Prism Beacon Hill,cabinet collection,
+/cabinets/assembled/prism-beacon-hill-french-vanilla/,/cabinets/prism-beacon-hill?program=assembled,redirect,593,Cabinets > Assembled > PRISM-BEACON HILL FRENCH VANILLA,yes,249,249,847,Prism Beacon Hill,cabinet collection,
+/cabinets/assembled/prism-beacon-hill-hurricane/,/cabinets/prism-beacon-hill?program=assembled,redirect,596,Cabinets > Assembled > PRISM-BEACON HILL HURRICANE,yes,249,248,847,Prism Beacon Hill,cabinet collection,
+/cabinets/assembled/prism-beacon-hill-lakehouse/,/cabinets/prism-beacon-hill?program=assembled,redirect,594,Cabinets > Assembled > PRISM-BEACON HILL LAKEHOUSE,yes,249,249,847,Prism Beacon Hill,cabinet collection,
+/cabinets/assembled/prism-beacon-hill-midnight/,/cabinets/prism-beacon-hill?program=assembled,redirect,598,Cabinets > Assembled > PRISM-BEACON HILL MIDNIGHT,yes,249,248,847,Prism Beacon Hill,cabinet collection,
+/cabinets/assembled/prism-beacon-hill-olive/,/cabinets/prism-beacon-hill?program=assembled,redirect,595,Cabinets > Assembled > PRISM-BEACON HILL OLIVE,yes,249,249,847,Prism Beacon Hill,cabinet collection,
+/cabinets/assembled/prism-beacon-hill-stratus/,/cabinets/prism-beacon-hill?program=assembled,redirect,589,Cabinets > Assembled > PRISM-BEACON HILL STRATUS,yes,249,249,847,Prism Beacon Hill,cabinet collection,
+/cabinets/assembled/prism-cambridge-cappuccino/,/cabinets/prism-cambridge?program=assembled,redirect,548,Cabinets > Assembled > PRISM-CAMBRIDGE CAPPUCCINO,yes,237,237,848,Prism Cambridge,cabinet collection,
+/cabinets/assembled/prism-cambridge-chantilly/,/cabinets/prism-cambridge?program=assembled,redirect,566,Cabinets > Assembled > PRISM-CAMBRIDGE CHANTILLY,yes,237,237,848,Prism Cambridge,cabinet collection,
+/cabinets/assembled/prism-cambridge-charcoal/,/cabinets/prism-cambridge?program=assembled,redirect,572,Cabinets > Assembled > PRISM-CAMBRIDGE CHARCOAL,yes,237,236,848,Prism Cambridge,cabinet collection,
+/cabinets/assembled/prism-cambridge-forest/,/cabinets/prism-cambridge?program=assembled,redirect,578,Cabinets > Assembled > PRISM-CAMBRIDGE FOREST,yes,237,237,848,Prism Cambridge,cabinet collection,
+/cabinets/assembled/prism-cambridge-french-vanilla/,/cabinets/prism-cambridge?program=assembled,redirect,536,Cabinets > Assembled > PRISM-CAMBRIDGE FRENCH VANILLA,yes,237,237,848,Prism Cambridge,cabinet collection,
+/cabinets/assembled/prism-cambridge-hurricane/,/cabinets/prism-cambridge?program=assembled,redirect,554,Cabinets > Assembled > PRISM-CAMBRIDGE HURRICANE,yes,237,237,848,Prism Cambridge,cabinet collection,
+/cabinets/assembled/prism-cambridge-lakehouse/,/cabinets/prism-cambridge?program=assembled,redirect,542,Cabinets > Assembled > PRISM-CAMBRIDGE LAKEHOUSE,yes,237,237,848,Prism Cambridge,cabinet collection,
+/cabinets/assembled/prism-cambridge-midnight/,/cabinets/prism-cambridge?program=assembled,redirect,584,Cabinets > Assembled > PRISM-CAMBRIDGE MIDNIGHT,yes,237,236,848,Prism Cambridge,cabinet collection,
+/cabinets/assembled/prism-cambridge-olive/,/cabinets/prism-cambridge?program=assembled,redirect,560,Cabinets > Assembled > PRISM-CAMBRIDGE OLIVE,yes,237,237,848,Prism Cambridge,cabinet collection,
+/cabinets/assembled/prism-cambridge-stratus/,/cabinets/prism-cambridge?program=assembled,redirect,530,Cabinets > Assembled > PRISM-CAMBRIDGE STRATUS,yes,237,237,848,Prism Cambridge,cabinet collection,
+/cabinets/assembled/prism-derry-cappuccino/,/cabinets/prism-derry?program=assembled,redirect,549,Cabinets > Assembled > PRISM-DERRY CAPPUCCINO,yes,393,393,849,Prism Derry,cabinet collection,
+/cabinets/assembled/prism-derry-chantilly/,/cabinets/prism-derry?program=assembled,redirect,567,Cabinets > Assembled > PRISM-DERRY CHANTILLY,yes,393,393,849,Prism Derry,cabinet collection,
+/cabinets/assembled/prism-derry-charcoal/,/cabinets/prism-derry?program=assembled,redirect,573,Cabinets > Assembled > PRISM-DERRY CHARCOAL,yes,392,391,849,Prism Derry,cabinet collection,
+/cabinets/assembled/prism-derry-forest/,/cabinets/prism-derry?program=assembled,redirect,579,Cabinets > Assembled > PRISM-DERRY FOREST,yes,393,393,849,Prism Derry,cabinet collection,
+/cabinets/assembled/prism-derry-french-vanilla/,/cabinets/prism-derry?program=assembled,redirect,537,Cabinets > Assembled > PRISM-DERRY FRENCH VANILLA,yes,393,393,849,Prism Derry,cabinet collection,
+/cabinets/assembled/prism-derry-hurricane/,/cabinets/prism-derry?program=assembled,redirect,555,Cabinets > Assembled > PRISM-DERRY HURRICANE,yes,392,392,849,Prism Derry,cabinet collection,
+/cabinets/assembled/prism-derry-lakehouse/,/cabinets/prism-derry?program=assembled,redirect,543,Cabinets > Assembled > PRISM-DERRY LAKEHOUSE,yes,393,393,849,Prism Derry,cabinet collection,
+/cabinets/assembled/prism-derry-midnight/,/cabinets/prism-derry?program=assembled,redirect,585,Cabinets > Assembled > PRISM-DERRY MIDNIGHT,yes,392,391,849,Prism Derry,cabinet collection,
+/cabinets/assembled/prism-derry-olive/,/cabinets/prism-derry?program=assembled,redirect,561,Cabinets > Assembled > PRISM-DERRY OLIVE,yes,393,393,849,Prism Derry,cabinet collection,
+/cabinets/assembled/prism-derry-white/,/cabinets/prism-derry?program=assembled,redirect,531,Cabinets > Assembled > PRISM-DERRY WHITE,yes,393,393,849,Prism Derry,cabinet collection,
+/cabinets/assembled/prism-edinburgh-cappuccino/,/cabinets/prism-edinburgh?program=assembled,redirect,550,Cabinets > Assembled > PRISM-EDINBURGH CAPPUCCINO,yes,408,406,850,Prism Edinburgh,cabinet collection,
+/cabinets/assembled/prism-edinburgh-chantilly/,/cabinets/prism-edinburgh?program=assembled,redirect,568,Cabinets > Assembled > PRISM-EDINBURGH CHANTILLY,yes,408,408,850,Prism Edinburgh,cabinet collection,
+/cabinets/assembled/prism-edinburgh-charcoal/,/cabinets/prism-edinburgh?program=assembled,redirect,574,Cabinets > Assembled > PRISM-EDINBURGH CHARCOAL,yes,407,406,850,Prism Edinburgh,cabinet collection,
+/cabinets/assembled/prism-edinburgh-forest/,/cabinets/prism-edinburgh?program=assembled,redirect,580,Cabinets > Assembled > PRISM-EDINBURGH FOREST,yes,408,408,850,Prism Edinburgh,cabinet collection,
+/cabinets/assembled/prism-edinburgh-french-vanilla/,/cabinets/prism-edinburgh?program=assembled,redirect,538,Cabinets > Assembled > PRISM-EDINBURGH FRENCH VANILLA,yes,408,408,850,Prism Edinburgh,cabinet collection,
+/cabinets/assembled/prism-edinburgh-hurricane/,/cabinets/prism-edinburgh?program=assembled,redirect,556,Cabinets > Assembled > PRISM-EDINBURGH HURRICANE,yes,407,407,850,Prism Edinburgh,cabinet collection,
+/cabinets/assembled/prism-edinburgh-lakehouse/,/cabinets/prism-edinburgh?program=assembled,redirect,544,Cabinets > Assembled > PRISM-EDINBURGH LAKEHOUSE,yes,408,408,850,Prism Edinburgh,cabinet collection,
+/cabinets/assembled/prism-edinburgh-midnight/,/cabinets/prism-edinburgh?program=assembled,redirect,586,Cabinets > Assembled > PRISM-EDINBURGH MIDNIGHT,yes,407,406,850,Prism Edinburgh,cabinet collection,
+/cabinets/assembled/prism-edinburgh-olive/,/cabinets/prism-edinburgh?program=assembled,redirect,562,Cabinets > Assembled > PRISM-EDINBURGH OLIVE,yes,408,408,850,Prism Edinburgh,cabinet collection,
+/cabinets/assembled/prism-edinburgh-white/,/cabinets/prism-edinburgh?program=assembled,redirect,532,Cabinets > Assembled > PRISM-EDINBURGH WHITE,yes,408,408,850,Prism Edinburgh,cabinet collection,
+/cabinets/assembled/prism-lexington-cappuccino/,/cabinets/prism-lexington?program=assembled,redirect,551,Cabinets > Assembled > PRISM-LEXINGTON CAPPUCCINO,yes,390,390,851,Prism Lexington,cabinet collection,
+/cabinets/assembled/prism-lexington-chantilly/,/cabinets/prism-lexington?program=assembled,redirect,569,Cabinets > Assembled > PRISM-LEXINGTON CHANTILLY,yes,390,390,851,Prism Lexington,cabinet collection,
+/cabinets/assembled/prism-lexington-charcoal/,/cabinets/prism-lexington?program=assembled,redirect,575,Cabinets > Assembled > PRISM-LEXINGTON CHARCOAL,yes,389,388,851,Prism Lexington,cabinet collection,
+/cabinets/assembled/prism-lexington-forest/,/cabinets/prism-lexington?program=assembled,redirect,581,Cabinets > Assembled > PRISM-LEXINGTON FOREST,yes,390,390,851,Prism Lexington,cabinet collection,
+/cabinets/assembled/prism-lexington-hurricane/,/cabinets/prism-lexington?program=assembled,redirect,557,Cabinets > Assembled > PRISM-LEXINGTON HURRICANE,yes,389,389,851,Prism Lexington,cabinet collection,
+/cabinets/assembled/prism-lexington-lakehouse/,/cabinets/prism-lexington?program=assembled,redirect,545,Cabinets > Assembled > PRISM-LEXINGTON LAKEHOUSE,yes,390,390,851,Prism Lexington,cabinet collection,
+/cabinets/assembled/prism-lexington-midnight/,/cabinets/prism-lexington?program=assembled,redirect,587,Cabinets > Assembled > PRISM-LEXINGTON MIDNIGHT,yes,389,388,851,Prism Lexington,cabinet collection,
+/cabinets/assembled/prism-lexington-olive/,/cabinets/prism-lexington?program=assembled,redirect,563,Cabinets > Assembled > PRISM-LEXINGTON OLIVE,yes,390,390,851,Prism Lexington,cabinet collection,
+/cabinets/assembled/prism-lexington-stratus/,/cabinets/prism-lexington?program=assembled,redirect,533,Cabinets > Assembled > PRISM-LEXINGTON STRATUS,yes,390,390,851,Prism Lexington,cabinet collection,
+/cabinets/assembled/prism-lexington-white/,/cabinets/prism-lexington?program=assembled,redirect,539,Cabinets > Assembled > PRISM-LEXINGTON WHITE,yes,390,390,851,Prism Lexington,cabinet collection,
+/cabinets/assembled/prism-mero-cappuccino/,/cabinets/prism-mero?program=assembled,redirect,552,Cabinets > Assembled > PRISM-MERO CAPPUCCINO,yes,408,407,852,Prism Mero,cabinet collection,
+/cabinets/assembled/prism-mero-chantilly/,/cabinets/prism-mero?program=assembled,redirect,570,Cabinets > Assembled > PRISM-MERO CHANTILLY,yes,407,407,852,Prism Mero,cabinet collection,
+/cabinets/assembled/prism-mero-charcoal/,/cabinets/prism-mero?program=assembled,redirect,576,Cabinets > Assembled > PRISM-MERO CHARCOAL,yes,406,405,852,Prism Mero,cabinet collection,
+/cabinets/assembled/prism-mero-forest/,/cabinets/prism-mero?program=assembled,redirect,582,Cabinets > Assembled > PRISM-MERO FOREST,yes,406,406,852,Prism Mero,cabinet collection,
+/cabinets/assembled/prism-mero-french-vanilla/,/cabinets/prism-mero?program=assembled,redirect,540,Cabinets > Assembled > PRISM-MERO FRENCH VANILLA,yes,406,406,852,Prism Mero,cabinet collection,
+/cabinets/assembled/prism-mero-hurricane/,/cabinets/prism-mero?program=assembled,redirect,558,Cabinets > Assembled > PRISM-MERO HURRICANE,yes,406,406,852,Prism Mero,cabinet collection,
+/cabinets/assembled/prism-mero-lakehouse/,/cabinets/prism-mero?program=assembled,redirect,546,Cabinets > Assembled > PRISM-MERO LAKEHOUSE,yes,406,406,852,Prism Mero,cabinet collection,
+/cabinets/assembled/prism-mero-midnight/,/cabinets/prism-mero?program=assembled,redirect,588,Cabinets > Assembled > PRISM-MERO MIDNIGHT,yes,406,405,852,Prism Mero,cabinet collection,
+/cabinets/assembled/prism-mero-olive/,/cabinets/prism-mero?program=assembled,redirect,564,Cabinets > Assembled > PRISM-MERO OLIVE,yes,407,407,852,Prism Mero,cabinet collection,
+/cabinets/assembled/prism-mero-stratus/,/cabinets/prism-mero?program=assembled,redirect,534,Cabinets > Assembled > PRISM-MERO STRATUS,yes,407,407,852,Prism Mero,cabinet collection,
+/cabinets/assembled/quick-ship-avon/,/cabinets/avon?program=assembled,review,628,Cabinets > Assembled > Quick Ship Avon,yes,81,81,809,Avon Painted White,cabinet collection,"DECIDE: live ""Quick Ship Avon"" folded into Avon Painted White (assembled)"
+/cabinets/assembled/quick-ship-barcelona/,/cabinets/barcelona?program=assembled,review,629,Cabinets > Assembled > Quick Ship Barcelona,no,74,0,810,Barcelona,cabinet collection,"DECIDE: live ""Quick Ship Barcelona"" folded into Barcelona (assembled)"
+/cabinets/assembled/quick-ship-birmingham/,/cabinets/birmingham?program=assembled,review,631,Cabinets > Assembled > Quick Ship Birmingham,yes,74,73,812,Birmingham,cabinet collection,"DECIDE: live ""Quick Ship Birmingham"" folded into Birmingham (assembled)"
+/cabinets/assembled/quick-ship-cambridge/,/cabinets/cambridge?program=assembled,review,632,Cabinets > Assembled > Quick Ship Cambridge,yes,74,74,814,Cambridge,cabinet collection,"DECIDE: live ""Quick Ship Cambridge"" folded into Cambridge (assembled)"
+/cabinets/assembled/quick-ship-derry/,/cabinets/derry-stratus?program=assembled,review,630,Cabinets > Assembled > Quick Ship Derry,yes,74,74,815,Derry Stratus,cabinet collection,"DECIDE: live ""Quick Ship Derry"" folded into Derry Stratus (assembled)"
+/cabinets/assembled/quick-ship-eden/,/cabinets,review,660,Cabinets > Assembled > Quick Ship Eden,yes,75,75,804,Cabinets,parent,"DECIDE: no single Catalyst collection matches ""Quick Ship Eden"" (Euro Max or Euro Value?) -> Cabinets"
+/cabinets/assembled/quick-ship-madison/,/cabinets,review,661,Cabinets > Assembled > Quick Ship Madison,yes,75,69,804,Cabinets,parent,"DECIDE: no single Catalyst collection matches ""Quick Ship Madison"" (Euro Max or Euro Value?) -> Cabinets"
+/cabinets/assembled/rochelle/,/cabinets/rochelle?program=assembled,redirect,458,Cabinets > Assembled > Rochelle,yes,394,285,855,Rochelle,cabinet collection,
+/cabinets/assembled/em-madison/,/cabinets/euro-max-madison?program=assembled,redirect,639,Cabinets > Assembled > EM Madison,yes,339,245,820,Euro Max Madison,cabinet collection,
+/cabinets/assembled/em-manhattan-hg/,/cabinets/euro-max-manhattan-hg?program=assembled,redirect,640,Cabinets > Assembled > EM Manhattan HG,yes,342,341,821,Euro Max Manhattan HG,cabinet collection,
+/cabinets/assembled/em-manhattan-pm/,/cabinets/euro-max-manhattan-pm?program=assembled,redirect,641,Cabinets > Assembled > EM Manhattan PM,yes,342,341,822,Euro Max Manhattan PM,cabinet collection,
+/cabinets/assembled/em-tribeca-a/,/cabinets/euro-max-tribeca-a?program=assembled,redirect,642,Cabinets > Assembled > EM Tribeca A,yes,342,341,823,Euro Max Tribeca A,cabinet collection,
+/cabinets/assembled/em-tribeca-b/,/cabinets/euro-max-tribeca-b?program=assembled,redirect,643,Cabinets > Assembled > EM Tribeca B,yes,342,341,824,Euro Max Tribeca B,cabinet collection,
+/cabinets/assembled/em-tribeca-c/,/cabinets/euro-max-tribeca-c?program=assembled,redirect,644,Cabinets > Assembled > EM Tribeca C,yes,342,341,825,Euro Max Tribeca C,cabinet collection,
+/cabinets/assembled/em-tribeca-shaker/,/cabinets/euro-max-tribeca-shaker?program=assembled,redirect,664,Cabinets > Assembled > EM Tribeca Shaker,yes,342,342,826,Euro Max Tribeca Shaker,cabinet collection,
+/cabinets/assembled/emc-eden/,/cabinets/euro-max-eden?program=assembled,review,645,Cabinets > Assembled > EMC Eden,no,1,0,819,Euro Max Eden,cabinet collection,"DECIDE: live ""EMC Eden"" folded into Euro Max Eden (assembled)"
+/cabinets/assembled/emc-madison/,/cabinets/euro-max-madison?program=assembled,review,646,Cabinets > Assembled > EMC Madison,no,1,0,820,Euro Max Madison,cabinet collection,"DECIDE: live ""EMC Madison"" folded into Euro Max Madison (assembled)"
+/cabinets/assembled/emc-manhattan-hg/,/cabinets/euro-max-manhattan-hg?program=assembled,review,647,Cabinets > Assembled > EMC Manhattan HG,no,1,0,821,Euro Max Manhattan HG,cabinet collection,"DECIDE: live ""EMC Manhattan HG"" folded into Euro Max Manhattan HG (assembled)"
+/cabinets/assembled/emc-manhattan-pm/,/cabinets/euro-max-manhattan-pm?program=assembled,review,648,Cabinets > Assembled > EMC Manhattan PM,no,1,0,822,Euro Max Manhattan PM,cabinet collection,"DECIDE: live ""EMC Manhattan PM"" folded into Euro Max Manhattan PM (assembled)"
+/cabinets/assembled/emc-tribeca-a/,/cabinets/euro-max-tribeca-a?program=assembled,review,649,Cabinets > Assembled > EMC Tribeca A,no,1,0,823,Euro Max Tribeca A,cabinet collection,"DECIDE: live ""EMC Tribeca A"" folded into Euro Max Tribeca A (assembled)"
+/cabinets/assembled/emc-tribeca-b/,/cabinets/euro-max-tribeca-b?program=assembled,review,650,Cabinets > Assembled > EMC Tribeca B,no,1,0,824,Euro Max Tribeca B,cabinet collection,"DECIDE: live ""EMC Tribeca B"" folded into Euro Max Tribeca B (assembled)"
+/cabinets/assembled/emc-tribeca-c/,/cabinets/euro-max-tribeca-c?program=assembled,review,651,Cabinets > Assembled > EMC Tribeca C,no,1,0,825,Euro Max Tribeca C,cabinet collection,"DECIDE: live ""EMC Tribeca C"" folded into Euro Max Tribeca C (assembled)"
+/cabinets/assembled/ev-eden/,/cabinets/euro-value-eden?program=assembled,redirect,652,Cabinets > Assembled > EV Eden,yes,342,342,827,Euro Value Eden,cabinet collection,
+/cabinets/assembled/ev-madison/,/cabinets/euro-value-madison?program=assembled,redirect,653,Cabinets > Assembled > EV Madison,yes,342,342,828,Euro Value Madison,cabinet collection,
+/cabinets/assembled/ev-manhattan-hg/,/cabinets/euro-value-manhattan-hg?program=assembled,redirect,654,Cabinets > Assembled > EV Manhattan HG,yes,342,342,829,Euro Value Manhattan HG,cabinet collection,
+/cabinets/assembled/ev-manhattan-pm/,/cabinets/euro-value-manhattan-pm?program=assembled,redirect,655,Cabinets > Assembled > EV Manhattan PM,yes,342,342,830,Euro Value Manhattan PM,cabinet collection,
+/cabinets/assembled/ev-tribeca-a/,/cabinets/euro-value-tribeca-a?program=assembled,redirect,656,Cabinets > Assembled > EV Tribeca A,yes,342,342,831,Euro Value Tribeca A,cabinet collection,
+/cabinets/assembled/ev-tribeca-b/,/cabinets/euro-value-tribeca-b?program=assembled,redirect,657,Cabinets > Assembled > EV Tribeca B,yes,342,342,832,Euro Value Tribeca B,cabinet collection,
+/cabinets/assembled/ev-tribeca-c/,/cabinets/euro-value-tribeca-c?program=assembled,redirect,658,Cabinets > Assembled > EV Tribeca C,yes,342,342,833,Euro Value Tribeca C,cabinet collection,
+/cabinets/assembled/ev-tribeca-shaker/,/cabinets/euro-value-tribeca-shaker?program=assembled,redirect,659,Cabinets > Assembled > EV Tribeca Shaker,yes,342,342,834,Euro Value Tribeca Shaker,cabinet collection,
+/cabinets/ready-to-assemble/,/cabinets/rta-cabinets,redirect,392,Cabinets > Ready To Assemble,yes,0,0,,,explicit,RTA listing is a code page
+/cabinets/rta-cabinets/,/cabinets/rta-cabinets,unchanged,30,Cabinets > RTA Cabinets,no,0,0,,,explicit,RTA listing is a code page
+/cabinets/rta-cabinets/em-eden-rta/,/cabinets/euro-max-eden?program=rta,redirect,662,Cabinets > RTA Cabinets > EM Eden RTA,yes,342,342,819,Euro Max Eden,cabinet collection,
+/cabinets/rta-cabinets/em-madison-rta/,/cabinets/euro-max-madison?program=rta,redirect,663,Cabinets > RTA Cabinets > EM Madison RTA,yes,246,245,820,Euro Max Madison,cabinet collection,
+/cabinets/rta-cabinets/northampton-walnut-rta/,/cabinets/northampton?program=rta,redirect,613,Cabinets > RTA Cabinets > NORTHAMPTON WALNUT RTA,yes,426,414,844,Northampton,cabinet collection,
+/cabinets/rta-cabinets/avon-white-rta/,/cabinets/avon?program=rta,redirect,290,Cabinets > RTA Cabinets > AVON WHITE RTA,yes,325,322,809,Avon Painted White,cabinet collection,
+/cabinets/rta-cabinets/barcelona-white-rta/,/cabinets/barcelona?program=rta,redirect,40,Cabinets > RTA Cabinets > BARCELONA WHITE RTA,yes,363,301,810,Barcelona,cabinet collection,
+/cabinets/rta-cabinets/beacon-hill-white-rta/,/cabinets/beacon-hill?program=rta,redirect,275,Cabinets > RTA Cabinets > BEACON HILL WHITE RTA,yes,247,246,811,Beacon Hill,cabinet collection,
+/cabinets/rta-cabinets/brunswick-walnut-rta/,/cabinets/brunswick?program=rta,redirect,88,Cabinets > RTA Cabinets > BRUNSWICK WALNUT RTA,no,381,214,813,Brunswick,cabinet collection,
+/cabinets/rta-cabinets/derry-stratus-rta/,/cabinets/derry-stratus?program=rta,redirect,86,Cabinets > RTA Cabinets > DERRY STRATUS RTA,yes,388,316,815,Derry Stratus,cabinet collection,
+/cabinets/rta-cabinets/dover-caramel-rta/,/cabinets/dover?program=rta,redirect,90,Cabinets > RTA Cabinets > DOVER CARAMEL RTA,yes,420,363,816,Dover,cabinet collection,
+/cabinets/rta-cabinets/lasalle-bordeaux-rta/,/cabinets/lasalle?program=rta,redirect,92,Cabinets > RTA Cabinets > LASALLE BORDEAUX RTA,yes,378,346,840,Lasalle,cabinet collection,
+/cabinets/rta-cabinets/rochelle-bordeaux-rta/,/cabinets/rochelle?program=rta,redirect,81,Cabinets > RTA Cabinets > ROCHELLE BORDEAUX RTA,yes,387,282,855,Rochelle,cabinet collection,
+/cabinets/rta-cabinets/dublin-espresso-rta/,/cabinets/dublin?program=rta,redirect,74,Cabinets > RTA Cabinets > DUBLIN ESPRESSO RTA,yes,374,315,817,Dublin,cabinet collection,
+/cabinets/rta-cabinets/birmingham-driftwood-rta/,/cabinets/birmingham?program=rta,redirect,59,Cabinets > RTA Cabinets > BIRMINGHAM DRIFTWOOD RTA,yes,371,342,812,Birmingham,cabinet collection,
+/cabinets/rta-cabinets/edinburgh-stratus-rta/,/cabinets/edinburgh?program=rta,redirect,66,Cabinets > RTA Cabinets > EDINBURGH STRATUS RTA,yes,370,308,818,Edinburgh,cabinet collection,
+/cabinets/rta-cabinets/mero-white-rta/,/cabinets/mero?program=rta,redirect,39,Cabinets > RTA Cabinets > Mero White RTA,yes,369,333,842,Mero,cabinet collection,
+/cabinets/rta-cabinets/lexington-french-vanilla-rta/,/cabinets/lexington?program=rta,redirect,52,Cabinets > RTA Cabinets > LEXINGTON FRENCH VANILLA RTA,yes,374,310,841,Lexington,cabinet collection,
+/cabinets/rta-cabinets/cambridge-white-rta/,/cabinets/cambridge?program=rta,redirect,136,Cabinets > RTA Cabinets > CAMBRIDGE WHITE RTA,yes,239,233,814,Cambridge,cabinet collection,
+/cabinets/assembled-cabinets/,/cabinets/assembled-cabinets,unchanged,25,Cabinets > Assembled Cabinets,yes,0,0,,,explicit,Assembled listing is a code page
+/cabinets/kitchen-cabinets-handles/,/cabinet-hardware/handles-knobs,redirect,22,Cabinets > Handles,yes,0,0,837,Handles & Knobs,parent-map,
+/cabinets/kitchen-cabinets-handles/hardware/,/cabinet-hardware/handles-knobs,redirect,523,Cabinets > Handles > Hardware,no,7,3,837,Handles & Knobs,explicit,Backplates/screws sit directly in Handles & Knobs (no Hardware sub)
+/cabinets/kitchen-cabinets-handles/knob/,/cabinet-hardware/handles-knobs/knobs,redirect,521,Cabinets > Handles > Knob,yes,1545,1294,887,Knobs,mirrored products,
+/cabinets/kitchen-cabinets-handles/pull/,/cabinet-hardware/handles-knobs/pulls,redirect,522,Cabinets > Handles > Pull,yes,5574,5105,888,Pulls,mirrored products,
+/cabinets/tiles/,/cabinet-hardware/tiles,redirect,614,Cabinets > Tiles,yes,0,0,861,Tiles,parent-map,
+/cabinets/tiles/backsplash-tile/,/cabinet-hardware/tiles/backsplash-tile,redirect,615,Cabinets > Tiles > Backsplash Tile,yes,30,30,889,Backsplash Tile,mirrored products,
+/cabinets/kitchen-cabinets-accessories/,/cabinet-hardware/accessories,redirect,27,Cabinets > Accessories,yes,1251,518,863,Accessories,parent-map,
+/cabinets/clearance-sale/,/clearance-sale,redirect,526,Cabinets > Clearance Sale,yes,0,0,,,explicit,Clearance is a code page
+/countertops/,/countertops,unchanged,42,Kitchen Countertops,yes,0,0,806,Countertops,parent-map,
+/countertops-kitchen-cabinets/granite/,/countertops/granite,redirect,43,Kitchen Countertops > Granite,yes,64,56,836,Granite,mirrored products,
+/countertops-kitchen-cabinets/laminate/,/countertops/laminate,redirect,95,Kitchen Countertops > Laminate,yes,18,16,839,Laminate,mirrored products,
+/countertops-kitchen-cabinets/quartz/,/countertops/quartz,redirect,94,Kitchen Countertops > Quartz,yes,127,96,853,Quartz,mirrored products,
+/countertops-kitchen-cabinets/prefabricated/,/countertops/prefabricated,redirect,96,Kitchen Countertops > Prefabricated,yes,0,0,845,PreFabricated,same name,
+/countertops-kitchen-cabinets/prefabricated/granite-pre-fabricated/,/countertops/prefabricated/granite-prefabricated,redirect,97,Kitchen Countertops > Prefabricated > Granite (Pre Fabricated),yes,5,3,876,Granite (Prefabricated),mirrored products,
+/countertops-kitchen-cabinets/prefabricated/quartz-pre-fabricated/,/countertops/prefabricated/quartz-prefabricated,redirect,98,Kitchen Countertops > Prefabricated > Quartz (Pre Fabricated),yes,15,15,878,Quartz (Prefabricated),mirrored products,
+/bath/,/bath,unchanged,99,Bath,yes,0,0,802,Bath,parent-map,
+/bath/tops-sinks/,/bath/vanity-tops,redirect,366,Bath > Tops & Sinks,yes,127,72,857,Vanity Tops,explicit,Tops & Sinks -> Vanity Tops
+/bath/wall-hung-sinks/,/bath/bathroom-sinks,redirect,368,Bath > Wall Hung Sinks,no,9,0,858,Bathroom Sinks,explicit,Wall Hung Sinks -> Bathroom Sinks
+/bath/basins-bowls/,/bath/bathroom-sinks,redirect,360,Bath > Basins & Bowls,yes,319,110,858,Bathroom Sinks,explicit,Basins & Bowls -> Bathroom Sinks
+/bath/bathroom-faucet/,/bath/bathroom-faucets,redirect,377,Bath > Bathroom Faucet,yes,111,7,864,Bathroom Faucets,explicit,Bathroom Faucet -> Bathroom Faucets
+/bath/accessories/,/bath/drains-accessories,redirect,369,Bath > Accessories,no,54,0,868,Drains & Accessories,explicit,Bath Accessories -> Drains & Accessories
+/bath/side-splash/,/bath/side-splashes,redirect,365,Bath > Side Splash,yes,16,13,867,Side Splashes,explicit,Side Splash -> Side Splashes
+/bath/shower-tub/,/bath,review,378,Bath > Shower & Tub,no,49,0,802,Bath,explicit,"DECIDE: Shower & Tub has no Catalyst category (hidden, 49 products) -> Bath"
+/bath/vanity-cabinets/,/bath,review,367,Bath > Vanity Cabinets,no,76,0,802,Bath,explicit,"DECIDE: Vanity Cabinets has no Catalyst category (hidden, 76 products) -> Bath"
+/bath/lavatory-drain/,/bath/drains-accessories,redirect,379,Bath > Lavatory Drain,no,0,0,868,Drains & Accessories,explicit,Lavatory Drain -> Drains & Accessories
+/bath/lavatory-faucet/,/bath/bathroom-faucets,redirect,484,Bath > Lavatory Faucet,no,0,0,864,Bathroom Faucets,explicit,Lavatory Faucet -> Bathroom Faucets
+/bath/medicine-cabinets/,/bath,review,361,Bath > Medicine Cabinets,no,51,0,802,Bath,explicit,DECIDE: Medicine Cabinets (hidden) -> Bath
+/bath/mirrors/,/bath,review,362,Bath > Mirrors,no,40,0,802,Bath,explicit,DECIDE: Mirrors (hidden) -> Bath
+/bath/pedestals/,/bath,review,363,Bath > Pedestals,no,25,0,802,Bath,explicit,DECIDE: Pedestals (hidden) -> Bath
+/bath/side-cabinets/,/bath,review,364,Bath > Side Cabinets,no,15,0,802,Bath,explicit,DECIDE: Side Cabinets (hidden) -> Bath
+/kitchen-sinks/,/sinks-faucets/kitchen-sinks,redirect,20,Sinks,yes,0,0,838,Kitchen Sinks,parent-map,
+/kitchen-sinks/accessories/,/sinks-faucets/kitchen-sinks/accessories,redirect,381,Sinks > Accessories,yes,0,0,886,Accessories,explicit,Sink accessories -> Kitchen Sinks > Accessories
+/kitchen-sinks/accessories/bottom-grids/,/sinks-faucets/kitchen-sinks/accessories,redirect,383,Sinks > Accessories > Bottom Grids,yes,173,57,886,Accessories,explicit,Bottom Grids -> Kitchen Sinks > Accessories
+/kitchen-sinks/accessories/cutting-boards/,/sinks-faucets/kitchen-sinks/accessories,redirect,388,Sinks > Accessories > Cutting Boards,no,81,0,886,Accessories,explicit,Cutting Boards -> Kitchen Sinks > Accessories
+/kitchen-sinks/accessories/hardware/,/sinks-faucets/kitchen-sinks/accessories,redirect,382,Sinks > Accessories > Hardware,yes,2,1,886,Accessories,explicit,Sink Hardware -> Kitchen Sinks > Accessories
+/kitchen-sinks/accessories/strainers-flanges/,/sinks-faucets/kitchen-sinks/accessories,redirect,384,Sinks > Accessories > Strainers & Flanges,yes,17,2,886,Accessories,explicit,Strainers & Flanges -> Kitchen Sinks > Accessories
+/kitchen-sinks/accessories/trim-rings/,/sinks-faucets/kitchen-sinks/accessories,redirect,389,Sinks > Accessories > Trim Rings,no,3,1,886,Accessories,explicit,Trim Rings -> Kitchen Sinks > Accessories
+/kitchen-sinks/apron-farmhouse/,/sinks-faucets/kitchen-sinks/apron-farmhouse,redirect,386,Sinks > Apron-Farmhouse,yes,45,9,882,Apron-Farmhouse,same name,
+/kitchen-sinks/double-bowls/,/sinks-faucets/kitchen-sinks/double-bowls,redirect,380,Sinks > Double Bowls,yes,179,32,884,Double Bowls,same name,
+/kitchen-sinks/single-bowl/,/sinks-faucets/kitchen-sinks/single-bowl,redirect,385,Sinks > Single Bowl,yes,289,111,883,Single Bowl,same name,
+/kitchen-sinks/triple-bowls/,/sinks-faucets/kitchen-sinks,redirect,387,Sinks > Triple Bowls,no,2,0,838,Kitchen Sinks,explicit,"Triple Bowls (hidden, 2 products) -> Kitchen Sinks"
+/kitchen-sinks/workstation-sinks/,/sinks-faucets/kitchen-sinks/workstation-sinks,redirect,609,Sinks > Workstation Sinks,yes,6,6,885,Workstation Sinks,same name,
+/kitchen-faucets/,/sinks-faucets/kitchen-faucets,redirect,19,Faucets,yes,0,0,859,Kitchen Faucets,parent-map,
+/kitchen-faucets/single-handle/,/sinks-faucets/kitchen-faucets,redirect,483,Faucets > Single Handle,yes,213,76,859,Kitchen Faucets,explicit,Single Handle -> Kitchen Faucets (handle count becomes a filter)
+/kitchen-faucets/bathroom-faucet/,/bath/bathroom-faucets,redirect,610,Faucets > Bathroom Faucet,yes,111,7,864,Bathroom Faucets,explicit,Bathroom Faucet (under Faucets) -> Bath > Bathroom Faucets
+/kitchen-faucets/soap-dispenser/,/sinks-faucets/accessories,redirect,487,Faucets > Soap Dispenser,yes,14,6,862,Accessories,explicit,Soap Dispenser -> Sinks & Faucets > Accessories
+/kitchen-faucets/double-handle/,/sinks-faucets/kitchen-faucets,redirect,486,Faucets > Double Handle,yes,73,34,859,Kitchen Faucets,explicit,Double Handle -> Kitchen Faucets (handle count becomes a filter)
+/kitchen-faucets/deck-plate/,/sinks-faucets/accessories,redirect,528,Faucets > Deck Plate,yes,6,6,862,Accessories,explicit,Deck Plate -> Sinks & Faucets > Accessories
+/kitchen-faucets/shower-tub/,/sinks-faucets/kitchen-faucets,redirect,489,Faucets > Shower & Tub,no,5,0,859,Kitchen Faucets,explicit,Shower & Tub (hidden) -> Kitchen Faucets
+/kitchen-faucets/accessories/,/sinks-faucets/accessories,redirect,527,Faucets > Accessories,yes,7,7,862,Accessories,explicit,Faucet Accessories -> Sinks & Faucets > Accessories
+/kitchen-appliances/,/appliances,redirect,138,Appliances,yes,0,0,801,Appliances,parent-map,
+/kitchen-appliances/fridges-freezers/,/appliances/fridges-freezers,redirect,140,Appliances > Fridges & Freezers,yes,192,140,835,Fridges & Freezers,mirrored products,
+/kitchen-appliances/accessories/,/appliances/accessories,redirect,147,Appliances > Accessories,yes,47,29,874,Accessories,mirrored products,
+/kitchen-appliances/ranges-cooktops/,/appliances/ranges-cooktops,redirect,142,Appliances > Ranges & Cooktops,yes,126,57,860,Ranges & Cooktops,mirrored products,
+/kitchen-appliances/air-conditioning/,/appliances/air-conditioning,redirect,146,Appliances > Air Conditioning,yes,36,17,873,Air Conditioning,mirrored products,
+/kitchen-appliances/dishwashers/,/appliances/dishwashers,redirect,143,Appliances > Dishwashers,yes,73,38,865,Dishwashers,mirrored products,
+/kitchen-appliances/microwaves/,/appliances/microwaves,redirect,144,Appliances > Microwaves,yes,45,25,866,Microwaves,mirrored products,
+/kitchen-appliances/range-hoods/,/appliances/range-hoods,redirect,141,Appliances > Range Hoods,yes,28,15,870,Range Hoods,mirrored products,
+/kitchen-appliances/washers-dryers/,/appliances/washers-dryers,redirect,145,Appliances > Washers & Dryers,yes,77,45,871,Washers & Dryers,mirrored products,
+/kitchen-appliances/garbage-disposals/,/appliances/garbage-disposals,redirect,326,Appliances > Garbage Disposals,yes,9,6,872,Garbage Disposals,mirrored products,
+/kitchen-appliances/wall-ovens/,/appliances/wall-ovens,redirect,329,Appliances > Wall Ovens,yes,4,3,869,Wall Ovens,mirrored products,
+/closet/,/closets,redirect,673,Closet,yes,0,0,805,Closets,parent-map,
+/closet/couture-rta/,/closets,review,675,Closet > Couture Rta,yes,12,12,805,Closets,explicit,DECIDE: Couture RTA has no Catalyst subcategory -> Closets
+/closet/viva-rta/,/closets,review,674,Closet > Viva Rta,yes,12,12,805,Closets,explicit,DECIDE: Viva RTA has no Catalyst subcategory -> Closets
+/doors/,/doors,unchanged,665,Doors,yes,0,0,,,explicit,Doors is a code page (no category tree)
+/doors/interior-doors/,/doors,redirect,666,Doors > Interior Doors,no,0,0,,,explicit,Interior Doors (hidden) -> Doors page
+/doors/interior-doors/fire-rated-doors/,/doors,redirect,669,Doors > Interior Doors > Fire-Rated Doors,no,2,0,,,explicit,Fire-Rated Doors (hidden) -> Doors page
+/doors/interior-doors/pre-hung-doors/,/doors,redirect,667,Doors > Interior Doors > Pre-Hung Doors,no,7,0,,,explicit,Pre-Hung Doors (hidden) -> Doors page
+/doors/interior-doors/slab-doors/,/doors,review,668,Doors > Interior Doors > Slab Doors,yes,7,1,,,explicit,DECIDE: Slab Doors is visible on live (1 product) -> Doors page
+/doors/door-hardware/,/doors,redirect,671,Doors > Door Hardware,no,3,0,,,explicit,Door Hardware (hidden) -> Doors page
+/doors/door-frames-jambs/,/doors,redirect,670,Doors > Door Frames & Jambs,no,1,0,,,explicit,Door Frames & Jambs (hidden) -> Doors page
+/doors/trim-moulding/,/doors,redirect,672,Doors > Trim & Moulding,no,2,0,,,explicit,Trim & Moulding (hidden) -> Doors page
+/windows/,/windows,unchanged,266,Windows,yes,0,0,808,Windows,parent-map,
+/windows/replacement/,/windows/replacement,unchanged,372,Windows > Replacement,yes,0,0,854,Replacement,same name,
+/windows/replacement/double-hung-windows/,/windows/replacement/double-hung-windows,unchanged,374,Windows > Replacement > Double Hung Windows,yes,128,88,875,Double Hung Windows,same name,
+/windows/replacement/slider-windows/,/windows/replacement/slider-windows,unchanged,376,Windows > Replacement > Slider Windows,yes,24,21,879,Slider Windows,same name,
+/windows/replacement/hoppers/,/windows/replacement/hopper-windows,redirect,375,Windows > Replacement > Hoppers,yes,8,8,877,Hopper Windows,explicit,Hoppers -> Hopper Windows
+/windows/replacement/rep-vinyl-windows/,/windows/replacement/rep-vinyl-windows,unchanged,635,Windows > Replacement > REP Vinyl Windows,yes,10,10,880,REP Vinyl Windows,same name,
+/windows/accessories/,/windows/accessories,unchanged,370,Windows > Accessories,yes,9,5,881,Accessories,same name,
+/windows/new-construction/,/windows/new-construction,unchanged,371,Windows > New Construction,yes,19,19,843,New Construction,same name,
+/windows/new-construction/double-hung-windows/,/windows/new-construction,redirect,373,Windows > New Construction > Double Hung Windows,no,18,0,843,New Construction,explicit,New Construction > Double Hung (hidden) -> New Construction
+/windows/sliding-patio-door/,/windows,review,611,Windows > Sliding Patio Door,yes,8,4,808,Windows,explicit,DECIDE: Sliding Patio Door (4 visible) has no Catalyst category -> Windows (or /doors)
+/services-1/,/mykitchen/free-design-consult,review,137,Services,no,4,0,,,explicit,DECIDE: Services (hidden) -> free design consult
+/clearance/,/clearance-sale,redirect,322,Clearance,no,47,17,,,explicit,Clearance is a code page
+/shop-all/,/,redirect,139,Shop All,no,0,0,,,explicit,Shop All (hidden) -> home
+/visit-us/,/showrooms,redirect,325,Shop All > Visit Us,no,0,0,,,explicit,Visit Us (hidden) -> Showrooms
