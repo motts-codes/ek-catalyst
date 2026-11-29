@@ -143,12 +143,19 @@ function finishTile(path: string, finish: FacetFinish): SubcategoryOverride {
   };
 }
 
+// Categories whose mined finish values don't make a useful "Shop by finish" row (Accessories:
+// three values, and "Light Brown" is the wood tone of pullouts, not a finish anyone shops by).
+// The sidebar's Product Finish facet still carries the full list. (Arun, 29 Nov 2026)
+const NO_FINISH_ROW = new Set(['/cabinet-hardware/accessories']);
+
 export function categoryFacetsFor(path: string): CategoryFacets | null {
   const entry = CATEGORIES[path];
 
   if (!entry) return null;
 
-  const finishes = entry.finishes.map((finish) => finishTile(path, finish));
+  const finishes = NO_FINISH_ROW.has(path)
+    ? []
+    : entry.finishes.map((finish) => finishTile(path, finish));
 
   return {
     tileGroups:
