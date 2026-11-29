@@ -802,6 +802,10 @@ const SUBCATEGORY_TILE_IMAGES: Record<string, { src: string; alt: string }> = {
     'countertop-samples',
     'Five countertop samples fanned out: white marble, cream, grey, speckled granite and charcoal',
   ),
+  '/cabinet-hardware/tiles/backsplash-tile': tileImage(
+    'backsplash-tile',
+    'A white and grey marble mosaic backsplash tile sheet in a geometric lattice pattern',
+  ),
 };
 
 // The "shop by" tile photo for a subcategory path, if one is supplied here.
