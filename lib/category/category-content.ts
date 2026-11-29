@@ -759,6 +759,14 @@ const HERO_IMAGES: Record<string, { src: string; alt: string }> = {
   '/countertops/granite': heroImage('sub-granite', 'A granite countertop'),
   '/countertops/laminate': heroImage('sub-laminate', 'A laminate countertop'),
   '/countertops/prefabricated': heroImage('sub-prefabricated', 'A prefabricated countertop'),
+  '/countertops/prefabricated/granite-prefabricated': heroImage(
+    'sub-prefab-granite',
+    'A speckled white granite countertop with a matching backsplash on white cabinets',
+  ),
+  '/countertops/prefabricated/quartz-prefabricated': heroImage(
+    'sub-prefab-quartz',
+    'A white quartz countertop with soft grey veining on white cabinets',
+  ),
   '/countertops/quartz': heroImage('sub-quartz', 'A quartz countertop'),
   '/countertops/samples': heroImage(
     'sub-countertop-samples',
