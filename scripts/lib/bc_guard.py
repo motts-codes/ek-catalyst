@@ -46,11 +46,21 @@ def _load_env(path: str) -> dict:
 
 class Guard:
     def __init__(self, apply: bool = False, env_file: str = '.env.local',
-                 allow_product_seo: bool = False):
+                 allow_product_seo: bool = False, allow_program_field: bool = False,
+                 allow_channel_facets: bool = False):
         # allow_product_seo: opt-in for scripts/live/update-product-meta.py only. Product SEO
         # fields (page_title / meta_description) are store-wide, so this is the one sanctioned
         # edit of existing product data (Arun, 27 Nov 2026: SEO team's meta sheet).
         self.allow_product_seo = allow_product_seo
+        # allow_program_field: opt-in for scripts/live/set-cabinet-program.py only. Adds the
+        # "Program" custom field (Assembled / RTA) to cabinet products; the Catalyst collection
+        # pages filter on it. Additive: a POST of that one field, never an edit or delete of any
+        # other field (Arun, 29 Nov 2026: go-live in 10 days, the field showing on the Stencil
+        # PDP is accepted).
+        self.allow_program_field = allow_program_field
+        # allow_channel_facets: opt-in to replace the faceted-search filter list of the Catalyst
+        # channel only (PUT /v3/settings/search/filters?channel_id=CHANNEL_ID).
+        self.allow_channel_facets = allow_channel_facets
         env = _load_env(env_file)
         self.hash = env.get('BIGCOMMERCE_STORE_HASH')
         if self.hash != LIVE_STORE_HASH:
@@ -161,6 +171,20 @@ class Guard:
             cid = int(m.group(1))
             if cid not in self.tree_ids:
                 raise GuardRefused(f'metafield write on category {cid} outside tree {TREE_ID}')
+            return
+
+        m = re.fullmatch(r'/v3/catalog/products/(\d+)/custom-fields', route)
+        if m and method == 'POST' and self.allow_program_field:
+            if not isinstance(body, dict) or set(body) != {'name', 'value'} or body['name'] != 'Program' \
+                    or body['value'] not in ('Assembled', 'RTA'):
+                raise GuardRefused(f'product {m.group(1)}: only a Program=Assembled|RTA custom field may be added, got {body}')
+            return
+
+        if route == '/v3/settings/search/filters' and method == 'PUT' and self.allow_channel_facets:
+            if qs.get('channel_id') != [str(CHANNEL_ID)]:
+                raise GuardRefused(f'facet settings may change only for channel {CHANNEL_ID}, got {qs.get("channel_id")}')
+            if not isinstance(body, list) or not body:
+                raise GuardRefused('facet settings body must be the full filter list')
             return
 
         if route == '/v3/catalog/products/channel-assignments' and method == 'PUT':
