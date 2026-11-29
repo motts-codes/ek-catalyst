@@ -103,9 +103,6 @@ const COUNTERTOP_POINTS: CategoryPoint[] = [
   { icon: 'phone', label: 'Or call 860-247-1000 and order by phone' },
 ];
 
-const COUNTERTOP_FINE =
-  'Per square foot, supplied and delivered; your installer fits it. Every top is quoted to your kitchen.';
-
 const isQuotedCountertopPath = (key: string) => key.startsWith('/countertops');
 
 export const DEFAULT_CATEGORY_CONTENT: Required<Pick<CategoryContent, 'subTitle' | 'points'>> &
@@ -667,8 +664,10 @@ const normalize = (path: string) => `/${path.replace(/^\/+|\/+$/g, '')}`;
 // The points row and its small print by family: quoted countertops, pickup-only windows and
 // appliances, otherwise whatever the entry says (or the shipped defaults).
 function resolvePoints(key: string, base: CategoryContent): CategoryContent {
+  // Countertops carry no small print under the points (Arun, 29 Nov 2026); the per-sq-ft note
+  // and the quote promise are already in the points themselves.
   if (isQuotedCountertopPath(key) && base.points == null) {
-    return { ...base, points: COUNTERTOP_POINTS, fine: base.fine ?? COUNTERTOP_FINE };
+    return { ...base, points: COUNTERTOP_POINTS, fine: base.fine };
   }
 
   if (isPickupOnlyPath(key)) {
