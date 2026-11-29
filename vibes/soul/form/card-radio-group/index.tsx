@@ -139,7 +139,7 @@ export const CardRadioGroup = React.forwardRef<
             value={option.value}
           >
             {option.image && (
-              <div className="relative size-14 shrink-0 self-stretch">
+              <div className="relative w-14 shrink-0 self-stretch">
                 <Image
                   alt={option.image.alt}
                   className="bg-background object-cover"
@@ -181,12 +181,12 @@ export const CardRadioGroup = React.forwardRef<
           </Label>
         )}
         {scrolls ? (
-          <div className="relative rounded-xl border border-contrast-200 bg-[#fdf3f5]">
+          <div className="relative rounded-xl border border-contrast-200 bg-white">
             {list}
             <div
               aria-hidden
               className={clsx(
-                'pointer-events-none absolute inset-x-0 bottom-0 h-12 rounded-b-xl bg-gradient-to-t from-[#fdf3f5] to-transparent transition-opacity',
+                'pointer-events-none absolute inset-x-0 bottom-0 h-12 rounded-b-xl bg-gradient-to-t from-white to-transparent transition-opacity',
                 atEnd ? 'opacity-0' : 'opacity-100',
               )}
             />
