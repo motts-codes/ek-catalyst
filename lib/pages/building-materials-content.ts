@@ -108,7 +108,7 @@ export const CATEGORY_ROWS: FeatureRow[] = [
       {
         name: 'Sliding patio door',
         href: '/windows/sliding-patio-door',
-        image: nav('windows-sliding-patio-door', 'White vinyl sliding patio door'),
+        image: nav('windows-sliding-patio-door', 'A white sliding patio door opening onto a deck'),
       },
       {
         name: 'Accessories',
