@@ -93,10 +93,10 @@ export const CATEGORY_ROWS: FeatureRow[] = [
     title: 'Windows and patio doors for new walls',
     description:
       'New construction windows with a nailing fin, sliding patio doors, and the accessories to finish the job.',
-    image: {
-      src: '/images/category/tiles/windows-sliding-patio-door.webp',
-      alt: 'A white vinyl sliding patio door',
-    },
+    image: page(
+      'windows/patio-door-deck.webp',
+      'A white sliding patio door opening onto a deck with potted olive trees and hydrangeas',
+    ),
     tilesLabel: 'Shop by',
     tileCtaLabel: 'Shop',
     tiles: [
