@@ -31,7 +31,7 @@ def main() -> None:
     a.add_argument('--apply', action='store_true')
     args = a.parse_args()
 
-    g = Guard()
+    g = Guard(apply=args.apply)
     parent = g.get(f'/v3/catalog/categories/{args.parent}')['data']
     if parent.get('tree_id', TREE_ID) != TREE_ID:
         sys.exit(f'parent {args.parent} is not in tree {TREE_ID}')
@@ -50,7 +50,7 @@ def main() -> None:
     if args.meta_description:
         body['meta_description'] = args.meta_description
 
-    result = g.write('POST', '/v3/catalog/trees/categories', [body], apply=args.apply)
+    result = g.write('POST', '/v3/catalog/trees/categories', [body])
     if args.apply:
         for c in result['data']:
             print(f"CREATED {c['id']} {c['name']} {c['url']['path']} (parent {c['parent_id']})")
