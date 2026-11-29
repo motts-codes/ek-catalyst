@@ -393,10 +393,11 @@ export function ProductCard({
           )}
         </div>
         {showCompare && (
-          // Smaller compare checkbox + label than the default, with a tighter (less rounded) corner
-          // so the small box doesn't read as a circle. Quiet grey outline (3:1 on white) instead of
-          // the form red, so it doesn't compete with the CTA; it still fills red when checked.
-          <div className="mx-4 mt-auto shrink-0 pb-3 [--checkbox-light-unchecked-border-hover:#4a4a4a] [--checkbox-light-unchecked-border:#8a8a8a] [&_button]:!size-5 [&_button]:!rounded-[4px] [&_label]:!text-xs [&_svg]:!size-3">
+          // Always shown (hover-only would vanish on touch), but stepped back: a 16px box with a
+          // tighter corner, the label in the brand-line grey (4.7:1 on white), a quiet grey outline
+          // instead of the form red, and a little air above so it reads as the secondary option
+          // under the CTA. It still fills red when checked.
+          <div className="mx-4 mt-auto shrink-0 pb-3 pt-1 [--checkbox-light-label:hsl(var(--contrast-400))] [--checkbox-light-unchecked-border-hover:#4a4a4a] [--checkbox-light-unchecked-border:#8a8a8a] [&_button]:!size-4 [&_button]:!rounded-[3px] [&_label]:!text-xs [&_svg]:!size-2.5">
             <Compare
               colorScheme={colorScheme}
               label={compareLabel}
