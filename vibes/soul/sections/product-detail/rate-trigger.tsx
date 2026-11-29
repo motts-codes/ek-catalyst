@@ -40,6 +40,7 @@ export const RateTrigger = forwardRef<HTMLButtonElement, Props>(function RateTri
               className="[&_svg]:transition-colors [&_svg]:duration-300 group-hover/rate:[&_svg]:!text-primary [&_svg_path]:[stroke-opacity:1]"
               rating={0}
               showRating={false}
+              size={16}
             />
           ) : null
         }

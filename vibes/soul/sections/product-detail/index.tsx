@@ -389,6 +389,7 @@ export function ProductDetail<F extends Field>({
                                             numberOfReviews={numberOfReviews ?? 0}
                                             rating={rating ?? 0}
                                             scrollTargetId="reviews"
+                                            size={16}
                                           />
                                           <span
                                             aria-hidden="true"
