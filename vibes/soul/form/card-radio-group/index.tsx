@@ -1,5 +1,6 @@
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 import { clsx } from 'clsx';
+import { Check } from 'lucide-react';
 import * as React from 'react';
 
 import { FieldError } from '@/vibes/soul/form/field-error';
@@ -30,8 +31,7 @@ const NONE = '__none__';
  *   --card-radio-group-light-unchecked-background: hsl(var(--background));
  *   --card-radio-group-light-unchecked-text: hsl(var(--foreground));
  *   --card-radio-group-light-unchecked-background-hover: hsl(var(--contrast-100));
- *   --card-radio-group-light-checked-background: hsl(var(--foreground));
- *   --card-radio-group-light-checked-text: hsl(var(--background));
+ *   --card-radio-group-light-checked-border: var(--button-primary-background, #d90716);
  *   --card-radio-group-light-border-error: hsl(var(--error));
  *   --card-radio-group-dark-unchecked-border: hsl(var(--contrast-500));
  *   --card-radio-group-dark-unchecked-border-hover: hsl(var(--contrast-400));
@@ -78,8 +78,9 @@ export const CardRadioGroup = React.forwardRef<
     const id = React.useId();
     const items: Option[] = allowNone ? [{ value: NONE, label: noneLabel }, ...options] : options;
     const radixValue = allowNone && (value === '' || value === undefined) ? NONE : value;
-    // Several add-ons read better side by side; a short list stays one per row.
-    const twoColumns = items.length > 4;
+    // One card per row with the whole name showing; a long list scrolls inside a fixed height
+    // rather than pushing the rest of the page down (Arun, 29 Nov 2026).
+    const scrolls = items.length > 5;
 
     return (
       <div className={clsx('space-y-2', className)}>
@@ -91,7 +92,10 @@ export const CardRadioGroup = React.forwardRef<
         <RadioGroupPrimitive.Root
           {...rest}
           aria-labelledby={id}
-          className={clsx('grid gap-2', twoColumns && '@md:grid-cols-2')}
+          className={clsx(
+            'grid gap-2',
+            scrolls && 'max-h-[22rem] overflow-y-auto overscroll-contain p-0.5 pr-2',
+          )}
           onValueChange={(next) => onValueChange?.(next === NONE ? '' : next)}
           ref={ref}
           required={required}
@@ -101,18 +105,20 @@ export const CardRadioGroup = React.forwardRef<
             <RadioGroupPrimitive.Item
               aria-label={option.label}
               className={clsx(
-                'relative flex min-h-11 w-full items-center overflow-hidden rounded-lg border font-body text-sm font-normal leading-snug transition-colors focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--card-radio-group-focus,hsl(var(--primary)))] data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+                'group relative flex min-h-11 w-full items-center overflow-hidden rounded-lg border font-body text-sm font-normal leading-snug transition-colors focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--card-radio-group-focus,hsl(var(--primary)))] data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
                 option.image && 'min-h-14',
                 {
+                  // Thin grey outline at rest, thin brand-red outline when chosen; the card
+                  // itself stays white so the add-on photo and name read the same either way.
                   light:
-                    'border-[var(--card-radio-group-light-unchecked-border,hsl(var(--contrast-100)))] text-[var(--card-radio-group-light-unchecked-text,hsl(var(--foreground)))] data-[state=checked]:bg-[var(--card-radio-group-light-checked-background,hsl(var(--foreground)))] data-[state=unchecked]:bg-[var(--card-radio-group-light-unchecked-background,hsl(var(--background)))] data-[state=checked]:text-[var(--card-radio-group-light-checked-text,hsl(var(--background)))] data-[state=unchecked]:hover:border-[var(--card-radio-group-light-unchecked-border-hover,hsl(var(--contrast-200)))] data-[state=unchecked]:hover:bg-[var(--card-radio-group-light-unchecked-background-hover,hsl(var(--contrast-100)))]',
+                    'border-[var(--card-radio-group-light-unchecked-border,hsl(var(--contrast-200)))] bg-[var(--card-radio-group-light-unchecked-background,hsl(var(--background)))] text-[var(--card-radio-group-light-unchecked-text,hsl(var(--foreground)))] data-[state=checked]:border-[var(--card-radio-group-light-checked-border,var(--button-primary-background,#d90716))] data-[state=checked]:ring-1 data-[state=checked]:ring-[var(--card-radio-group-light-checked-border,var(--button-primary-background,#d90716))] data-[state=unchecked]:hover:border-[var(--card-radio-group-light-unchecked-border-hover,hsl(var(--contrast-300)))]',
                   dark: 'border-[var(--card-radio-group-dark-unchecked-border,hsl(var(--contrast-500)))] text-[var(--card-radio-group-dark-unchecked-text,hsl(var(--background)))] data-[state=checked]:bg-[var(--card-radio-group-dark-checked-background,hsl(var(--background)))] data-[state=unchecked]:bg-[var(--card-radio-group-dark-unchecked-background,hsl(var(--foreground)))] data-[state=checked]:text-[var(--card-radio-group-dark-checked-text,hsl(var(--foreground)))] data-[state=unchecked]:hover:border-[var(--card-radio-group-dark-unchecked-border-hover,hsl(var(--contrast-400)))] data-[state=unchecked]:hover:bg-[var(--card-radio-group-dark-unchecked-background-hover,hsl(var(--contrast-500)))]',
                 }[colorScheme],
                 {
                   light:
                     errors && errors.length > 0
                       ? 'data-[state=unchecked]:border-[var(--card-radio-group-light-border-error,hsl(var(--error)))]'
-                      : 'data-[state=checked]:border-[var(--card-radio-group-light-checked-background,hsl(var(--foreground)))]',
+                      : '',
                   dark:
                     errors && errors.length > 0
                       ? 'data-[state=unchecked]:border-[var(--card-radio-group-dark-border-error,hsl(var(--error)))]'
@@ -140,10 +146,16 @@ export const CardRadioGroup = React.forwardRef<
               )}
 
               <span className="min-w-0 flex-1 px-3 py-2 text-left">
-                <span className="line-clamp-2 [display:-webkit-box]">{option.label}</span>
+                <span className="block">{option.label}</span>
                 {option.note != null && option.note !== '' && (
-                  <span className="mt-0.5 block truncate text-xs opacity-60">{option.note}</span>
+                  <span className="mt-0.5 block text-xs opacity-60">{option.note}</span>
                 )}
+              </span>
+              <span
+                aria-hidden
+                className="mr-3 flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--card-radio-group-light-checked-border,var(--button-primary-background,#d90716))] text-white opacity-0 transition-opacity group-data-[state=checked]:opacity-100"
+              >
+                <Check size={12} strokeWidth={3} />
               </span>
             </RadioGroupPrimitive.Item>
           ))}
