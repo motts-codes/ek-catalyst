@@ -1,7 +1,9 @@
 import type { CabinetLine } from '@/vibes/soul/sections/cabinet-lines';
+import type { CabinetPaletteColor } from '~/lib/cabinets/cabinet-collection';
 import { LINE_SAMPLE_COLLECTIONS } from '~/lib/cabinets/cabinets-hub-content';
 
 import { type LineId, LINES } from './ten-by-ten';
+import { TEN_BY_TEN_ROWS } from './ten-by-ten-prices';
 
 /** A picture for the estimator, resolved from the live cabinet collections. */
 export interface Picture {
@@ -19,7 +21,8 @@ export interface EstimatorVisuals {
   kitchens: Record<string, Picture>;
   /** A finish's own kitchen photo (Prism), keyed by `${lineId}:${door}|${color}`. */
   finishKitchens: Record<string, Picture>;
-  /** Keyed by color name; Prism's measured hexes. */
+  /** Keyed by the workbook's color name: Prism's measured hexes, and the master-list hex of any
+   *  other finish the list names (Euro laminates), matched by name. */
   colors: Record<string, { hex: string }>;
 }
 
@@ -28,6 +31,40 @@ export const finishKey = (line: LineId, door: string, color: string) =>
   `${doorKey(line, door)}|${color}`;
 
 const letters = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
+
+// A colour name as a comparison key: lower-case, accents and punctuation dropped, so the
+// workbook's "Après-Ski" meets the master list's "Apres Ski" and "River Rock" meets "Riverrock".
+const colorKey = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+
+// Workbook names that are a different name for a master-list colour, by key.
+const COLOR_ALIASES: Record<string, string> = {
+  chocolatepear: 'chocolatepeartree',
+};
+
+// The master-list hex for a workbook colour name: the same name, an alias, or the longest
+// master-list name the workbook name starts with ("CARTE BLANCHE HIGH GLOSS - 1S (HG115-1S)" is
+// Carte Blanche High Gloss). Short names never prefix-match, so "Black" cannot claim "Black Tie".
+function paletteHexFor(name: string, palette: Map<string, string>): string | undefined {
+  const key = colorKey(name);
+  const exact = palette.get(key) ?? palette.get(COLOR_ALIASES[key] ?? '');
+
+  if (exact) return exact;
+
+  let best: { key: string; hex: string } | undefined;
+
+  palette.forEach((hex, paletteKey) => {
+    if (paletteKey.length >= 10 && key.startsWith(paletteKey)) {
+      if (!best || paletteKey.length > best.key.length) best = { key: paletteKey, hex };
+    }
+  });
+
+  return best?.hex;
+}
 
 // The door sample and the kitchen photo of a collection. `photos` carries both whatever the
 // audience; older callers without it are read off the card images (contractors get the door as
@@ -83,10 +120,12 @@ function lineKitchen(lines: CabinetLine[], lineId: LineId): Picture | undefined 
 }
 
 // Resolves the estimator's pictures from the cabinet collections (assembled + RTA, so a door
-// sold in only one program is still found). Pure: no fetching here.
+// sold in only one program is still found) and, for every colour the workbook names, a hex from
+// the cabinet colour master list when it has one. Pure: no fetching here.
 export function buildEstimatorVisuals(
   collections: CabinetLine[],
   doorsByLine: Record<LineId, string[]>,
+  palette: CabinetPaletteColor[] = [],
 ): EstimatorVisuals {
   const visuals: EstimatorVisuals = {
     lines: {},
@@ -130,6 +169,25 @@ export function buildEstimatorVisuals(
       });
     });
   });
+
+  // Master-list hexes for the workbook's other colours (the Euro laminates and high-gloss
+  // finishes). A collection's own measured hex above wins.
+  const byKey = new Map<string, string>();
+
+  palette.forEach((c) => {
+    if (c.hex && /^#[0-9a-f]{6}$/i.test(c.hex) && !byKey.has(colorKey(c.name)))
+      byKey.set(colorKey(c.name), c.hex);
+  });
+
+  if (byKey.size > 0) {
+    new Set(TEN_BY_TEN_ROWS.map((row) => row.color)).forEach((name) => {
+      if (visuals.colors[name]) return;
+
+      const hex = paletteHexFor(name, byKey);
+
+      if (hex) visuals.colors[name] = { hex };
+    });
+  }
 
   return visuals;
 }

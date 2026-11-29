@@ -9,6 +9,7 @@ import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
 import { TenByTenEstimator } from '@/vibes/soul/sections/ten-by-ten-estimator';
 import { WhatsInside } from '@/vibes/soul/sections/ten-by-ten-estimator/whats-inside';
+import { getCabinetPalette } from '~/lib/cabinets/cabinet-collection';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { doorsFor, TEN_BY_TEN_CABINETS } from '~/lib/estimator/ten-by-ten';
 import { buildEstimatorVisuals } from '~/lib/estimator/ten-by-ten-visuals';
@@ -45,20 +46,26 @@ export default async function PriceMyKitchen({ params }: { params: Promise<{ loc
   setRequestLocale(locale);
 
   // The pictures the picks are made with: a kitchen per line, a door sample per door style and
-  // a swatch per color, from the live cabinet collections (assembled + RTA).
+  // a swatch per color, from the live cabinet collections (assembled + RTA) and the cabinet
+  // colour master list (the Euro laminates' hexes).
   const visuals = Streamable.from(async () => {
-    const [assembled, rta] = await Promise.all([
+    const [assembled, rta, palette] = await Promise.all([
       getCabinetLines('assembled'),
       getCabinetLines('rta'),
+      getCabinetPalette(),
     ]);
     const seen = new Set(assembled.map((l) => l.entityId));
     const collections = [...assembled, ...rta.filter((l) => !seen.has(l.entityId))];
 
-    return buildEstimatorVisuals(collections, {
-      star: doorsFor('star'),
-      prism: doorsFor('prism'),
-      euro: doorsFor('euro'),
-    });
+    return buildEstimatorVisuals(
+      collections,
+      {
+        star: doorsFor('star'),
+        prism: doorsFor('prism'),
+        euro: doorsFor('euro'),
+      },
+      palette,
+    );
   });
 
   return (

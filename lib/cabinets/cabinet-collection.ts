@@ -362,6 +362,20 @@ const getCabinetAttributes = cache(async (): Promise<CabinetAttributeLists> => {
   };
 });
 
+/** A colour in the cabinet master list, for callers that match by name (the 10x10 estimator). */
+export interface CabinetPaletteColor {
+  name: string;
+  hex?: string;
+  image?: string;
+}
+
+/** The cabinet colour master list (attributes.colors on the Cabinets parent): name, hex, swatch. */
+export async function getCabinetPalette(): Promise<CabinetPaletteColor[]> {
+  return (await getCabinetAttributes()).colors
+    .filter((c) => typeof c.name === 'string' && c.name.trim() !== '')
+    .map((c) => ({ name: c.name, hex: c.hex || undefined, image: c.image || undefined }));
+}
+
 /** The client's cabinet type order for "Recommended" (empty = use the built-in default). */
 export async function getRecommendedTypeOrder(): Promise<string[]> {
   return (await getCabinetAttributes()).recommendedTypeOrder;

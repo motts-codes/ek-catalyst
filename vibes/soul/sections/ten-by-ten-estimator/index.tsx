@@ -83,10 +83,22 @@ interface Wizard {
 }
 
 // Whether the color is a choice with swatches to show, or there is only one, or the door comes in
-// a long list of finishes with no swatch to show (Euro laminates).
-function colorModeFor(colors: ColorOption[], visuals: EstimatorVisuals): ColorMode {
+// a long list of finishes (Euro laminates). Prism's painted colours are always the swatch grid
+// (it carries the premium tag); another door gets the grid only when every finish has a swatch
+// and the list is short enough to scan, else named chips, each with its swatch dot when known.
+const SWATCH_GRID_MAX = 16;
+
+function colorModeFor(
+  colors: ColorOption[],
+  visuals: EstimatorVisuals,
+  line: LineId | undefined,
+): ColorMode {
   if (colors.length <= 1) return 'single';
-  if (colors.some((c) => visuals.colors[c.name])) return 'pick';
+
+  const known = colors.filter((c) => visuals.colors[c.name]).length;
+
+  if (line === 'prism') return known > 0 ? 'pick' : 'any';
+  if (known === colors.length && colors.length <= SWATCH_GRID_MAX) return 'pick';
 
   return 'any';
 }
@@ -102,7 +114,7 @@ function useWizard(visuals: EstimatorVisuals): Wizard {
   const line = LINES.find((l) => l.id === lineId);
   const lineReady = line !== undefined && (line.variants.length === 0 || program !== undefined);
   const colors = line && door ? colorsFor(line.id, program, door) : [];
-  const colorMode = colorModeFor(colors, visuals);
+  const colorMode = colorModeFor(colors, visuals, line?.id);
   const row = line && door && color ? rowFor(line.id, program, door, color) : null;
   const estimate = row ? estimateFor(row.price) : null;
 
@@ -145,7 +157,7 @@ function useWizard(visuals: EstimatorVisuals): Wizard {
     },
     pickDoor: (d) => {
       const next = line ? colorsFor(line.id, program, d) : [];
-      const mode = colorModeFor(next, visuals);
+      const mode = colorModeFor(next, visuals, line?.id);
 
       setDoor(d);
       // One finish: chosen for them (the color step shows it). Otherwise they pick.
@@ -495,12 +507,14 @@ function ColorStep({ w, visuals }: { w: Wizard; visuals: EstimatorVisuals }) {
         <div aria-label="Finish" className="flex flex-wrap gap-2" role="radiogroup">
           {w.colors.map((c) => {
             const on = w.color === c.name;
+            const hex = visuals.colors[c.name]?.hex;
 
             return (
               <button
                 aria-checked={on}
                 className={clsx(
-                  'inline-flex min-h-10 items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors',
+                  'inline-flex min-h-10 items-center gap-2 rounded-full border py-1.5 pr-4 text-sm font-semibold transition-colors',
+                  hex ? 'pl-1.5' : 'pl-4',
                   RING,
                   on
                     ? 'border-[var(--button-primary-background,#d90716)] bg-[var(--button-primary-background,#d90716)] text-white shadow-sm'
@@ -511,7 +525,19 @@ function ColorStep({ w, visuals }: { w: Wizard; visuals: EstimatorVisuals }) {
                 role="radio"
                 type="button"
               >
-                {on ? <Check size={14} strokeWidth={3} /> : null}
+                {hex ? (
+                  <span
+                    aria-hidden
+                    className={clsx(
+                      'flex size-7 shrink-0 items-center justify-center rounded-full border',
+                      on ? 'border-white/80' : 'border-black/10',
+                    )}
+                    style={{ backgroundColor: hex }}
+                  >
+                    {on ? <Check className="drop-shadow" size={14} strokeWidth={3} /> : null}
+                  </span>
+                ) : null}
+                {!hex && on ? <Check size={14} strokeWidth={3} /> : null}
                 {c.name}
               </button>
             );

@@ -61,10 +61,14 @@ collections at request time (`lib/estimator/ten-by-ten-visuals.ts` maps workbook
 collections: "Avon" → the Avon collection, "Prism Avon", "Euro Max Tribeca A"), so a new door photo
 in BigCommerce shows up here without a deploy.
 
-Two cases skip the color step: a door style with a single finish (all Star doors, Euro Eden) is
+Two cases change the color step: a door style with a single finish (all Star doors, Euro Eden) is
 chosen for the visitor and reads "Standard finish"; a Euro laminate door (Manhattan, Tribeca) has
-up to ~50 named finishes at one price and no swatches, so the card reads "Your choice of N
-finishes" rather than listing them.
+up to ~50 named finishes at one price, listed as chips. Each chip carries a swatch dot when the
+cabinet colour master list (`attributes.colors` on the Cabinets parent, see CABINET-METAFIELDS.md)
+has a hex for that name; names are matched with accents and punctuation ignored ("Après-Ski" =
+"Apres Ski") plus a short alias table in `ten-by-ten-visuals.ts`. A Euro door whose finishes all
+have a hex and number 16 or fewer gets the Prism-style swatch grid instead (Manhattan PM). Egger
+decor codes (H1210 ST12 …) are not in the master list and stay plain chips until EK supplies them.
 
 ## The maths (`lib/estimator/ten-by-ten.ts`)
 
