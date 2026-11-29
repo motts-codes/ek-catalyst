@@ -96,10 +96,7 @@ export const CardRadioGroup = React.forwardRef<
       <RadioGroupPrimitive.Root
         {...rest}
         aria-labelledby={id}
-        className={clsx(
-          'grid gap-2',
-          scrolls && 'max-h-[22rem] overflow-y-auto overscroll-contain p-2',
-        )}
+        className={clsx('grid gap-2', scrolls && 'max-h-[22rem] overflow-y-auto p-2')}
         onScroll={scrolls ? (event) => trackEnd(event.currentTarget) : undefined}
         onValueChange={(next) => onValueChange?.(next === NONE ? '' : next)}
         ref={ref}
