@@ -221,10 +221,10 @@ function Finishes({
               className={clsx(
                 chipClass,
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
-                // Selected: a 2px brand-red outline (one more than the resting chips), bold text,
-                // aria-current. The ring keeps the chip's size identical to its neighbours.
+                // Selected: a 1px brand-red outline (the resting chips' weight, in red; the old
+                // half-pixel read too faint and 2px too heavy), bold text, aria-current.
                 active
-                  ? 'border-[var(--button-primary-background,#d90716)] font-semibold text-foreground ring-1 ring-[var(--button-primary-background,#d90716)]'
+                  ? 'border-[var(--button-primary-background,#d90716)] font-semibold text-foreground'
                   : 'border-contrast-100 text-contrast-500 hover:border-contrast-300 hover:text-foreground',
               )}
               href={hrefFor(c.slug)}
