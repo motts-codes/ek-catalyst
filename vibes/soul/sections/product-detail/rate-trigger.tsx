@@ -36,11 +36,13 @@ export const RateTrigger = forwardRef<HTMLButtonElement, Props>(function RateTri
       <Stream fallback={null} value={streamableNumberOfReviews}>
         {(numberOfReviews) =>
           (numberOfReviews ?? 0) === 0 ? (
+            // No reviews yet: quiet grey outlines (red would read as a rating), red on hover.
             <Rating
               className="[&_svg]:transition-colors [&_svg]:duration-300 group-hover/rate:[&_svg]:!text-primary [&_svg_path]:[stroke-opacity:1]"
               rating={0}
               showRating={false}
               size={16}
+              tone="neutral"
             />
           ) : null
         }

@@ -238,7 +238,7 @@ export function ReviewsEmptyState({
           <div className="mb-2 font-heading text-5xl leading-none tracking-tighter @2xl:text-6xl">
             0
           </div>
-          <Rating rating={0} showRating={false} />
+          <Rating rating={0} showRating={false} tone="neutral" />
         </>
       }
       sidebarSize="medium"
