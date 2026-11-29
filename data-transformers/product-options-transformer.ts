@@ -22,6 +22,17 @@ const splitPickListLabel = (label: string): { label: string; note?: string } => 
     : { label: label.trim() };
 };
 
+// An add-on whose linked product tracks stock and has none is shown but cannot be chosen (the
+// cart would refuse it). Untracked add-ons and ones the API cannot resolve stay selectable.
+const pickListUnavailable = (value: {
+  autoAdjustInventory?: boolean;
+  linkedProduct?: { inventory: { isInStock: boolean; isStockTracked: boolean } } | null;
+}) => {
+  const inventory = value.linkedProduct?.inventory;
+
+  return inventory != null && inventory.isStockTracked && !inventory.isInStock;
+};
+
 export const productOptionsTransformer = async (
   productOptions: ResultOf<typeof ProductOptionsFragment>['productOptions'],
 ) => {
@@ -126,6 +137,7 @@ export const productOptionsTransformer = async (
                 .map((value) => ({
                   ...splitPickListLabel(value.label),
                   value: value.entityId.toString(),
+                  disabled: pickListUnavailable(value),
                 })),
             };
           }
@@ -146,6 +158,7 @@ export const productOptionsTransformer = async (
                 .map((value) => ({
                   ...splitPickListLabel(value.label),
                   value: value.entityId.toString(),
+                  disabled: pickListUnavailable(value),
                   image: {
                     src: value.defaultImage?.url ?? '',
                     alt: value.defaultImage?.altText ?? '',

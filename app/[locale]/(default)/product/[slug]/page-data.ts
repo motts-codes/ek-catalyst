@@ -30,6 +30,14 @@ const MultipleChoiceFieldFragment = graphql(`
           }
           ... on ProductPickListOptionValue {
             __typename
+            autoAdjustInventory
+            linkedProduct {
+              entityId
+              inventory {
+                isInStock
+                isStockTracked
+              }
+            }
             defaultImage {
               altText
               url: urlTemplate(lossy: true)

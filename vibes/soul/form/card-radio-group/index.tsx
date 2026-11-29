@@ -56,6 +56,8 @@ export const CardRadioGroup = React.forwardRef<
      *  otherwise can't be cleared). Chosen = the form value is ''. */
     allowNone?: boolean;
     noneLabel?: string;
+    /** Tag shown on a disabled option (an add-on that is out of stock). */
+    disabledLabel?: string;
   }
 >(
   (
@@ -69,6 +71,7 @@ export const CardRadioGroup = React.forwardRef<
       required,
       allowNone = false,
       noneLabel = 'None',
+      disabledLabel = 'Out of stock',
       value,
       onValueChange,
       ...rest
@@ -103,9 +106,9 @@ export const CardRadioGroup = React.forwardRef<
         >
           {items.map((option) => (
             <RadioGroupPrimitive.Item
-              aria-label={option.label}
+              aria-label={option.disabled ? `${option.label} (${disabledLabel})` : option.label}
               className={clsx(
-                'group relative flex min-h-11 w-full items-center overflow-hidden rounded-lg border font-body text-sm font-normal leading-snug transition-colors focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--card-radio-group-focus,hsl(var(--primary)))] data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+                'group relative flex min-h-11 w-full items-center overflow-hidden rounded-lg border font-body text-sm font-normal leading-snug transition-colors focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--card-radio-group-focus,hsl(var(--primary)))] data-[disabled]:cursor-not-allowed data-[disabled]:border-dashed data-[disabled]:bg-contrast-100/40 data-[disabled]:text-contrast-400 data-[disabled]:[&_img]:opacity-40 data-[disabled]:[&_img]:grayscale',
                 option.image && 'min-h-14',
                 {
                   // Thin grey outline at rest, thin brand-red outline when chosen; the card
@@ -151,12 +154,18 @@ export const CardRadioGroup = React.forwardRef<
                   <span className="mt-0.5 block text-xs opacity-60">{option.note}</span>
                 )}
               </span>
-              <span
-                aria-hidden
-                className="mr-3 flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--card-radio-group-light-checked-border,var(--button-primary-background,#d90716))] text-white opacity-0 transition-opacity group-data-[state=checked]:opacity-100"
-              >
-                <Check size={12} strokeWidth={3} />
-              </span>
+              {option.disabled ? (
+                <span className="mr-3 shrink-0 rounded-full border border-contrast-200 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-contrast-400">
+                  {disabledLabel}
+                </span>
+              ) : (
+                <span
+                  aria-hidden
+                  className="mr-3 flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--card-radio-group-light-checked-border,var(--button-primary-background,#d90716))] text-white opacity-0 transition-opacity group-data-[state=checked]:opacity-100"
+                >
+                  <Check size={12} strokeWidth={3} />
+                </span>
+              )}
             </RadioGroupPrimitive.Item>
           ))}
         </RadioGroupPrimitive.Root>
