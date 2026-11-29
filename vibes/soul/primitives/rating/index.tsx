@@ -1,8 +1,8 @@
 import { clsx } from 'clsx';
 
 /**
- * `neutral` (default): grey stars, filled solid. `brand`: a thin red outline with a light red fill,
- * the quieter look the product cards use.
+ * `brand` (default, site-wide): a thin red outline with a light red fill. `neutral`: the stock
+ * grey, solid-filled stars.
  */
 export type RatingTone = 'neutral' | 'brand';
 
@@ -31,7 +31,7 @@ const STAR_LEFT_HALF =
 // Brand tone: the outline is the brand red (currentColor), the fill a light tint of it.
 const BRAND_FILL = 'var(--rating-brand-fill, #f9d0d4)';
 
-export const Star = ({ type, size = 20, tone = 'neutral' }: StarType) => {
+export const Star = ({ type, size = 20, tone = 'brand' }: StarType) => {
   const fill = tone === 'brand' ? BRAND_FILL : 'currentColor';
   const paths = {
     empty: (

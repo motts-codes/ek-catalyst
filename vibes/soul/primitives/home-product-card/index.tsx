@@ -189,7 +189,6 @@ export function HomeProductCard({
                   numberOfReviews={numberOfReviews}
                   rating={rating}
                   size={14}
-                  tone="brand"
                 />
               )}
               <span
