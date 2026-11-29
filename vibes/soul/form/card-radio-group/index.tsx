@@ -13,6 +13,9 @@ interface Option {
   disabled?: boolean;
 }
 
+// Radix needs a non-empty item value; the "None" row maps to '' for the form (= nothing chosen).
+const NONE = '__none__';
+
 /**
  * This component supports various CSS variables for theming. Here's a comprehensive list, along
  * with their default values:
@@ -47,6 +50,10 @@ export const CardRadioGroup = React.forwardRef<
     errors?: string[];
     onOptionMouseEnter?: (value: string) => void;
     colorScheme?: 'light' | 'dark';
+    /** Optional lists get a first "None" row, so a choice can be undone (a radio group
+     *  otherwise can't be cleared). Chosen = the form value is ''. */
+    allowNone?: boolean;
+    noneLabel?: string;
   }
 >(
   (
@@ -58,11 +65,19 @@ export const CardRadioGroup = React.forwardRef<
       onOptionMouseEnter,
       colorScheme = 'light',
       required,
+      allowNone = false,
+      noneLabel = 'None',
+      value,
+      onValueChange,
       ...rest
     },
     ref,
   ) => {
     const id = React.useId();
+    const items: Option[] = allowNone ? [{ value: NONE, label: noneLabel }, ...options] : options;
+    const radixValue = allowNone && (value === '' || value === undefined) ? NONE : value;
+    // Several add-ons read better side by side; a short list stays one per row.
+    const twoColumns = items.length > 4;
 
     return (
       <div className={clsx('space-y-2', className)}>
@@ -74,15 +89,18 @@ export const CardRadioGroup = React.forwardRef<
         <RadioGroupPrimitive.Root
           {...rest}
           aria-labelledby={id}
-          className="space-y-2"
+          className={clsx('grid gap-2', twoColumns && '@md:grid-cols-2')}
+          onValueChange={(next) => onValueChange?.(next === NONE ? '' : next)}
           ref={ref}
           required={required}
+          value={radixValue}
         >
-          {options.map((option) => (
+          {items.map((option) => (
             <RadioGroupPrimitive.Item
               aria-label={option.label}
               className={clsx(
-                'relative flex h-11 w-full items-center overflow-hidden rounded-lg border font-body text-sm font-normal leading-normal transition-colors focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--card-radio-group-focus,hsl(var(--primary)))] data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+                'relative flex min-h-11 w-full items-center overflow-hidden rounded-lg border font-body text-sm font-normal leading-snug transition-colors focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--card-radio-group-focus,hsl(var(--primary)))] data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+                option.image && 'min-h-14',
                 {
                   light:
                     'border-[var(--card-radio-group-light-unchecked-border,hsl(var(--contrast-100)))] text-[var(--card-radio-group-light-unchecked-text,hsl(var(--foreground)))] data-[state=checked]:bg-[var(--card-radio-group-light-checked-background,hsl(var(--foreground)))] data-[state=unchecked]:bg-[var(--card-radio-group-light-unchecked-background,hsl(var(--background)))] data-[state=checked]:text-[var(--card-radio-group-light-checked-text,hsl(var(--background)))] data-[state=unchecked]:hover:border-[var(--card-radio-group-light-unchecked-border-hover,hsl(var(--contrast-200)))] data-[state=unchecked]:hover:bg-[var(--card-radio-group-light-unchecked-background-hover,hsl(var(--contrast-100)))]',
@@ -108,17 +126,18 @@ export const CardRadioGroup = React.forwardRef<
               value={option.value}
             >
               {option.image && (
-                <div className="relative aspect-square h-full">
+                <div className="relative size-14 shrink-0 self-stretch">
                   <Image
                     alt={option.image.alt}
-                    className="bg-background object-fill"
+                    className="bg-background object-cover"
                     fill
+                    sizes="56px"
                     src={option.image.src}
                   />
                 </div>
               )}
 
-              <span className="flex-1 truncate text-ellipsis px-4 text-left">{option.label}</span>
+              <span className="line-clamp-2 flex-1 px-3 py-2 text-left">{option.label}</span>
             </RadioGroupPrimitive.Item>
           ))}
         </RadioGroupPrimitive.Root>

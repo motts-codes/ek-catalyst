@@ -1046,6 +1046,7 @@ function FormField({
     case 'card-radio-group':
       return (
         <CardRadioGroup
+          allowNone={!formField.required}
           errors={formField.errors}
           key={formField.id}
           label={field.label}

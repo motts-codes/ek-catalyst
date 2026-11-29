@@ -5,6 +5,12 @@ import { getTranslations } from 'next-intl/server';
 import { Field } from '@/vibes/soul/sections/product-detail/schema';
 import { ProductOptionsFragment } from '~/app/[locale]/(default)/product/[slug]/page-data';
 
+// The live store names every cabinet add-on pick list "Modifiers" (BigCommerce's own word for
+// the feature): inserts, organizers and tray dividers that fit the cabinet. Shoppers get the
+// plain description; any other pick-list name is shown as entered.
+const pickListLabel = (displayName: string) =>
+  /^modifiers?$/i.test(displayName.trim()) ? 'Add an insert or organizer' : displayName;
+
 export const productOptionsTransformer = async (
   productOptions: ResultOf<typeof ProductOptionsFragment>['productOptions'],
 ) => {
@@ -97,7 +103,7 @@ export const productOptionsTransformer = async (
             return {
               persist: true,
               type: 'card-radio-group',
-              label: option.displayName,
+              label: pickListLabel(option.displayName),
               required: option.isRequired,
               name: option.entityId.toString(),
               defaultValue: values.find((value) => value.isDefault)?.entityId.toString(),
@@ -117,7 +123,7 @@ export const productOptionsTransformer = async (
             return {
               persist: true,
               type: 'card-radio-group',
-              label: option.displayName,
+              label: pickListLabel(option.displayName),
               required: option.isRequired,
               name: option.entityId.toString(),
               defaultValue: values.find((value) => value.isDefault)?.entityId.toString(),
