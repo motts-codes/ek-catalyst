@@ -10,23 +10,61 @@ interface SpecRow {
 
 interface Props {
   features: ProductInfoFeatures | null;
+  /** Rows lifted from the description's "Specifications:" block (lib/products/description-specs). */
+  specs?: SpecRow[];
+  /** SKU, weight, condition and the custom fields. */
   specifications: SpecRow[];
   className?: string;
 }
 
-/**
- * "Product Information" section: two columns side by side —
- *  - Features (from the product_info/features metafield) — a simple list under a grey header.
- *    Only rendered when the product has that metafield; otherwise the layout is single-column.
- *  - Product Details — the spec rows (SKU, weight, etc.) as a 2-col table with alternating grey
- *    rows, under a grey header.
- */
-export function ProductInformation({ features, specifications, className }: Props) {
-  if (specifications.length === 0 && features == null) {
+// A compact two-column table under a grey header: name | value, alternating row tint.
+function SpecTable({
+  title,
+  rows,
+  nameWidth = 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)]',
+}: {
+  title: string;
+  rows: SpecRow[];
+  nameWidth?: string;
+}) {
+  return (
+    <div className="overflow-hidden rounded-lg border border-contrast-100">
+      <div className="bg-contrast-100 px-4 py-2 font-[family-name:var(--font-family-heading)] text-sm font-semibold uppercase">
+        {title}
+      </div>
+      <dl>
+        {rows.map((row, index) => (
+          <div
+            className={clsx(
+              'grid gap-x-4 px-4 py-2 text-sm leading-snug',
+              nameWidth,
+              index % 2 === 1 && 'bg-[#f5f5f5]',
+            )}
+            key={`${row.name}-${index}`}
+          >
+            <dt className="font-semibold">{row.name}</dt>
+            <dd className="text-[var(--product-detail-secondary-text,hsl(var(--contrast-500)))]">
+              {row.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+// "Product Information" section. Full width, two columns on desktop:
+//  - left (wider): Product Specs, the rows EK writes into the description's "Specifications:"
+//    block, and above them the Features list when the product_info/features metafield is set;
+//  - right: Product Details, SKU, weight, condition and the custom fields.
+// Without description specs the left column holds Features alone, or the section is one column.
+export function ProductInformation({ features, specs = [], specifications, className }: Props) {
+  if (specifications.length === 0 && specs.length === 0 && features == null) {
     return null;
   }
 
-  const hasFeatures = features != null;
+  const hasLeft = features != null || specs.length > 0;
+  const hasRight = specifications.length > 0;
 
   return (
     <SectionLayout className={className} containerSize="2xl">
@@ -36,65 +74,49 @@ export function ProductInformation({ features, specifications, className }: Prop
 
       <div
         className={clsx(
-          'grid grid-cols-1 items-start gap-8',
-          // With features: Features 60% | Product Details 40%.
-          // Without features: Product Details alone takes the same 40% (left), not full width.
-          hasFeatures ? 'lg:grid-cols-[3fr_2fr]' : 'lg:grid-cols-[2fr_3fr]',
+          'grid grid-cols-1 items-start gap-6',
+          hasLeft && hasRight && 'lg:grid-cols-[3fr_2fr]',
         )}
       >
-        {/* Col 1: Features (optional) */}
-        {hasFeatures && (
-          <div className="overflow-hidden rounded-lg border border-contrast-100">
-            <div className="bg-contrast-100 px-4 py-2.5 font-[family-name:var(--font-family-heading)] text-sm font-semibold uppercase">
-              {features.headline}
-            </div>
-            <dl>
-              {features.items.map((item, index) => (
-                <div
-                  className={clsx(
-                    // Roomier row spacing (py-4) for more breathing room between each feature.
-                    'grid grid-cols-2 gap-2 px-4 py-4 text-sm',
-                    index % 2 === 1 && 'bg-[#f5f5f5]',
-                  )}
-                  key={index}
-                >
-                  <dt className={clsx('font-semibold', !item.value && 'col-span-2')}>
-                    {item.name}
-                  </dt>
-                  {item.value && (
-                    <dd className="text-[var(--product-detail-secondary-text,hsl(var(--contrast-500)))]">
-                      {item.value}
-                    </dd>
-                  )}
+        {hasLeft && (
+          <div className="grid gap-6">
+            {features != null && (
+              <div className="overflow-hidden rounded-lg border border-contrast-100">
+                <div className="bg-contrast-100 px-4 py-2 font-[family-name:var(--font-family-heading)] text-sm font-semibold uppercase">
+                  {features.headline}
                 </div>
-              ))}
-            </dl>
+                <dl>
+                  {features.items.map((item, index) => (
+                    <div
+                      className={clsx(
+                        'grid grid-cols-2 gap-x-4 px-4 py-2 text-sm leading-snug',
+                        index % 2 === 1 && 'bg-[#f5f5f5]',
+                      )}
+                      key={index}
+                    >
+                      <dt className={clsx('font-semibold', !item.value && 'col-span-2')}>
+                        {item.name}
+                      </dt>
+                      {item.value ? (
+                        <dd className="text-[var(--product-detail-secondary-text,hsl(var(--contrast-500)))]">
+                          {item.value}
+                        </dd>
+                      ) : null}
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+            {specs.length > 0 && <SpecTable rows={specs} title="Product Specs" />}
           </div>
         )}
 
-        {/* Col 2: Product Details (specifications table) */}
-        {specifications.length > 0 && (
-          <div className="overflow-hidden rounded-lg border border-contrast-100">
-            <div className="bg-contrast-100 px-4 py-2.5 font-[family-name:var(--font-family-heading)] text-sm font-semibold uppercase">
-              Product Details
-            </div>
-            <dl>
-              {specifications.map((spec, index) => (
-                <div
-                  className={clsx(
-                    'grid grid-cols-2 gap-2 px-4 py-4 text-sm',
-                    index % 2 === 1 && 'bg-[#f5f5f5]',
-                  )}
-                  key={index}
-                >
-                  <dt className="font-semibold">{spec.name}</dt>
-                  <dd className="text-[var(--product-detail-secondary-text,hsl(var(--contrast-500)))]">
-                    {spec.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+        {hasRight && (
+          <SpecTable
+            nameWidth="grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+            rows={specifications}
+            title="Product Details"
+          />
         )}
       </div>
     </SectionLayout>

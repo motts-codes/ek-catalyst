@@ -735,7 +735,6 @@ export default async function Product({ params, searchParams }: Props) {
             product.weight?.value != null ? `${product.weight.value} ${product.weight.unit}` : '',
         },
         { name: t('ProductDetails.Accordions.condition'), value: product.condition },
-        ...descriptionSpecs,
         ...customFields
           // Exclude all __-prefixed fields — they drive UI (fulfillment box, marketing pills), not
           // spec rows — "Shipping", which is the delivery line in the purchase panel, and
@@ -942,7 +941,11 @@ export default async function Product({ params, searchParams }: Props) {
 
       <Stream fallback={null} value={streamableSpecifications}>
         {(specifications) => (
-          <ProductInformation features={productInfoFeatures} specifications={specifications} />
+          <ProductInformation
+            features={productInfoFeatures}
+            specifications={specifications}
+            specs={descriptionSpecs}
+          />
         )}
       </Stream>
 
