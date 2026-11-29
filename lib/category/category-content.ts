@@ -812,6 +812,10 @@ const HERO_IMAGES: Record<string, { src: string; alt: string }> = {
     'A new-construction window',
   ),
   '/windows/replacement': heroImage('sub-windows-replacement', 'A replacement window'),
+  '/windows/sliding-patio-door': heroImage(
+    'sub-windows-sliding-patio-door',
+    'A white sliding patio door opening from a dining room onto a deck',
+  ),
 };
 
 // "Shop by" tile photos for subcategories that have no image in BigCommerce and no mega-menu
