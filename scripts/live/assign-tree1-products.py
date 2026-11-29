@@ -116,6 +116,9 @@ def main():
     ap.add_argument('--limit', type=int, default=0, help='stop after N products (0 = all)')
     ap.add_argument('--alias', action='append', default=[], metavar='TREE1=TREE3',
                     help='tree-1 subcategory name that matches a differently named tree-3 one, e.g. Knob=Knobs')
+    ap.add_argument('--self', action='store_true', dest='self_pair',
+                    help='also pair the parent itself: products directly in the tree-1 parent go into the tree-3 parent '
+                         '(a flat live category like Cabinets > Accessories 27 -> Cabinet Hardware > Accessories 863)')
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--verbose', action='store_true', help='print one line per product')
     a = ap.parse_args()
@@ -137,6 +140,9 @@ def main():
     # > Knobs), because each parent listing shows only products assigned directly to it.
     ancestors = trail_to(t3, p3['id']) or [p3['id']]
     match_pairs(p1.get('children', []), p3.get('children', []), ancestors, wanted, pairs, missing)
+    if a.self_pair:
+        # The parent pair itself; with --also-parent its own ancestors (e.g. Cabinet Hardware 803).
+        pairs.append((p1, p3, ancestors[:-1] if ancestors[-1] == p3['id'] else ancestors))
     for c in missing:
         print(f'  !! no tree-{TREE_ID} match for {c["id"]} {c["name"]!r} — skipped')
     if not pairs:
