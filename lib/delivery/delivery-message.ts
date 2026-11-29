@@ -32,8 +32,8 @@ export function deliveryMessageFor(
 }
 
 /**
- * Which glyph goes with a delivery label, read from its wording: pickup gets the wireframe's
- * hand-holding-a-package, made-to-measure the pencil-and-ruler, a quote line the speech bubble,
+ * Which glyph goes with a delivery label, read from its wording: pickup gets the hand truck
+ * (dolly), made-to-measure the pencil-and-ruler, a quote line the speech bubble,
  * anything shipped the truck. The card line and the PDP trust row share the mapping (DeliveryIcon).
  */
 export type DeliveryIconKind = 'pickup' | 'custom' | 'quote' | 'truck';

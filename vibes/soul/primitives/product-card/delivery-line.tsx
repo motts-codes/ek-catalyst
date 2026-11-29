@@ -1,7 +1,7 @@
 import { clsx } from 'clsx';
 import { LucideIcon, MessageSquareQuote, PencilRuler, Truck } from 'lucide-react';
 
-import { PickupPackageIcon } from '@/vibes/soul/primitives/icons/pickup-package';
+import { HandTruckIcon } from '@/vibes/soul/primitives/icons/hand-truck';
 import { deliveryIconKind, type DeliveryIconKind } from '~/lib/delivery/delivery-message';
 
 const LUCIDE: Record<Exclude<DeliveryIconKind, 'pickup'>, LucideIcon> = {
@@ -11,12 +11,12 @@ const LUCIDE: Record<Exclude<DeliveryIconKind, 'pickup'>, LucideIcon> = {
 };
 
 // The glyph for a delivery label, chosen from its wording (lib/delivery/delivery-message): pickup
-// is the wireframe's hand-holding-a-package, shipped lines the truck, made-to-measure the
+// is Lucide's hand truck (dolly), shipped lines the truck, made-to-measure the
 // pencil-and-ruler, a quote line the speech bubble. Size it with a className.
 export function DeliveryIcon({ message, className }: { message: string; className?: string }) {
   const kind = deliveryIconKind(message);
 
-  if (kind === 'pickup') return <PickupPackageIcon className={className} />;
+  if (kind === 'pickup') return <HandTruckIcon className={className} strokeWidth={1.5} />;
 
   const Icon = LUCIDE[kind];
 

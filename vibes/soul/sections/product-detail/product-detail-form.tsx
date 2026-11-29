@@ -657,8 +657,8 @@ export function ProductDetailForm<F extends Field>({
                   const hasDeliveryMessage = deliveryMessage != null && deliveryMessage !== '';
                   const label = isDeliveryRow && hasDeliveryMessage ? deliveryMessage : item.label;
 
-                  // The delivery row's glyph follows its wording (pickup = hand holding a package,
-                  // shipped = truck), the same mapping as the card line.
+                  // The delivery row's glyph follows its wording (pickup = hand truck, shipped =
+                  // truck), the same mapping as the card line.
                   const icon = (
                     <span className="shrink-0 text-[var(--button-primary-background,#d90716)]">
                       {isDeliveryRow && hasDeliveryMessage ? (
