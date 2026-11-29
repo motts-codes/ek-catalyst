@@ -282,7 +282,7 @@ const menu: MenuItem[] = [
     // "Building Materials" for both audiences, per the client. Siding and Doors are new lines,
     // live from site launch. Windows carries the $179.99 / 101 united-inch offer.
     label: 'Building Materials',
-    href: '#',
+    href: '/building-materials',
     group: 'shop',
     groups: [
       // Replacement windows are the volume line, so the three types lead; new construction and

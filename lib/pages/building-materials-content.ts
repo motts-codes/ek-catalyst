@@ -1,0 +1,310 @@
+import { MapPin } from 'lucide-react';
+
+import { type CabinetFaqData } from '@/vibes/soul/sections/cabinet-faq';
+import { type FeatureRow } from '@/vibes/soul/sections/feature-rows';
+import { type AccordionStep } from '@/vibes/soul/sections/page-kit/steps-accordion';
+import { type ProgramCard } from '@/vibes/soul/sections/program-cards';
+
+// Content for /building-materials, the hub behind the "Building Materials" nav item, on the
+// /cabinets and /mykitchen layout. Arun's brief of 29 Nov 2026: sells online first and the Factory
+// Outlet second, written as outcomes for homeowners and contractors. Facts: double hung windows are
+// $179.99 up to 101 united inches; windows are pickup only from Bristol, ready in 2 days; interior
+// doors are in stock at the Factory Outlet; siding is quoted by the square. Lines marked
+// "to confirm" in the brief are flagged in the page's commit note, not in the copy.
+
+export const OUTLET_HREF = '/showrooms/bristol';
+export const OUTLET_ADDRESS = '18 Main Street, Bristol';
+export const OUTLET_HOURS = 'Mon–Fri 8 AM–6 PM, Sat 8 AM–5 PM';
+export const PHONE_ACTION = { label: 'Call or text 860-247-1000', href: 'tel:8602471000' };
+
+const nav = (file: string, alt: string) => ({ src: `/images/nav/${file}.webp`, alt });
+const page = (file: string, alt: string) => ({ src: `/images/pages/${file}`, alt });
+
+export const BUILDING_HERO = {
+  kicker: 'Building materials',
+  title: 'Finish the house, not just the kitchen',
+  description:
+    'Windows, siding and interior doors, in stock in Bristol at factory-direct prices. Double hung windows are $179.99 in almost any size, ready to pick up in 2 days.',
+  actions: [
+    { label: 'Shop windows', href: '/windows', primary: true },
+    { label: 'Get a siding quote', href: '/siding#quote' },
+  ],
+  image: {
+    // The siding page's hero house (public/images/category/heroes).
+    src: '/images/category/heroes/cat-siding.webp',
+    alt: 'A light blue clapboard house with new white double hung windows',
+  },
+  imageLabel: 'A clapboard house with new windows',
+};
+
+export const BUILDING_POINTS = {
+  points: [
+    { icon: 'stock' as const, label: 'In stock in Bristol' },
+    { icon: 'zap' as const, label: 'Windows ready in 2 days' },
+    { icon: 'price' as const, label: 'Double hung windows $179.99' },
+    { icon: 'tag' as const, label: 'Siding quoted by the square' },
+  ],
+  fine: 'Windows and doors are pickup only, from Bristol.',
+};
+
+export const CATEGORIES_SECTION = {
+  kicker: 'What you need',
+  title: 'Everything for the outside, and the doors in between',
+};
+
+export const CATEGORY_ROWS: FeatureRow[] = [
+  {
+    kicker: 'Replacement windows',
+    title: 'New windows without reframing the wall',
+    description:
+      'Made to fit your existing opening. Double hung windows are $179.99 in any size up to 101 united inches. Measure, order online and pick up in 2 days.',
+    image: {
+      src: '/images/home/categories/windows.webp',
+      alt: 'A white double hung window with sheer curtains, open to a garden',
+    },
+    tilesLabel: 'Shop by',
+    tileCtaLabel: 'Shop',
+    tiles: [
+      {
+        name: 'Double hung',
+        href: '/windows/replacement/double-hung-windows',
+        image: nav('windows-double-hung', 'White vinyl double-hung window'),
+      },
+      {
+        name: 'Hopper',
+        href: '/windows/replacement/hopper-windows',
+        image: nav('windows-hopper', 'White vinyl hopper window, tilted open'),
+      },
+      {
+        name: 'Slider',
+        href: '/windows/replacement/slider-windows',
+        image: nav('windows-slider', 'White vinyl slider window'),
+      },
+      {
+        name: 'REP vinyl',
+        href: '/windows/replacement/rep-vinyl-windows',
+        image: nav('windows-rep-vinyl', 'White REP vinyl replacement window'),
+      },
+    ],
+    action: { label: 'Shop replacement windows', href: '/windows/replacement' },
+  },
+  {
+    kicker: 'New construction and patio doors',
+    title: 'Windows and patio doors for new walls',
+    description:
+      'New construction windows with a nailing fin, sliding patio doors, and the accessories to finish the job.',
+    image: {
+      src: '/images/category/tiles/windows-sliding-patio-door.webp',
+      alt: 'A white vinyl sliding patio door',
+    },
+    tilesLabel: 'Shop by',
+    tileCtaLabel: 'Shop',
+    tiles: [
+      {
+        name: 'New construction',
+        href: '/windows/new-construction',
+        image: nav('windows-new-construction', 'New-construction window in a framed wall'),
+      },
+      {
+        name: 'Sliding patio door',
+        href: '/windows/sliding-patio-door',
+        image: nav('windows-sliding-patio-door', 'White vinyl sliding patio door'),
+      },
+      {
+        name: 'Accessories',
+        href: '/windows/accessories',
+        image: nav('windows-accessories', 'Window accessories'),
+      },
+    ],
+    action: { label: 'Shop all windows', href: '/windows' },
+  },
+  {
+    kicker: 'Siding',
+    title: 'Curb appeal, priced by the square',
+    description:
+      'Vinyl clapboard, Dutch lap, board and batten and shake. Send us the size of the house, and we’ll quote it.',
+    image: {
+      src: '/images/home/categories/siding.webp',
+      alt: 'Gray clapboard siding and white trim around a front door',
+    },
+    tilesLabel: 'Siding types',
+    tileCtaLabel: 'Quote',
+    tiles: [
+      {
+        name: 'Clapboard',
+        href: '/siding#quote',
+        image: page('siding/clapboard.jpg', 'Clapboard vinyl siding, close up'),
+      },
+      {
+        name: 'Dutch lap',
+        href: '/siding#quote',
+        image: page('siding/dutch-lap.jpg', 'Dutch lap vinyl siding, close up'),
+      },
+      {
+        name: 'Board and batten',
+        href: '/siding#quote',
+        image: page('siding/board-and-batten.jpg', 'Board and batten vinyl siding, close up'),
+      },
+      {
+        name: 'Shake',
+        href: '/siding#quote',
+        image: page('siding/shake.jpg', 'Shake vinyl siding, close up'),
+      },
+    ],
+    action: { label: 'Get a siding quote', href: '/siding' },
+  },
+  {
+    kicker: 'Interior doors',
+    title: 'Doors that fit the first time',
+    description:
+      'Hollow and solid core, 1 to 6 panels, pre-hung or slab, including fire-rated doors. In stock in Bristol.',
+    image: {
+      src: '/images/home/categories/doors.webp',
+      alt: 'A white interior door in a bright hallway',
+    },
+    tilesLabel: 'Shop by',
+    tileCtaLabel: 'Shop',
+    tiles: [
+      {
+        name: 'Hollow core',
+        href: '/doors',
+        image: page('doors/hollow-core.jpg', 'A hollow-core door with its honeycomb core shown'),
+      },
+      {
+        name: 'Solid core',
+        href: '/doors',
+        image: page('doors/solid-core.jpg', 'A solid-core door with its dense core shown'),
+      },
+      {
+        name: 'Pre-hung',
+        href: '/doors',
+        image: page('doors/prehung.jpg', 'A white prehung door unit with jamb and hinges'),
+      },
+      {
+        name: 'Fire-rated',
+        href: '/doors',
+        image: page('doors/fire-rated.jpg', 'A fire-rated door in a steel frame at a garage entry'),
+      },
+    ],
+    action: { label: 'Shop doors', href: '/doors' },
+  },
+];
+
+export const TWO_WAYS_SECTION = { kicker: 'Your project, your way', title: 'Two ways to buy' };
+
+// Online first, then the outlet.
+export const TWO_WAYS: ProgramCard[] = [
+  {
+    title: 'Order online, pick up in Bristol',
+    tag: 'Shop online',
+    description:
+      'Order windows and doors online, and collect them from Bristol. No waiting on a custom order.',
+    points: ['Windows ready in 2 days', 'Double hung $179.99', 'Pay online, collect in person'],
+    ctaLabel: 'Shop windows',
+    href: '/windows',
+    image: page(
+      'shipping/loading-dock-pickup.jpg',
+      'A customer loading boxed windows from the Bristol loading dock',
+    ),
+  },
+  {
+    title: 'Visit the Factory Outlet',
+    tag: 'In person',
+    description:
+      'See the windows, siding and doors in person, and talk to a team that knows the products. Bring your measurements, and they’ll help you find what fits.',
+    points: [OUTLET_ADDRESS, OUTLET_HOURS],
+    ctaLabel: 'Get directions',
+    href: OUTLET_HREF,
+    image: page(
+      'contact/bristol-factory-exterior.jpg',
+      'The Express Kitchens factory and outlet in Bristol, Connecticut',
+    ),
+  },
+];
+
+export const STEPS_SECTION = { kicker: 'How it goes', title: 'Measure, order, pick up' };
+
+export const BUILDING_STEPS: AccordionStep[] = [
+  {
+    title: 'Measure the opening',
+    description:
+      'Width and height, in inches. For a double hung window, add them together: 101 or less is $179.99.',
+    image: page('measuring/tape-across-wall.jpg', 'A tape measure stretched across a wall'),
+  },
+  {
+    title: 'Order online',
+    description: 'Choose the type and size, and check out.',
+    link: { label: 'Shop windows', href: '/windows' },
+    image: {
+      src: '/images/home/ways/estimator.webp',
+      alt: 'A couple at their kitchen island, ordering on a phone',
+    },
+  },
+  {
+    title: 'Pick up in Bristol',
+    description:
+      'Windows are usually ready in 2 days. We’ll let you know when your order is ready.',
+    link: { label: 'Get directions', href: OUTLET_HREF },
+    image: page(
+      'pro/contractor-will-call.jpg',
+      'A contractor collecting an order at the Bristol will-call counter',
+    ),
+  },
+  {
+    title: 'Install',
+    description: 'You or your contractor install it.',
+    link: { label: 'Find an installer', href: '/find-a-pro' },
+    image: page(
+      'find-a-pro/installer-levelling.jpg',
+      'An installer checking a level against a frame',
+    ),
+  },
+];
+
+export const SIDING_NOTE = {
+  text: 'Siding works differently. Send us the size of the house, and we’ll quote it by the square.',
+  link: { label: 'Get a siding quote', href: '/siding#quote' },
+};
+
+export const TRADE_BAND = {
+  kicker: 'For the trade',
+  title: 'Buying for more than one house?',
+  description:
+    'Special pricing on contractor and builder orders. Call or text the trade team any time.',
+  actions: [{ label: 'Talk to the trade team', href: '/pro', primary: true }, PHONE_ACTION],
+  image: page('pro/windows-on-pallet.jpg', 'New white vinyl windows stacked on a pallet'),
+  imageLabel: 'Windows on a pallet, ready for a job',
+};
+
+export const BUILDING_FAQ: CabinetFaqData = {
+  headline: 'Questions about building materials',
+  items: [
+    {
+      q: 'Do you deliver windows?',
+      a: 'Windows are pickup only, from our Bristol location, and usually ready in 2 days.',
+    },
+    {
+      q: 'What does “up to 101 united inches” mean?',
+      a: 'Measure the window’s width and height in inches, and add them together. If the total is 101 or less, a double hung window is $179.99.',
+    },
+    {
+      q: 'How do I get a siding price?',
+      a: 'Tell us the siding type and the size of the house, or the number of squares, and we’ll send you a quote. [Start a siding quote](/siding#quote)',
+    },
+    {
+      q: 'Do you install windows, siding or doors?',
+      a: 'No. You or your contractor install them. [Find an installer](/find-a-pro)',
+    },
+    {
+      q: 'Can I use financing or the price match on building materials?',
+      a: 'Financing and the price match are available in our showrooms, on cabinets and countertops. They don’t apply at the Factory Outlet.',
+    },
+  ],
+};
+
+export const BUILDING_CLOSING = {
+  title: 'See it before you buy it',
+  description:
+    'Windows, siding and doors are on display at our Factory Outlet in Bristol. Bring your measurements.',
+  primary: { label: 'Get directions', href: OUTLET_HREF, icon: MapPin },
+};

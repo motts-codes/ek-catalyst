@@ -21,6 +21,12 @@ export const PAGE_META = {
     description:
       'Understand kitchen cabinet terms covering construction, materials, door styles, finishes, layouts and hardware before planning your kitchen.',
   },
+  // Building materials hub: Arun's brief (29 Nov 2026), not yet on the SEO team's sheet.
+  '/building-materials': {
+    title: 'Windows, Siding and Doors | Express Kitchens',
+    description:
+      'Replacement windows, siding and interior doors, in stock in Bristol. Double hung windows $179.99 in almost any size, ready in 2 days.',
+  },
   '/mykitchen': {
     title: 'Shop Kitchen Cabinets, Countertops & Appliances',
     description:

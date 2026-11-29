@@ -21,6 +21,7 @@ or data from BigCommerce · **[X]** = page still has placeholders the business m
 | Sinks & faucets | http://localhost:3000/sinks-faucets | BigCommerce category + Kitchen Sinks / Kitchen Faucets / Accessories; FAQs |
 | Bath | http://localhost:3000/bath | BigCommerce category + 5 subcategories; FAQ metafield |
 | Countertops | http://localhost:3000/countertops | Quote form / phone; no cart (EK doesn't install) |
+| Building materials hub | http://localhost:3000/building-materials | Nav landing for windows, siding, doors; /cabinets layout; copy in lib/pages/building-materials-content.ts (29 Nov 2026) |
 | Doors | http://localhost:3000/doors | |
 | Siding | http://localhost:3000/siding | |
 | Sale | http://localhost:3000/sale | |

@@ -76,7 +76,7 @@ export default async function Siding({ params }: { params: Promise<{ locale: str
     <>
       <PageBreadcrumbs
         breadcrumbs={[
-          { label: 'Building Materials', href: '#' },
+          { label: 'Building materials', href: '/building-materials' },
           { label: 'Siding', href: '/siding' },
         ]}
       />

@@ -27,7 +27,7 @@ export default async function Doors({ params }: { params: Promise<{ locale: stri
     <>
       <PageBreadcrumbs
         breadcrumbs={[
-          { label: 'Building Materials', href: '#' },
+          { label: 'Building materials', href: '/building-materials' },
           { label: 'Doors', href: '/doors' },
         ]}
       />
@@ -38,11 +38,11 @@ export default async function Doors({ params }: { params: Promise<{ locale: stri
         title="Doors that fit, the first time"
       />
       <CategoryPoints
-        fine="Stock, lead time and returns on doors to be confirmed."
+        fine="Doors are pickup only, from Bristol."
         points={[
-          { icon: 'truck', label: 'Ships in 2 days, or pick up from Bristol' },
-          { icon: 'stock', label: 'Primed and paint-ready' },
-          { icon: 'returns', label: 'Easy returns within [X] days, unopened' },
+          { icon: 'stock', label: 'In stock in Bristol' },
+          { icon: 'tag', label: 'Primed and paint-ready' },
+          { icon: 'returns', label: 'Easy returns' },
         ]}
       />
       <SubcategoryTiles
