@@ -419,7 +419,8 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
       {
         name: 'Sliding Patio Door',
         fallbackHref: '/windows/sliding-patio-door',
-        image: navImage('windows-sliding-patio-door', 'White vinyl sliding patio door'),
+        // The 4:3 cut of the same render as the nav image, so the tile shows the whole door.
+        image: tileImage('windows-sliding-patio-door', 'White vinyl sliding patio door'),
       },
       {
         name: 'Accessories',
