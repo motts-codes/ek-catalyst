@@ -417,6 +417,11 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
         image: navImage('windows-new-construction', 'New-construction window in a framed wall'),
       },
       {
+        name: 'Sliding Patio Door',
+        fallbackHref: '/windows/sliding-patio-door',
+        image: navImage('windows-sliding-patio-door', 'White vinyl sliding patio door'),
+      },
+      {
         name: 'Accessories',
         fallbackHref: '/windows/accessories',
         image: navImage('windows-accessories', 'Window accessories'),
@@ -531,6 +536,10 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
     heading: 'Windows for a brand-new opening',
     lede: 'With a nailing fin for framing.',
   },
+  '/windows/sliding-patio-door': {
+    heading: 'Open the kitchen to the deck',
+    lede: 'Crystal 1600 Series vinyl sliding patio doors with Low-E argon glass and a half screen, in two widths, ready for pickup.',
+  },
   '/sinks-faucets/kitchen-sinks': {
     heading: 'Big enough for the roasting pan',
     lede: 'Single, double, farmhouse and workstation, sized to our sink cabinets.',
@@ -629,6 +638,8 @@ const HERO_LEDES: Record<string, string> = {
   '/windows/replacement/rep-vinyl-windows':
     'Vinyl replacement windows sized to your existing opening.',
   '/windows/new-construction': 'With a nailing fin, for a brand-new opening.',
+  '/windows/sliding-patio-door':
+    'White vinyl sliding patio doors with Low-E glass and a half screen.',
   '/windows/accessories': 'Screens, locks, balances and trim for your windows.',
   '/sinks-faucets/kitchen-sinks/single-bowl': 'One wide, deep bowl: the roasting pan fits flat.',
   '/sinks-faucets/kitchen-sinks/double-bowls': 'Wash on one side, rinse or dry on the other.',

@@ -210,14 +210,14 @@ old_url,new_url,status,live_id,live_category,live_visible,products_total,product
 /doors/trim-moulding/,/doors,redirect,672,Doors > Trim & Moulding,no,2,0,,,explicit,Trim & Moulding (hidden) -> Doors page
 /windows/,/windows,unchanged,266,Windows,yes,0,0,808,Windows,parent-map,
 /windows/replacement/,/windows/replacement,unchanged,372,Windows > Replacement,yes,0,0,854,Replacement,same name,
-/windows/replacement/double-hung-windows/,/windows/replacement/double-hung-windows,unchanged,374,Windows > Replacement > Double Hung Windows,yes,128,88,875,Double Hung Windows,same name,
-/windows/replacement/slider-windows/,/windows/replacement/slider-windows,unchanged,376,Windows > Replacement > Slider Windows,yes,24,21,879,Slider Windows,same name,
+/windows/replacement/double-hung-windows/,/windows/replacement/double-hung-windows,unchanged,374,Windows > Replacement > Double Hung Windows,yes,128,88,875,Double Hung Windows,mirrored products,
+/windows/replacement/slider-windows/,/windows/replacement/slider-windows,unchanged,376,Windows > Replacement > Slider Windows,yes,24,21,879,Slider Windows,mirrored products,
 /windows/replacement/hoppers/,/windows/replacement/hopper-windows,redirect,375,Windows > Replacement > Hoppers,yes,8,8,877,Hopper Windows,explicit,Hoppers -> Hopper Windows
-/windows/replacement/rep-vinyl-windows/,/windows/replacement/rep-vinyl-windows,unchanged,635,Windows > Replacement > REP Vinyl Windows,yes,10,10,880,REP Vinyl Windows,same name,
-/windows/accessories/,/windows/accessories,unchanged,370,Windows > Accessories,yes,9,5,881,Accessories,same name,
-/windows/new-construction/,/windows/new-construction,unchanged,371,Windows > New Construction,yes,19,19,843,New Construction,same name,
+/windows/replacement/rep-vinyl-windows/,/windows/replacement/rep-vinyl-windows,unchanged,635,Windows > Replacement > REP Vinyl Windows,yes,10,10,880,REP Vinyl Windows,mirrored products,
+/windows/accessories/,/windows/accessories,unchanged,370,Windows > Accessories,yes,9,5,881,Accessories,mirrored products,
+/windows/new-construction/,/windows/new-construction,unchanged,371,Windows > New Construction,yes,19,19,843,New Construction,mirrored products,
 /windows/new-construction/double-hung-windows/,/windows/new-construction,redirect,373,Windows > New Construction > Double Hung Windows,no,18,0,843,New Construction,explicit,New Construction > Double Hung (hidden) -> New Construction
-/windows/sliding-patio-door/,/windows,review,611,Windows > Sliding Patio Door,yes,8,4,808,Windows,explicit,DECIDE: Sliding Patio Door (4 visible) has no Catalyst category -> Windows (or /doors)
+/windows/sliding-patio-door/,/windows/sliding-patio-door,unchanged,611,Windows > Sliding Patio Door,yes,8,4,890,Sliding Patio Door,mirrored products,
 /services-1/,/mykitchen/free-design-consult,review,137,Services,no,4,0,,,explicit,DECIDE: Services (hidden) -> free design consult
 /clearance/,/clearance-sale,redirect,322,Clearance,no,47,17,,,explicit,Clearance is a code page
 /shop-all/,/,redirect,139,Shop All,no,0,0,,,explicit,Shop All (hidden) -> home

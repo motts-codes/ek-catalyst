@@ -323,6 +323,12 @@ const menu: MenuItem[] = [
             image: nav('windows-new-construction', 'New-construction window in a framed wall'),
           },
           {
+            // Mirrors the live store's Windows > Sliding Patio Door (Arun, 29 Nov 2026).
+            label: 'Sliding Patio Door',
+            href: '/windows/sliding-patio-door',
+            image: nav('windows-sliding-patio-door', 'White vinyl sliding patio door'),
+          },
+          {
             label: 'Accessories',
             href: '/windows/accessories',
             image: nav('windows-accessories', 'Window accessories'),

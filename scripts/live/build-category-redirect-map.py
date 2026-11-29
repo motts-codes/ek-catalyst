@@ -116,7 +116,6 @@ EXPLICIT: dict[int, tuple[int | str, str]] = {
     # Windows
     375: (877, 'Hoppers -> Hopper Windows'),
     373: (843, 'New Construction > Double Hung (hidden) -> New Construction'),
-    611: (808, 'DECIDE: Sliding Patio Door (4 visible) has no Catalyst category -> Windows (or /doors)'),
     # Misc hidden live categories
     137: ('/mykitchen/free-design-consult', 'DECIDE: Services (hidden) -> free design consult'),
     139: ('/', 'Shop All (hidden) -> home'),
