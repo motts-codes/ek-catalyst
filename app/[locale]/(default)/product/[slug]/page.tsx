@@ -31,6 +31,7 @@ import { getPreferredCurrencyCode } from '~/lib/currency';
 import { deliveryMessageFor, isShippingField } from '~/lib/delivery/delivery-message';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { ProductDetail } from '~/lib/makeswift/components/product-detail';
+import { splitDescriptionSpecs } from '~/lib/products/description-specs';
 import { getRecaptchaSiteKey } from '~/lib/recaptcha';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
 import { cardWishlistAction } from '~/lib/wishlist/card-wishlist-action';
@@ -142,6 +143,16 @@ async function withDefaultSelections<F extends { name: string; defaultValue?: un
 
     return picked ? { ...field, defaultValue: String(picked.valueEntityId) } : field;
   });
+}
+
+// A snake_case custom-field name as a label: "door_shelf_drawer" -> "Door / shelf / drawer".
+// Names with spaces or capitals are the merchant's own wording and pass through untouched.
+function humanizeFieldName(name: string): string {
+  if (!/^[a-z0-9]+(?:_[a-z0-9]+)+$/.test(name)) return name;
+
+  const words = name.split('_').join(' / ');
+
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 // Cabinet SKUs carry their program in the "Program" custom field (Assembled / RTA). Their
@@ -272,9 +283,13 @@ export default async function Product({ params, searchParams }: Props) {
   );
   const priceUnit = customField('__price_unit') ?? (quoteOnly ? COUNTERTOP_PRICE_UNIT : undefined);
   // Quote-only products lose the "Please call … for pricing" line (the buttons say it).
-  const description = quoteOnly
-    ? stripCountertopPricingNote(baseProduct.description, baseProduct.name)
-    : baseProduct.description;
+  // The "Specifications:" block EK writes into descriptions becomes Product Information rows
+  // (lib/products/description-specs); the prose before it stays as "About this item".
+  const { about: description, specs: descriptionSpecs } = splitDescriptionSpecs(
+    quoteOnly
+      ? stripCountertopPricingNote(baseProduct.description, baseProduct.name)
+      : baseProduct.description,
+  );
 
   // "N bought in past month" social-proof count, from the __bought_last_month custom field.
   // Framework is real (see docs/BOUGHT-COUNT-SYNC.md): a scheduled job will write actual last-30-day
@@ -707,6 +722,9 @@ export default async function Product({ params, searchParams }: Props) {
     const product = await streamableProduct;
 
     const customFields = removeEdgesAndNodes(product.customFields);
+    // A custom field the description's Specifications block already states (Product Type vs
+    // "Product type") is not repeated.
+    const specKeys = new Set(descriptionSpecs.map((spec) => spec.name.trim().toLowerCase()));
 
     return (
       [
@@ -717,11 +735,21 @@ export default async function Product({ params, searchParams }: Props) {
             product.weight?.value != null ? `${product.weight.value} ${product.weight.unit}` : '',
         },
         { name: t('ProductDetails.Accordions.condition'), value: product.condition },
+        ...descriptionSpecs,
         ...customFields
           // Exclude all __-prefixed fields — they drive UI (fulfillment box, marketing pills), not
-          // spec rows — and "Shipping", which is the delivery line in the purchase panel.
-          .filter((field) => !field.name.startsWith('__') && !isShippingField(field.name))
-          .map((field) => ({ name: field.name, value: field.value })),
+          // spec rows — "Shipping", which is the delivery line in the purchase panel, and
+          // "Program", the cabinet listing's Assembled/RTA filter key (the description's
+          // Assembly row says it in words).
+          .filter(
+            (field) =>
+              !field.name.startsWith('__') &&
+              !isShippingField(field.name) &&
+              field.name.trim().toLowerCase() !== 'program',
+          )
+          .filter((field) => !specKeys.has(field.name.trim().toLowerCase()))
+          // Live-store field names like "door_shelf_drawer" read as "Door / shelf / drawer".
+          .map((field) => ({ name: humanizeFieldName(field.name), value: field.value })),
       ]
         // Drop any spec row without a value (empty SKU/condition, missing custom fields, etc.).
         .filter(

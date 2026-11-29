@@ -130,3 +130,15 @@ only through the Google-auth + EK-allowlist admin panel — the same trust bound
 category description the platform already renders raw. If content authoring is ever opened to
 untrusted users, add server-side sanitization at the render sites (cabinet-collection-header,
 cabinet-specs).
+
+## Specifications written into the description (29 Nov 2026)
+
+EK's team writes a `Specifications:` block into product descriptions, one `Key: Value` bullet per
+line (679 of 703 Avon products; appliances use `<p>Specifications:</p><ul><li>Key: Value</li></ul>`).
+The product page lifts that block out of "About this item" and shows it as rows in the Product
+Information table, after SKU and weight and before the custom fields; a custom field whose name
+matches a lifted key (Product Type) is not repeated, `Program` is never shown there, and snake_case
+field names read as words (`door_shelf_drawer` → "Door / shelf / drawer"). A redundant
+`About this item:` heading inside the prose is dropped. Parser: `lib/products/description-specs.ts`.
+Rules for writers: keep the heading text exactly `Specifications:` (bold or its own paragraph) and
+one `Key: Value` per bullet; the block must be the last thing in the description.
