@@ -573,7 +573,10 @@ export const resolveCabinetFinish = cache(
   },
 );
 
-export const CABINET_FINISH_ATTRIBUTE_PARAM = 'attr_Finish';
+// The per-finish facet is the store's existing "Product Finish" custom field (already an enabled
+// filter on the channel, shared with the hardware "Shop by finish" rows) rather than a new
+// "Finish" field: BigCommerce allows 12 enabled filters per channel (29 Nov 2026).
+export const CABINET_FINISH_ATTRIBUTE_PARAM = 'attr_Product Finish';
 
 export interface CabinetFinishContext {
   /** The selected finish name, or null. */

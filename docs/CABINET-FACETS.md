@@ -142,10 +142,11 @@ The collection pages' **"Filter by type"** strip
 links to `?attr_Product Type=<value>` (repeated for several types) and the category page applies it
 exactly like the Program facet (before pagination). Icons: `public/images/cabinets/types/*.svg`.
 
-**Finish** (Prism, `?finish=<slug>`) is applied in code too: the products' `Finish` custom field is
-not an indexed facet, and sending it as a search attribute filter returns *no* products (verified
-on Prism Avon), so the page never sends `attr_Finish` to the search and narrows the fetched list
-by the field instead.
+**Finish** (Prism, `?finish=<slug>`) is applied in code too: the page narrows the fetched list by
+the products' `Product Finish` custom field (the store's existing enabled facet, shared with the
+hardware "Shop by finish" rows; chosen over a new `Finish` field because BigCommerce allows 12
+enabled filters per channel). Live products get the field from their tree-1 colour category via
+`scripts/live/set-cabinet-finish.py`; the value is the colour's master-list name.
 
 **Width / height chips** (`vibes/soul/sections/cabinet-size-filter`) sit under the tiles and link to
 `?width=<n>&height=<n>` (the products' numeric `Width` / `Height` custom fields, repeatable). Until

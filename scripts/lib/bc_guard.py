@@ -47,7 +47,7 @@ def _load_env(path: str) -> dict:
 class Guard:
     def __init__(self, apply: bool = False, env_file: str = '.env.local',
                  allow_product_seo: bool = False, allow_program_field: bool = False,
-                 allow_channel_facets: bool = False):
+                 allow_channel_facets: bool = False, allow_finish_values: set | None = None):
         # allow_product_seo: opt-in for scripts/live/update-product-meta.py only. Product SEO
         # fields (page_title / meta_description) are store-wide, so this is the one sanctioned
         # edit of existing product data (Arun, 27 Nov 2026: SEO team's meta sheet).
@@ -61,6 +61,10 @@ class Guard:
         # allow_channel_facets: opt-in to replace the faceted-search filter list of the Catalyst
         # channel only (PUT /v3/settings/search/filters?channel_id=CHANNEL_ID).
         self.allow_channel_facets = allow_channel_facets
+        # allow_finish_values: opt-in for scripts/live/set-cabinet-finish.py. Adds the
+        # "Product Finish" custom field to per-finish cabinet products (Prism), value limited to
+        # the names given (the cabinet colour master list), one POST per product, nothing else.
+        self.allow_finish_values = set(allow_finish_values or ())
         env = _load_env(env_file)
         self.hash = env.get('BIGCOMMERCE_STORE_HASH')
         if self.hash != LIVE_STORE_HASH:
@@ -174,6 +178,11 @@ class Guard:
             return
 
         m = re.fullmatch(r'/v3/catalog/products/(\d+)/custom-fields', route)
+        if m and method == 'POST' and self.allow_finish_values:
+            if not isinstance(body, dict) or set(body) != {'name', 'value'} or body['name'] != 'Product Finish' \
+                    or body['value'] not in self.allow_finish_values:
+                raise GuardRefused(f'product {m.group(1)}: only a Product Finish custom field with a master-list colour may be added, got {body}')
+            return
         if m and method == 'POST' and self.allow_program_field:
             if not isinstance(body, dict) or set(body) != {'name', 'value'} or body['name'] != 'Program' \
                     or body['value'] not in ('Assembled', 'RTA'):

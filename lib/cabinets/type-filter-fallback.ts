@@ -89,7 +89,7 @@ const productTypeOf = (item: SearchItem) => customField(item, 'Product Type')?.t
 const widthOf = (item: SearchItem) => customField(item, 'Width');
 const heightOf = (item: SearchItem) => customField(item, 'Height');
 const depthOf = (item: SearchItem) => customField(item, 'Depth');
-const finishOf = (item: SearchItem) => customField(item, 'Finish');
+const finishOf = (item: SearchItem) => customField(item, 'Product Finish');
 
 // Page cursors in this mode are plain page numbers ("p2"), carried in the same after/before
 // params the real search uses, so the pagination component needs no changes.
