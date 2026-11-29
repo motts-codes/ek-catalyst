@@ -9,6 +9,8 @@ import { Image } from '~/components/image';
 interface Option {
   value: string;
   label: string;
+  /** A small line under the label (a part code). */
+  note?: string;
   image?: { src: string; alt: string };
   disabled?: boolean;
 }
@@ -137,7 +139,12 @@ export const CardRadioGroup = React.forwardRef<
                 </div>
               )}
 
-              <span className="line-clamp-2 flex-1 px-3 py-2 text-left">{option.label}</span>
+              <span className="min-w-0 flex-1 px-3 py-2 text-left">
+                <span className="line-clamp-2 [display:-webkit-box]">{option.label}</span>
+                {option.note != null && option.note !== '' && (
+                  <span className="mt-0.5 block truncate text-xs opacity-60">{option.note}</span>
+                )}
+              </span>
             </RadioGroupPrimitive.Item>
           ))}
         </RadioGroupPrimitive.Root>

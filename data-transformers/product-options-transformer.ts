@@ -11,6 +11,17 @@ import { ProductOptionsFragment } from '~/app/[locale]/(default)/product/[slug]/
 const pickListLabel = (displayName: string) =>
   /^modifiers?$/i.test(displayName.trim()) ? 'Add an insert or organizer' : displayName;
 
+// The live store's add-on names lead with the part code ("59610CR52 10\" High U-Shape Chrome Wire
+// Tray Divider"). The card shows the description with the code as a small note beneath, so two
+// lines are enough; a name without a leading code is shown as is.
+const splitPickListLabel = (label: string): { label: string; note?: string } => {
+  const m = /^([A-Z0-9][A-Z0-9-]{2,}(?:\s\([A-Za-z ]+\))?)\s+(.{12,})$/.exec(label.trim());
+
+  return m && /\d/.test(m[1] ?? '') && m[1] && m[2]
+    ? { label: m[2], note: m[1] }
+    : { label: label.trim() };
+};
+
 export const productOptionsTransformer = async (
   productOptions: ResultOf<typeof ProductOptionsFragment>['productOptions'],
 ) => {
@@ -113,7 +124,7 @@ export const productOptionsTransformer = async (
                     '__typename' in value && value.__typename === 'ProductPickListOptionValue',
                 )
                 .map((value) => ({
-                  label: value.label,
+                  ...splitPickListLabel(value.label),
                   value: value.entityId.toString(),
                 })),
             };
@@ -133,7 +144,7 @@ export const productOptionsTransformer = async (
                     '__typename' in value && value.__typename === 'ProductPickListOptionValue',
                 )
                 .map((value) => ({
-                  label: value.label,
+                  ...splitPickListLabel(value.label),
                   value: value.entityId.toString(),
                   image: {
                     src: value.defaultImage?.url ?? '',

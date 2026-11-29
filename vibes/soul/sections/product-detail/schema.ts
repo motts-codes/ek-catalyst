@@ -84,6 +84,8 @@ type CardRadioField = {
   options: Array<{
     value: string;
     label: string;
+    /** A small line under the label (a part code). */
+    note?: string;
     image?: { src: string; alt: string };
     disabled?: boolean;
   }>;
