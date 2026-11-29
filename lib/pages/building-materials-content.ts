@@ -12,7 +12,8 @@ import { type ProgramCard } from '@/vibes/soul/sections/program-cards';
 // doors are in stock at the Factory Outlet; siding is quoted by the square. Lines marked
 // "to confirm" in the brief are flagged in the page's commit note, not in the copy.
 
-export const OUTLET_HREF = '/showrooms/bristol';
+// Every "Get directions" opens the Google Maps pin for the Bristol Factory Outlet (Arun, 29 Nov 2026).
+export const OUTLET_HREF = 'https://maps.app.goo.gl/Dz9zDFQE82skBsw66';
 export const OUTLET_ADDRESS = '18 Main Street, Bristol';
 export const OUTLET_HOURS = 'Mon–Fri 8 AM–6 PM, Sat 8 AM–5 PM';
 export const PHONE_ACTION = { label: 'Call or text 860-247-1000', href: 'tel:8602471000' };
