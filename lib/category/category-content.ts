@@ -2,6 +2,8 @@
 // over the subcategory tiles). Keyed by the category's storefront path. Everything is optional: a
 // category with no entry uses its BigCommerce name + description and the default points.
 
+import { isPickupOnlyPath, PICKUP_LABEL } from '~/lib/delivery/delivery-message';
+
 import { applianceFacetsFor } from './appliance-facets';
 import { brandLogo } from './brand-logo';
 import { categoryFacetsFor } from './category-facets';
@@ -63,7 +65,7 @@ const SHIPPED_POINTS: CategoryPoint[] = [
 // small print come off, and the two-day pickup takes its place (client, 15 Nov 2026).
 const PICKUP_ONLY_POINTS: CategoryPoint[] = [
   { icon: 'stock', label: 'In stock' },
-  { icon: 'zap', label: '2 Day Pickup' },
+  { icon: 'zap', label: PICKUP_LABEL },
   { icon: 'returns', label: 'Easy returns' },
 ];
 
@@ -85,12 +87,6 @@ const APPLIANCE_FINISH_TILES: SubcategoryOverride[] = [
   applianceFinish('White', 'white', 'white'),
   applianceFinish('Black', 'black', 'black'),
 ];
-
-const isPickupOnlyPath = (key: string) =>
-  key === '/windows' ||
-  key.startsWith('/windows/') ||
-  key === '/appliances' ||
-  key.startsWith('/appliances/');
 
 const PICKUP_POINTS: CategoryPoint[] = [
   { icon: 'stock', label: 'In stock' },

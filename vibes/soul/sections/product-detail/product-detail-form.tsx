@@ -45,6 +45,7 @@ import { animatedUnderlineClassName } from '@/vibes/soul/primitives/animated-und
 import { Button } from '@/vibes/soul/primitives/button';
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { type CartDrawerData, openCartDrawer } from '@/vibes/soul/primitives/cart-drawer/store';
+import { DeliveryIcon } from '@/vibes/soul/primitives/product-card/delivery-line';
 import { toast } from '@/vibes/soul/primitives/toaster';
 import { useEvents } from '~/components/analytics/events';
 import { Link } from '~/components/link';
@@ -656,9 +657,15 @@ export function ProductDetailForm<F extends Field>({
                   const hasDeliveryMessage = deliveryMessage != null && deliveryMessage !== '';
                   const label = isDeliveryRow && hasDeliveryMessage ? deliveryMessage : item.label;
 
+                  // The delivery row's glyph follows its wording (pickup = hand holding a package,
+                  // shipped = truck), the same mapping as the card line.
                   const icon = (
                     <span className="shrink-0 text-[var(--button-primary-background,#d90716)]">
-                      {item.icon}
+                      {isDeliveryRow && hasDeliveryMessage ? (
+                        <DeliveryIcon className="size-[15px]" message={deliveryMessage} />
+                      ) : (
+                        item.icon
+                      )}
                     </span>
                   );
 
