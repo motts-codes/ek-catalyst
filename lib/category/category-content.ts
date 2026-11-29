@@ -3,6 +3,7 @@
 // category with no entry uses its BigCommerce name + description and the default points.
 
 import { applianceFacetsFor } from './appliance-facets';
+import { brandLogo } from './brand-logo';
 import { categoryFacetsFor } from './category-facets';
 
 export type CategoryPointIcon =
@@ -128,8 +129,8 @@ const tileImage = (file: string, alt: string) => ({
 export interface BrandTile {
   name: string;
   href: string;
-  /** Without a logo the tile shows the name. */
-  logo?: { src: string; alt: string };
+  /** Without a logo the tile shows the name. `scale` is an optical nudge (1 = the tile's caps). */
+  logo?: { src: string; alt: string; scale?: number };
 }
 
 /** Photo tiles (default) or the brand-row-sized swatch boxes with the name on them. */
@@ -153,7 +154,7 @@ export interface ChipGroup {
 const brand = (name: string, file: string, href: string): BrandTile => ({
   name,
   href,
-  logo: { src: `/images/brands/${file}.svg`, alt: `${name} logo` },
+  logo: brandLogo(`${file}.svg`, name),
 });
 
 // Appliance brands stocked in Bristol, linking to their BigCommerce brand pages (Maytag has no

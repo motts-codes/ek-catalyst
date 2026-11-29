@@ -509,14 +509,24 @@ export function SwatchTiles({
 
 interface BrandTilesProps {
   title?: string;
-  brands: Array<{ name: string; href: string; logo?: { src: string; alt: string } }>;
+  brands: Array<{
+    name: string;
+    href: string;
+    logo?: { src: string; alt: string; scale?: number };
+  }>;
   /** Follows another tile row: trims the top padding so the rows read as one block. */
   stacked?: boolean;
   className?: string;
 }
 
-// "Shop by brand": a row of equal boxes, one logo each, centred with the same inset, in the pink
-// hairline the rest of the site's tiles use. Logos are SVGs, so they're served as-is.
+// "Shop by brand": a row of equal boxes, one logo each, in the pink hairline the rest of the site's
+// tiles use. The files are trimmed edge to edge, so each mark is sized by its own shape inside two
+// caps (LOGO_WIDTH of the tile's width, LOGO_HEIGHT of its height): flat wordmarks span the width,
+// square marks stop at the height, and the row reads as one weight. `logo.scale` nudges a mark
+// that still looks light or heavy (lib/category/brand-logo.ts).
+const LOGO_WIDTH = 78;
+const LOGO_HEIGHT = 42;
+
 export function BrandTiles({
   title = 'Shop by brand',
   brands,
@@ -544,14 +554,20 @@ export function BrandTiles({
             <li className={swipeItemClassName} key={item.name}>
               <FacetLink
                 aria-label={item.name}
-                className="group flex aspect-[5/3] items-center justify-center rounded-2xl border border-[#fcb6bb] bg-white px-5 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.3)] focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-primary aria-[current=true]:border-[var(--button-primary-background,#d90716)]"
+                className="group flex aspect-[5/3] items-center justify-center rounded-2xl border border-[#fcb6bb] bg-white transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.3)] focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-primary aria-[current=true]:border-[var(--button-primary-background,#d90716)]"
                 href={item.href}
               >
                 {item.logo ? (
-                  <span className="relative block h-full w-full">
+                  <span
+                    className="relative block"
+                    style={{
+                      width: `${LOGO_WIDTH * (item.logo.scale ?? 1)}%`,
+                      height: `${LOGO_HEIGHT * (item.logo.scale ?? 1)}%`,
+                    }}
+                  >
                     <Image
                       alt={item.logo.alt}
-                      className="object-contain p-4 transition-transform duration-500 ease-out group-hover:scale-105 @3xl:p-3"
+                      className="object-contain transition-transform duration-500 ease-out group-hover:scale-105"
                       fill
                       sizes="(min-width: 64rem) 12vw, (min-width: 36rem) 25vw, 50vw"
                       src={item.logo.src}

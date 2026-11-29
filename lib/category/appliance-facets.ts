@@ -1,4 +1,5 @@
 import facets from './appliance-facets.json' with { type: 'json' };
+import { brandLogo } from './brand-logo';
 import type { BrandTile, ChipGroup, SubcategoryOverride, TileGroupLook } from './category-content';
 
 // What the live appliance catalogue actually contains per sub-category, mined from product names
@@ -97,7 +98,7 @@ export function applianceFacetsFor(path: string): ApplianceFacets | null {
     brands: entry.brands.map((brand) => ({
       name: brand.name,
       href: `${path}?brand=${brand.entityId}`,
-      logo: brand.logo ? { src: brand.logo, alt: `${brand.name} logo` } : undefined,
+      logo: brand.logo ? brandLogo(brand.logo, brand.name) : undefined,
     })),
   };
 }

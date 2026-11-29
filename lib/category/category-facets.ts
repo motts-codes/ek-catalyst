@@ -1,3 +1,4 @@
+import { brandLogo } from './brand-logo';
 import type { BrandTile, ChipGroup, SubcategoryOverride, TileGroupLook } from './category-content';
 import facets from './category-facets.json' with { type: 'json' };
 
@@ -114,7 +115,7 @@ function brandTile(path: string, brand: FacetBrand): BrandTile {
   return {
     name,
     href: `${path}?brand=${brand.entityId}`,
-    logo: file ? { src: `/images/brands/${file}`, alt: `${name} logo` } : undefined,
+    logo: file ? brandLogo(file, name) : undefined,
   };
 }
 
