@@ -806,6 +806,14 @@ const SUBCATEGORY_TILE_IMAGES: Record<string, { src: string; alt: string }> = {
     'backsplash-tile',
     'A white and grey marble mosaic backsplash tile sheet in a geometric lattice pattern',
   ),
+  '/countertops/prefabricated/granite-prefabricated': tileImage(
+    'prefab-granite',
+    'A prefabricated granite countertop slab, speckled white, grey and black',
+  ),
+  '/countertops/prefabricated/quartz-prefabricated': tileImage(
+    'prefab-quartz',
+    'A prefabricated quartz countertop slab, white with soft grey veining',
+  ),
 };
 
 // The "shop by" tile photo for a subcategory path, if one is supplied here.
