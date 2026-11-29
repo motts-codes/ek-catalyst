@@ -29,6 +29,7 @@ old→new map is `scripts/live/category-id-map.json`. Cabinets parent = **804** 
 | **887** | —          | ↳ ↳ Knobs                   | `/cabinet-hardware/handles-knobs/knobs/`            |
 | **888** | —          | ↳ ↳ Pulls                   | `/cabinet-hardware/handles-knobs/pulls/`            |
 | **861** | 890        | ↳ Tiles                     | `/cabinet-hardware/tiles/`                          |
+| **889** | —          | ↳ ↳ Backsplash Tile         | `/cabinet-hardware/tiles/backsplash-tile/`          |
 | **804** | 863        | Cabinets                    | `/cabinets/`                                        |
 | **809** | 864        | ↳ Avon Painted White        | `/cabinets/avon/`                                   |
 | **810** | 869        | ↳ Barcelona                 | `/cabinets/barcelona/`                              |
@@ -97,6 +98,7 @@ old→new map is `scripts/live/category-id-map.json`. Cabinets parent = **804** 
   - [x] Appliances 801: 10 subcategories, 637 products (375 visible), parent + sub + channel. Fridges & Freezers (192) were already done the same way before.
   - [x] Countertops 806: Granite/Quartz/Laminate/PreFabricated(+2 nested) from tree-1 "Kitchen Countertops" (`--parent3`), 208 products; 3 samples also in Samples 856 (29 Nov).
   - [x] Cabinet Hardware > Handles & Knobs 837: Knobs 887 / Pulls 888 created 29 Nov (mirroring tree-1 Cabinets > Handles > Knob 521 / Pull 522, 7,119 products, `--alias Knob=Knobs --alias Pull=Pulls`). Tree-1 Handles > Hardware (523, 7 backplates/screws/template) sits directly in 837 + 803 (Arun, 29 Nov). **Tick Knobs and Pulls in Category Access for the Retail (7) and Guest (41) customer groups.**
+  - [x] Cabinet Hardware > Tiles 861: Backsplash Tile 889 created 29 Nov via `scripts/live/create-subcategory.py` (mirrors tree-1 Cabinets > Tiles 614 > Backsplash Tile 615; live page_title/meta_description copied), 30 products into 889 + 861 + 803 + channel (`--parent 614 --parent3 Tiles --also-parent`). Kept the one-child structure so a future Floor/Wall Tile sits beside it and the old `/cabinets/tiles/backsplash-tile/` URL redirects 1:1. **Tick Backsplash Tile in Category Access for the Retail (7) and Guest (41) groups** — until then the page 404s and Tiles lists 0.
   - [ ] Other parents (Bath, Cabinet Hardware, Sinks & Faucets, Windows, Countertops, Closets): same command with `--parent <name>`; check tree-1 subcategory names match tree 3 first (the script lists unmatched ones).
   - Post-processing per category (Program custom field, `__is_*` badges, `__delivery`, swatches, program_sibling / pdp.features) stays dry-run first, additive.
 - [ ] Facets, stock-display setting, redirects: see LIVE-MIGRATION.md.

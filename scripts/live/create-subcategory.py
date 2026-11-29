@@ -53,7 +53,8 @@ def main() -> None:
     result = g.write('POST', '/v3/catalog/trees/categories', [body])
     if args.apply:
         for c in result['data']:
-            print(f"CREATED {c['id']} {c['name']} {c['url']['path']} (parent {c['parent_id']})")
+            # The trees endpoint answers with category_id (not id) and no parent_id.
+            print(f"CREATED {c.get('category_id', c.get('id'))} {c['name']} {c['url']['path']}")
         print('Next: tick it in Category Access for Retail Customer (7) and Guest Customer (41),')
         print('then add the row to docs/LIVE-CATEGORY-IDS.md.')
     else:
