@@ -67,8 +67,11 @@ up to ~50 named finishes at one price, listed as chips. Each chip carries a swat
 cabinet colour master list (`attributes.colors` on the Cabinets parent, see CABINET-METAFIELDS.md)
 has a hex for that name; names are matched with accents and punctuation ignored ("Après-Ski" =
 "Apres Ski") plus a short alias table in `ten-by-ten-visuals.ts`. A Euro door whose finishes all
-have a hex and number 16 or fewer gets the Prism-style swatch grid instead (Manhattan PM). Egger
-decor codes (H1210 ST12 …) are not in the master list and stay plain chips until EK supplies them.
+have a hex and number 16 or fewer gets the Prism-style swatch grid instead (Manhattan PM). The
+Egger laminate decors (H1210 ST12 …, EK's Tribeca A/B/C list) carry a swatch *image* as well, a
+square cut from Egger's board scan (`scripts/live/import-egger-decors.py`, files in
+`public/images/cabinets/finishes/egger`), because they are woodgrains; the chip dot and the summary
+show the image with the hex behind it.
 
 ## The maths (`lib/estimator/ten-by-ten.ts`)
 

@@ -507,7 +507,8 @@ function ColorStep({ w, visuals }: { w: Wizard; visuals: EstimatorVisuals }) {
         <div aria-label="Finish" className="flex flex-wrap gap-2" role="radiogroup">
           {w.colors.map((c) => {
             const on = w.color === c.name;
-            const hex = visuals.colors[c.name]?.hex;
+            const swatch = visuals.colors[c.name];
+            const hex = swatch?.hex;
 
             return (
               <button
@@ -529,10 +530,13 @@ function ColorStep({ w, visuals }: { w: Wizard; visuals: EstimatorVisuals }) {
                   <span
                     aria-hidden
                     className={clsx(
-                      'flex size-7 shrink-0 items-center justify-center rounded-full border',
+                      'flex size-7 shrink-0 items-center justify-center rounded-full border bg-cover bg-center',
                       on ? 'border-white/80' : 'border-black/10',
                     )}
-                    style={{ backgroundColor: hex }}
+                    style={{
+                      backgroundColor: hex,
+                      backgroundImage: swatch.image ? `url(${swatch.image})` : undefined,
+                    }}
                   >
                     {on ? <Check className="drop-shadow" size={14} strokeWidth={3} /> : null}
                   </span>
@@ -558,6 +562,7 @@ function ColorStep({ w, visuals }: { w: Wizard; visuals: EstimatorVisuals }) {
         {(c) => (
           <Swatch
             hex={visuals.colors[c.name]?.hex}
+            image={visuals.colors[c.name]?.image}
             name={c.name}
             on={w.color === c.name}
             onPick={() => w.pickColor(c.name)}
@@ -749,12 +754,15 @@ function Segmented({
 function Swatch({
   name,
   hex,
+  image,
   premium,
   on,
   onPick,
 }: {
   name: string;
   hex?: string;
+  /** A swatch photo (a laminate decor's board scan); the hex shows behind it. */
+  image?: string;
   premium: boolean;
   on: boolean;
   onPick: () => void;
@@ -774,8 +782,11 @@ function Swatch({
       type="button"
     >
       <span
-        className="aspect-square w-full rounded-xl border border-black/10"
-        style={{ backgroundColor: hex ?? '#e5e5e5' }}
+        className="aspect-square w-full rounded-xl border border-black/10 bg-cover bg-center"
+        style={{
+          backgroundColor: hex ?? '#e5e5e5',
+          backgroundImage: image ? `url(${image})` : undefined,
+        }}
       />
       <span
         className={clsx(
@@ -920,7 +931,8 @@ function ResultStep({
   const shape = SHAPES.find((s) => s.id === w.shape);
   const build = w.line?.variants.find((v) => v.program === w.program)?.label;
   const door = w.line && w.door ? visuals.doors[doorKey(w.line.id, w.door)] : undefined;
-  const hex = w.color ? visuals.colors[w.color]?.hex : undefined;
+  const swatch = w.color ? visuals.colors[w.color] : undefined;
+  const hex = swatch?.hex;
   const kitchen = kitchenFor(w, visuals);
 
   // A little celebration the moment the price lands.
@@ -983,8 +995,11 @@ function ResultStep({
               <PickRow edit={() => w.go(4)} label="Color" value={colorLabel(w)}>
                 {hex ? (
                   <span
-                    className="size-9 shrink-0 rounded-full border border-black/10"
-                    style={{ backgroundColor: hex }}
+                    className="size-9 shrink-0 rounded-full border border-black/10 bg-cover bg-center"
+                    style={{
+                      backgroundColor: hex,
+                      backgroundImage: swatch.image ? `url(${swatch.image})` : undefined,
+                    }}
                   />
                 ) : null}
                 {!hex && w.colorMode === 'single' && door ? (

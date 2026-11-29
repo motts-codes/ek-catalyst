@@ -43,6 +43,17 @@ Gives each per-finish (Prism) colour in the 863 `attributes.colors` master list 
 re-measures colours that already have a hex.
 
 
+## live/import-egger-decors.py
+
+Adds EK's Egger laminate decors (`scripts/live/egger-decors.txt`, the client's Tribeca A/B/C list,
+29 Nov 2026) to the cabinet colour master list with a swatch image and a hex. For each decor it
+reads Egger's decor page (`/en/furniture-interior-design/decors/<CODE>_<TEX>`), takes the first
+PIM image (the board scan), cuts the centre square to `public/images/cabinets/finishes/egger/
+<code>-st<tex>.webp` (480², commit them) and measures the median colour. New names get a fresh
+uuid; existing names keep their id and get image/hex filled. Dry run by default, `--apply` writes;
+`--only H1210` for one decor. The master-list `image` is the root-relative path, which the admin's
+URL check and every swatch render accept.
+
 ## live/set-cabinet-color-hex.py
 
 Fills `hex` on named colours in the cabinet colour master list (`attributes.colors` on the

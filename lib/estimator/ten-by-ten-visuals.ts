@@ -21,9 +21,9 @@ export interface EstimatorVisuals {
   kitchens: Record<string, Picture>;
   /** A finish's own kitchen photo (Prism), keyed by `${lineId}:${door}|${color}`. */
   finishKitchens: Record<string, Picture>;
-  /** Keyed by the workbook's color name: Prism's measured hexes, and the master-list hex of any
-   *  other finish the list names (Euro laminates), matched by name. */
-  colors: Record<string, { hex: string }>;
+  /** Keyed by the workbook's color name: Prism's measured hexes, and the master-list hex (and
+   *  swatch image, for a laminate decor) of any other finish the list names, matched by name. */
+  colors: Record<string, { hex: string; image?: string }>;
 }
 
 export const doorKey = (line: LineId, door: string) => `${line}:${door}`;
@@ -49,21 +49,29 @@ const COLOR_ALIASES: Record<string, string> = {
 // The master-list hex for a workbook colour name: the same name, an alias, or the longest
 // master-list name the workbook name starts with ("CARTE BLANCHE HIGH GLOSS - 1S (HG115-1S)" is
 // Carte Blanche High Gloss). Short names never prefix-match, so "Black" cannot claim "Black Tie".
-function paletteHexFor(name: string, palette: Map<string, string>): string | undefined {
+interface PaletteSwatch {
+  hex: string;
+  image?: string;
+}
+
+function paletteSwatchFor(
+  name: string,
+  palette: Map<string, PaletteSwatch>,
+): PaletteSwatch | undefined {
   const key = colorKey(name);
   const exact = palette.get(key) ?? palette.get(COLOR_ALIASES[key] ?? '');
 
   if (exact) return exact;
 
-  let best: { key: string; hex: string } | undefined;
+  let best: { key: string; swatch: PaletteSwatch } | undefined;
 
-  palette.forEach((hex, paletteKey) => {
+  palette.forEach((swatch, paletteKey) => {
     if (paletteKey.length >= 10 && key.startsWith(paletteKey)) {
-      if (!best || paletteKey.length > best.key.length) best = { key: paletteKey, hex };
+      if (!best || paletteKey.length > best.key.length) best = { key: paletteKey, swatch };
     }
   });
 
-  return best?.hex;
+  return best?.swatch;
 }
 
 // The door sample and the kitchen photo of a collection. `photos` carries both whatever the
@@ -170,22 +178,24 @@ export function buildEstimatorVisuals(
     });
   });
 
-  // Master-list hexes for the workbook's other colours (the Euro laminates and high-gloss
-  // finishes). A collection's own measured hex above wins.
-  const byKey = new Map<string, string>();
+  // Master-list swatches for the workbook's other colours (the Euro laminates and high-gloss
+  // finishes): the hex, plus the swatch image when the list has one (Egger decors are
+  // woodgrains, so the image is what shows; the hex sits behind it). A collection's own
+  // measured hex above wins.
+  const byKey = new Map<string, PaletteSwatch>();
 
   palette.forEach((c) => {
     if (c.hex && /^#[0-9a-f]{6}$/i.test(c.hex) && !byKey.has(colorKey(c.name)))
-      byKey.set(colorKey(c.name), c.hex);
+      byKey.set(colorKey(c.name), { hex: c.hex, image: c.image || undefined });
   });
 
   if (byKey.size > 0) {
     new Set(TEN_BY_TEN_ROWS.map((row) => row.color)).forEach((name) => {
       if (visuals.colors[name]) return;
 
-      const hex = paletteHexFor(name, byKey);
+      const swatch = paletteSwatchFor(name, byKey);
 
-      if (hex) visuals.colors[name] = { hex };
+      if (swatch) visuals.colors[name] = swatch;
     });
   }
 

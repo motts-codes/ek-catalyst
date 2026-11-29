@@ -23,9 +23,11 @@ export function validateProductId(value: string): string | null {
   return /^\d+$/.test(value.trim()) ? null : 'Enter a numeric product ID.';
 }
 
-/** http(s) URL shape (not semantics). Empty allowed. */
+/** http(s) URL shape (not semantics), or a root-relative path on this site (`/images/...`, the
+ *  Egger decor swatches shipped in the repo). Empty allowed. */
 export function validateUrl(value: string): string | null {
   if (value.trim() === '') return null;
+  if (/^\/[^\s/][^\s]*$/.test(value.trim())) return null;
 
   try {
     const u = new URL(value.trim());

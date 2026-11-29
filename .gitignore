@@ -79,3 +79,6 @@ scripts/avon-test/
 # pasted live-channel credentials (never commit)
 cataylst-live-details
 scripts/live/product-catalog-cache.json
+
+# The Egger decor list is source, not output (scripts/live/import-egger-decors.py).
+!scripts/live/egger-decors.txt
