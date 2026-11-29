@@ -181,12 +181,12 @@ export const CardRadioGroup = React.forwardRef<
           </Label>
         )}
         {scrolls ? (
-          <div className="relative rounded-xl border border-contrast-200 bg-contrast-100/30">
+          <div className="relative rounded-xl border border-contrast-200 bg-[#fdf3f5]">
             {list}
             <div
               aria-hidden
               className={clsx(
-                'pointer-events-none absolute inset-x-0 bottom-0 h-12 rounded-b-xl bg-gradient-to-t from-white to-transparent transition-opacity',
+                'pointer-events-none absolute inset-x-0 bottom-0 h-12 rounded-b-xl bg-gradient-to-t from-[#fdf3f5] to-transparent transition-opacity',
                 atEnd ? 'opacity-0' : 'opacity-100',
               )}
             />
