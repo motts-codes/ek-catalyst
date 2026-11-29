@@ -54,8 +54,8 @@ Companion docs: [CABINET-REPLICATION.md](CABINET-REPLICATION.md) (cabinet featur
       **and** to the channel.
 - [x] Set the **`Program` product custom field** (`Assembled` / `RTA`, both for the shared
       accessories) per collection from its two tree-1 categories, then mirror both into the tree-3
-      collection + channel (Avon pilot 29 Nov 2026: B12 57502 Assembled + 57831 RTA, verified both
-      program views on /cabinets/avon):
+      collection + channel (Avon done 29 Nov 2026: 662 products in 809 + channel, 701 Program fields; the B12 pilot
+      verified both program views on /cabinets/avon first):
       `python3 scripts/live/set-cabinet-program.py --assembled 430 --rta 290 --apply`
       `python3 scripts/live/assign-tree1-products.py --parent 430 --parent3 809 --self --apply` (and 290).
       The Program facet is enabled on channel 1908757 (swapped for `__sale_text`; the channel is at
