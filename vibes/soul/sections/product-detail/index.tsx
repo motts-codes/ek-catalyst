@@ -103,7 +103,7 @@ export interface ProductDetailProps<F extends Field> {
   optionDependencyMap?: Record<number, number[]>;
   // Delivery/pickup message (from the __fulfillment custom field). Shown in the purchase panel.
   fulfillmentMessage?: string;
-  // First trust-block row label (from the __delivery custom field, e.g. "Same Day Pickup").
+  // First trust-block row label (the "Shipping" custom field or the category default, e.g. "Ships Next Day").
   deliveryMessage?: string;
   // Unit shown after the price, e.g. "sq. ft." (countertops).
   priceUnit?: string;

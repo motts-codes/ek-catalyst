@@ -28,7 +28,7 @@ import {
   stripCountertopPricingNote,
 } from '~/lib/countertops/quote-form';
 import { getPreferredCurrencyCode } from '~/lib/currency';
-import { deliveryMessageFor } from '~/lib/delivery/delivery-message';
+import { deliveryMessageFor, isShippingField } from '~/lib/delivery/delivery-message';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { ProductDetail } from '~/lib/makeswift/components/product-detail';
 import { getRecaptchaSiteKey } from '~/lib/recaptcha';
@@ -264,9 +264,12 @@ export default async function Product({ params, searchParams }: Props) {
     removeEdgesAndNodes(category.breadcrumbs).map((crumb) => crumb.path),
   );
   const quoteOnly = isQuotedCountertop(categoryPaths, customField('__quote_only'));
-  // First trust-block row (e.g. "2-Day Pickup"): the __delivery custom field, else the category
-  // default (lib/delivery/delivery-message). Absent -> the row falls back to "Shipping policy".
-  const deliveryMessage = deliveryMessageFor(categoryPaths, customField('__delivery'));
+  // First trust-block row (e.g. "Ships Next Day", "2 Day Pickup"): the store's "Shipping" custom
+  // field, else the category default (lib/delivery/delivery-message). Absent -> "Shipping policy".
+  const deliveryMessage = deliveryMessageFor(
+    categoryPaths,
+    removeEdgesAndNodes(baseProduct.customFields),
+  );
   const priceUnit = customField('__price_unit') ?? (quoteOnly ? COUNTERTOP_PRICE_UNIT : undefined);
   // Quote-only products lose the "Please call … for pricing" line (the buttons say it).
   const description = quoteOnly
@@ -716,8 +719,8 @@ export default async function Product({ params, searchParams }: Props) {
         { name: t('ProductDetails.Accordions.condition'), value: product.condition },
         ...customFields
           // Exclude all __-prefixed fields — they drive UI (fulfillment box, marketing pills), not
-          // spec rows.
-          .filter((field) => !field.name.startsWith('__'))
+          // spec rows — and "Shipping", which is the delivery line in the purchase panel.
+          .filter((field) => !field.name.startsWith('__') && !isShippingField(field.name))
           .map((field) => ({ name: field.name, value: field.value })),
       ]
         // Drop any spec row without a value (empty SKU/condition, missing custom fields, etc.).

@@ -1,6 +1,13 @@
 // The short delivery/pickup label shown under a card's price and as the first trust-block row on
-// the product page. A product's `__delivery` custom field always wins; without one, pickup-only
+// the product page. The store's existing "Shipping" custom field wins when a product has one (the
+// live catalog uses it, e.g. "Ships Next Day" on 104 cabinet accessories); without one, pickup-only
 // categories get the two-day pickup label so it doesn't have to be added to every product.
+
+/** The BigCommerce custom-field name the storefront reads for the label (case-insensitive). */
+export const SHIPPING_FIELD = 'Shipping';
+
+export const isShippingField = (name: string) =>
+  name.trim().toLowerCase() === SHIPPING_FIELD.toLowerCase();
 
 // The client's wording for collected-only goods (15 Nov 2026); the category hero uses it too.
 export const PICKUP_LABEL = '2 Day Pickup';
@@ -21,19 +28,19 @@ const trimmed = (value: string | null | undefined) => {
   return text != null && text !== '' ? text : undefined;
 };
 
-// The label for a product, from its `__delivery` field or its category paths; undefined when neither applies.
+// The label for a product: its "Shipping" custom field, else the category default; undefined when neither applies.
 export function deliveryMessageFor(
   categoryPaths: ReadonlyArray<string | null | undefined>,
-  customFieldValue: string | null | undefined,
+  customFields: ReadonlyArray<{ name: string; value: string }>,
 ): string | undefined {
-  return (
-    trimmed(customFieldValue) ?? (categoryPaths.some(isPickupOnlyPath) ? PICKUP_LABEL : undefined)
-  );
+  const shipping = customFields.find((field) => isShippingField(field.name))?.value;
+
+  return trimmed(shipping) ?? (categoryPaths.some(isPickupOnlyPath) ? PICKUP_LABEL : undefined);
 }
 
 /**
- * Which glyph goes with a delivery label, read from its wording: pickup gets the hand truck
- * (dolly), made-to-measure the pencil-and-ruler, a quote line the speech bubble,
+ * Which glyph goes with a delivery label, read from its wording: pickup gets the box
+ * (Package), made-to-measure the pencil-and-ruler, a quote line the speech bubble,
  * anything shipped the truck. The card line and the PDP trust row share the mapping (DeliveryIcon).
  */
 export type DeliveryIconKind = 'pickup' | 'custom' | 'quote' | 'truck';

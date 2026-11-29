@@ -57,7 +57,7 @@ export interface Product {
   badges?: Array<{ label: string; color: string; textColor?: string }>;
   /** Sale percentage from the __sale custom field; drives the top-right "UP TO N% OFF" blurb. */
   salePercent?: number;
-  /** Delivery/pickup message from the __delivery custom field; shown after the price. */
+  /** Delivery/pickup message ("Shipping" custom field or category default); shown after the price. */
   deliveryMessage?: string;
   /** A short spec line under the title (cabinets: "2 doors · 1 shelf · 1 drawer"). */
   specLine?: string;

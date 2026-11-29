@@ -157,12 +157,15 @@ const isQuoteOnly = (
 ): boolean =>
   isQuotedCountertop(categoryPaths(product), getCustomFieldValue(product, '__quote_only'));
 
-// Delivery/pickup message shown on the card after the price: the __delivery custom field (e.g.
-// "Same Day Pickup"), else the category default (Appliances/Windows: "2-Day Pickup"), else nothing.
+// Delivery/pickup message shown on the card after the price: the store's "Shipping" custom field
+// (e.g. "Ships Next Day"), else the category default (Appliances/Windows: "2 Day Pickup"), else nothing.
 const getDeliveryMessage = (
   product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
 ): string | undefined =>
-  deliveryMessageFor(categoryPaths(product), getCustomFieldValue(product, '__delivery'));
+  deliveryMessageFor(
+    categoryPaths(product),
+    'customFields' in product ? removeEdgesAndNodes(product.customFields) : [],
+  );
 
 const plural = (noun: string, count: number): string => {
   if (count === 1) return noun;

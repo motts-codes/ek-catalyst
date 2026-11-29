@@ -137,7 +137,7 @@ export interface ProductDetailFormProps<F extends Field> {
   // Delivery/pickup message (__fulfillment). When set, a grey box with a delivery icon is shown
   // below the purchase panel.
   fulfillmentMessage?: string;
-  // First trust-block row label (__delivery custom field, e.g. "Same Day Pickup"). Falls back to
+  // First trust-block row label ("Shipping" custom field / category default, e.g. "Ships Next Day"). Falls back to
   // the default label when absent.
   deliveryMessage?: string;
   // Variant-aware stock badge above the quantity: 'in' -> green "In stock", { low: N } -> dark red
@@ -645,13 +645,13 @@ export function ProductDetailForm<F extends Field>({
               )}
               {/* Trust / service block: three small icon + label rows under the purchase panel, each a
               link to its policy page (installation has none, so it's plain text). The first row's label comes from
-              the __delivery custom field (deliveryMessage) when set. Only the TEXT is link-colored
+              the "Shipping" custom field or category default (deliveryMessage) when set. Only the TEXT is link-colored
               (#2162a1, darker on hover); the icon keeps its own color (SVGs to be supplied). */}
               <ul className="flex flex-col gap-2 rounded-xl border border-contrast-100 p-4 [&_svg]:size-[15px]">
                 {TRUST_ITEMS.map((item, idx) => {
                   const isDeliveryRow = idx === 0;
 
-                  // The delivery row (first) shows the __delivery custom field when set; without it
+                  // The delivery row (first) shows the delivery message when set; without it
                   // the row still renders, as a plain "Shipping policy" link, so the truck icon and
                   // the shipping page are always one click away.
                   const hasDeliveryMessage = deliveryMessage != null && deliveryMessage !== '';
