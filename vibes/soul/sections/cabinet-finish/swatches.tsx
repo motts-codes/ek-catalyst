@@ -2,6 +2,7 @@
 
 import { clsx } from 'clsx';
 import { Check } from 'lucide-react';
+import { useState } from 'react';
 
 import { type CollectionFinish } from './context';
 
@@ -30,9 +31,10 @@ export function FinishDot({
   );
 }
 
-// The finish picker's grid: one radio per finish (dot + name), the current one outlined in the
-// brand red with a tick. Used in the card pill's popover; the header chips are the same choice.
-export function FinishGrid({
+// The finish picker: a row of colour dots (wrapping), the current one ringed in the brand red
+// with a tick. No names on the dots: the name of the hovered (or focused) dot shows on the line
+// beneath, the selected one's when nothing is hovered. Used in the card dot's popover.
+export function FinishDots({
   finishes,
   selected,
   onSelect,
@@ -43,38 +45,70 @@ export function FinishGrid({
   onSelect: (name: string) => void;
   label: string;
 }) {
-  return (
-    <div aria-label={label} className="grid grid-cols-2 gap-1.5" role="radiogroup">
-      {finishes.map((finish) => {
-        const active = finish.name === selected;
+  const [hovered, setHovered] = useState<string | null>(null);
+  const named = hovered ?? selected;
 
-        return (
-          <button
-            aria-checked={active}
-            className={clsx(
-              'flex min-w-0 items-center gap-2 rounded-lg border px-2 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
-              active
-                ? 'border-[var(--button-primary-background,#d90716)] font-semibold text-foreground'
-                : 'border-contrast-100 text-contrast-500 hover:border-contrast-300 hover:text-foreground',
-            )}
-            key={finish.name}
-            onClick={() => onSelect(finish.name)}
-            role="radio"
-            type="button"
-          >
-            <FinishDot className="size-6" finish={finish} />
-            <span className="min-w-0 flex-1 truncate">{finish.name}</span>
-            {active && (
-              <Check
-                aria-hidden
-                className="shrink-0 text-[var(--button-primary-background,#d90716)]"
-                size={14}
-                strokeWidth={2.5}
-              />
-            )}
-          </button>
-        );
-      })}
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)]">
+        {label}
+      </p>
+      {/* The mouse-leave sits on a plain wrapper: a radiogroup with handlers would need focus. */}
+      <div className="contents" onMouseLeave={() => setHovered(null)}>
+        <div aria-label={label} className="flex max-w-[15rem] flex-wrap gap-1.5" role="radiogroup">
+          {finishes.map((finish) => {
+            const active = finish.name === selected;
+
+            return (
+              <button
+                aria-checked={active}
+                aria-label={finish.name}
+                className={clsx(
+                  'relative size-8 shrink-0 rounded-full border p-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
+                  active
+                    ? 'border-[var(--button-primary-background,#d90716)]'
+                    : 'border-transparent hover:border-contrast-300',
+                )}
+                key={finish.name}
+                onBlur={() => setHovered(null)}
+                onClick={() => onSelect(finish.name)}
+                onFocus={() => setHovered(finish.name)}
+                onMouseEnter={() => setHovered(finish.name)}
+                role="radio"
+                type="button"
+              >
+                <FinishDot className="size-full" finish={finish} />
+                {active && (
+                  <Check
+                    aria-hidden
+                    className={clsx(
+                      'absolute inset-0 m-auto drop-shadow-[0_0_1px_rgb(0_0_0/0.6)]',
+                      isDark(finish.hex) ? 'text-white' : 'text-foreground',
+                    )}
+                    size={14}
+                    strokeWidth={3}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <p aria-live="polite" className="min-h-4 text-xs text-contrast-500">
+        <span className={clsx(named === selected && 'font-semibold text-foreground')}>{named}</span>
+        {named === selected && <span className="sr-only"> (selected)</span>}
+      </p>
     </div>
   );
+}
+
+// Dark enough that a black tick would vanish on it: relative luminance of #rrggbb under 0.4.
+function isDark(hex: string | undefined): boolean {
+  const digits = /^#([0-9a-f]{6})$/i.exec(hex ?? '')?.[1];
+
+  if (digits == null) return false;
+
+  const channel = (at: number) => parseInt(digits.slice(at, at + 2), 16) / 255;
+
+  return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4) < 0.4;
 }

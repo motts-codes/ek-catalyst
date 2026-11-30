@@ -23,8 +23,10 @@ category page.tsx
       card    CardVariantProvider finishOption  → selected value = the option value labelled X
               <FinishAddToCart>                 → "Add to Cart" with optionId:valueId  (or a PDP link
                                                    when this product is not offered in X)
-              <FinishPill>  (foot row, right of Compare) → dot + name; opens the finish grid;
-                                                   a pick there changes the whole page
+              <FinishPill>  (foot row, right of Compare) → a bare colour dot (name = tooltip /
+                                                   label); opens a grid of colour dots, the hovered
+                                                   dot's name on a line beneath; a pick there
+                                                   changes the whole page
 ```
 
 - Files: `vibes/soul/sections/cabinet-finish/{context,chips,swatches}.tsx`,
@@ -46,6 +48,6 @@ category page.tsx
 ## Known limits
 
 - The popover is a popover on phones too, not a bottom sheet.
-- The per-card pill truncates long names ("Vanilla Orchid High …"); the full name is the tooltip
-  and the accessible label, and the header line names it in full.
+- The per-card dot carries no text (Arun, 30 Nov 2026: "just the pill with the color"); the name
+  is its tooltip and accessible label, and the header line names it in full.
 - The sidebar colour filter on the listing pages still lists only Prism and single-colour lines.
