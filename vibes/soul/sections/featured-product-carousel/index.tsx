@@ -33,6 +33,8 @@ export interface FeaturedProductCarouselProps {
   /** Wish-list heart on each card; `savedItems` (null for guests) fills the saved ones. */
   wishlistAction?: ProductCardWishlistAction;
   savedItems?: Streamable<CardSavedItems | null>;
+  /** Extra classes on the section, e.g. a band background. */
+  className?: string;
 }
 
 // eslint-disable-next-line valid-jsdoc
@@ -65,9 +67,10 @@ export function FeaturedProductCarousel({
   addToCartAction,
   wishlistAction,
   savedItems,
+  className,
 }: FeaturedProductCarouselProps) {
   return (
-    <SectionLayout containerSize="2xl">
+    <SectionLayout className={className} containerSize="2xl">
       <div className="mb-6 flex w-full flex-row flex-wrap items-end justify-between gap-x-8 gap-y-6 @4xl:mb-8">
         <header className="font-[family-name:var(--featured-product-carousel-font-family,var(--font-family-body))]">
           <h2 className="font-[family-name:var(--featured-product-carousel-title-font-family,var(--font-family-heading))] text-2xl font-semibold leading-tight text-[var(--secondary-heading-color)] @xl:text-3xl">

@@ -951,8 +951,11 @@ export default async function Product({ params, searchParams }: Props) {
 
       <FeaturesGrid featuresGrid={featuresGrid} />
 
+      {/* Related products on the same pale grey the category grids use, so the band marks where
+          the product's own information ends and the cards read as they do on listing pages. */}
       <FeaturedProductCarousel
         addToCartAction={productCardAddToCartAction}
+        className="border-t border-contrast-100 bg-[#f9fafd]"
         density="compact"
         emptyStateSubtitle={t('RelatedProducts.browseCatalog')}
         emptyStateTitle={t('RelatedProducts.noRelatedProducts')}
