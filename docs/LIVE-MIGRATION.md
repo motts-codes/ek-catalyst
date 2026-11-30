@@ -87,6 +87,10 @@ Companion docs: [CABINET-REPLICATION.md](CABINET-REPLICATION.md) (cabinet featur
       revalidate window; the collection index walk now retries uncached, falls back from price
       bands to a plain walk, and the page degrades (no size chips / plain search order) instead of
       failing.
+- [x] **Euro Max Manhattan HG (30 Nov 2026)**: EM Manhattan HG 640 → 821, Assembled only,
+      342 products (341 visible). Remaining Euro Max: Manhattan PM 641→822, Tribeca A 642→823,
+      B 643→824, C 644→825, Tribeca Shaker 664→826; all Euro Value (652–659 → 827–834); Quick Ship;
+      EMC ignored (Arun: hidden on the live site). Brunswick / Rochelle discontinued.
 - [ ] Seed the **parent-level** metafields (attribute master-lists + program FAQ):
       `python scripts/seed-cabinet-metafields.py parent --category <cabinets-parent-id>`
 - [ ] Seed each **collection's** metafields (pricing, delivery, spec selections, FAQ, content,
