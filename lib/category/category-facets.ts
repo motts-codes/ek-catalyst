@@ -53,13 +53,14 @@ const FINISH_IMAGES: Record<string, string> = {
 };
 
 // Cabinet hardware uses the handle photos (public/images/category/handles) for the finishes
-// they cover; the Chrome tile is the polished-chrome metal.
+// they cover (Chrome: the knurled pull / knob set Arun supplied, 30 Nov 2026).
 const HANDLE_FINISH_IMAGES: Record<string, string> = {
   Nickel: 'nickel',
   'Gold & Champagne': 'brass',
   Brass: 'brass',
   Bronze: 'bronze',
   Black: 'black',
+  Chrome: 'chrome',
 };
 
 const FINISH_COLORS: Record<string, string> = {
