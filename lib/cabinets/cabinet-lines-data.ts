@@ -85,7 +85,9 @@ const CabinetLineMetafieldsQuery = graphql(`
   query CabinetLineMetafieldsQuery($entityId: Int!) {
     site {
       category(entityId: $entityId) {
-        pricing: metafields(namespace: "pricing_10x10") {
+        # Only the keys the collection cards read (keys: filters server-side); the admin panel
+        # writes more into these namespaces (FAQ, overview, how it's built…) for the collection page.
+        pricing: metafields(namespace: "pricing_10x10", keys: ["pricing"]) {
           edges {
             node {
               key
@@ -93,7 +95,7 @@ const CabinetLineMetafieldsQuery = graphql(`
             }
           }
         }
-        fulfillment: metafields(namespace: "fulfillment") {
+        fulfillment: metafields(namespace: "fulfillment", keys: ["delivery"]) {
           edges {
             node {
               key
@@ -101,7 +103,7 @@ const CabinetLineMetafieldsQuery = graphql(`
             }
           }
         }
-        sample: metafields(namespace: "sample") {
+        sample: metafields(namespace: "sample", keys: ["order_sample"]) {
           edges {
             node {
               key
@@ -109,7 +111,7 @@ const CabinetLineMetafieldsQuery = graphql(`
             }
           }
         }
-        media: metafields(namespace: "media") {
+        media: metafields(namespace: "media", keys: ["images", "door_image", "kitchen_image"]) {
           edges {
             node {
               key
@@ -117,7 +119,7 @@ const CabinetLineMetafieldsQuery = graphql(`
             }
           }
         }
-        spec: metafields(namespace: "spec") {
+        spec: metafields(namespace: "spec", keys: ["info"]) {
           edges {
             node {
               key
@@ -125,7 +127,7 @@ const CabinetLineMetafieldsQuery = graphql(`
             }
           }
         }
-        merch: metafields(namespace: "merch") {
+        merch: metafields(namespace: "merch", keys: ["info"]) {
           edges {
             node {
               key
@@ -133,7 +135,7 @@ const CabinetLineMetafieldsQuery = graphql(`
             }
           }
         }
-        finishes: metafields(namespace: "finishes") {
+        finishes: metafields(namespace: "finishes", keys: ["by_finish"]) {
           edges {
             node {
               key
@@ -141,7 +143,7 @@ const CabinetLineMetafieldsQuery = graphql(`
             }
           }
         }
-        content: metafields(namespace: "content") {
+        content: metafields(namespace: "content", keys: ["spec_by_program"]) {
           edges {
             node {
               key
