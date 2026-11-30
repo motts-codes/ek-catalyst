@@ -91,6 +91,10 @@ Companion docs: [CABINET-REPLICATION.md](CABINET-REPLICATION.md) (cabinet featur
       342 products (341 visible). Remaining Euro Max: Manhattan PM 641→822, Tribeca A 642→823,
       B 643→824, C 644→825, Tribeca Shaker 664→826; all Euro Value (652–659 → 827–834); Quick Ship;
       EMC ignored (Arun: hidden on the live site). Brunswick / Rochelle discontinued.
+      Colour chips: the seven High Gloss colours had no hex in the master list (empty circles), so
+      `set-cabinet-color-hex.py --from-products 821 --apply` copied the products' Color swatch hex.
+      Do the same after every Euro Max / Euro Value import (those lines keep colour as a product
+      option, not as separate products).
 - [ ] Seed the **parent-level** metafields (attribute master-lists + program FAQ):
       `python scripts/seed-cabinet-metafields.py parent --category <cabinets-parent-id>`
 - [ ] Seed each **collection's** metafields (pricing, delivery, spec selections, FAQ, content,

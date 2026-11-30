@@ -10,10 +10,15 @@ master list exactly (case-insensitive).
     python3 scripts/live/set-cabinet-color-hex.py --set "Black Perfect Matte=#000000" ...
     python3 scripts/live/set-cabinet-color-hex.py --image "Sunflower Perfect Matte=path/to/shot.png"
     python3 scripts/live/set-cabinet-color-hex.py --csv colours.csv        # name,hex per line
+    python3 scripts/live/set-cabinet-color-hex.py --from-products 821       # a collection's products
     ... --apply                                                             # dry run without it
 
 --image samples the median of a 60x60 patch at (60,50) of the screenshot: the flat swatch square
 in the live store's colour picker sits top-left in Arun's crops. Pass --patch x,y,w,h to move it.
+--from-products <tree-3 category id> reads the hex from the collection's own products: the
+Euro Max / Euro Value lines carry one "Color" swatch option (the same values on every product,
+e.g. "Vanilla Orchid High Gloss" = #FFFBF4), and the collection chips use the same names. Only
+labels that match a master-list name are taken (first few visible products are sampled).
 --force overwrites a hex that is already set.
 """
 from __future__ import annotations
@@ -46,11 +51,30 @@ def sample(path: str, patch: tuple[int, int, int, int]) -> str:
     return '#%02x%02x%02x' % tuple(int(v) for v in st.median)
 
 
+def swatches_from_products(g: Guard, category_id: int) -> dict[str, str]:
+    """{lower-case option label: #hex} from the swatch options of a few products in the category."""
+    found: dict[str, str] = {}
+    prods = g.get(f'/v3/catalog/products?categories:in={category_id}&limit=5'
+                  '&is_visible=true&include=options,modifiers')['data']
+    for p in prods:
+        for opt in p.get('options', []) + p.get('modifiers', []):
+            if opt.get('type') != 'swatch':
+                continue
+            for v in opt.get('option_values', []):
+                cols = (v.get('value_data') or {}).get('colors') or []
+                if cols and re.fullmatch(r'#[0-9a-fA-F]{6}', cols[0]):
+                    found.setdefault(v['label'].strip().lower(), cols[0].lower())
+    print(f'category {category_id}: {len(prods)} products sampled, {len(found)} swatch colours')
+    return found
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--set', action='append', default=[], metavar='NAME=#HEX')
     ap.add_argument('--image', action='append', default=[], metavar='NAME=PATH')
     ap.add_argument('--csv', help='name,hex rows (header optional)')
+    ap.add_argument('--from-products', type=int, action='append', default=[], metavar='CATEGORY_ID',
+                    help="read the hex from the swatch option of this collection's products")
     ap.add_argument('--patch', default='60,50,60,60', help='x,y,w,h sampled from each --image')
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--apply', action='store_true')
@@ -69,14 +93,17 @@ def main():
             for row in csv.reader(f):
                 if len(row) >= 2 and re.fullmatch(r'#[0-9a-fA-F]{6}', row[1].strip()):
                     wanted[row[0].strip().lower()] = row[1].strip().lower()
+    cid = cabinets_id()
+    g = Guard(apply=a.apply)
+    for cat in a.from_products:
+        for name, hx in swatches_from_products(g, cat).items():
+            wanted.setdefault(name, hx)
     bad = [n for n, h in wanted.items() if not re.fullmatch(r'#[0-9a-f]{6}', h)]
     if bad:
         sys.exit(f'not a #rrggbb hex: {bad}')
     if not wanted:
         sys.exit('nothing to set')
 
-    cid = cabinets_id()
-    g = Guard(apply=a.apply)
     mfs = [m for m in g.get(f'/v3/catalog/categories/{cid}/metafields?limit=250')['data']
            if m['namespace'] == 'attributes' and m['key'] == 'colors']
     if len(mfs) != 1:
@@ -104,6 +131,8 @@ def main():
     missing = sorted(set(wanted) - seen)
     if missing:
         print(f'  ?? not in the master list (no change): {missing}')
+    if a.from_products and not missing and not changed:
+        print('  (every matching colour already has this hex)')
     if not changed:
         print('nothing to write')
         return

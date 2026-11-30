@@ -65,6 +65,10 @@ image: Arun sends flat swatch screenshots, `--image "Name=shot.png"` samples the
 a 60×60 patch at 60,50; `--patch` moves it), `--set "Name=#hex"` / `--csv` take values directly.
 Only the named rows' `hex` changes; names must match the list. Dry run by default, `--apply`
 writes through `lib/bc_guard.py`. First batch 29 Nov 2026: the nine Perfect Matte colours.
+`--from-products <tree-3 category id>` reads the hex from the collection's own products instead:
+the Euro Max / Euro Value lines carry one "Color" swatch option whose labels are the collection's
+colour names, so run it right after each of those imports (Manhattan HG 821, 30 Nov 2026: seven
+High Gloss colours). Without it the collection chips render as empty circles.
 
 ## write-how-built.ts
 
