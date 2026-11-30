@@ -11,8 +11,14 @@ import {
 } from 'react';
 
 import { type Price, PriceLabel } from '@/vibes/soul/primitives/price-label';
+import {
+  matchFinishValue,
+  useCollectionFinish,
+} from '@/vibes/soul/sections/cabinet-finish/context';
 import { Image } from '~/components/image';
 import { Link } from '~/components/link';
+
+import { type RequiredOption } from './options';
 
 // What a swatch chosen on the card swaps in: that variant's own photo and price. Keyed by the
 // option value id the swatch carries.
@@ -42,15 +48,25 @@ export function CardVariantProvider({
   variants,
   optionId,
   initial,
+  finishOption,
   children,
 }: {
   variants?: CardVariants;
   optionId?: number;
   initial?: number;
+  /** The product's colour option: on a collection page with a page-level finish, the card
+   *  follows that finish instead of its own swatch state. */
+  finishOption?: RequiredOption;
   children: ReactNode;
 }) {
-  const [selected, setSelected] = useState(initial != null ? String(initial) : undefined);
+  const [local, setSelected] = useState(initial != null ? String(initial) : undefined);
   const [pending, startTransition] = useTransition();
+  const page = useCollectionFinish();
+  const followed =
+    page != null && finishOption != null
+      ? matchFinishValue(finishOption.swatches, page.selected)?.id
+      : undefined;
+  const selected = followed != null ? String(followed) : local;
 
   if (variants == null) return children;
 
@@ -61,7 +77,7 @@ export function CardVariantProvider({
         selected,
         variant: selected != null ? variants[selected] : undefined,
         select: (valueId) => startTransition(() => setSelected(String(valueId))),
-        pending,
+        pending: pending || (page?.pending ?? false),
       }}
     >
       {children}

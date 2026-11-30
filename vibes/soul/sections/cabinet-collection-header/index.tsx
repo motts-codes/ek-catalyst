@@ -3,6 +3,7 @@ import { ArrowDown, PencilRuler, Repeat, Truck, WalletMinimal } from 'lucide-rea
 
 import { slideFill } from '@/vibes/soul/lib/slide-fill';
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
+import { FinishChips } from '@/vibes/soul/sections/cabinet-finish/chips';
 import { Amount, withCommas } from '@/vibes/soul/sections/cabinet-lines';
 import { Image } from '~/components/image';
 import { Link } from '~/components/link';
@@ -62,6 +63,9 @@ export interface CabinetCollectionHeaderData {
   colors?: CabinetSwatch[];
   /** The selected finish name (multi-finish collections); pricing/photos above reflect it. */
   selectedFinish?: string;
+  /** How a finish is chosen: 'navigate' = ?finish= links that narrow the grid (per-finish lines,
+   *  Prism); 'in-page' = the page holds one colour for every card (colour is a product option). */
+  finishMode?: 'navigate' | 'in-page';
   /** "Basic Kitchen Starting" pricing for the shown program. */
   price?: string;
   strikePrice?: string;
@@ -409,7 +413,23 @@ export function CabinetCollectionHeader({
               </div>
             )}
 
-            <Finishes colors={data.colors} hrefFor={finishHrefFor} selected={data.selectedFinish} />
+            {data.finishMode === 'in-page' && (data.colors?.length ?? 0) > 1 ? (
+              <FinishChips
+                finishes={(data.colors ?? []).map((c) => ({
+                  name: c.name,
+                  slug: c.slug ?? c.name,
+                  hex: c.hex,
+                  image: c.swatch,
+                  href: finishHrefFor?.(c.slug ?? null),
+                }))}
+              />
+            ) : (
+              <Finishes
+                colors={data.colors}
+                hrefFor={finishHrefFor}
+                selected={data.selectedFinish}
+              />
+            )}
 
             {hasPricing && <PriceCard data={data} />}
 

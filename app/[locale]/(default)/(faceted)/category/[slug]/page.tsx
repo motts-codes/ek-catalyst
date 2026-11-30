@@ -10,6 +10,7 @@ import { createCompareLoader } from '@/vibes/soul/primitives/compare-drawer/load
 import { ASSEMBLY_VIDEOS_ID, CabinetAssembly } from '@/vibes/soul/sections/cabinet-assembly';
 import { CabinetCollectionHeader } from '@/vibes/soul/sections/cabinet-collection-header';
 import { CabinetFaq } from '@/vibes/soul/sections/cabinet-faq';
+import { CollectionFinishScope } from '@/vibes/soul/sections/cabinet-finish/context';
 import { CabinetSizeFilter, type SizeDimension } from '@/vibes/soul/sections/cabinet-size-filter';
 import { CabinetSpecs } from '@/vibes/soul/sections/cabinet-specs';
 import {
@@ -28,6 +29,7 @@ import {
   cabinetFinishContext,
   cabinetProgramContext,
   cabinetProgramSearchParam,
+  collectionPageFinishes,
   getCabinetAssemblyVideos,
   getCabinetCollectionContent,
   getCabinetCollectionFaq,
@@ -733,7 +735,13 @@ export default async function Category(props: Props) {
   const faq = pickFaq(cabinetFaq, category.faq.edges);
   const seoContent = parseSeoContent(category.seoContent.edges);
 
-  return (
+  // A multi-colour collection whose products keep colour as an option (Euro Max / Euro Value):
+  // the page holds one finish for the header chips and every card (?finish=, else the first
+  // colour), so each card prices and adds that colour's variant. Per-finish lines (Prism)
+  // narrow the grid by URL instead and get no provider.
+  const pageFinish = collectionPageFinishes(cabinetHeader, selectedFinish);
+
+  const content = (
     <>
       <CategoryBreadcrumbs breadcrumbs={breadcrumbs} />
       {!isCabinet && (
@@ -871,6 +879,8 @@ export default async function Category(props: Props) {
       </Stream>
     </>
   );
+
+  return <CollectionFinishScope setup={pageFinish}>{content}</CollectionFinishScope>;
 }
 
 // The "View assembly videos" link in the collection header, only when the page has videos.

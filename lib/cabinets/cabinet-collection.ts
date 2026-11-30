@@ -11,6 +11,7 @@ import {
 import { CabinetAssemblyVideo } from '@/vibes/soul/sections/cabinet-assembly';
 import { CabinetCollectionHeaderData } from '@/vibes/soul/sections/cabinet-collection-header';
 import { CabinetFaqData } from '@/vibes/soul/sections/cabinet-faq';
+import { type CollectionFinish } from '@/vibes/soul/sections/cabinet-finish/context';
 import { client } from '~/client';
 import { graphql } from '~/client/graphql';
 import { revalidate } from '~/client/revalidate-target';
@@ -603,6 +604,27 @@ export async function cabinetFinishContext(
   };
 }
 
+// The page-level finish picker's input for a collection whose products keep colour as an
+// option (Euro Max / Euro Value): every colour as the picker shows it, and the one to start on —
+// ?finish= when it names one of them, else the first (Arun, 30 Nov 2026: first for now; EK may
+// name a default per line later). Null for per-finish lines (Prism) and single-colour ones.
+export function collectionPageFinishes(
+  header: Pick<CabinetCollectionHeaderData, 'finishMode' | 'colors'> | null | undefined,
+  selected: string | null,
+): { finishes: CollectionFinish[]; initial: string } | null {
+  if (header?.finishMode !== 'in-page') return null;
+
+  const finishes = (header.colors ?? []).map((c) => ({
+    name: c.name,
+    slug: c.slug ?? cabinetFinishSlug(c.name),
+    hex: c.hex,
+    image: c.swatch,
+  }));
+  const initial = finishes.find((f) => f.name === selected)?.name ?? finishes[0]?.name;
+
+  return finishes.length > 1 && initial != null ? { finishes, initial } : null;
+}
+
 interface SampleInfo {
   product_id?: number;
   price?: string;
@@ -856,6 +878,7 @@ export const getCabinetCollectionHeader = cache(
       construction,
       colors,
       selectedFinish: finish ?? undefined,
+      finishMode: Object.keys(byFinish).length > 0 ? 'navigate' : 'in-page',
       price: pricing?.price,
       strikePrice: pricing?.strike_price,
       emiText: pricing?.emi_text,

@@ -15,7 +15,14 @@ import {
 } from './add-to-cart-cta';
 import { Compare } from './compare';
 import { DeliveryLine } from './delivery-line';
-import { cardSwatchOption, optionsCtaLabel, type RequiredOption } from './options';
+import { FinishAddToCart, FinishPill } from './finish-pill';
+import {
+  cardSwatchOption,
+  cardVariantSetup,
+  colorSwatchOption,
+  optionsCtaLabel,
+  type RequiredOption,
+} from './options';
 import { SwatchAddToCart } from './options-cta';
 import {
   CardImage,
@@ -190,6 +197,8 @@ export function ProductCard({
   imageSizes = '(min-width: 80rem) 20vw, (min-width: 64rem) 25vw, (min-width: 42rem) 33vw, (min-width: 24rem) 50vw, 100vw',
 }: ProductCardProps) {
   const onSale = typeof salePercent === 'number' && salePercent > 0;
+  // The cabinet lines' one "Color" swatch option: the finish pill and the page-level finish use it.
+  const colorOption = colorSwatchOption(requiredOptions);
 
   return (
     <article
@@ -201,14 +210,7 @@ export function ProductCard({
         className,
       )}
     >
-      <CardVariantProvider
-        initial={
-          cardSwatchOption(requiredOptions)?.swatches?.find((s) => s.isDefault)?.id ??
-          cardSwatchOption(requiredOptions)?.swatches?.[0]?.id
-        }
-        optionId={cardSwatchOption(requiredOptions)?.id}
-        variants={cardVariants}
-      >
+      <CardVariantProvider {...cardVariantSetup(requiredOptions)} variants={cardVariants}>
         <div className="relative flex flex-1 flex-col">
           <div
             className={clsx(
@@ -392,22 +394,61 @@ export function ProductCard({
             </CardLink>
           )}
         </div>
-        {showCompare && (
-          // Always shown (hover-only would vanish on touch), but stepped back: a 16px box with a
-          // tighter corner, the label in the brand-line grey (4.7:1 on white), a quiet grey outline
-          // instead of the form red, and a little air above so it reads as the secondary option
-          // under the CTA. It still fills red when checked.
-          <div className="mx-4 mt-auto shrink-0 pb-3 pt-1 [--checkbox-light-label:hsl(var(--contrast-400))] [--checkbox-light-unchecked-border-hover:#4a4a4a] [--checkbox-light-unchecked-border:#8a8a8a] [&_button]:!size-4 [&_button]:!rounded-[3px] [&_label]:!text-xs [&_svg]:!size-2.5">
-            <Compare
-              colorScheme={colorScheme}
-              label={compareLabel}
-              paramName={compareParamName}
-              product={{ id, title, href, image }}
-            />
-          </div>
-        )}
+        <CardFoot
+          colorOption={colorOption}
+          colorScheme={colorScheme}
+          compareLabel={compareLabel}
+          compareParamName={compareParamName}
+          product={{ id, title, href, image }}
+          showCompare={showCompare}
+        />
       </CardVariantProvider>
     </article>
+  );
+}
+
+// The foot row under the CTA: Compare on the left, the finish pill (collection pages with a
+// page-level colour; renders nothing elsewhere) on the right. Nothing when neither applies.
+// Compare is always shown (hover-only would vanish on touch), but stepped back: a 16px box with a
+// tighter corner, the label in the brand-line grey (4.7:1 on white), a quiet grey outline instead
+// of the form red, and a little air above so it reads as the secondary option under the CTA. It
+// still fills red when checked.
+function CardFoot({
+  showCompare,
+  colorOption,
+  colorScheme,
+  compareLabel,
+  compareParamName,
+  product,
+}: {
+  showCompare: boolean;
+  colorOption: RequiredOption | null;
+  colorScheme: 'light' | 'dark';
+  compareLabel?: string;
+  compareParamName?: string;
+  product: { id: string; title: string; href: string; image?: { src: string; alt: string } };
+}) {
+  if (!showCompare && colorOption == null) return null;
+
+  return (
+    <div className="mx-4 mt-auto flex min-w-0 shrink-0 items-center justify-between gap-2 pb-3 pt-1 [--checkbox-light-label:hsl(var(--contrast-400))] [--checkbox-light-unchecked-border-hover:#4a4a4a] [--checkbox-light-unchecked-border:#8a8a8a] [&_button]:!size-4 [&_button]:!rounded-[3px] [&_label]:!text-xs [&_svg]:!size-2.5">
+      {showCompare ? (
+        <Compare
+          colorScheme={colorScheme}
+          label={compareLabel}
+          paramName={compareParamName}
+          product={product}
+        />
+      ) : (
+        <span />
+      )}
+      {colorOption != null && (
+        // The pill is a button too, so it opts out of the compare box sizing above.
+        <span className="min-w-0 [&_button]:!size-auto [&_button]:!rounded-full [&_svg]:!size-auto">
+          <FinishPill option={colorOption} />
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -468,6 +509,22 @@ export function CardCta({
 
   if (requiresOptions === false && addToCartAction != null) {
     return <AddToCartCta action={addToCartAction} id={id} />;
+  }
+
+  // One colour swatch option of any size: on a collection page the page's finish picks the
+  // variant; otherwise swatches on the card for a small set, else the product page.
+  const colorOption = colorSwatchOption(requiredOptions);
+
+  if (colorOption != null && addToCartAction != null) {
+    return (
+      <FinishAddToCart
+        action={addToCartAction}
+        href={href}
+        id={id}
+        label={optionsCtaLabel(requiredOptions)}
+        option={colorOption}
+      />
+    );
   }
 
   const swatchOption = cardSwatchOption(requiredOptions);
