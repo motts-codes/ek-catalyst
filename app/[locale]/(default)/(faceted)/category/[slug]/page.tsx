@@ -239,17 +239,20 @@ function CollectionSchema({
   return <script dangerouslySetInnerHTML={{ __html: json }} type="application/ld+json" />;
 }
 
-// Collection pages get a "Recommended" entry at the top of the sort menu, and open on it.
-const defaultSort = (isCollection: boolean) => (isCollection ? RECOMMENDED_SORT : 'featured');
+// Every listing opens on BigCommerce's Featured order; collection pages add a "Recommended" entry
+// (the kitchen-planning order worked out in code) to the sort menu. Opening on Featured keeps the
+// default view to one search request: the in-code order needs the whole collection indexed first,
+// which on a cold cache is several seconds a visitor would otherwise wait for (Arun, 30 Nov 2026).
+const defaultSort = () => 'featured';
 const recommendedSortOption = (isCollection: boolean) =>
   isCollection ? [{ value: RECOMMENDED_SORT, label: 'Recommended' }] : [];
 
-// Collection pages open in the "Recommended" cabinet order unless a sort is chosen.
+// The "Recommended" cabinet order applies only when a visitor picks it.
 function recommendedOrderFor(
   isCollection: boolean,
   sort: string | string[] | undefined,
 ): typeof RECOMMENDED_SORT | undefined {
-  return isCollection && (sort == null || sort === RECOMMENDED_SORT) ? RECOMMENDED_SORT : undefined;
+  return isCollection && sort === RECOMMENDED_SORT ? RECOMMENDED_SORT : undefined;
 }
 
 // "recommended" is not a BigCommerce sort: when it is in force the sort param stays out of the
@@ -817,7 +820,7 @@ export default async function Category(props: Props) {
           )}
           showCompare={productComparisonsEnabled}
           showRating={showRating}
-          sortDefaultValue={defaultSort(isCabinet)}
+          sortDefaultValue={defaultSort()}
           sortLabel={t('SortBy.sortBy')}
           sortOptions={[
             ...recommendedSortOption(isCabinet),

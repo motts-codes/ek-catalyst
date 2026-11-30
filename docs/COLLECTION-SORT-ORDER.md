@@ -5,8 +5,10 @@ default, and how to change that order yourself in the cabinet admin and in BigCo
 
 ## What a visitor sees
 
-Every collection page opens with the sort menu set to **Recommended**. In that order the grid
-reads the way a kitchen is planned:
+Every collection page opens on **Featured items**, BigCommerce's own order (since 30 Nov 2026;
+it keeps the first load to one search request, where the Recommended order first has to index the
+whole collection). **Recommended** sits at the top of the sort menu for anyone who wants the grid
+to read the way a kitchen is planned:
 
 1. Wall cabinets
 2. Base cabinets
@@ -19,13 +21,12 @@ Within each type, products run from the narrowest to the widest, and at the same
 shortest to the tallest. So page one of Avon starts with the 9" walls, then the 12" walls, and so
 on, and the base cabinets begin once the walls run out.
 
-A visitor can still pick any other sort from the menu (Price, Name, Newest…). Those come
-straight from BigCommerce's own sorting. **Recommended** is the only order the site works out
-itself.
+Every other sort in the menu (Price, Name, Newest…) comes straight from BigCommerce.
+**Recommended** is the only order the site works out itself.
 
-Why not "Best selling" or "Featured"? Best selling only orders by real sales, so on a new store
-it is random. Featured depends on someone ticking the Featured box on each product, which nobody
-does. Recommended gives a sensible order from day one and needs no upkeep.
+Featured puts the products with the Featured box ticked first and the rest in BigCommerce's
+default order, so ticking Featured on the hero cabinets of a collection is how to curate page one
+now. Recommended needs no upkeep but costs an index walk on a cold cache.
 
 ## Changing the type order (cabinet admin)
 
