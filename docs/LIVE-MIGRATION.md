@@ -70,6 +70,15 @@ Companion docs: [CABINET-REPLICATION.md](CABINET-REPLICATION.md) (cabinet featur
       Derry 849 = 3,927; Edinburgh 850 = 4,077; Lexington 851 = 3,897; Mero 852 = 4,065. Audited
       afterwards: 0 products missing either field. Scripts are idempotent, so a dropped connection
       or killed run is just rerun.
+- [x] **Star lines (twelve done 30 Nov 2026)**, Avon's recipe (Program from the Assembled + RTA
+      tree-1 categories, then both mirrored into the collection). Products in the collection /
+      visible on the storefront: Barcelona 810 743/599, Beacon Hill 811 472/471, Birmingham 812
+      715/649, Cambridge 814 453/440, Derry Stratus 815 726/582, Dover 816 803/686, Dublin 817
+      732/604, Edinburgh 818 731/595, LaSalle 840 717/646, Lexington 841 718/585, Mero 842 729/646,
+      Northampton 844 774/751. Every storefront total and program split matched the fields exactly.
+      **Brunswick 813 and Rochelle 855 are discontinued (Arun): not imported, collections stay
+      `active: false`.** Still undecided: Quick Ship (7 categories), Euro Value / Euro Max, the
+      one-product EMC categories.
 - [ ] Seed the **parent-level** metafields (attribute master-lists + program FAQ):
       `python scripts/seed-cabinet-metafields.py parent --category <cabinets-parent-id>`
 - [ ] Seed each **collection's** metafields (pricing, delivery, spec selections, FAQ, content,
