@@ -19,6 +19,7 @@ See [docs/CABINET-METAFIELDS.md](../docs/CABINET-METAFIELDS.md) for the field sc
 | [set-program-custom-field.py](set-program-custom-field.py) | SANDBOX-era: sets the **`Program` product CUSTOM FIELD** from each product's name. On the live store use `live/set-cabinet-program.py` below (program read off tree-1 category membership, through the write guard). | superseded on live |
 | [live/set-cabinet-program.py](live/set-cabinet-program.py) | LIVE: adds `Program = Assembled` / `RTA` to a collection's products from the tree-1 categories they sit in (`--assembled 430 --rta 290` for Avon; a product in both gets both). Additive, idempotent, `--product` to pilot one, `--apply` to write. The only sanctioned custom-field write (Arun, 29 Nov 2026). | Yes |
 | [live/enable-channel-facets.py](live/enable-channel-facets.py) | LIVE: switch faceted-search filters on/off for the Catalyst channel (`--enable Program --disable __sale_text`). BigCommerce allows **12 enabled filters per channel**; a filter can be enabled only once a product carries the field. | Yes |
+| [live/set-featured.py](live/set-featured.py) | LIVE: tick/untick a product's **Featured** box by SKU (`--sku X [--off] --apply`, `--list`). Feeds the home page's Trending tab (site.featuredProducts, 12 max) and the Featured sort on listings. Guard: allow_featured permits `{is_featured: bool}` only. | Yes |
 
 **Which to use when**
 - New channel / fresh rebuild: run `seed-cabinet-metafields.py` for the category-level structure

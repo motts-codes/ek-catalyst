@@ -16,7 +16,10 @@ const GetBestSellingProductsQuery = graphql(
         bestSellingProducts {
           edges {
             node {
-              categories {
+              # Same arguments as the card fragment's categories(first: 10): GraphQL merges equal
+              # selections but rejects the same field with different arguments ("Conflict at
+              # 'categories'"), which emptied every home-page product tab (found 30 Nov 2026).
+              categories(first: 10) {
                 edges {
                   node {
                     name
@@ -41,7 +44,10 @@ const GetFeaturedProductsQuery = graphql(
         featuredProducts {
           edges {
             node {
-              categories {
+              # Same arguments as the card fragment's categories(first: 10): GraphQL merges equal
+              # selections but rejects the same field with different arguments ("Conflict at
+              # 'categories'"), which emptied every home-page product tab (found 30 Nov 2026).
+              categories(first: 10) {
                 edges {
                   node {
                     name
@@ -66,7 +72,10 @@ const GetNewestProductsQuery = graphql(
         newestProducts {
           edges {
             node {
-              categories {
+              # Same arguments as the card fragment's categories(first: 10): GraphQL merges equal
+              # selections but rejects the same field with different arguments ("Conflict at
+              # 'categories'"), which emptied every home-page product tab (found 30 Nov 2026).
+              categories(first: 10) {
                 edges {
                   node {
                     name
@@ -91,7 +100,10 @@ const GetProductsByIds = graphql(
         products(entityIds: $entityIds) {
           edges {
             node {
-              categories {
+              # Same arguments as the card fragment's categories(first: 10): GraphQL merges equal
+              # selections but rejects the same field with different arguments ("Conflict at
+              # 'categories'"), which emptied every home-page product tab (found 30 Nov 2026).
+              categories(first: 10) {
                 edges {
                   node {
                     name

@@ -47,7 +47,8 @@ def _load_env(path: str) -> dict:
 class Guard:
     def __init__(self, apply: bool = False, env_file: str = '.env.local',
                  allow_product_seo: bool = False, allow_program_field: bool = False,
-                 allow_channel_facets: bool = False, allow_finish_values: set | None = None):
+                 allow_channel_facets: bool = False, allow_finish_values: set | None = None,
+                 allow_featured: bool = False):
         # allow_product_seo: opt-in for scripts/live/update-product-meta.py only. Product SEO
         # fields (page_title / meta_description) are store-wide, so this is the one sanctioned
         # edit of existing product data (Arun, 27 Nov 2026: SEO team's meta sheet).
@@ -65,6 +66,11 @@ class Guard:
         # "Product Finish" custom field to per-finish cabinet products (Prism), value limited to
         # the names given (the cabinet colour master list), one POST per product, nothing else.
         self.allow_finish_values = set(allow_finish_values or ())
+        # allow_featured: opt-in for scripts/live/set-featured.py only. Flips a product's
+        # "Featured" checkbox (is_featured), which feeds the home page's Trending tab
+        # (site.featuredProducts) and the Featured sort. Store-wide, like the SEO fields
+        # (Arun, 30 Nov 2026: the top-sellers list, 2-3 per category).
+        self.allow_featured = allow_featured
         env = _load_env(env_file)
         self.hash = env.get('BIGCOMMERCE_STORE_HASH')
         if self.hash != LIVE_STORE_HASH:
@@ -242,6 +248,10 @@ class Guard:
             return
 
         m = re.fullmatch(r'/v3/catalog/products/(\d+)', route)
+        if m and method == 'PUT' and self.allow_featured:
+            if not isinstance(body, dict) or set(body) != {'is_featured'} or not isinstance(body['is_featured'], bool):
+                raise GuardRefused(f'product {m.group(1)}: only {{"is_featured": true|false}} may be sent, got {body}')
+            return
         if m and method == 'PUT' and self.allow_product_seo and body and \
                 set(body.keys()) <= {'page_title', 'meta_description'}:
             for k, v in body.items():

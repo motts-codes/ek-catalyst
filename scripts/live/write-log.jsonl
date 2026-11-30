@@ -72094,3 +72094,4 @@
 {"at": "2026-11-30T11:40:58.363408+00:00", "method": "POST", "path": "/v3/catalog/products/69446/custom-fields", "body": {"name": "Program", "value": "Assembled"}, "result_ids": [1402723]}
 {"at": "2026-11-30T11:40:59.049147+00:00", "method": "POST", "path": "/v3/catalog/products/69449/custom-fields", "body": {"name": "Program", "value": "Assembled"}, "result_ids": [1402724]}
 {"at": "2026-11-30T11:40:59.773109+00:00", "method": "POST", "path": "/v3/catalog/products/69450/custom-fields", "body": {"name": "Program", "value": "Assembled"}, "result_ids": [1402725]}
+{"at": "2026-11-30T12:09:00.375178+00:00", "method": "PUT", "path": "/v3/catalog/products/49104", "body": {"is_featured": true}, "result_ids": [49104]}
