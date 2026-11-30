@@ -150,8 +150,8 @@ function cabinetGridFilters(
 
 // The params a collection walk (lib/cabinets/type-filter-fallback) is keyed and fetched by: the
 // URL's search params (minus the in-code "recommended" sort), the parsed facet params and the
-// Program facet, scoped to the category. The grid and the size chips must build the same object
-// so they share one cached walk.
+// Program and Product Finish facets, scoped to the category. The grid and the size chips must
+// build the same object so they share one cached walk.
 function collectionWalkParams(
   categoryId: number,
   searchParams: Record<string, string | string[] | undefined>,
@@ -434,12 +434,12 @@ export default async function Category(props: Props) {
   const programParam = searchParamsForLinks.program;
   // A collection sold in one program only (Prism, Euro Value, Rochelle…) ignores a request for the
   // other: header, pricing, FAQ and grid all fall back to the program it actually has.
-  // ?finish= → the finish name (null when absent/unknown) and the grid filter for it.
-  // The finish narrows in code (lib/cabinets/type-filter-fallback), not through the search: the
-  // products' "Finish" custom field is not an indexed facet, and a filter on it returns nothing.
+  // ?finish= → the finish name (null when absent/unknown) and the grid filter for it: the
+  // "Product Finish" facet (attr_Product Finish), enabled on the channel, so a per-finish (Prism)
+  // collection searches one colour at a time instead of the whole line.
   const [
     { program: cabinetProgram, selected: selectedProgram, switchable: programSwitchable },
-    { name: selectedFinish },
+    { name: selectedFinish, filter: finishFilter },
   ] = await Promise.all([
     cabinetProgramContext(isCabinet, categoryId, programParam),
     cabinetFinishContext(isCabinet, categoryId, searchParamsForLinks[FINISH_PARAM]),
@@ -499,17 +499,26 @@ export default async function Category(props: Props) {
       categoryId,
       searchParams,
       parsedSearchParams,
-      programFilter,
+      { ...programFilter, ...finishFilter },
       order,
     );
     const baseParams = { ...walkParams, ...typeFilter, limit: pageSize };
-    // ?page=N is resolved to a BigCommerce cursor (paged-search.ts). Legacy ?after/?before links
-    // still work when no page is given.
+    // The in-code pass (below) pages the collection index itself; it only needs the first page of
+    // the real search, for the sidebar facets. Resolving ?page=N to a BigCommerce cursor
+    // (paged-search.ts, a cursor walk of its own) is for the plain search path.
+    const inCode = order != null || hasGridFilters(gridFilters);
     const page = pageNumber(searchParams[PAGE_PARAM]);
-    const { after: pageCursor } = await resolvePageCursor(baseParams, page, {
-      currencyCode,
-      customerAccessToken,
-    });
+    const cursorFor = async () => {
+      if (inCode || page <= 1) return undefined;
+
+      const { after } = await resolvePageCursor(baseParams, page, {
+        currencyCode,
+        customerAccessToken,
+      });
+
+      return after;
+    };
+    const pageCursor = await cursorFor();
     const search = await fetchFacetedSearch(
       {
         ...baseParams,
@@ -521,7 +530,7 @@ export default async function Category(props: Props) {
 
     // Until BigCommerce indexes the Product Type facet, the attribute filter above is ignored and
     // the grid would show every type. Narrow in code instead (see lib/cabinets/type-filter-fallback).
-    if ((order != null || hasGridFilters(gridFilters)) && !hasProductTypeFacet(search)) {
+    if (inCode && !hasProductTypeFacet(search)) {
       return fetchCabinetProductsFiltered({
         searchParams: walkParams,
         filters: gridFilters,
@@ -544,7 +553,6 @@ export default async function Category(props: Props) {
     if (!isCabinet) return null;
 
     const searchParams = await props.searchParams;
-    const currencyCode = await getPreferredCurrencyCode();
     const loadSearchParams = await createCategorySearchParamsLoader(
       categoryId,
       customerAccessToken,
@@ -558,12 +566,10 @@ export default async function Category(props: Props) {
         categoryId,
         searchParams,
         parsedSearchParams,
-        programFilter,
+        { ...programFilter, ...finishFilter },
         order,
       ),
       filters: gridFilters,
-      currencyCode,
-      customerAccessToken,
     });
   });
 

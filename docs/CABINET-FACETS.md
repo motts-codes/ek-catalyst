@@ -142,17 +142,28 @@ The collection pages' **"Filter by type"** strip
 links to `?attr_Product Type=<value>` (repeated for several types) and the category page applies it
 exactly like the Program facet (before pagination). Icons: `public/images/cabinets/types/*.svg`.
 
-**Finish** (Prism, `?finish=<slug>`) is applied in code too: the page narrows the fetched list by
-the products' `Product Finish` custom field (the store's existing enabled facet, shared with the
-hardware "Shop by finish" rows; chosen over a new `Finish` field because BigCommerce allows 12
-enabled filters per channel). Live products get the field from their tree-1 colour category via
-`scripts/live/set-cabinet-finish.py`; the value is the colour's master-list name.
+**Finish** (Prism, `?finish=<slug>`) is a real facet: the page sends `attr_Product Finish=<name>`
+with the search (the store's existing enabled filter, shared with the hardware "Shop by finish"
+rows; chosen over a new `Finish` field because BigCommerce allows 12 enabled filters per channel),
+so a per-finish collection is searched one colour at a time. Live products get the field from
+their tree-1 colour category via `scripts/live/set-cabinet-finish.py`; the value is the colour's
+master-list name.
+
+**Why the in-code pass is fast enough (30 Nov 2026).** The type / size filters and the
+"recommended" order need every product of the collection (for one program and finish). The page
+walks an *index* of them — id, name, custom fields only, 50 a request, each request data-cached —
+and then fetches the 20 products of the current page in full. Before this, the walk fetched full
+product cards for the whole line (4,000 products on Prism Mero, 80 requests of ~1.2 s in sequence,
+a two-minute first load); now a cold load is a handful of sub-second requests and a warm one none.
 
 **Width / height chips** (`vibes/soul/sections/cabinet-size-filter`) sit under the tiles and link to
-`?width=<n>&height=<n>` (the products' numeric `Width` / `Height` custom fields, repeatable). Until
-the Product Type / size facets are indexed, every grid filter on a collection page is applied in
-code by `lib/cabinets/type-filter-fallback.ts`: it fetches the whole collection (Program facet
-applied), keeps the products matching every selected type / width / height, pages through those, and
-counts the chips against the other active filters. "Clear all filters" beside the title drops the
+`?width=<n>&height=<n>` (repeatable). A product's size is read from the first of: the numeric
+`Width` / `Height` / `Depth` custom fields (sandbox), `Cabinets Width/Height/Depth` with an inch
+mark (live Avon), `Assembled Width` (live Prism), else the name ("12 in. W x 30 in. H x 12 in. D"
+or "9-in W x 24-in D x 34.5-in H"). Until the Product Type / size facets are indexed, every grid
+filter on a collection page is applied in code by `lib/cabinets/type-filter-fallback.ts`: it walks
+the collection's index (Program and Product Finish facets applied), keeps the products matching
+every selected type / width / height, pages through those, fetches that page's cards, and counts
+the chips against the other active filters. "Clear all filters" beside the title drops the
 three params. Collection pages hide the generic facet sidebar (`hideFilters`) since these strips are
 their filters.

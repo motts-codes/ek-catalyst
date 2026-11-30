@@ -52,15 +52,19 @@ export const client = createClient({
     const requestHeaders: Record<string, string> = {};
     const locale = await getLocale();
 
-    try {
-      const { getCorrelationId } = await import('./correlation-id');
-
-      requestHeaders['X-Correlation-ID'] = getCorrelationId();
-    } catch {
-      // correlation-id imports React.cache which is unavailable during next.config.ts resolution
-    }
-
+    // Per-request headers (a fresh correlation id, the visitor's IP) go only on uncached requests.
+    // Next's data cache keys a fetch on its headers too, so a header that changes every request
+    // means no request is ever served from the cache: every page re-asked BigCommerce for the
+    // layout, the category, the metafields… (found 30 Nov 2026, ~0.5 s per query on a warm page).
     if (fetchOptions?.cache && ['no-store', 'no-cache'].includes(fetchOptions.cache)) {
+      try {
+        const { getCorrelationId } = await import('./correlation-id');
+
+        requestHeaders['X-Correlation-ID'] = getCorrelationId();
+      } catch {
+        // correlation-id imports React.cache which is unavailable during next.config.ts resolution
+      }
+
       const { headers } = await import('next/headers');
       const ipAddress = (await headers()).get('X-Forwarded-For');
 

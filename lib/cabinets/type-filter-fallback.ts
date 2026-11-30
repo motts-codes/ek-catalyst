@@ -1,26 +1,97 @@
 import { removeEdgesAndNodes } from '@bigcommerce/catalyst-client';
 
-import { fetchFacetedSearch } from '~/app/[locale]/(default)/(faceted)/fetch-faceted-search';
+import {
+  fetchFacetedSearch,
+  PublicToPrivateParams,
+} from '~/app/[locale]/(default)/(faceted)/fetch-faceted-search';
+import { client } from '~/client';
+import { graphql } from '~/client/graphql';
+import { revalidate } from '~/client/revalidate-target';
 import { type CurrencyCode } from '~/components/header/fragment';
+import { ProductCardFragment } from '~/components/product-card/fragment';
 
 type FacetedSearch = Awaited<ReturnType<typeof fetchFacetedSearch>>;
 type SearchItem = FacetedSearch['products']['items'][number];
 
 const PAGE_SIZE = 20;
-// BigCommerce caps a products page at 50.
-const FETCH_SIZE = 50;
-const TTL_MS = 30 * 60 * 1000;
+// The in-memory index lives as long as the data-cached pages behind it (DEFAULT_REVALIDATE_TARGET).
+const TTL_MS = revalidate * 1000;
 
-// The "Filter by type" tiles, the width / height / depth dropdowns and the finish chips on a
-// cabinet collection are meant to narrow through search facets on the products' custom fields. BigCommerce has not indexed those
-// facets (the fields are on every product, but the facets never appear and the attribute filters
-// are ignored), so until it does, this narrows the collection in code: fetch every product in the
-// collection (with the Program facet, which does work), keep the ones matching the selection, and
-// page through those. The full list is kept for thirty minutes per collection/program, and every
-// type / size / finish selection shares it (those params never reach the search). Next's own
-// cache (`unstable_cache`) can't wrap the walk: the GraphQL client reads request headers, which
-// is not allowed inside it; the walk's page fetches are data-cached for five minutes instead.
-const listCache = new Map<string, { at: number; items: Promise<SearchItem[]> }>();
+// The "Filter by type" tiles and the width / height / depth dropdowns on a cabinet collection are
+// meant to narrow through search facets on the products' custom fields. Those facets are not
+// enabled on the channel (BigCommerce allows 12 per channel and the slots are taken), so the
+// narrowing — and the "recommended" cabinet order, which is not a BigCommerce sort — happens in
+// code over an INDEX of the collection: every product's id, name and custom fields, nothing else.
+//
+// The index is walked 50 products per request (BigCommerce's page cap) with a query light enough
+// to answer in well under a second (the full product-card query took over a second a page; Prism Mero is 4,000 products).
+// Each page is data-cached, so a cold server replays the walk from cache in milliseconds, and the
+// finished list is also kept in memory. Only the 20 products on the requested page are then fetched
+// in full (prices, images, options), with the shopper's currency and customer group.
+//
+// The finish on a per-finish (Prism) collection is a real facet (`attr_Product Finish`, enabled on
+// the channel) and travels in the search params, so a walk covers one colour, not the whole line.
+const indexCache = new Map<string, { at: number; items: Promise<IndexItem[]> }>();
+
+const CabinetCollectionIndexQuery = graphql(`
+  query CabinetCollectionIndexQuery(
+    $after: String
+    $filters: SearchProductsFiltersInput!
+    $sort: SearchProductsSortInput
+  ) {
+    site {
+      search {
+        searchProducts(filters: $filters, sort: $sort) {
+          products(first: 50, after: $after) {
+            pageInfo {
+              hasNextPage
+              endCursor
+            }
+            edges {
+              node {
+                entityId
+                name
+                customFields(first: 50) {
+                  edges {
+                    node {
+                      name
+                      value
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`);
+
+const CabinetCollectionPageQuery = graphql(
+  `
+    query CabinetCollectionPageQuery($entityIds: [Int!], $currencyCode: currencyCode) {
+      site {
+        products(entityIds: $entityIds, first: 50) {
+          edges {
+            node {
+              ...ProductCardFragment
+            }
+          }
+        }
+      }
+    }
+  `,
+  [ProductCardFragment],
+);
+
+/** One product in the collection index: just what the in-code filters and sort read. */
+interface IndexItem {
+  entityId: number;
+  name: string;
+  /** Custom field name → trimmed value (the last one wins when a name repeats). */
+  fields: Record<string, string>;
+}
 
 /** The in-code selection: any number of types, widths, heights and depths (each empty = no
  *  narrowing). */
@@ -48,48 +119,112 @@ export interface CabinetSizeOptions {
   depths: SizeOption[];
 }
 
-async function fetchAllItems(
-  params: Record<string, unknown>,
-  currencyCode?: CurrencyCode,
-  customerAccessToken?: string,
-): Promise<SearchItem[]> {
-  const items: SearchItem[] = [];
+// The index is built as a guest: it lists products, not prices, and the catalogue is the same for
+// every customer group here. That keeps every page cacheable and shared by all visitors.
+async function walkIndex(params: Record<string, unknown>): Promise<IndexItem[]> {
+  const { sort, filters } = PublicToPrivateParams.parse({
+    ...params,
+    after: undefined,
+    before: undefined,
+    limit: undefined,
+  });
+  const items: IndexItem[] = [];
   let after: string | undefined;
-
-  // Sequential cursor walk; the collection is a few hundred products at most.
   let hasNextPage = true;
 
   while (hasNextPage) {
+    // Sequential by nature: BigCommerce cursors are keyset cursors, so each request's end cursor
+    // is the next request's start.
     // eslint-disable-next-line no-await-in-loop
-    const page = await fetchFacetedSearch(
-      { ...params, limit: FETCH_SIZE, after },
-      currencyCode,
-      customerAccessToken,
-    );
+    const { data } = await client.fetch({
+      document: CabinetCollectionIndexQuery,
+      variables: { after, filters, sort },
+      fetchOptions: { next: { revalidate } },
+    });
 
-    items.push(...page.products.items);
-    hasNextPage = page.products.pageInfo.hasNextPage && page.products.pageInfo.endCursor != null;
-    after = page.products.pageInfo.endCursor ?? undefined;
+    const { products } = data.site.search.searchProducts;
+    const edges = products.edges ?? [];
+
+    items.push(
+      ...edges.map(({ node }) => ({
+        entityId: node.entityId,
+        name: node.name,
+        fields: Object.fromEntries(
+          removeEdgesAndNodes(node.customFields).map((field) => [field.name, field.value.trim()]),
+        ),
+      })),
+    );
+    hasNextPage =
+      edges.length > 0 && products.pageInfo.hasNextPage && products.pageInfo.endCursor != null;
+    after = products.pageInfo.endCursor ?? undefined;
   }
 
   return items;
 }
 
-function customField(item: SearchItem, name: string): string | undefined {
-  if (!('customFields' in item)) return undefined;
+// The products on one page, in full, in the order asked for. Products the storefront no longer
+// returns (hidden since the index was built) are simply left out.
+async function fetchCards(
+  entityIds: number[],
+  currencyCode?: CurrencyCode,
+  customerAccessToken?: string,
+): Promise<SearchItem[]> {
+  if (entityIds.length === 0) return [];
 
-  return removeEdgesAndNodes(item.customFields)
-    .find((field) => field.name === name)
-    ?.value.trim();
+  const { data } = await client.fetch({
+    document: CabinetCollectionPageQuery,
+    variables: { entityIds, currencyCode },
+    customerAccessToken,
+    fetchOptions: customerAccessToken ? { cache: 'no-store' } : { next: { revalidate } },
+  });
+  const byId = new Map(removeEdgesAndNodes(data.site.products).map((p) => [p.entityId, p]));
+
+  return entityIds.flatMap((id) => {
+    const product = byId.get(id);
+
+    return product ? [product] : [];
+  });
 }
 
-const productTypeOf = (item: SearchItem) => customField(item, 'Product Type')?.toUpperCase();
-// The numeric "Width" / "Height" custom fields ("34.5"); "Cabinets Width" carries the same value
-// with an inch mark.
-const widthOf = (item: SearchItem) => customField(item, 'Width');
-const heightOf = (item: SearchItem) => customField(item, 'Height');
-const depthOf = (item: SearchItem) => customField(item, 'Depth');
-const finishOf = (item: SearchItem) => customField(item, 'Product Finish');
+const customField = (item: IndexItem, name: string): string | undefined => item.fields[name];
+
+const productTypeOf = (item: IndexItem) => customField(item, 'Product Type')?.toUpperCase();
+const finishOf = (item: IndexItem) => customField(item, 'Product Finish');
+
+// A dimension as the URL and chips carry it: "34.5", "12" (no unit, no trailing zero).
+function inches(raw: string | undefined): string | undefined {
+  const n = Number.parseFloat((raw ?? '').replace(/[^\d.]/g, ''));
+
+  return Number.isFinite(n) && n > 0 ? String(n) : undefined;
+}
+
+// The live products spell their sizes three ways: Avon has "Cabinets Width/Height/Depth" with an
+// inch mark ('34.5"'), Prism has only "Assembled Width", and the sandbox had numeric "Width" /
+// "Height" / "Depth". What a field does not say, the name does ("12 in. W x 30 in. H x 12 in. D",
+// or "9-in W x 24-in D x 34.5-in H").
+const DIMENSION_FIELDS: Record<'W' | 'H' | 'D', string[]> = {
+  W: ['Width', 'Cabinets Width', 'Assembled Width'],
+  H: ['Height', 'Cabinets Height', 'Assembled Height'],
+  D: ['Depth', 'Cabinets Depth', 'Assembled Depth'],
+};
+
+function dimensionOf(item: IndexItem, axis: 'W' | 'H' | 'D'): string | undefined {
+  const fromField = DIMENSION_FIELDS[axis]
+    .map((field) => inches(customField(item, field)))
+    .find((value) => value != null);
+
+  if (fromField) return fromField;
+
+  const match = new RegExp(`(\\d+(?:\\.\\d+)?)\\s*(?:-?in\\.?|")\\s*${axis}\\b`, 'i').exec(
+    item.name,
+  );
+
+  return inches(match?.[1]);
+}
+
+const widthOf = (item: IndexItem) => dimensionOf(item, 'W');
+const heightOf = (item: IndexItem) => dimensionOf(item, 'H');
+const depthOf = (item: IndexItem) => dimensionOf(item, 'D');
 
 // Page cursors in this mode are plain page numbers ("p2"), carried in the same after/before
 // params the real search uses, so the pagination component needs no changes.
@@ -126,11 +261,11 @@ const numeric = (value: string | undefined) => {
 
 // A product's "__sort" custom field pins it ahead of the type order (lower first); products
 // without it follow in the type / width / height order.
-const pinOf = (item: SearchItem) => numeric(customField(item, '__sort'));
+const pinOf = (item: IndexItem) => numeric(customField(item, '__sort'));
 
-function recommendedOrder(items: SearchItem[], typeOrder: string[]): SearchItem[] {
+function recommendedOrder(items: IndexItem[], typeOrder: string[]): IndexItem[] {
   const order = typeOrder.map((t) => t.trim().toUpperCase());
-  const rank = (item: SearchItem) => {
+  const rank = (item: IndexItem) => {
     const index = order.indexOf(productTypeOf(item) ?? '');
 
     return index === -1 ? order.length : index;
@@ -166,28 +301,34 @@ const IN_CODE_PARAMS = [
   'attr_Product Type',
 ];
 
-// Every product in the collection (for the given program), cached thirty minutes. The pagination
-// and in-code filter params are dropped from the key, so one walk serves every type / size /
-// finish selection.
-export function fetchCabinetCollectionItems(
+// The index of every product in the collection (for the given program and finish). The pagination
+// and in-code filter params are dropped from the key, so one walk serves every type / size
+// selection.
+export function fetchCabinetCollectionIndex(
   searchParams: Record<string, unknown>,
-  currencyCode?: CurrencyCode,
-  customerAccessToken?: string,
-): Promise<SearchItem[]> {
+): Promise<IndexItem[]> {
   const rest = Object.fromEntries(
     Object.entries(searchParams).filter(([name]) => !IN_CODE_PARAMS.includes(name)),
   );
-  const key = JSON.stringify([rest, currencyCode, Boolean(customerAccessToken)]);
-  const cached = listCache.get(key);
+  // Keyed on what the search actually receives, so a tracking param (utm_*, gclid…) or anything
+  // else the schema drops does not start another walk.
+  const { sort, filters } = PublicToPrivateParams.parse({
+    ...rest,
+    after: undefined,
+    before: undefined,
+    limit: undefined,
+  });
+  const key = JSON.stringify([filters, sort]);
+  const cached = indexCache.get(key);
   const fresh = cached != null && Date.now() - cached.at < TTL_MS;
 
   if (fresh) return cached.items;
 
-  const all = fetchAllItems(rest, currencyCode, customerAccessToken);
+  const all = walkIndex(rest);
 
-  listCache.set(key, { at: Date.now(), items: all });
-  // A failed walk must not be served for the next thirty minutes.
-  all.catch(() => listCache.delete(key));
+  indexCache.set(key, { at: Date.now(), items: all });
+  // A failed walk must not be served until the cache expires.
+  all.catch(() => indexCache.delete(key));
 
   return all;
 }
@@ -195,7 +336,7 @@ export function fetchCabinetCollectionItems(
 const inSet = (value: string | undefined, wanted: string[]) =>
   wanted.length === 0 || (value != null && wanted.includes(value));
 
-function matches(item: SearchItem, filters: CabinetGridFilters): boolean {
+function matches(item: IndexItem, filters: CabinetGridFilters): boolean {
   return (
     inSet(
       productTypeOf(item),
@@ -211,8 +352,8 @@ function matches(item: SearchItem, filters: CabinetGridFilters): boolean {
 // Distinct values of one dimension, counted over the items that match every OTHER filter (the
 // usual facet behaviour: picking a width never empties the width row), sorted numerically.
 function options(
-  items: SearchItem[],
-  read: (item: SearchItem) => string | undefined,
+  items: IndexItem[],
+  read: (item: IndexItem) => string | undefined,
   others: CabinetGridFilters,
 ): SizeOption[] {
   const counts = new Map<string, number>();
@@ -234,15 +375,11 @@ function options(
 export async function cabinetSizeOptions({
   searchParams,
   filters,
-  currencyCode,
-  customerAccessToken,
 }: {
   searchParams: Record<string, unknown>;
   filters: CabinetGridFilters;
-  currencyCode?: CurrencyCode;
-  customerAccessToken?: string;
 }): Promise<CabinetSizeOptions> {
-  const items = await fetchCabinetCollectionItems(searchParams, currencyCode, customerAccessToken);
+  const items = await fetchCabinetCollectionIndex(searchParams);
 
   return {
     widths: options(items, widthOf, { ...filters, widths: [] }),
@@ -276,7 +413,7 @@ export async function fetchCabinetProductsFiltered({
   pageSize?: number;
 }): Promise<FacetedSearch> {
   const { after, before, page: pageParam } = searchParams;
-  const all = await fetchCabinetCollectionItems(searchParams, currencyCode, customerAccessToken);
+  const all = await fetchCabinetCollectionIndex(searchParams);
   const matched = all.filter((item) => matches(item, filters));
   const matching = order === RECOMMENDED_SORT ? recommendedOrder(matched, typeOrder) : matched;
   // ?page=N (numbered pagination) wins; the older "p2"-style cursors still work.
@@ -284,7 +421,11 @@ export async function fetchCabinetProductsFiltered({
     typeof pageParam === 'string' && /^\d+$/.test(pageParam) ? Number(pageParam) : 0;
   const page = requested > 0 ? requested : pageFromCursor(before ?? after);
   const start = (page - 1) * pageSize;
-  const items = matching.slice(start, start + pageSize);
+  const items = await fetchCards(
+    matching.slice(start, start + pageSize).map((item) => item.entityId),
+    currencyCode,
+    customerAccessToken,
+  );
   const hasNextPage = start + pageSize < matching.length;
   const hasPreviousPage = page > 1;
 
