@@ -152,6 +152,27 @@ const categoryPaths = (
 ): string[] =>
   'categories' in product ? removeEdgesAndNodes(product.categories).map((c) => c.path) : [];
 
+// Cabinet cards carry their SKU code in a pill: contractors quote "B12 (RT1)", and on most
+// lines the product name doesn't contain it ("Avon Assembled 12 in. W x …"). Store SKUs are
+// "<code> - <LINE>" ("B12 (RT1) - EM MANHATTAN HG"); the pill shows the code, the tooltip the
+// whole SKU. Only for products in the Cabinets tree: other departments' SKUs are manufacturer
+// part numbers the name already carries.
+const CABINETS_PATH_PREFIX = '/cabinets/';
+
+const getCabinetSku = (
+  product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
+): Product['sku'] => {
+  const sku = 'sku' in product && typeof product.sku === 'string' ? product.sku.trim() : '';
+
+  if (sku === '' || !categoryPaths(product).some((path) => path.startsWith(CABINETS_PATH_PREFIX))) {
+    return undefined;
+  }
+
+  const code = sku.split(' - ')[0]?.trim() ?? sku;
+
+  return { code: code === '' ? sku : code, full: sku };
+};
+
 const isQuoteOnly = (
   product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
 ): boolean =>
@@ -309,6 +330,7 @@ export const singleProductCardTransformer = (
     hoverImage: getHoverImage(product),
     price: pricesTransformer(product, format, taxDisplay),
     subtitle: product.brand?.name ?? undefined,
+    sku: getCabinetSku(product),
     badges: getCardBadges(product),
     salePercent: getSalePercent(product),
     deliveryMessage: getDeliveryMessage(product),

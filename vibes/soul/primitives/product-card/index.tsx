@@ -68,6 +68,8 @@ export interface Product {
   deliveryMessage?: string;
   /** A short spec line under the title (cabinets: "2 doors · 1 shelf · 1 drawer"). */
   specLine?: string;
+  /** Cabinet products: the SKU code for the pill above the name ("B12 (RT1)") and the full SKU. */
+  sku?: { code: string; full: string };
   rating?: number;
   inventoryMessage?: string;
   /** BigCommerce reports no stock: the CTA becomes "Call to order" and the stock line is hidden. */
@@ -163,6 +165,7 @@ export function ProductCard({
     title,
     subtitle,
     specLine,
+    sku,
     badge,
     badges,
     salePercent,
@@ -294,6 +297,7 @@ export function ProductCard({
 
           <div className="flex flex-1 flex-col items-start gap-x-4 gap-y-3 px-4 pb-3 pt-3 @xs:pt-4">
             <div className="flex w-full flex-1 flex-col text-sm @[16rem]:text-base">
+              <SkuPill sku={sku} />
               <span
                 className={clsx(
                   // Reserve a full 3 lines (min-h) even for short titles so the brand, price and
@@ -420,6 +424,24 @@ export function ProductCard({
         )}
       </CardVariantProvider>
     </article>
+  );
+}
+
+// The SKU code contractors quote ("B12 (RT1)"), in a quiet grey pill above the name of cabinet
+// products; the full SKU (with the line) is the tooltip and what a screen reader hears.
+function SkuPill({ sku }: { sku: Product['sku'] }) {
+  if (sku == null) return null;
+
+  return (
+    <span
+      className="mb-1.5 inline-flex w-fit max-w-full items-center rounded-full bg-contrast-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-contrast-500"
+      title={sku.full}
+    >
+      <span aria-hidden className="truncate">
+        {sku.code}
+      </span>
+      <span className="sr-only">SKU {sku.full}</span>
+    </span>
   );
 }
 

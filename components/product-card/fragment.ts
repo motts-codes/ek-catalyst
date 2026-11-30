@@ -6,6 +6,8 @@ export const ProductCardFragment = graphql(
     fragment ProductCardFragment on Product {
       entityId
       name
+      # Cabinet cards show the SKU code ("B12 (RT1)") in a pill above the name; see the transformer.
+      sku
       defaultImage {
         altText
         url: urlTemplate(lossy: true)
