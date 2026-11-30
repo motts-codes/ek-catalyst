@@ -13,7 +13,7 @@ const GetBestSellingProductsQuery = graphql(
   `
     query getBestSellingProducts($currencyCode: currencyCode) {
       site {
-        bestSellingProducts {
+        bestSellingProducts(first: 12) {
           edges {
             node {
               # Same arguments as the card fragment's categories(first: 10): GraphQL merges equal
@@ -41,7 +41,7 @@ const GetFeaturedProductsQuery = graphql(
   `
     query getFeaturedProducts($currencyCode: currencyCode) {
       site {
-        featuredProducts {
+        featuredProducts(first: 12) {
           edges {
             node {
               # Same arguments as the card fragment's categories(first: 10): GraphQL merges equal
@@ -69,7 +69,7 @@ const GetNewestProductsQuery = graphql(
   `
     query getNewestProducts($currencyCode: currencyCode) {
       site {
-        newestProducts {
+        newestProducts(first: 12) {
           edges {
             node {
               # Same arguments as the card fragment's categories(first: 10): GraphQL merges equal
