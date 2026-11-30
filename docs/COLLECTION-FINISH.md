@@ -23,7 +23,7 @@ category page.tsx
       card    CardVariantProvider finishOption  → selected value = the option value labelled X
               <FinishAddToCart>                 → "Add to Cart" with optionId:valueId  (or a PDP link
                                                    when this product is not offered in X)
-              <FinishPill>  (foot row, right of Compare) → a bare colour dot (name = tooltip /
+              <FinishPill>  (price line, right of the price) → a bare colour dot (name = tooltip /
                                                    label); opens a grid of colour dots, the hovered
                                                    dot's name on a line beneath; a pick there
                                                    changes the whole page

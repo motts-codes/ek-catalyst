@@ -336,7 +336,17 @@ export function ProductCard({
               )}
               {/* Grey divider below the brand name, above the price (margin below the line). */}
               <hr className="mb-3 mt-2 border-t border-contrast-100" />
-              <CardPrice colorScheme={colorScheme} price={price} unit={priceUnit} />
+              {/* Price with, on a collection page, the finish dot it is priced in at the right
+                  (a bare dot; lifted above the full-card link so it can be clicked). A range
+                  price may wrap; the dot keeps its size and stays on the first line. */}
+              <div className="flex items-start justify-between gap-2">
+                <CardPrice colorScheme={colorScheme} price={price} unit={priceUnit} />
+                {colorOption != null && (
+                  <span className="relative z-10 mt-1.5 shrink-0 @[16rem]:mt-2">
+                    <FinishPill option={colorOption} />
+                  </span>
+                )}
+              </div>
               <DeliveryLine message={deliveryMessage} />
               {showRating && typeof rating === 'number' && rating > 0 && (
                 <Rating
@@ -394,61 +404,22 @@ export function ProductCard({
             </CardLink>
           )}
         </div>
-        <CardFoot
-          colorOption={colorOption}
-          colorScheme={colorScheme}
-          compareLabel={compareLabel}
-          compareParamName={compareParamName}
-          product={{ id, title, href, image }}
-          showCompare={showCompare}
-        />
+        {showCompare && (
+          // Always shown (hover-only would vanish on touch), but stepped back: a 16px box with a
+          // tighter corner, the label in the brand-line grey (4.7:1 on white), a quiet grey outline
+          // instead of the form red, and a little air above so it reads as the secondary option
+          // under the CTA. It still fills red when checked.
+          <div className="mx-4 mt-auto shrink-0 pb-3 pt-1 [--checkbox-light-label:hsl(var(--contrast-400))] [--checkbox-light-unchecked-border-hover:#4a4a4a] [--checkbox-light-unchecked-border:#8a8a8a] [&_button]:!size-4 [&_button]:!rounded-[3px] [&_label]:!text-xs [&_svg]:!size-2.5">
+            <Compare
+              colorScheme={colorScheme}
+              label={compareLabel}
+              paramName={compareParamName}
+              product={{ id, title, href, image }}
+            />
+          </div>
+        )}
       </CardVariantProvider>
     </article>
-  );
-}
-
-// The foot row under the CTA: Compare on the left, the finish pill (collection pages with a
-// page-level colour; renders nothing elsewhere) on the right. Nothing when neither applies.
-// Compare is always shown (hover-only would vanish on touch), but stepped back: a 16px box with a
-// tighter corner, the label in the brand-line grey (4.7:1 on white), a quiet grey outline instead
-// of the form red, and a little air above so it reads as the secondary option under the CTA. It
-// still fills red when checked.
-function CardFoot({
-  showCompare,
-  colorOption,
-  colorScheme,
-  compareLabel,
-  compareParamName,
-  product,
-}: {
-  showCompare: boolean;
-  colorOption: RequiredOption | null;
-  colorScheme: 'light' | 'dark';
-  compareLabel?: string;
-  compareParamName?: string;
-  product: { id: string; title: string; href: string; image?: { src: string; alt: string } };
-}) {
-  if (!showCompare && colorOption == null) return null;
-
-  return (
-    <div className="mx-4 mt-auto flex min-w-0 shrink-0 items-center justify-between gap-2 pb-3 pt-1 [--checkbox-light-label:hsl(var(--contrast-400))] [--checkbox-light-unchecked-border-hover:#4a4a4a] [--checkbox-light-unchecked-border:#8a8a8a] [&_button]:!size-4 [&_button]:!rounded-[3px] [&_label]:!text-xs [&_svg]:!size-2.5">
-      {showCompare ? (
-        <Compare
-          colorScheme={colorScheme}
-          label={compareLabel}
-          paramName={compareParamName}
-          product={product}
-        />
-      ) : (
-        <span />
-      )}
-      {colorOption != null && (
-        // The pill is a button too, so it opts out of the compare box sizing above.
-        <span className="min-w-0 [&_button]:!size-auto [&_button]:!rounded-full [&_svg]:!size-auto">
-          <FinishPill option={colorOption} />
-        </span>
-      )}
-    </div>
   );
 }
 
