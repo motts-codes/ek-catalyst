@@ -146,23 +146,53 @@ async function walkIndex(
 
   if ((!ordered || byPrice) && filters.price == null) {
     const order = sort === 'HIGHEST_PRICE' ? [...PRICE_BANDS].reverse() : PRICE_BANDS;
-    const bands = await Promise.all(
-      order.map((price) =>
-        walkPages({ sort: ordered ? sort : undefined, filters: { ...filters, price } }),
-      ),
-    );
-    const seen = new Set<number>();
 
-    return bands.flat().filter((item) => {
-      if (seen.has(item.entityId)) return false;
+    try {
+      const bands = await Promise.all(
+        order.map((price) =>
+          walkPages({ sort: ordered ? sort : undefined, filters: { ...filters, price } }),
+        ),
+      );
+      const seen = new Set<number>();
 
-      seen.add(item.entityId);
+      return bands.flat().filter((item) => {
+        if (seen.has(item.entityId)) return false;
 
-      return true;
-    });
+        seen.add(item.entityId);
+
+        return true;
+      });
+    } catch (error) {
+      // BigCommerce's search occasionally errors on one shape of request (seen right after a bulk
+      // category change); the plain walk is a different request and usually fine.
+      console.warn('[cabinet index] banded walk failed, walking plainly:', error);
+    }
   }
 
   return walkPages({ sort, filters });
+}
+
+// One index page. A GraphQL-level error comes back as HTTP 200, which Next's data cache stores
+// like any other response, so a passing hiccup would otherwise be served for the whole revalidate
+// window; the retry bypasses the cache.
+async function fetchIndexPage(variables: {
+  after: string | undefined;
+  filters: PrivateSearch['filters'];
+  sort: PrivateSearch['sort'];
+}) {
+  try {
+    return await client.fetch({
+      document: CabinetCollectionIndexQuery,
+      variables,
+      fetchOptions: { next: { revalidate } },
+    });
+  } catch {
+    return client.fetch({
+      document: CabinetCollectionIndexQuery,
+      variables,
+      fetchOptions: { cache: 'no-store' },
+    });
+  }
 }
 
 async function walkPages({
@@ -177,11 +207,7 @@ async function walkPages({
     // Sequential by nature: BigCommerce cursors are keyset cursors, so each request's end cursor
     // is the next request's start.
     // eslint-disable-next-line no-await-in-loop
-    const { data } = await client.fetch({
-      document: CabinetCollectionIndexQuery,
-      variables: { after, filters, sort },
-      fetchOptions: { next: { revalidate } },
-    });
+    const { data } = await fetchIndexPage({ after, filters, sort });
 
     const { products } = data.site.search.searchProducts;
     const edges = products.edges ?? [];
@@ -419,13 +445,20 @@ export async function cabinetSizeOptions({
   searchParams: Record<string, unknown>;
   filters: CabinetGridFilters;
 }): Promise<CabinetSizeOptions> {
-  const items = await fetchCabinetCollectionIndex(searchParams);
+  try {
+    const items = await fetchCabinetCollectionIndex(searchParams);
 
-  return {
-    widths: options(items, widthOf, { ...filters, widths: [] }),
-    heights: options(items, heightOf, { ...filters, heights: [] }),
-    depths: options(items, depthOf, { ...filters, depths: [] }),
-  };
+    return {
+      widths: options(items, widthOf, { ...filters, widths: [] }),
+      heights: options(items, heightOf, { ...filters, heights: [] }),
+      depths: options(items, depthOf, { ...filters, depths: [] }),
+    };
+  } catch (error) {
+    // No chips beats no page: a thrown streamable takes the whole products section down.
+    console.warn('[cabinet index] size options unavailable:', error);
+
+    return { widths: [], heights: [], depths: [] };
+  }
 }
 
 export async function fetchCabinetProductsFiltered({
@@ -455,7 +488,18 @@ export async function fetchCabinetProductsFiltered({
   const { after, before, page: pageParam } = searchParams;
   // "Recommended" re-sorts in code, so the fast order-free index will do; any other sort needs
   // the products in the search's order.
-  const all = await fetchCabinetCollectionIndex(searchParams, order !== RECOMMENDED_SORT);
+  let all: IndexItem[];
+
+  try {
+    all = await fetchCabinetCollectionIndex(searchParams, order !== RECOMMENDED_SORT);
+  } catch (error) {
+    // The plain search result (BigCommerce's order, no type / size narrowing) is better than an
+    // error page while the index cannot be built.
+    console.warn('[cabinet index] unavailable, showing the plain search result:', error);
+
+    return search;
+  }
+
   const matched = all.filter((item) => matches(item, filters));
   const matching = order === RECOMMENDED_SORT ? recommendedOrder(matched, typeOrder) : matched;
   // ?page=N (numbered pagination) wins; the older "p2"-style cursors still work.

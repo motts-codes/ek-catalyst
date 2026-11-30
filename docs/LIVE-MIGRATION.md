@@ -79,6 +79,14 @@ Companion docs: [CABINET-REPLICATION.md](CABINET-REPLICATION.md) (cabinet featur
       **Brunswick 813 and Rochelle 855 are discontinued (Arun): not imported, collections stay
       `active: false`.** Still undecided: Quick Ship (7 categories), Euro Value / Euro Max, the
       one-product EMC categories.
+- [x] **Euro Max Eden 819 and Madison 820 (30 Nov 2026)**, both programs: EM Eden 638 + EM Eden
+      RTA 662 → 819 (658 products, 342/342), EM Madison 639 + EM Madison RTA 663 → 820 (560
+      products, 466 visible, 245/245). Their "Order sample" products are hidden on the live store
+      (69421 is fine; 69423 Madison is hidden). Lesson: BigCommerce's search can error for a
+      minute or two right after a bulk category change, and Next caches that GraphQL error for the
+      revalidate window; the collection index walk now retries uncached, falls back from price
+      bands to a plain walk, and the page degrades (no size chips / plain search order) instead of
+      failing.
 - [ ] Seed the **parent-level** metafields (attribute master-lists + program FAQ):
       `python scripts/seed-cabinet-metafields.py parent --category <cabinets-parent-id>`
 - [ ] Seed each **collection's** metafields (pricing, delivery, spec selections, FAQ, content,
