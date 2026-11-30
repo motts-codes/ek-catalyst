@@ -61,6 +61,15 @@ Companion docs: [CABINET-REPLICATION.md](CABINET-REPLICATION.md) (cabinet featur
       The Program facet is enabled on channel 1908757 (swapped for `__sale_text`; the channel is at
       BigCommerce's 12-filter cap, so Cabinets Width needs another swap). The index takes ~2 minutes
       to pick up a new product or facet.
+- [x] **Prism lines (all seven done 30 Nov 2026).** Each colour is its own tree-1 category, so every
+      product also gets `Product Finish` = the master-list colour name (`set-cabinet-finish.py`),
+      `Program=Assembled` (`set-cabinet-program.py --assembled <cat> --rta 0`) and the mirror into the
+      tree-3 collection (`assign-tree1-products.py --parent <cat> --parent3 <coll> --self`), one
+      colour category per command. Totals (storefront shows these minus the already-hidden touch-up
+      kits / hidden SKUs): Avon 846 = 3,270; Beacon Hill 847 = 2,490; Cambridge 848 = 2,370;
+      Derry 849 = 3,927; Edinburgh 850 = 4,077; Lexington 851 = 3,897; Mero 852 = 4,065. Audited
+      afterwards: 0 products missing either field. Scripts are idempotent, so a dropped connection
+      or killed run is just rerun.
 - [ ] Seed the **parent-level** metafields (attribute master-lists + program FAQ):
       `python scripts/seed-cabinet-metafields.py parent --category <cabinets-parent-id>`
 - [ ] Seed each **collection's** metafields (pricing, delivery, spec selections, FAQ, content,
