@@ -247,12 +247,21 @@ const defaultSort = () => 'featured';
 const recommendedSortOption = (isCollection: boolean) =>
   isCollection ? [{ value: RECOMMENDED_SORT, label: 'Recommended' }] : [];
 
-// The "Recommended" cabinet order applies only when a visitor picks it.
+// The "Recommended" cabinet order applies when a visitor picks it, and to a grid narrowed by type
+// or size under the default Featured sort: that view needs the collection indexed either way, and
+// the order-free index (already built for the size chips) is far quicker than walking the
+// collection in BigCommerce's order. Featured is the plain catalogue order on this store, so the
+// difference is not visible; an explicit price or name sort is still honoured.
 function recommendedOrderFor(
   isCollection: boolean,
   sort: string | string[] | undefined,
+  narrowed = false,
 ): typeof RECOMMENDED_SORT | undefined {
-  return isCollection && sort === RECOMMENDED_SORT ? RECOMMENDED_SORT : undefined;
+  if (!isCollection) return undefined;
+
+  const featured = sort == null || sort === 'featured';
+
+  return sort === RECOMMENDED_SORT || (narrowed && featured) ? RECOMMENDED_SORT : undefined;
 }
 
 // "recommended" is not a BigCommerce sort: when it is in force the sort param stays out of the
@@ -448,8 +457,7 @@ export default async function Category(props: Props) {
     cabinetFinishContext(isCabinet, categoryId, searchParamsForLinks[FINISH_PARAM]),
   ]);
   const { pageSize, density } = listingLayout();
-  const gridFiltersBase = cabinetGridFilters(isCabinet, searchParamsForLinks);
-  const gridFilters = { ...gridFiltersBase, finish: selectedFinish };
+  const gridFilters = cabinetGridFilters(isCabinet, searchParamsForLinks);
 
   if (!category) {
     return notFound();
@@ -497,7 +505,7 @@ export default async function Category(props: Props) {
       isFallbackCursor(searchParams.after) || isFallbackCursor(searchParams.before);
     // Collection pages default to the "recommended" cabinet order, applied in code (it is not a
     // BigCommerce sort), so that value never reaches the search.
-    const order = recommendedOrderFor(isCabinet, searchParams.sort);
+    const order = recommendedOrderFor(isCabinet, searchParams.sort, hasGridFilters(gridFilters));
     const walkParams = collectionWalkParams(
       categoryId,
       searchParams,
@@ -562,7 +570,7 @@ export default async function Category(props: Props) {
     );
     const parsedSearchParams = loadSearchParams?.(searchParams) ?? {};
     const programFilter = selectedProgram ? cabinetProgramSearchParam(selectedProgram) : {};
-    const order = recommendedOrderFor(isCabinet, searchParams.sort);
+    const order = recommendedOrderFor(isCabinet, searchParams.sort, hasGridFilters(gridFilters));
 
     return cabinetSizeOptions({
       searchParams: collectionWalkParams(

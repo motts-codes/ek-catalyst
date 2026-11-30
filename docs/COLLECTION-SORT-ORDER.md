@@ -22,7 +22,10 @@ shortest to the tallest. So page one of Avon starts with the 9" walls, then the 
 on, and the base cabinets begin once the walls run out.
 
 Every other sort in the menu (Price, Name, Newest…) comes straight from BigCommerce.
-**Recommended** is the only order the site works out itself.
+**Recommended** is the only order the site works out itself. One exception: a grid narrowed by a
+type tile or a size chip while the menu still says Featured shows in the Recommended order (the
+narrowed view has to be assembled in code anyway, and the kitchen order is the quicker one to
+build); choose a price or name sort and that is what you get.
 
 Featured puts the products with the Featured box ticked first and the rest in BigCommerce's
 default order, so ticking Featured on the hero cabinets of a collection is how to curate page one

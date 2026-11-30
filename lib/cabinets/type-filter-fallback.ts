@@ -100,8 +100,6 @@ export interface CabinetGridFilters {
   widths: string[];
   heights: string[];
   depths: string[];
-  /** The selected finish name on a per-finish (Prism) collection, else null. */
-  finish?: string | null;
 }
 
 export interface SizeOption {
@@ -119,15 +117,58 @@ export interface CabinetSizeOptions {
   depths: SizeOption[];
 }
 
+type PrivateSearch = ReturnType<typeof PublicToPrivateParams.parse>;
+
+// An order-free walk is split into price bands that run in parallel (the price filter is a
+// built-in one that always applies and is inclusive at both ends; ids are deduplicated in case a
+// product sits exactly on a boundary). Sized so a typical collection has at most two or three
+// pages per band: Avon and the Prism colours spread 350-400 products across these.
+const PRICE_BANDS: Array<{ minPrice: number; maxPrice?: number }> = [
+  { minPrice: 0, maxPrice: 100 },
+  { minPrice: 100, maxPrice: 200 },
+  { minPrice: 200, maxPrice: 300 },
+  { minPrice: 300, maxPrice: 450 },
+  { minPrice: 450, maxPrice: 650 },
+  { minPrice: 650, maxPrice: 850 },
+  { minPrice: 850, maxPrice: 1100 },
+  { minPrice: 1100 },
+];
+
 // The index is built as a guest: it lists products, not prices, and the catalogue is the same for
 // every customer group here. That keeps every page cacheable and shared by all visitors.
-async function walkIndex(params: Record<string, unknown>): Promise<IndexItem[]> {
-  const { sort, filters } = PublicToPrivateParams.parse({
-    ...params,
-    after: undefined,
-    before: undefined,
-    limit: undefined,
-  });
+async function walkIndex(
+  { sort, filters }: Pick<PrivateSearch, 'sort' | 'filters'>,
+  ordered: boolean,
+): Promise<IndexItem[]> {
+  // A price sort can be banded too: each band comes back in price order and the bands are
+  // disjoint price ranges, so concatenating them (reversed for highest-first) is the full order.
+  const byPrice = sort === 'LOWEST_PRICE' || sort === 'HIGHEST_PRICE';
+
+  if ((!ordered || byPrice) && filters.price == null) {
+    const order = sort === 'HIGHEST_PRICE' ? [...PRICE_BANDS].reverse() : PRICE_BANDS;
+    const bands = await Promise.all(
+      order.map((price) =>
+        walkPages({ sort: ordered ? sort : undefined, filters: { ...filters, price } }),
+      ),
+    );
+    const seen = new Set<number>();
+
+    return bands.flat().filter((item) => {
+      if (seen.has(item.entityId)) return false;
+
+      seen.add(item.entityId);
+
+      return true;
+    });
+  }
+
+  return walkPages({ sort, filters });
+}
+
+async function walkPages({
+  sort,
+  filters,
+}: Pick<PrivateSearch, 'sort' | 'filters'>): Promise<IndexItem[]> {
   const items: IndexItem[] = [];
   let after: string | undefined;
   let hasNextPage = true;
@@ -189,7 +230,6 @@ async function fetchCards(
 const customField = (item: IndexItem, name: string): string | undefined => item.fields[name];
 
 const productTypeOf = (item: IndexItem) => customField(item, 'Product Type')?.toUpperCase();
-const finishOf = (item: IndexItem) => customField(item, 'Product Finish');
 
 // A dimension as the URL and chips carry it: "34.5", "12" (no unit, no trailing zero).
 function inches(raw: string | undefined): string | undefined {
@@ -285,8 +325,7 @@ export const hasGridFilters = (filters: CabinetGridFilters): boolean =>
   filters.types.length > 0 ||
   filters.widths.length > 0 ||
   filters.heights.length > 0 ||
-  filters.depths.length > 0 ||
-  Boolean(filters.finish);
+  filters.depths.length > 0;
 
 // The URL params the in-code narrowing handles itself; they never reach the search, and they
 // must stay out of the cache key or every type click walks the collection again.
@@ -303,9 +342,11 @@ const IN_CODE_PARAMS = [
 
 // The index of every product in the collection (for the given program and finish). The pagination
 // and in-code filter params are dropped from the key, so one walk serves every type / size
-// selection.
+// selection. `ordered` asks for the search's own order (needed when the grid shows a BigCommerce
+// sort narrowed by a type or size); an order-free index is built faster, in parallel bands.
 export function fetchCabinetCollectionIndex(
   searchParams: Record<string, unknown>,
+  ordered = false,
 ): Promise<IndexItem[]> {
   const rest = Object.fromEntries(
     Object.entries(searchParams).filter(([name]) => !IN_CODE_PARAMS.includes(name)),
@@ -318,13 +359,13 @@ export function fetchCabinetCollectionIndex(
     before: undefined,
     limit: undefined,
   });
-  const key = JSON.stringify([filters, sort]);
+  const key = JSON.stringify([filters, ordered ? (sort ?? 'default') : 'unordered']);
   const cached = indexCache.get(key);
   const fresh = cached != null && Date.now() - cached.at < TTL_MS;
 
   if (fresh) return cached.items;
 
-  const all = walkIndex(rest);
+  const all = walkIndex({ sort, filters }, ordered);
 
   indexCache.set(key, { at: Date.now(), items: all });
   // A failed walk must not be served until the cache expires.
@@ -344,8 +385,7 @@ function matches(item: IndexItem, filters: CabinetGridFilters): boolean {
     ) &&
     inSet(widthOf(item), filters.widths) &&
     inSet(heightOf(item), filters.heights) &&
-    inSet(depthOf(item), filters.depths) &&
-    (!filters.finish || finishOf(item)?.toLowerCase() === filters.finish.toLowerCase())
+    inSet(depthOf(item), filters.depths)
   );
 }
 
@@ -413,7 +453,9 @@ export async function fetchCabinetProductsFiltered({
   pageSize?: number;
 }): Promise<FacetedSearch> {
   const { after, before, page: pageParam } = searchParams;
-  const all = await fetchCabinetCollectionIndex(searchParams);
+  // "Recommended" re-sorts in code, so the fast order-free index will do; any other sort needs
+  // the products in the search's order.
+  const all = await fetchCabinetCollectionIndex(searchParams, order !== RECOMMENDED_SORT);
   const matched = all.filter((item) => matches(item, filters));
   const matching = order === RECOMMENDED_SORT ? recommendedOrder(matched, typeOrder) : matched;
   // ?page=N (numbered pagination) wins; the older "p2"-style cursors still work.
