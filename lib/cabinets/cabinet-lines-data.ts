@@ -473,12 +473,18 @@ export const getCabinetLines = cache(async (program: CabinetProgram): Promise<Ca
       const sampleRaw = cat?.sample.edges?.find((e) => e.node.key === 'order_sample')?.node.value;
       const sampleUrl = parseJson<{ url?: string }>(sampleRaw)?.url;
 
-      // Per-finish collections: the colours as swatches for the card ("Choose from 10 colors").
-      const finishSwatches = perFinish
-        ? colorIds
-            .map((id) => ({ name: names.colors.get(id) ?? '', hex: names.colorHex.get(id) ?? '' }))
-            .filter((c) => c.name !== '')
-        : undefined;
+      // Multi-colour collections: the colours as swatches for the card ("Choose from 10 colors").
+      // Per-finish lines (Prism) and lines that keep colour as a product option (Euro Max / Euro
+      // Value, 7–52 colours) both get the row; a single-colour line's colour is in its name.
+      const finishSwatches =
+        colorIds.length > 1
+          ? colorIds
+              .map((id) => ({
+                name: names.colors.get(id) ?? '',
+                hex: names.colorHex.get(id) ?? '',
+              }))
+              .filter((c) => c.name !== '')
+          : undefined;
 
       const finishKitchens = perFinish
         ? Object.fromEntries(

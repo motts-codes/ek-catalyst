@@ -8,6 +8,9 @@ import { Link } from '~/components/link';
 
 import { ListingFiltersAside } from './filters-visibility';
 
+// Dots shown on a card before the "Choose from N colors" count takes over.
+const MAX_CARD_SWATCHES = 8;
+
 /**
  * One cabinet line/finish card (e.g. Avon, Dover). Data comes from the child category's BigCommerce
  * metafields (pricing_10x10 / fulfillment / sample) for the selected program (Assembled or RTA) —
@@ -39,9 +42,9 @@ export interface CabinetLine {
   orderSampleHref?: string;
   /** Product line name from the Cabinets master list, e.g. "Star", "Prism", "Euro Max". */
   productLine?: string;
-  /** Per-finish (Prism) collections: the finishes, for the swatch row under the name. */
   /** Per-finish (Prism) collections: each finish's kitchen photo by finish name. */
   finishKitchens?: Record<string, string>;
+  /** Multi-colour collections: the colours, for the swatch row beside the name. */
   finishSwatches?: Array<{ name: string; hex: string }>;
   /** What the listing's filter panel can narrow by (lib/cabinets/cabinet-lines-data). */
   facets?: {
@@ -185,8 +188,10 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
           </h2>
           {line.finishSwatches != null && line.finishSwatches.length > 1 && (
             <div className="flex shrink-0 flex-col items-end gap-1 pt-0.5">
+              {/* At most eight dots (the Euro Value lines run to 52 colours); the count below
+                  carries the real number. */}
               <span aria-hidden className="flex items-center -space-x-1">
-                {line.finishSwatches.map((swatch) => (
+                {line.finishSwatches.slice(0, MAX_CARD_SWATCHES).map((swatch) => (
                   <span
                     className="inline-block size-3.5 rounded-full border border-white shadow-[0_0_0_1px_rgb(0_0_0/0.08)]"
                     key={swatch.name}
