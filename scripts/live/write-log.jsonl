@@ -72095,3 +72095,13 @@
 {"at": "2026-11-30T11:40:59.049147+00:00", "method": "POST", "path": "/v3/catalog/products/69449/custom-fields", "body": {"name": "Program", "value": "Assembled"}, "result_ids": [1402724]}
 {"at": "2026-11-30T11:40:59.773109+00:00", "method": "POST", "path": "/v3/catalog/products/69450/custom-fields", "body": {"name": "Program", "value": "Assembled"}, "result_ids": [1402725]}
 {"at": "2026-11-30T12:09:00.375178+00:00", "method": "PUT", "path": "/v3/catalog/products/49104", "body": {"is_featured": true}, "result_ids": [49104]}
+{"at": "2026-11-30T12:18:22.374277+00:00", "method": "PUT", "path": "/v3/catalog/products/49081", "body": {"is_featured": true}, "result_ids": [49081]}
+{"at": "2026-11-30T12:18:24.493628+00:00", "method": "PUT", "path": "/v3/catalog/products/49093", "body": {"is_featured": true}, "result_ids": [49093]}
+{"at": "2026-11-30T12:18:28.333099+00:00", "method": "PUT", "path": "/v3/catalog/products/27015", "body": {"is_featured": true}, "result_ids": [27015]}
+{"at": "2026-11-30T12:18:30.411914+00:00", "method": "PUT", "path": "/v3/catalog/products/27619", "body": {"is_featured": true}, "result_ids": [27619]}
+{"at": "2026-11-30T12:18:32.605853+00:00", "method": "PUT", "path": "/v3/catalog/products/2669", "body": {"is_featured": true}, "result_ids": [2669]}
+{"at": "2026-11-30T12:18:34.702613+00:00", "method": "PUT", "path": "/v3/catalog/products/20432", "body": {"is_featured": true}, "result_ids": [20432]}
+{"at": "2026-11-30T12:18:36.893952+00:00", "method": "PUT", "path": "/v3/catalog/products/24081", "body": {"is_featured": true}, "result_ids": [24081]}
+{"at": "2026-11-30T12:18:39.099315+00:00", "method": "PUT", "path": "/v3/catalog/products/61566", "body": {"is_featured": true}, "result_ids": [61566]}
+{"at": "2026-11-30T12:18:42.736136+00:00", "method": "PUT", "path": "/v3/catalog/products/50640", "body": {"is_featured": true}, "result_ids": [50640]}
+{"at": "2026-11-30T12:18:44.901924+00:00", "method": "PUT", "path": "/v3/catalog/products/68952", "body": {"is_featured": true}, "result_ids": [68952]}
