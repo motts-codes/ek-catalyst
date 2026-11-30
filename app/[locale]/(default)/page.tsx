@@ -22,6 +22,7 @@ import {
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { locales } from '~/i18n/locales';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
+import { getPreferredCurrencyCode } from '~/lib/currency';
 import {
   CATEGORY_TILES,
   FREE_DESIGN_HREF,
@@ -36,6 +37,7 @@ import {
   STORY,
   THREE_WAYS,
 } from '~/lib/home/home-content';
+import { SALE_SOURCE_CATEGORY_IDS, SALE_SOURCE_FETCH_LIMIT } from '~/lib/home/sale-sources';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { EditableSection } from '~/lib/makeswift/components/editable-section';
 import { CATEGORY_CAROUSEL_TYPE, HERO_SPLIT_TYPE } from '~/lib/makeswift/components/section-types';
@@ -44,6 +46,7 @@ import { SHOWROOMS as SHOWROOM_DETAILS } from '~/lib/pages/showrooms';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
 import { PAGE_META } from '~/lib/seo/page-meta';
 
+import { fetchFacetedSearch } from './(faceted)/fetch-faceted-search';
 import { productCardAddToCartAction } from './(faceted)/product-card-add-to-cart';
 import { getBlogPosts } from './blog/page-data';
 
@@ -110,11 +113,30 @@ export default async function Home({ params }: Props) {
   const toCards = (raw: Streamable<GetProductsResponse>) =>
     Streamable.from(async () => productCardTransformer(await raw, format));
 
-  // "On sale" = any product across the three collections whose sale price is below its base
-  // price (deduplicated). No separate store query exists for this yet.
+  // Products from the categories that carry a discount (lib/home/sale-sources.ts); BigCommerce has
+  // no "on sale" filter of its own.
+  const rawSaleSources = Streamable.from(async () => {
+    if (SALE_SOURCE_CATEGORY_IDS.length === 0) return [];
+
+    const currencyCode = await getPreferredCurrencyCode();
+    const search = await fetchFacetedSearch(
+      { categoryIn: SALE_SOURCE_CATEGORY_IDS.map(String), limit: SALE_SOURCE_FETCH_LIMIT },
+      currencyCode,
+    );
+
+    return search.products.items;
+  });
+
+  // "On sale" = the discounted categories' products first, then any product across the three
+  // collections, keeping those whose selling price is below the base price (deduplicated).
   const onSale = Streamable.from(async () => {
     const seen = new Set<number>();
-    const all = [...(await rawFeatured), ...(await rawNewest), ...(await rawBestSelling)];
+    const all = [
+      ...(await rawSaleSources),
+      ...(await rawFeatured),
+      ...(await rawNewest),
+      ...(await rawBestSelling),
+    ];
     const sale = all.filter((product) => {
       if (seen.has(product.entityId)) return false;
 
