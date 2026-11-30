@@ -88,9 +88,19 @@ Companion docs: [CABINET-REPLICATION.md](CABINET-REPLICATION.md) (cabinet featur
       bands to a plain walk, and the page degrades (no size chips / plain search order) instead of
       failing.
 - [x] **Euro Max Manhattan HG (30 Nov 2026)**: EM Manhattan HG 640 → 821, Assembled only,
-      342 products (341 visible). Remaining Euro Max: Manhattan PM 641→822, Tribeca A 642→823,
-      B 643→824, C 644→825, Tribeca Shaker 664→826; all Euro Value (652–659 → 827–834); Quick Ship;
-      EMC ignored (Arun: hidden on the live site). Brunswick / Rochelle discontinued.
+      342 products (341 visible). EMC ignored (Arun: hidden on the live site). Brunswick /
+      Rochelle discontinued.
+- [x] **Rest of Euro Max + all Euro Value (30 Nov – 1 Dec 2026)**, Assembled only, 342 products
+      each, same recipe (`set-cabinet-program.py --assembled <t1> --rta 0`,
+      `assign-tree1-products.py --parent <t1> --parent3 <t3> --self`,
+      `set-cabinet-color-hex.py --from-products <t3>`, verify): EM Manhattan PM 641→822,
+      EM Tribeca A 642→823, B 643→824, C 644→825, EM Tribeca Shaker 664→826; EV Eden 652→827,
+      EV Madison 653→828, EV Manhattan HG 654→829, EV Manhattan PM 655→830, EV Tribeca A 656→831,
+      B 657→832, C 658→833, EV Tribeca Shaker 659→834. Every line verified storefront total =
+      visible products, all Assembled. Open: **"Milky Way"** is a Color option value on the
+      Tribeca A products (both programs) but is in neither the collections' colour lists nor the
+      master list, so the page picker does not offer it — ask EK whether it is still sold. Quick
+      Ship (7 categories) on hold until Arun confirms.
       Colour chips: the seven High Gloss colours had no hex in the master list (empty circles), so
       `set-cabinet-color-hex.py --from-products 821 --apply` copied the products' Color swatch hex.
       Do the same after every Euro Max / Euro Value import (those lines keep colour as a product
