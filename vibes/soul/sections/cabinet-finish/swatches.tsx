@@ -50,9 +50,7 @@ export function FinishDots({
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)]">
-        {label}
-      </p>
+      <p className="text-[10px] font-medium uppercase tracking-wide text-contrast-500">{label}</p>
       {/* The mouse-leave sits on a plain wrapper: a radiogroup with handlers would need focus. */}
       <div className="contents" onMouseLeave={() => setHovered(null)}>
         <div aria-label={label} className="flex max-w-[15rem] flex-wrap gap-1.5" role="radiogroup">

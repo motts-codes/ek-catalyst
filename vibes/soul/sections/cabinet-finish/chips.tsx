@@ -64,11 +64,9 @@ export function FinishChips({
         })}
       </div>
       {state != null && (
-        // Names the colour every card below is shown in, so the pick is visible before any add.
-        <p aria-live="polite" className="mt-2 text-xs text-contrast-500">
-          Every cabinet below is shown and priced in{' '}
-          <span className="font-semibold text-foreground">{state.selected}</span>. Change it here or
-          from any cabinet.
+        // Screen readers hear the pick; sighted shoppers see it on every card's price line.
+        <p aria-live="polite" className="sr-only">
+          Every cabinet below is shown and priced in {state.selected}.
         </p>
       )}
     </div>

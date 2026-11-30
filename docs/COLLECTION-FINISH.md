@@ -19,7 +19,7 @@ chips or pills (the colour is in the name).
 category page.tsx
   collectionPageFinishes(header, ?finish=)      → { finishes, initial }  (null for Prism / single colour)
   <CollectionFinishScope setup=…>               → CollectionFinishProvider (client) around header + grid
-      header  <FinishChips>                     → buttons; "Every cabinet below is shown and priced in X"
+      header  <FinishChips>                     → buttons (the chosen one outlined; sr-only sentence names it)
       card    CardVariantProvider finishOption  → selected value = the option value labelled X
               <FinishAddToCart>                 → "Add to Cart" with optionId:valueId  (or a PDP link
                                                    when this product is not offered in X)
