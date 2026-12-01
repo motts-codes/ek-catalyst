@@ -69,7 +69,9 @@ export const ProductCardFragment = graphql(
             isRequired
             ... on MultipleChoiceOption {
               displayStyle
-              values(first: 8) {
+              # Every value: the cabinet lines' "Color" option runs to 24+ colours (50 is the API cap), and a value
+              # the card has not seen cannot be followed by the collection page's finish pick.
+              values(first: 50) {
                 edges {
                   node {
                     __typename
@@ -87,9 +89,10 @@ export const ProductCardFragment = graphql(
           }
         }
       }
-      # A few variants, with their own photo and price, so a swatch chosen on the card can swap
-      # them in and the add goes through only once the chosen variant is on screen.
-      variants(first: 8) {
+      # Every variant (one per colour on the cabinet lines), with its own photo and price, so a
+      # swatch chosen on the card — or the collection page's finish pick — can swap it in and the
+      # add goes through only once the chosen variant is on screen.
+      variants(first: 50) {
         edges {
           node {
             entityId

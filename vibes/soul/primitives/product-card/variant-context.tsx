@@ -112,27 +112,30 @@ export function CardImage({
   const state = useCardVariant();
   const target = state?.variant?.image ?? { src, alt };
   const [shown, setShown] = useState(target);
-  const [ready, setReady] = useState(true);
+  // The URL of the incoming photo once it has loaded. Keyed by URL, not by the image object: a
+  // server re-render (the collection page writes the colour to ?finish=) hands the card a fresh
+  // copy of the same variant, and tracking the object made that look like a new photo to wait
+  // for, one whose load event had already fired, so the fade never finished and the card sat
+  // on the old colour, dimmed.
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const incoming = target.src !== shown.src ? target : null;
+  const ready = incoming == null || loadedSrc === incoming.src;
   const hoverSrc = hoverImage?.src;
   const hover =
     hoverSrc != null && hoverSrc !== shown.src && state?.variant?.image == null && incoming == null
       ? hoverSrc
       : null;
-
-  useEffect(() => {
-    if (incoming != null) setReady(false);
-  }, [incoming]);
+  const incomingSrc = incoming?.src;
 
   // Once the new photo has loaded and faded in, it becomes the one on screen and the old one
   // is dropped (the fade is 500ms, set by the card's className; wait a touch longer).
   useEffect(() => {
-    if (incoming == null || !ready) return;
+    if (incomingSrc == null || !ready) return;
 
-    const timer = window.setTimeout(() => setShown(incoming), 550);
+    const timer = window.setTimeout(() => setShown({ src: incomingSrc, alt: target.alt }), 550);
 
     return () => window.clearTimeout(timer);
-  }, [incoming, ready]);
+  }, [incomingSrc, ready, target.alt]);
 
   return (
     <>
@@ -155,7 +158,7 @@ export function CardImage({
           className={clsx(className, ready ? 'opacity-100' : 'opacity-0')}
           fill
           key={incoming.src}
-          onLoad={() => setReady(true)}
+          onLoad={() => setLoadedSrc(incoming.src)}
           sizes={sizes}
           src={incoming.src}
         />

@@ -96,7 +96,7 @@ Companion docs: [CABINET-REPLICATION.md](CABINET-REPLICATION.md) (cabinet featur
       each, same recipe (`set-cabinet-program.py --assembled <t1> --rta 0`,
       `assign-tree1-products.py --parent <t1> --parent3 <t3> --self`,
       `set-cabinet-color-hex.py --from-products <t3>`, verify): EM Manhattan PM 641→822
-      (per-colour kitchen + door renders added 1 Dec 2026, nine colours, default Black),
+      (per-colour kitchen + door renders added 1 Dec 2026, nine colours),
       EM Tribeca A 642→823, B 643→824, C 644→825, EM Tribeca Shaker 664→826; EV Eden 652→827,
       EV Madison 653→828, EV Manhattan HG 654→829, EV Manhattan PM 655→830, EV Tribeca A 656→831,
       B 657→832, C 658→833, EV Tribeca Shaker 659→834. Every line verified storefront total =

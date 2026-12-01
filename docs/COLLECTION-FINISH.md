@@ -38,10 +38,16 @@ colours' kitchens stay out of the strip; the collection's own door sample and th
   The gallery's instant swap covers both photos (`photosByFinish`).
 - Euro Max Manhattan PM (822, 1 Dec 2026): same recipe, nine colours, renders in
   `public/images/cabinets/{kitchens,doors}/euro-max-manhattan-pm/`; `media.*` point at the
-  Black Perfect Matte pair because Black is this line's `default_color_id`. Tribeca B is next
+  Vanilla Orchid pair (the page opens on the first colour, per the 30 Nov decision, even though
+  822's `spec.info.default_color_id` says Black; when EK names defaults, move both). Tribeca B is next
   (grain swatches + `colours.csv` handed to Arun in `~/Downloads/Euro Max Tribeca B/`). The other
   Euro lines have no per-colour photos yet.
 - The thumbnails also swap the big photo on mouse hover (120 ms, like the product page gallery).
+- Card photos (1 Dec 2026 fix): the door-sample card's crossfade tracks the incoming photo by URL,
+  not object identity — the server re-render after a pick used to reset it mid-fade and leave the
+  old colour on screen, dimmed. The card fragment now fetches 50 option values and 50 variants
+  (the Storefront API cap; was 8), so colours past the eighth (PM's Sunflower, all of Tribeca B's
+  back half) are followed and priced. Lines with more than 50 colours would still miss the tail.
 
 ## How the in-page finish flows
 
