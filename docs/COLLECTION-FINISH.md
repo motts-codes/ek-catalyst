@@ -35,8 +35,12 @@ colours' kitchens stay out of the strip; the collection's own door sample and th
   repo at `public/images/cabinets/{kitchens,doors}/euro-max-manhattan-hg/` (no WebDAV access
   from here); the collection's own `media.door_image` / `kitchen_image` point at the Vanilla
   Orchid pair, so the old store photos are out. Each colour shows exactly its kitchen + its door.
-  Other Euro lines have no per-colour photos yet. The gallery's instant swap covers both photos
-  (`photosByFinish`).
+  The gallery's instant swap covers both photos (`photosByFinish`).
+- Euro Max Manhattan PM (822, 1 Dec 2026): same recipe, nine colours, renders in
+  `public/images/cabinets/{kitchens,doors}/euro-max-manhattan-pm/`; `media.*` point at the
+  Black Perfect Matte pair because Black is this line's `default_color_id`. Tribeca B is next
+  (grain swatches + `colours.csv` handed to Arun in `~/Downloads/Euro Max Tribeca B/`). The other
+  Euro lines have no per-colour photos yet.
 - The thumbnails also swap the big photo on mouse hover (120 ms, like the product page gallery).
 
 ## How the in-page finish flows
