@@ -84,9 +84,9 @@ export default async function FreeShippingOffer({
             imageLabel: 'Step 3',
           },
         ]}
+        className="bg-[#fdf3f5]"
         imageStyle="plain"
         kicker="How it works"
-        tint
         title="Nothing to enter, nothing to claim"
       />
       <div id="terms" />
