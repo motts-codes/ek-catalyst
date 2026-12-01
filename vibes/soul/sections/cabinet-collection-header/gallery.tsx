@@ -43,13 +43,50 @@ export function Gallery({
         ]
       : images;
 
+  // What a photo is: the server names its own kitchen/door photos; a colour picked on the client
+  // brings photos the server has not named yet, which photosByFinish identifies.
+  const kindOf = useCallback(
+    (src: string | undefined): 'kitchen' | 'door' | 'other' => {
+      if (src == null) return 'other';
+
+      const perFinish = Object.values(photosByFinish);
+
+      if (kitchenImages.includes(src) || perFinish.some((p) => p.kitchen === src)) return 'kitchen';
+      if (doorImages.includes(src) || perFinish.some((p) => p.door === src)) return 'door';
+
+      return 'other';
+    },
+    [doorImages, kitchenImages, photosByFinish],
+  );
+
   const [active, setActive] = useState(0);
   const main = shown[active] ?? shown[0];
+  // The view the shopper chose (kitchen or door sample), kept across colour changes: someone
+  // comparing door samples stays on the door sample as the colours change (Arun, 1 Dec 2026)
+  // instead of being thrown back to the kitchen each time.
+  const viewRef = useRef<'kitchen' | 'door' | 'other'>(kindOf(shown[0]));
+  const shownRef = useRef(shown);
 
-  // A new colour starts the gallery over on its first photo.
+  shownRef.current = shown;
+
+  const choose = useCallback(
+    (index: number) => {
+      setActive(index);
+      viewRef.current = kindOf(shownRef.current[index]);
+    },
+    [kindOf],
+  );
+
+  // A new colour (or the server's re-render after one) re-opens on the same view.
+  const shownKey = shown.join('\n');
+
   useEffect(() => {
-    setActive(0);
-  }, [page?.selected]);
+    const index = shown.findIndex((src) => kindOf(src) === viewRef.current);
+
+    setActive(index >= 0 ? index : 0);
+    // shownKey stands in for shown (a fresh array each render).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page?.selected, shownKey]);
 
   // Hover switches the big photo too (mouse only; touch and keyboard still click / focus), after
   // the same short wait as the product gallery so a cursor crossing the strip doesn't flick
@@ -64,19 +101,21 @@ export function Gallery({
       cancelHover();
       hoverTimerRef.current = window.setTimeout(() => {
         hoverTimerRef.current = null;
-        setActive(index);
+        choose(index);
       }, 120);
     },
-    [cancelHover],
+    [cancelHover, choose],
   );
 
   useEffect(() => cancelHover, [cancelHover]);
 
   const fitClass = (src: string | undefined, thumb = false) => {
-    if (src != null && kitchenImages.includes(src)) return 'object-cover';
+    const kind = kindOf(src);
 
-    // A door render with its own margin fills the frame; a tight store crop gets padding.
-    if (src != null && doorImages.includes(src)) {
+    if (kind === 'kitchen') return 'object-cover';
+
+    // A door photo with its own margin fills the frame; a tight crop gets padding.
+    if (kind === 'door') {
       if (doorHasOwnMargin(src)) return 'object-cover';
 
       return thumb ? 'object-contain p-1.5' : 'object-contain p-10 @xl:p-14';
@@ -117,9 +156,9 @@ export function Gallery({
               key={src}
               onClick={() => {
                 cancelHover();
-                setActive(i);
+                choose(i);
               }}
-              onFocus={() => setActive(i)}
+              onFocus={() => choose(i)}
               onPointerEnter={(event) => {
                 if (event.pointerType === 'mouse') onThumbHover(i);
               }}
