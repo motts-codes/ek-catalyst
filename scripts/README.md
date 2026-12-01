@@ -57,6 +57,14 @@ uuid; existing names keep their id and get image/hex filled. Dry run by default,
 `--only H1210` for one decor. The master-list `image` is the root-relative path, which the admin's
 URL check and every swatch render accept.
 
+## live/set-cabinet-color-images.py
+
+Attaches swatch images to master-list colours: `--dir <folder> --url-prefix <path> [--force]
+[--apply]` matches `<colour-slug>.<ext>` files to colour names and fills `image` (rows that have
+one are kept unless `--force`). Used 1 Dec 2026 for Tribeca Shaker's 52 colours: grain squares
+from the Shaker door-sample product's variant images, cropped to the material, committed under
+`public/images/cabinets/finishes/shaker/`.
+
 ## live/set-collection-colors.py
 
 Points a collection (tree-3 category) at a list of master-list colours: `--category 823

@@ -63,8 +63,10 @@ colours' kitchens stay out of the strip; the collection's own door sample and th
   name on the "Choose a finish" line and as a tooltip; Egger-decor lines split into "Woodgrains"
   (H codes) and "Solid colors" (U/W/F). Threshold `GRID_FROM` in cabinet-finish/chips.tsx. Grid swatches
   are rounded squares (20%) only when every colour has a scan image (Tribeca A); flat hex lines
-  (Shaker) and the chips, card dot, popover and Prism chips are round dots (Arun, same day). Shaker's 52 are hex-only until its
-  list is confirmed (client check pending).
+  (Shaker) and the chips, card dot, popover and Prism chips are round dots (Arun, same day). Shaker keeps its 52 colours for now (client to
+  confirm whether Egger decors follow); their grain squares, cropped from the Shaker door-sample
+  variants into `public/images/cabinets/finishes/shaker/`, are the master-list images since 1 Dec,
+  so its grid shows grain (and therefore squares).
 - The thumbnails also swap the big photo on mouse hover (120 ms, like the product page gallery).
 - Card photos (1 Dec 2026 fix): the door-sample card's crossfade tracks the incoming photo by URL,
   not object identity — the server re-render after a pick used to reset it mid-fade and leave the
