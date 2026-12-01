@@ -4,7 +4,7 @@
 import { clsx } from 'clsx';
 import useEmblaCarousel, { type UseEmblaCarouselType } from 'embla-carousel-react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as React from 'react';
 
 type CarouselApi = UseEmblaCarouselType[1];
@@ -53,6 +53,50 @@ function Carousel({
   const [carouselRef, api] = useEmblaCarousel(opts, plugins);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // A sideways wheel or trackpad swipe over the row moves it one snap, the way a native scroll
+  // strip would, instead of only the arrows (Arun, 1 Dec 2026). Vertical wheel is left alone so
+  // the page keeps scrolling, and at either end the gesture passes through untouched. A short
+  // cooldown stops trackpad momentum from racing through several slides.
+  useEffect(() => {
+    const node = rootRef.current;
+
+    if (!api || !node) return;
+
+    let travelled = 0;
+    let holdUntil = 0;
+
+    const onWheel = (event: WheelEvent) => {
+      // Shift+wheel on a mouse reports the gesture as deltaY; a trackpad swipe as deltaX.
+      const sideways = event.shiftKey && event.deltaX === 0 ? event.deltaY : event.deltaX;
+      const dominant = event.shiftKey || Math.abs(sideways) >= Math.abs(event.deltaY);
+
+      if (sideways === 0 || !dominant) return;
+
+      if (sideways > 0 ? !api.canGoToNext() : !api.canGoToPrev()) return;
+
+      event.preventDefault();
+
+      const now = Date.now();
+
+      if (now < holdUntil) return;
+
+      travelled += sideways;
+
+      if (Math.abs(travelled) < 30) return;
+
+      if (travelled > 0) api.goToNext();
+      else api.goToPrev();
+
+      travelled = 0;
+      holdUntil = now + 400;
+    };
+
+    node.addEventListener('wheel', onWheel, { passive: false });
+
+    return () => node.removeEventListener('wheel', onWheel);
+  }, [api]);
 
   // eslint-disable-next-line @typescript-eslint/no-shadow
   const onSelect = React.useCallback((api: CarouselApi) => {
@@ -114,6 +158,7 @@ function Carousel({
         aria-roledescription="carousel"
         className={clsx('relative @container', hideOverflow && 'overflow-hidden', className)}
         onKeyDownCapture={handleKeyDown}
+        ref={rootRef}
         role="region"
       >
         {children}
