@@ -223,10 +223,11 @@ export function ProductCard({
                 '3:4': 'aspect-[3/4]',
                 '1:1': 'aspect-square',
               }[aspectRatio],
-              // White image backdrop (products are shot on white). The border now lives on the whole
-              // card, not the image.
+              // White image backdrop (products are shot on white), with a hairline inset ring so the
+              // panel keeps an edge against the pale listing band (Arun, 1 Dec 2026: white goods on
+              // a white panel on a near-white band had none). The card itself stays chrome-free.
               {
-                light: 'bg-white',
+                light: 'bg-white ring-1 ring-inset ring-black/[0.08]',
                 dark: 'bg-[var(--product-card-dark-background,hsl(var(--contrast-500)))]',
               }[colorScheme],
             )}

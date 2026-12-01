@@ -98,7 +98,8 @@ export function HomeProductCard({
               // White image backdrop (products are shot on white). The border now lives on the whole
               // card, not the image.
               {
-                light: 'bg-white',
+                // Same hairline as the listing card's panel (product-card), so the two match.
+                light: 'bg-white ring-1 ring-inset ring-black/[0.08]',
                 dark: 'bg-[var(--product-card-dark-background,hsl(var(--contrast-500)))]',
               }[colorScheme],
             )}
