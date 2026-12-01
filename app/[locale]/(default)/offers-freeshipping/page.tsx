@@ -35,10 +35,11 @@ export default async function FreeShippingOffer({
         ]}
         description="Cabinets are heavy, and shipping them is not cheap. On any cabinet order above $2,500 we cover it: assembled or ready-to-assemble, every collection, delivered to your door. The discount applies itself at checkout once your cart passes the threshold."
         image={{
-          src: '/images/pages/offers/delivery-truck-house.jpg',
-          alt: 'A delivery truck unloading wrapped cabinets in a driveway',
+          src: '/images/pages/offers/ek-truck-liftgate.webp',
+          alt: 'A delivery driver wheeling a pallet of wrapped cabinets down the liftgate of an Express Kitchens truck',
         }}
-        imageLabel="A delivery truck unloading wrapped cabinets at a house"
+        imageLabel="An Express Kitchens truck, cabinets coming off the liftgate"
+        imageStyle="plain"
         kicker="Current offer"
         title="Free shipping above $2,500."
       />
