@@ -61,9 +61,10 @@ colours' kitchens stay out of the strip; the collection's own door sample and th
 - Swatch grid (1 Dec 2026): a line with 13+ colours (Tribeca A 30, Tribeca Shaker 52) shows
   `FinishGrid` instead of chips — 44px rounded-square swatches, no text, the hovered/selected
   name on the "Choose a finish" line and as a tooltip; Egger-decor lines split into "Woodgrains"
-  (H codes) and "Solid colors" (U/W/F). Threshold `GRID_FROM` in cabinet-finish/chips.tsx. Every
-  swatch on the site is now a rounded square (`SWATCH_RADIUS`, 20%): chips, card dot, popover,
-  Prism chips. Shaker's 52 are hex-only until its list is confirmed (client check pending).
+  (H codes) and "Solid colors" (U/W/F). Threshold `GRID_FROM` in cabinet-finish/chips.tsx. Only the
+  grid's swatches are rounded squares (20%); the chips, card dot, popover and Prism chips stay
+  round dots (Arun reverted the squares there the same day). Shaker's 52 are hex-only until its
+  list is confirmed (client check pending).
 - The thumbnails also swap the big photo on mouse hover (120 ms, like the product page gallery).
 - Card photos (1 Dec 2026 fix): the door-sample card's crossfade tracks the incoming photo by URL,
   not object identity — the server re-render after a pick used to reset it mid-fade and leave the

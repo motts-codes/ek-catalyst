@@ -8,29 +8,30 @@ import { finishFamily } from '~/lib/cabinets/finish-label';
 
 import { type CollectionFinish } from './context';
 
-// Every swatch on the site is a rounded square (Arun, 1 Dec 2026): a square shows the corners of a
-// woodgrain scan, where grain direction reads, and it is how EK's physical samples and Egger's
-// own decor pages present a material. The radius is a fifth of the size; a picker button around
-// a swatch takes a touch more so the two curves nest.
-export const SWATCH_RADIUS = 'rounded-[20%]';
-
-const PICKER_RADIUS = 'rounded-[26%]';
+// Swatches are round dots in the chips, on the card and in the card popover (Arun, 1 Dec 2026:
+// keep the dots). The header's big swatch grid alone uses rounded squares (a fifth of the size),
+// because a 44px square shows the corners of a woodgrain scan where the grain reads; its picker
+// button takes a touch more radius so the two curves nest.
+const SQUARE_RADIUS = 'rounded-[20%]';
+const SQUARE_PICKER_RADIUS = 'rounded-[26%]';
 
 // A finish as a swatch: its image, else its hex. A hairline inside keeps pale finishes (Carte
 // Blanche, white) visible on a white card; dark ones carry their own weight.
 export function FinishDot({
   finish,
   className,
+  shape = 'round',
 }: {
   finish: Pick<CollectionFinish, 'name' | 'hex' | 'image'>;
   className?: string;
+  shape?: 'round' | 'square';
 }) {
   return (
     <span
       aria-hidden
       className={clsx(
         'inline-block shrink-0 bg-center bg-no-repeat ring-1 ring-inset ring-black/15',
-        SWATCH_RADIUS,
+        shape === 'square' ? SQUARE_RADIUS : 'rounded-full',
         className,
       )}
       style={{
@@ -75,7 +76,7 @@ export function FinishDots({
                 aria-label={finish.label ?? finish.name}
                 className={clsx(
                   'relative size-8 shrink-0 border p-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
-                  PICKER_RADIUS,
+                  'rounded-full',
                   active
                     ? 'border-[var(--button-primary-background,#d90716)]'
                     : 'border-transparent hover:border-contrast-300',
@@ -166,7 +167,7 @@ export function FinishGrid({
                     aria-label={label}
                     className={clsx(
                       'relative size-11 shrink-0 border p-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
-                      PICKER_RADIUS,
+                      SQUARE_PICKER_RADIUS,
                       active
                         ? 'border-[var(--button-primary-background,#d90716)]'
                         : 'border-transparent hover:border-contrast-300',
@@ -180,7 +181,7 @@ export function FinishGrid({
                     title={label}
                     type="button"
                   >
-                    <FinishDot className="size-full" finish={finish} />
+                    <FinishDot className="size-full" finish={finish} shape="square" />
                     {active && (
                       <Check
                         aria-hidden
