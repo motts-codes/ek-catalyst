@@ -40,3 +40,26 @@ export function samplesGridTitle(path: string): string {
 
   return kind ? `${kind.label} samples` : 'Door samples';
 }
+
+// The collection picker's groups: by product line, Star first (the order the listings' line
+// filter uses), a collection with no line last under "Other".
+const LINE_ORDER = ['Star', 'Prism', 'Euro Value', 'Euro Max'];
+
+export function groupSampleCollections(
+  lines: ReadonlyArray<{ name: string; productLine?: string | null }>,
+): Array<{ line: string; collections: string[] }> {
+  const byLine = new Map<string, string[]>();
+
+  lines.forEach((line) => {
+    const key = line.productLine || 'Other';
+
+    byLine.set(key, [...(byLine.get(key) ?? []), line.name]);
+  });
+
+  const order = [
+    ...LINE_ORDER.filter((l) => byLine.has(l)),
+    ...[...byLine.keys()].filter((l) => !LINE_ORDER.includes(l)).sort(),
+  ];
+
+  return order.map((line) => ({ line, collections: byLine.get(line) ?? [] }));
+}

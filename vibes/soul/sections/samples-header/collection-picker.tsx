@@ -7,13 +7,20 @@ import { useRouter } from '~/i18n/routing';
 // "Filter by collection": a plain select that re-runs the samples grid as a search within the
 // category (?term=Dublin), which the faceted search applies before pagination. A select, not
 // chips: forty collections would be a wall of pills.
+export interface SampleCollectionGroup {
+  /** The product line (Star, Prism, Euro Value, Euro Max). */
+  line: string;
+  collections: string[];
+}
+
 export function SamplesCollectionPicker({
   path,
-  collections,
+  groups,
   selected,
 }: {
   path: string;
-  collections: string[];
+  /** Collections grouped by line, in the order the lines should appear. */
+  groups: SampleCollectionGroup[];
   selected: string;
 }) {
   const router = useRouter();
@@ -34,10 +41,14 @@ export function SamplesCollectionPicker({
           value={selected}
         >
           <option value="">All collections</option>
-          {collections.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
+          {groups.map((group) => (
+            <optgroup key={group.line} label={group.line}>
+              {group.collections.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         {/* Our own chevron, inset from the edge; the browser's sits flush against the border. */}

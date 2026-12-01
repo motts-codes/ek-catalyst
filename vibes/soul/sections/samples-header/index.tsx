@@ -5,7 +5,7 @@ import { PageHero } from '@/vibes/soul/sections/page-kit';
 import { Link } from '~/components/link';
 import { SAMPLE_KINDS, SAMPLES_HERO } from '~/lib/samples/samples-page';
 
-import { SamplesCollectionPicker } from './collection-picker';
+import { type SampleCollectionGroup, SamplesCollectionPicker } from './collection-picker';
 
 const CHIP =
   'inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1';
@@ -15,13 +15,13 @@ const CHIP =
 // the collection picker, above the faceted grid the category page renders.
 export function SamplesHeader({
   path,
-  collections,
+  groups,
   selectedCollection,
 }: {
   /** The current category's path (which kind chip is active). */
   path: string;
-  /** Collection names for the picker. */
-  collections: string[];
+  /** Collections for the picker, grouped by line. */
+  groups: SampleCollectionGroup[];
   selectedCollection: string;
 }) {
   return (
@@ -59,11 +59,7 @@ export function SamplesHeader({
               );
             })}
           </nav>
-          <SamplesCollectionPicker
-            collections={collections}
-            path={path}
-            selected={selectedCollection}
-          />
+          <SamplesCollectionPicker groups={groups} path={path} selected={selectedCollection} />
         </div>
       </section>
     </>

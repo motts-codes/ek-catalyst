@@ -2,7 +2,7 @@ import { SamplesHeader } from '@/vibes/soul/sections/samples-header';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { EditableSection } from '~/lib/makeswift/components/editable-section';
 import { CATEGORY_HEADER_TYPE } from '~/lib/makeswift/components/section-types';
-import { isSamplesPath } from '~/lib/samples/samples-page';
+import { groupSampleCollections, isSamplesPath } from '~/lib/samples/samples-page';
 
 import { getCategoryHeaderDefaults } from './category-header';
 
@@ -38,7 +38,7 @@ export async function CategoryTopHeader({
 
     return (
       <SamplesHeader
-        collections={lines.map((line) => line.name)}
+        groups={groupSampleCollections(lines)}
         path={category.path}
         selectedCollection={term}
       />
