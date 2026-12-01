@@ -48,5 +48,9 @@ export function FacetLink({ href, ...props }: Props) {
     target = rest ? `${path}?${rest}` : path;
   }
 
-  return <Link {...props} aria-current={active ? 'true' : undefined} href={target} />;
+  // Same page, narrower grid: keep the visitor's scroll position (Next would otherwise jump to
+  // the top of the page on every tile click; the sidebar checkboxes already stay put).
+  return (
+    <Link {...props} aria-current={active ? 'true' : undefined} href={target} scroll={false} />
+  );
 }
