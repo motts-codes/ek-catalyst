@@ -696,8 +696,9 @@ export default async function Category(props: Props) {
     const filters = transformedFacets.filter((facet) => facet != null);
 
     const tree = categoryTree[0];
+    // The samples pages list their kinds as chips above the grid, so no second list here.
     const subCategoriesFilters =
-      tree == null || tree.children.length === 0
+      tree == null || tree.children.length === 0 || headerKind === 'samples'
         ? []
         : [
             {
@@ -843,6 +844,7 @@ export default async function Category(props: Props) {
           headingLevel={2}
           hideFilters={isCabinet}
           hideHeader={headerKind === 'generic'}
+          hideSearch={headerKind === 'samples'}
           maxCompareLimitMessage={t('Compare.maxCompareLimit')}
           maxItems={MAX_COMPARE_LIMIT}
           pagination={streamablePagination}

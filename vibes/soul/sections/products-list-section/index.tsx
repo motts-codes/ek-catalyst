@@ -65,6 +65,8 @@ interface Props {
   resetFiltersLabel?: Streamable<string>;
   /** No sidebar, no filters toggle: for listings that carry their own filters above the grid. */
   hideFilters?: boolean;
+  /** Drop the search box from the toolbar (pages with their own narrowing control, e.g. samples). */
+  hideSearch?: boolean;
   showRating?: boolean;
   rangeFilterApplyLabel?: Streamable<string>;
   sortLabel?: Streamable<string | null>;
@@ -112,6 +114,7 @@ export function ProductsListSection({
   filtersPanelTitle: streamableFiltersPanelTitle = 'Filters',
   resetFiltersLabel,
   hideFilters = false,
+  hideSearch = false,
   rangeFilterApplyLabel,
   sortLabel: streamableSortLabel,
   sortPlaceholder: streamableSortPlaceholder,
@@ -211,7 +214,7 @@ export function ProductsListSection({
                 )}
               >
                 <div className="flex flex-wrap items-center justify-end gap-2 @md:flex-nowrap">
-                  <ListSearch placeholder={searchPlaceholder} />
+                  {!hideSearch && <ListSearch placeholder={searchPlaceholder} />}
                   {/* Sort + (phone) Filters stay together on one line when the search wraps. */}
                   <div className="flex items-center gap-2">
                     <Stream
