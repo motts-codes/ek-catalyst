@@ -126,16 +126,38 @@ export function CardImage({
       ? hoverSrc
       : null;
   const incomingSrc = incoming?.src;
+  // True for the frame in which the base image takes over the new photo. It was faded to 0
+  // under the overlay, so without this it would animate back up to 1 (the card's 500ms opacity
+  // transition) and the photo would blink blank and fade in a second time.
+  const [settling, setSettling] = useState(false);
 
   // Once the new photo has loaded and faded in, it becomes the one on screen and the old one
   // is dropped (the fade is 500ms, set by the card's className; wait a touch longer).
   useEffect(() => {
     if (incomingSrc == null || !ready) return;
 
-    const timer = window.setTimeout(() => setShown({ src: incomingSrc, alt: target.alt }), 550);
+    const timer = window.setTimeout(() => {
+      setShown({ src: incomingSrc, alt: target.alt });
+      setSettling(true);
+    }, 550);
 
     return () => window.clearTimeout(timer);
   }, [incomingSrc, ready, target.alt]);
+
+  useEffect(() => {
+    if (!settling) return;
+
+    // Two frames: one for the no-transition swap to paint, one before transitions come back.
+    let inner: number | undefined;
+    const outer = window.requestAnimationFrame(() => {
+      inner = window.requestAnimationFrame(() => setSettling(false));
+    });
+
+    return () => {
+      window.cancelAnimationFrame(outer);
+      if (inner != null) window.cancelAnimationFrame(inner);
+    };
+  }, [settling]);
 
   return (
     <>
@@ -151,6 +173,7 @@ export function CardImage({
         preload={preload}
         sizes={sizes}
         src={shown.src}
+        style={settling ? { transition: 'none' } : undefined}
       />
       {incoming != null && (
         <Image
