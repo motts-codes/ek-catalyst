@@ -35,34 +35,37 @@ export function SamplesHeader({
         title={SAMPLES_HERO.title}
       />
       <CategoryPoints fine={SAMPLES_HERO.fine} points={SAMPLES_HERO.points} />
-      <div className="mx-auto flex w-full max-w-screen-2xl flex-wrap items-center justify-between gap-3 px-4 pb-6 @container @xl:px-6 @4xl:px-8">
-        <nav aria-label="Sample type" className="flex flex-wrap gap-2">
-          {SAMPLE_KINDS.map((kind) => {
-            const active = kind.path === path;
+      {/* Same container as the points row above (category-hero), so the chips line up with it. */}
+      <section className="@container">
+        <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-3 px-6 pb-8 pt-6 @xl:px-9 @4xl:px-14">
+          <nav aria-label="Sample type" className="flex flex-wrap gap-2">
+            {SAMPLE_KINDS.map((kind) => {
+              const active = kind.path === path;
 
-            return (
-              <Link
-                aria-current={active ? 'page' : undefined}
-                className={clsx(
-                  CHIP,
-                  active
-                    ? 'border-[var(--button-primary-background,#d90716)] font-semibold text-foreground'
-                    : 'border-contrast-100 text-contrast-500 hover:border-contrast-300 hover:text-foreground',
-                )}
-                href={kind.path}
-                key={kind.path}
-              >
-                {kind.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <SamplesCollectionPicker
-          collections={collections}
-          path={path}
-          selected={selectedCollection}
-        />
-      </div>
+              return (
+                <Link
+                  aria-current={active ? 'page' : undefined}
+                  className={clsx(
+                    CHIP,
+                    active
+                      ? 'border-[var(--button-primary-background,#d90716)] font-semibold text-foreground'
+                      : 'border-contrast-100 text-contrast-500 hover:border-contrast-300 hover:text-foreground',
+                  )}
+                  href={kind.path}
+                  key={kind.path}
+                >
+                  {kind.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <SamplesCollectionPicker
+            collections={collections}
+            path={path}
+            selected={selectedCollection}
+          />
+        </div>
+      </section>
     </>
   );
 }
