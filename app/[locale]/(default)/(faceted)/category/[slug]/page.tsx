@@ -92,6 +92,21 @@ type Program = 'assembled' | 'rta';
 
 const PROGRAM_WORD = { assembled: 'assembled', rta: 'RTA' };
 
+// Facets that say nothing on the samples pages: every sample is "TRIM & DECORATIVE" and the few
+// with cabinet dimensions are the door-and-drawer sets. The sidebar keeps Price Range, Product
+// Finish and Brand there.
+const SAMPLES_HIDDEN_FACETS = new Set([
+  'Product Type',
+  'Cabinets Width',
+  'Cabinets Height',
+  'Cabinets Depth',
+  'Assembled Width',
+]);
+
+function hiddenFacet(kind: CategoryHeaderKind, name: string): boolean {
+  return kind === 'samples' && SAMPLES_HIDDEN_FACETS.has(name);
+}
+
 // On a collection page the grid heading names the program being shown ("Avon assembled cabinets");
 // the samples pages say "Door samples" (or the kind); every other category its own name.
 function getGridTitle(
@@ -661,12 +676,10 @@ export default async function Category(props: Props) {
     const categorySearch = await fetchFacetedSearch(cachedCategory, undefined, customerAccessToken);
     const refinedSearch = await streamableFacetedSearch;
 
-    const allFacets = categorySearch.facets.items.filter(
-      (facet) => facet.__typename !== 'CategorySearchFilter',
-    );
-    const refinedFacets = refinedSearch.facets.items.filter(
-      (facet) => facet.__typename !== 'CategorySearchFilter',
-    );
+    const keep = (facet: { __typename: string; displayName: string }) =>
+      facet.__typename !== 'CategorySearchFilter' && !hiddenFacet(headerKind, facet.displayName);
+    const allFacets = categorySearch.facets.items.filter(keep);
+    const refinedFacets = refinedSearch.facets.items.filter(keep);
 
     // NOTE: Subcategory product counts are intentionally NOT shown. BigCommerce does not return a
     // CategorySearchFilter facet when inside this category, and per-subcategory count queries return
