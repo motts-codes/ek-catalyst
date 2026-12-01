@@ -99,7 +99,8 @@ export function HomeProductCard({
               // card, not the image.
               {
                 // Same hairline as the listing card's panel (product-card), so the two match.
-                light: 'bg-white ring-1 ring-inset ring-black/[0.08]',
+                light:
+                  'bg-white ring-1 ring-inset ring-black/[0.08] transition-[box-shadow] duration-300 group-hover:ring-transparent',
                 dark: 'bg-[var(--product-card-dark-background,hsl(var(--contrast-500)))]',
               }[colorScheme],
             )}

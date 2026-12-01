@@ -227,7 +227,8 @@ export function ProductCard({
               // panel keeps an edge against the pale listing band (Arun, 1 Dec 2026: white goods on
               // a white panel on a near-white band had none). The card itself stays chrome-free.
               {
-                light: 'bg-white ring-1 ring-inset ring-black/[0.08]',
+                light:
+                  'bg-white ring-1 ring-inset ring-black/[0.08] transition-[box-shadow] duration-300 group-hover:ring-transparent',
                 dark: 'bg-[var(--product-card-dark-background,hsl(var(--contrast-500)))]',
               }[colorScheme],
             )}
