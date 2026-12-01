@@ -223,7 +223,9 @@ function MapPanel({
                 alt={`Map of the ${showroom.name} showroom at ${showroom.address}`}
                 className="h-full w-full object-cover"
                 decoding="async"
-                loading={index === 0 ? 'eager' : 'lazy'}
+                // Always lazy: the band sits several screens down, and an eager first map was
+                // a 285 KB high-priority download competing with the header's scripts.
+                loading="lazy"
                 src={staticMapSrc(showroom, token)}
               />
             </div>

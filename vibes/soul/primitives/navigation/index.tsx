@@ -35,7 +35,7 @@ import React, {
 import { createPortal, useFormStatus } from 'react-dom';
 
 import { FormStatus } from '@/vibes/soul/form/form-status';
-import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
+import { isPromise, Stream, Streamable } from '@/vibes/soul/lib/streamable';
 import { Button } from '@/vibes/soul/primitives/button';
 import { Logo } from '@/vibes/soul/primitives/logo';
 import { Price } from '@/vibes/soul/primitives/price-label';
@@ -705,6 +705,238 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
     return () => observer.disconnect();
   }, [measureOverflow]);
 
+  // The top-level links. When they arrive as plain data (EK's menu is code, see
+  // components/header) they render straight into the first flush of HTML, next to the hero; a
+  // Suspense wrapper around them, even with the data ready, made React send them after the whole
+  // page shell, so on a slow connection the nav sat as grey bars long after the hero was up
+  // (Arun, 1 Dec 2026). A promise still streams in behind the placeholder below.
+  const renderLinks = (links: Link[]) => {
+    const shownCount = visibleCount ?? links.length;
+    const renderItem = (item: Link, i: number, position: number) => {
+      const hasPanel = item.groups != null && item.groups.length > 0;
+      // '#' marks a section whose landing page doesn't exist yet (see menu-config).
+      const hasPage = item.href !== '' && item.href !== '#';
+      const value = i.toString();
+
+      // Disclosure semantics (EK audit, 27 Nov 2026). Only items with a panel are
+      // Radix triggers (aria-expanded / aria-controls); plain links stay plain links.
+      // A link trigger follows its page on Enter — that page lists the same things — and
+      // opens the panel on Space or ArrowDown, after which Radix takes ArrowDown into the
+      // panel and Escape closes it. A section without a page is a real button.
+      const openPanelOnKey = (event: React.KeyboardEvent<HTMLAnchorElement>) => {
+        if (menuValue === value) return;
+
+        if (event.key === ' ' || event.key === 'ArrowDown') {
+          event.preventDefault();
+          hoverSuppressed.current = false;
+          setMenuValue(value);
+        }
+      };
+
+      let trigger = (
+        <NavigationMenu.Link asChild>
+          <Link className={navLinkClassName} href={item.href}>
+            {item.label}
+          </Link>
+        </NavigationMenu.Link>
+      );
+
+      if (hasPanel && hasPage) {
+        trigger = (
+          <NavigationMenu.Trigger asChild>
+            <Link
+              className={navLinkClassName}
+              href={item.href}
+              onClick={() => {
+                hoverSuppressed.current = true;
+                setMenuValue('');
+              }}
+              onKeyDown={openPanelOnKey}
+            >
+              {item.label}
+            </Link>
+          </NavigationMenu.Trigger>
+        );
+      } else if (hasPanel) {
+        trigger = (
+          <NavigationMenu.Trigger
+            className={navLinkClassName}
+            onClick={() => {
+              // A click always counts, even right after a link click suppressed hover.
+              hoverSuppressed.current = false;
+            }}
+          >
+            {item.label}
+          </NavigationMenu.Trigger>
+        );
+      }
+
+      return (
+        <NavigationMenu.Item
+          key={i}
+          ref={getItemRef(position)}
+          style={position >= shownCount ? { display: 'none' } : undefined}
+          value={value}
+        >
+          {trigger}
+          {hasPanel && (
+            <NavigationMenu.Content
+              className={navPanelClassName}
+              onPointerDownOutside={keepOpenOnTriggerPointerDown}
+            >
+              {/* Each group is a block: a grey heading tile, then the links as square photo
+                          tiles. The blocks fill a two-column grid in config order — Cabinets beside
+                          Cabinet Hardware, Countertops beside Sale, Sinks & Faucets on its own.
+                          Tiles scale with the nav width (80 → 100 → 120px) so nothing overflows;
+                          below 900px the grid drops to one column so the row still fits. */}
+              <div className={navPanelGridClassName}>
+                {(item.groups ?? []).map((group, groupIndex) => (
+                  <div
+                    className={clsx(
+                      'ek-menu-row flex min-w-0 items-start gap-3.5',
+                      group.fullRow && '@[900px]:col-span-2',
+                    )}
+                    key={groupIndex}
+                    style={{ animationDelay: `${Math.floor(groupIndex / 2) * 240}ms` }}
+                  >
+                    {group.label != null && group.label !== '' && (
+                      <GroupTile href={group.href} label={group.label} />
+                    )}
+                    {(group.label == null || group.label === '') &&
+                      item.groups?.some((g) => g.label) && (
+                        // Unlabelled group in a menu that has headings: keep an empty slot
+                        // so its tiles line up with the row above.
+                        <span
+                          aria-hidden
+                          className="w-20 shrink-0 @[1100px]:w-[100px] @[1360px]:w-[120px]"
+                        />
+                      )}
+                    <ul className="flex min-w-0 flex-1 flex-wrap gap-x-3.5 gap-y-4">
+                      {group.links.map((link, idx) => (
+                        // Each tile rises in turn when the panel opens (see ek-tile-in in globals.css).
+                        <li
+                          className={clsx('ek-menu-tile', link.spaceBefore && 'ml-6')}
+                          key={idx}
+                          style={{
+                            animationDelay: `${Math.floor(groupIndex / 2) * 240 + Math.min(idx, 12) * 30}ms`,
+                          }}
+                        >
+                          <MenuTile href={link.href} image={link.image} label={link.label} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+                {item.panelLink != null && (
+                  // Full-width last row, so the link lines up with the heading tiles.
+                  <div className="-mt-2 border-t border-[hsl(var(--foreground)/6%)] pt-4 @[900px]:col-span-2">
+                    <Link
+                      className="group/all inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-[var(--button-primary-background,#d90716)] focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--nav-focus,hsl(var(--primary)))]"
+                      href={item.panelLink.href}
+                      onClick={() => {
+                        hoverSuppressed.current = true;
+                        setMenuValue('');
+                      }}
+                    >
+                      {item.panelLink.label}
+                      <ArrowRight
+                        aria-hidden
+                        className="transition-transform group-hover/all:translate-x-1"
+                        size={15}
+                        strokeWidth={2.5}
+                      />
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </NavigationMenu.Content>
+          )}
+        </NavigationMenu.Item>
+      );
+    };
+
+    // Preserve original indices when filtering so each item's mega-menu value is stable.
+    // `position` is the item's place in row order (shop cluster first) — overflow hides
+    // from the highest position down.
+    const shop = links.filter((item) => item.group !== 'content');
+    const content = links.filter((item) => item.group === 'content');
+    const ordered = [...shop, ...content].map((item, position) => ({
+      item,
+      i: links.indexOf(item),
+      position,
+    }));
+    const hidden = ordered.slice(shownCount);
+
+    return (
+      <>
+        <ul className="hidden gap-1 @[700px]:flex">
+          {ordered
+            .filter(({ item }) => item.group !== 'content')
+            .map(({ item, i, position }) => renderItem(item, i, position))}
+        </ul>
+        <ul className="hidden gap-1 @[700px]:flex">
+          {ordered
+            .filter(({ item }) => item.group === 'content')
+            .map(({ item, i, position }) => renderItem(item, i, position))}
+          {/* "…" — the items that didn't fit, with their sub-links. */}
+          {hidden.length > 0 && (
+            <NavigationMenu.Item ref={moreItemRef} value="more">
+              <NavigationMenu.Trigger
+                aria-label="More menu items"
+                className={clsx(navLinkClassName, 'px-2.5')}
+              >
+                <MoreHorizontal size={20} strokeWidth={1.5} />
+              </NavigationMenu.Trigger>
+              <NavigationMenu.Content
+                className="rounded-2xl bg-[var(--nav-menu-background,hsl(var(--background)))] shadow-xl ring-1 ring-[var(--nav-menu-border,hsl(var(--foreground)/5%))]"
+                onPointerDownOutside={keepOpenOnTriggerPointerDown}
+              >
+                <div className="m-auto grid w-full max-w-screen-lg grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-5 px-5 pb-8 pt-5">
+                  {hidden.map(({ item, i }) => (
+                    <ul className="flex flex-col" key={i}>
+                      <li>
+                        <Link className={navGroupClassName} href={item.href}>
+                          {item.label}
+                        </Link>
+                      </li>
+                      {(item.groups ?? []).map((group, groupIndex) => (
+                        <React.Fragment key={groupIndex}>
+                          {group.label != null && group.label !== '' && (
+                            <li className="mt-2 px-3 text-[11px] font-semibold uppercase tracking-wide text-contrast-400">
+                              {group.href ? (
+                                // A group with its own page (e.g. Cabinets → /cabinets)
+                                // is tappable here, as its heading is on desktop.
+                                <Link
+                                  className="underline-offset-2 hover:underline"
+                                  href={group.href}
+                                >
+                                  {group.label}
+                                </Link>
+                              ) : (
+                                group.label
+                              )}
+                            </li>
+                          )}
+                          {group.links.map((link, idx) => (
+                            <li className={clsx(link.spaceBefore && 'mt-3')} key={idx}>
+                              <Link className={navSubLinkClassName} href={link.href}>
+                                {link.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </React.Fragment>
+                      ))}
+                    </ul>
+                  ))}
+                </div>
+              </NavigationMenu.Content>
+            </NavigationMenu.Item>
+          )}
+        </ul>
+      </>
+    );
+  };
+
   return (
     <NavigationMenu.Root
       className={clsx('relative mx-auto w-full max-w-screen-2xl @container', className)}
@@ -873,256 +1105,31 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
           className="hidden min-w-0 flex-1 items-center justify-evenly gap-10 @[700px]:flex"
           ref={linksWrapRef}
         >
-          <Stream
-            fallback={
-              <ul className="hidden min-h-[41px] animate-pulse flex-row items-center @4xl:flex @4xl:gap-6 @4xl:p-2.5">
-                <li>
-                  <span className="block h-4 w-10 rounded-md bg-contrast-100" />
-                </li>
-                <li>
-                  <span className="block h-4 w-14 rounded-md bg-contrast-100" />
-                </li>
-                <li>
-                  <span className="block h-4 w-24 rounded-md bg-contrast-100" />
-                </li>
-                <li>
-                  <span className="block h-4 w-16 rounded-md bg-contrast-100" />
-                </li>
-              </ul>
-            }
-            value={streamableLinks}
-          >
-            {(links) => {
-              const shownCount = visibleCount ?? links.length;
-              const renderItem = (item: Link, i: number, position: number) => {
-                const hasPanel = item.groups != null && item.groups.length > 0;
-                // '#' marks a section whose landing page doesn't exist yet (see menu-config).
-                const hasPage = item.href !== '' && item.href !== '#';
-                const value = i.toString();
-
-                // Disclosure semantics (EK audit, 27 Nov 2026). Only items with a panel are
-                // Radix triggers (aria-expanded / aria-controls); plain links stay plain links.
-                // A link trigger follows its page on Enter — that page lists the same things — and
-                // opens the panel on Space or ArrowDown, after which Radix takes ArrowDown into the
-                // panel and Escape closes it. A section without a page is a real button.
-                const openPanelOnKey = (event: React.KeyboardEvent<HTMLAnchorElement>) => {
-                  if (menuValue === value) return;
-
-                  if (event.key === ' ' || event.key === 'ArrowDown') {
-                    event.preventDefault();
-                    hoverSuppressed.current = false;
-                    setMenuValue(value);
-                  }
-                };
-
-                let trigger = (
-                  <NavigationMenu.Link asChild>
-                    <Link className={navLinkClassName} href={item.href}>
-                      {item.label}
-                    </Link>
-                  </NavigationMenu.Link>
-                );
-
-                if (hasPanel && hasPage) {
-                  trigger = (
-                    <NavigationMenu.Trigger asChild>
-                      <Link
-                        className={navLinkClassName}
-                        href={item.href}
-                        onClick={() => {
-                          hoverSuppressed.current = true;
-                          setMenuValue('');
-                        }}
-                        onKeyDown={openPanelOnKey}
-                      >
-                        {item.label}
-                      </Link>
-                    </NavigationMenu.Trigger>
-                  );
-                } else if (hasPanel) {
-                  trigger = (
-                    <NavigationMenu.Trigger
-                      className={navLinkClassName}
-                      onClick={() => {
-                        // A click always counts, even right after a link click suppressed hover.
-                        hoverSuppressed.current = false;
-                      }}
-                    >
-                      {item.label}
-                    </NavigationMenu.Trigger>
-                  );
-                }
-
-                return (
-                  <NavigationMenu.Item
-                    key={i}
-                    ref={getItemRef(position)}
-                    style={position >= shownCount ? { display: 'none' } : undefined}
-                    value={value}
-                  >
-                    {trigger}
-                    {hasPanel && (
-                      <NavigationMenu.Content
-                        className={navPanelClassName}
-                        onPointerDownOutside={keepOpenOnTriggerPointerDown}
-                      >
-                        {/* Each group is a block: a grey heading tile, then the links as square photo
-                          tiles. The blocks fill a two-column grid in config order — Cabinets beside
-                          Cabinet Hardware, Countertops beside Sale, Sinks & Faucets on its own.
-                          Tiles scale with the nav width (80 → 100 → 120px) so nothing overflows;
-                          below 900px the grid drops to one column so the row still fits. */}
-                        <div className={navPanelGridClassName}>
-                          {(item.groups ?? []).map((group, groupIndex) => (
-                            <div
-                              className={clsx(
-                                'ek-menu-row flex min-w-0 items-start gap-3.5',
-                                group.fullRow && '@[900px]:col-span-2',
-                              )}
-                              key={groupIndex}
-                              style={{ animationDelay: `${Math.floor(groupIndex / 2) * 240}ms` }}
-                            >
-                              {group.label != null && group.label !== '' && (
-                                <GroupTile href={group.href} label={group.label} />
-                              )}
-                              {(group.label == null || group.label === '') &&
-                                item.groups?.some((g) => g.label) && (
-                                  // Unlabelled group in a menu that has headings: keep an empty slot
-                                  // so its tiles line up with the row above.
-                                  <span
-                                    aria-hidden
-                                    className="w-20 shrink-0 @[1100px]:w-[100px] @[1360px]:w-[120px]"
-                                  />
-                                )}
-                              <ul className="flex min-w-0 flex-1 flex-wrap gap-x-3.5 gap-y-4">
-                                {group.links.map((link, idx) => (
-                                  // Each tile rises in turn when the panel opens (see ek-tile-in in globals.css).
-                                  <li
-                                    className={clsx('ek-menu-tile', link.spaceBefore && 'ml-6')}
-                                    key={idx}
-                                    style={{
-                                      animationDelay: `${Math.floor(groupIndex / 2) * 240 + Math.min(idx, 12) * 30}ms`,
-                                    }}
-                                  >
-                                    <MenuTile
-                                      href={link.href}
-                                      image={link.image}
-                                      label={link.label}
-                                    />
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          ))}
-                          {item.panelLink != null && (
-                            // Full-width last row, so the link lines up with the heading tiles.
-                            <div className="-mt-2 border-t border-[hsl(var(--foreground)/6%)] pt-4 @[900px]:col-span-2">
-                              <Link
-                                className="group/all inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold text-[var(--button-primary-background,#d90716)] focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--nav-focus,hsl(var(--primary)))]"
-                                href={item.panelLink.href}
-                                onClick={() => {
-                                  hoverSuppressed.current = true;
-                                  setMenuValue('');
-                                }}
-                              >
-                                {item.panelLink.label}
-                                <ArrowRight
-                                  aria-hidden
-                                  className="transition-transform group-hover/all:translate-x-1"
-                                  size={15}
-                                  strokeWidth={2.5}
-                                />
-                              </Link>
-                            </div>
-                          )}
-                        </div>
-                      </NavigationMenu.Content>
-                    )}
-                  </NavigationMenu.Item>
-                );
-              };
-
-              // Preserve original indices when filtering so each item's mega-menu value is stable.
-              // `position` is the item's place in row order (shop cluster first) — overflow hides
-              // from the highest position down.
-              const shop = links.filter((item) => item.group !== 'content');
-              const content = links.filter((item) => item.group === 'content');
-              const ordered = [...shop, ...content].map((item, position) => ({
-                item,
-                i: links.indexOf(item),
-                position,
-              }));
-              const hidden = ordered.slice(shownCount);
-
-              return (
-                <>
-                  <ul className="hidden gap-1 @[700px]:flex">
-                    {ordered
-                      .filter(({ item }) => item.group !== 'content')
-                      .map(({ item, i, position }) => renderItem(item, i, position))}
-                  </ul>
-                  <ul className="hidden gap-1 @[700px]:flex">
-                    {ordered
-                      .filter(({ item }) => item.group === 'content')
-                      .map(({ item, i, position }) => renderItem(item, i, position))}
-                    {/* "…" — the items that didn't fit, with their sub-links. */}
-                    {hidden.length > 0 && (
-                      <NavigationMenu.Item ref={moreItemRef} value="more">
-                        <NavigationMenu.Trigger
-                          aria-label="More menu items"
-                          className={clsx(navLinkClassName, 'px-2.5')}
-                        >
-                          <MoreHorizontal size={20} strokeWidth={1.5} />
-                        </NavigationMenu.Trigger>
-                        <NavigationMenu.Content
-                          className="rounded-2xl bg-[var(--nav-menu-background,hsl(var(--background)))] shadow-xl ring-1 ring-[var(--nav-menu-border,hsl(var(--foreground)/5%))]"
-                          onPointerDownOutside={keepOpenOnTriggerPointerDown}
-                        >
-                          <div className="m-auto grid w-full max-w-screen-lg grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-5 px-5 pb-8 pt-5">
-                            {hidden.map(({ item, i }) => (
-                              <ul className="flex flex-col" key={i}>
-                                <li>
-                                  <Link className={navGroupClassName} href={item.href}>
-                                    {item.label}
-                                  </Link>
-                                </li>
-                                {(item.groups ?? []).map((group, groupIndex) => (
-                                  <React.Fragment key={groupIndex}>
-                                    {group.label != null && group.label !== '' && (
-                                      <li className="mt-2 px-3 text-[11px] font-semibold uppercase tracking-wide text-contrast-400">
-                                        {group.href ? (
-                                          // A group with its own page (e.g. Cabinets → /cabinets)
-                                          // is tappable here, as its heading is on desktop.
-                                          <Link
-                                            className="underline-offset-2 hover:underline"
-                                            href={group.href}
-                                          >
-                                            {group.label}
-                                          </Link>
-                                        ) : (
-                                          group.label
-                                        )}
-                                      </li>
-                                    )}
-                                    {group.links.map((link, idx) => (
-                                      <li className={clsx(link.spaceBefore && 'mt-3')} key={idx}>
-                                        <Link className={navSubLinkClassName} href={link.href}>
-                                          {link.label}
-                                        </Link>
-                                      </li>
-                                    ))}
-                                  </React.Fragment>
-                                ))}
-                              </ul>
-                            ))}
-                          </div>
-                        </NavigationMenu.Content>
-                      </NavigationMenu.Item>
-                    )}
-                  </ul>
-                </>
-              );
-            }}
-          </Stream>
+          {isPromise(streamableLinks) ? (
+            <Stream
+              fallback={
+                <ul className="hidden min-h-[41px] animate-pulse flex-row items-center @4xl:flex @4xl:gap-6 @4xl:p-2.5">
+                  <li>
+                    <span className="block h-4 w-10 rounded-md bg-contrast-100" />
+                  </li>
+                  <li>
+                    <span className="block h-4 w-14 rounded-md bg-contrast-100" />
+                  </li>
+                  <li>
+                    <span className="block h-4 w-24 rounded-md bg-contrast-100" />
+                  </li>
+                  <li>
+                    <span className="block h-4 w-16 rounded-md bg-contrast-100" />
+                  </li>
+                </ul>
+              }
+              value={streamableLinks}
+            >
+              {renderLinks}
+            </Stream>
+          ) : (
+            renderLinks(streamableLinks)
+          )}
         </div>
 
         {/* Icon Buttons */}

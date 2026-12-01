@@ -106,7 +106,11 @@ export const Header = async () => {
   // The current mode (homeowner default / pro) is read from the ek_audience cookie.
   const audienceMode = await getAudienceMode();
   const deliveryZip = await getDeliveryZip();
-  const streamableLinks = Streamable.from(async () => getMenu(audienceMode));
+  // The menu is plain code, so it goes out in the first flush with the rest of the header. Wrapped
+  // in a Streamable it became a Suspense boundary that only resolved after the whole page shell
+  // (~240 KB of markup on the home page), which on a slow connection left the nav as grey bars
+  // for 20+ seconds while the hero was already up (Arun, 1 Dec 2026).
+  const streamableLinks = getMenu(audienceMode);
 
   const streamableGiftCertificatesEnabled = Streamable.from(async () => {
     const [customerAccessToken, currencyCode] = await Promise.all([

@@ -54,7 +54,7 @@ function weakRefCache<K, T extends object>() {
 
 const promiseCache = weakRefCache<string, Promise<unknown>>();
 
-function isPromise<T>(value: Streamable<T>): value is Promise<T> {
+export function isPromise<T>(value: Streamable<T>): value is Promise<T> {
   return value instanceof Promise;
 }
 

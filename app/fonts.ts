@@ -8,14 +8,15 @@ export const openSans = Open_Sans({
   variable: '--font-family-open-sans',
 });
 
-// Heading font: Gilroy (self-hosted, licensed — files in app/fonts/).
+// Heading font: Gilroy (self-hosted, licensed — files in app/fonts/). Served as woff2 since 1 Dec
+// 2026: the same glyphs at ~70% of the woff size, and all five weights are preloaded on every page.
 export const gilroy = localFont({
   src: [
-    { path: './fonts/Gilroy-Light.woff', weight: '300', style: 'normal' },
-    { path: './fonts/Gilroy-Regular.woff', weight: '400', style: 'normal' },
-    { path: './fonts/Gilroy-Medium.woff', weight: '500', style: 'normal' },
-    { path: './fonts/Gilroy-Bold.woff', weight: '700', style: 'normal' },
-    { path: './fonts/Gilroy-Heavy.woff', weight: '800', style: 'normal' },
+    { path: './fonts/Gilroy-Light.woff2', weight: '300', style: 'normal' },
+    { path: './fonts/Gilroy-Regular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/Gilroy-Medium.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/Gilroy-Bold.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/Gilroy-Heavy.woff2', weight: '800', style: 'normal' },
   ],
   display: 'swap',
   variable: '--font-family-gilroy',

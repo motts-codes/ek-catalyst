@@ -47,18 +47,53 @@ export function SamplesCallout({
   className,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  // The clip's sources are only attached once the band is within a screen of the viewport. With
+  // them in the markup, an autoplaying video several screens down the home page downloaded all
+  // 1.4 MB at page load, ahead of the scripts that make the header work (Arun, 1 Dec 2026).
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
     const el = videoRef.current;
 
     if (!el) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.pause();
-      setPlaying(false);
+    if (!('IntersectionObserver' in window)) {
+      setNear(true);
+
+      return;
     }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '100% 0px' },
+    );
+
+    observer.observe(el);
+
+    return () => observer.disconnect();
   }, []);
+
+  // Sources just arrived: load them and start (no autoplay attribute, so this is the only thing
+  // that starts the clip), unless the visitor prefers reduced motion.
+  useEffect(() => {
+    const el = videoRef.current;
+
+    if (!near || !el) return;
+
+    el.load();
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    el.play()
+      .then(() => setPlaying(true))
+      .catch(() => setPlaying(false));
+  }, [near]);
 
   const toggle = () => {
     const el = videoRef.current;
@@ -131,16 +166,16 @@ export function SamplesCallout({
         <div className="relative aspect-video @3xl:aspect-auto @3xl:h-full">
           <video
             aria-hidden
-            autoPlay
             className="absolute inset-0 h-full w-full object-cover"
             loop
             muted
             playsInline
             poster={video.poster}
+            preload="none"
             ref={videoRef}
           >
-            {Boolean(video.webm) && <source src={video.webm} type="video/webm" />}
-            {Boolean(video.mp4) && <source src={video.mp4} type="video/mp4" />}
+            {near && Boolean(video.webm) && <source src={video.webm} type="video/webm" />}
+            {near && Boolean(video.mp4) && <source src={video.mp4} type="video/mp4" />}
           </video>
           <button
             aria-label={playing ? 'Pause video' : 'Play video'}
