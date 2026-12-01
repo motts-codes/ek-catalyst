@@ -72,18 +72,31 @@ export const SwatchRadioGroup = React.forwardRef<
   ) => {
     const id = React.useId();
 
-    // Show the selected swatch's name next to the label (e.g. "FINISH: Bisque"). The group is
+    // Show the swatch's name next to the label (e.g. "FINISH: Bisque"): the hovered or focused
+    // swatch's while the shopper is looking, else the selected one's. On a 52-colour cabinet a
+    // name you can only learn by clicking (which changes the variant) is no help. The group is
     // controlled, so the current value arrives via `rest.value` (falls back to defaultValue).
+    const [hovered, setHovered] = React.useState<string | null>(null);
     const selectedValue = rest.value ?? rest.defaultValue;
-    const selectedLabel = options.find((o) => o.value === selectedValue)?.label;
+    const shownValue = hovered ?? selectedValue;
+    const shownLabel = options.find((o) => o.value === shownValue)?.label;
+    const previewing = hovered != null && hovered !== selectedValue;
 
     return (
       <div className={clsx('space-y-2', className)}>
         {label !== undefined && label !== '' && (
           <Label colorScheme={colorScheme} id={id} required={required}>
             {label}
-            {selectedLabel != null && selectedLabel !== '' && (
-              <span className="ml-1.5 font-normal text-contrast-400">{selectedLabel}</span>
+            {shownLabel != null && shownLabel !== '' && (
+              <span
+                aria-live="polite"
+                className={clsx(
+                  'ml-1.5 font-normal',
+                  previewing ? 'text-foreground' : 'text-contrast-400',
+                )}
+              >
+                {shownLabel}
+              </span>
             )}
           </Label>
         )}
@@ -91,6 +104,7 @@ export const SwatchRadioGroup = React.forwardRef<
           {...rest}
           aria-labelledby={id}
           className="flex flex-wrap gap-1"
+          onMouseLeave={() => setHovered(null)}
           ref={ref}
           required={required}
         >
@@ -117,9 +131,13 @@ export const SwatchRadioGroup = React.forwardRef<
               )}
               disabled={option.disabled}
               key={option.value}
+              onBlur={() => setHovered(null)}
+              onFocus={() => setHovered(option.value)}
               onMouseEnter={() => {
+                setHovered(option.value);
                 onOptionMouseEnter?.(option.value);
               }}
+              title={option.label}
               value={option.value}
             >
               {option.type === 'color' ? (
