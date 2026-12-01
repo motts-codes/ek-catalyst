@@ -8,18 +8,17 @@ import { FeatureRows } from '@/vibes/soul/sections/feature-rows';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit';
 import { StepsAccordion } from '@/vibes/soul/sections/page-kit/steps-accordion';
-import { ProgramCards } from '@/vibes/soul/sections/program-cards';
+import { ProgramSplit } from '@/vibes/soul/sections/program-split';
 import { StoryBand } from '@/vibes/soul/sections/story-band';
 import { Link } from '~/components/link';
 import {
-  BUILDING_CLOSING,
-  BUILDING_FAQ,
-  BUILDING_HERO,
-  BUILDING_POINTS,
-  BUILDING_STEPS,
-  CATEGORIES_SECTION,
+  BM_CLOSING,
+  BM_FAQ,
+  BM_HERO,
+  BM_POINTS,
+  BM_STEPS,
   CATEGORY_ROWS,
-  PHONE_ACTION,
+  SHOP_SECTION,
   SIDING_NOTE,
   STEPS_SECTION,
   TRADE_BAND,
@@ -30,10 +29,9 @@ import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/building-materials');
 
-// The Building Materials hub (windows, siding, interior doors), on the /cabinets and /mykitchen
-// layout: story-band hero, points row, one feature row per category, the two ways to buy (online
-// first, outlet second), four steps, a trade band, FAQ and the outlet closing. Copy:
-// lib/pages/building-materials-content.ts (Arun's brief, 29 Nov 2026).
+// The Building Materials hub, on the /cabinets and /mykitchen layout: story-band hero, points row,
+// one feature row per category, the two ways to buy (online first, the Factory Outlet second),
+// four steps, the trade band, FAQ and the outlet closing. Copy: lib/pages/building-materials-content.
 export default async function BuildingMaterials({
   params,
 }: {
@@ -51,46 +49,44 @@ export default async function BuildingMaterials({
 
       {/* 1 · Hero */}
       <StoryBand
-        actions={BUILDING_HERO.actions}
-        description={BUILDING_HERO.description}
+        actions={BM_HERO.actions}
+        description={BM_HERO.description}
         headingLevel={1}
-        image={BUILDING_HERO.image}
-        imageHeight="medium"
-        imageLabel={BUILDING_HERO.imageLabel}
-        kicker={BUILDING_HERO.kicker}
+        image={BM_HERO.image}
+        imageLabel={BM_HERO.imageLabel}
+        kicker={BM_HERO.kicker}
         plate={false}
         split="even"
-        title={BUILDING_HERO.title}
+        title={BM_HERO.title}
       />
 
       {/* 2 · Points row */}
-      <CategoryPoints fine={BUILDING_POINTS.fine} points={BUILDING_POINTS.points} />
+      <CategoryPoints fine={BM_POINTS.fine} points={BM_POINTS.points} />
 
       {/* 3 · Shop by category */}
       <FeatureRows
         className="bg-[#fdf8f8]"
-        id="categories"
-        kicker={CATEGORIES_SECTION.kicker}
+        id="shop"
+        kicker={SHOP_SECTION.kicker}
         rows={CATEGORY_ROWS}
         stacked
-        title={CATEGORIES_SECTION.title}
+        title={SHOP_SECTION.title}
       />
 
-      {/* 4 · Two ways to buy: the tinted pair, as on /mykitchen, so copy never sits on a photo. */}
-      <ProgramCards
+      {/* 4 · Two ways to buy: online first, then the outlet. */}
+      <ProgramSplit
         cards={TWO_WAYS}
         kicker={TWO_WAYS_SECTION.kicker}
-        palette="bold"
         title={TWO_WAYS_SECTION.title}
       />
 
-      {/* 5 · How it works */}
+      {/* 5 · How it works, with the siding exception under the steps. */}
       <HomeSection kicker={STEPS_SECTION.kicker} tint title={STEPS_SECTION.title}>
-        <StepsAccordion photoHeight="match" steps={BUILDING_STEPS} />
+        <StepsAccordion photoHeight="match" steps={BM_STEPS} />
         <p className="mt-6 text-sm text-contrast-500">
           {SIDING_NOTE.text}{' '}
           <Link
-            className="font-medium text-[var(--button-primary-background,#d90716)] underline-offset-4 hover:underline"
+            className="font-semibold text-foreground underline-offset-4 hover:underline"
             href={SIDING_NOTE.link.href}
           >
             {SIDING_NOTE.link.label} →
@@ -98,29 +94,30 @@ export default async function BuildingMaterials({
         </p>
       </HomeSection>
 
-      {/* 6 · For contractors: the compact band, as the accessories band on /cabinets. */}
+      {/* 6 · For contractors: the compact band, as the cost band on /cabinets. */}
       <StoryBand
         actions={TRADE_BAND.actions}
         description={TRADE_BAND.description}
         image={TRADE_BAND.image}
-        imageHeight="wide"
+        imageHeight="short"
         imageLabel={TRADE_BAND.imageLabel}
         imagePosition="left"
         kicker={TRADE_BAND.kicker}
         plate={false}
         title={TRADE_BAND.title}
+        tone="red"
       />
 
       {/* 7 · FAQ */}
-      <CabinetFaq data={BUILDING_FAQ} />
+      <CabinetFaq data={BM_FAQ} />
 
-      {/* 8 · Closing: the outlet, not the showroom list. Showrooms are for kitchens. */}
+      {/* 8 · Closing: the outlet, not the showroom list (showrooms are for kitchens). */}
       <ClosingBand
-        description={BUILDING_CLOSING.description}
-        phone={PHONE_ACTION}
-        primary={BUILDING_CLOSING.primary}
+        description={BM_CLOSING.description}
+        phone={BM_CLOSING.phone}
+        primary={BM_CLOSING.primary}
         tint
-        title={BUILDING_CLOSING.title}
+        title={BM_CLOSING.title}
       />
     </>
   );
