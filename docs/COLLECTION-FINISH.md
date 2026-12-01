@@ -48,6 +48,11 @@ colours' kitchens stay out of the strip; the collection's own door sample and th
   "Color" options still carry the old Euro names, so every card shows "Choose color" (a product
   link) and a faded finish dot until EK's catalog renames the option values to the Egger names;
   the Tribeca B grain-swatch folder prepared for renders is obsolete (old colours).
+  Shoppers never see the decor code: `lib/cabinets/finish-label.ts` strips "H1176 ST37 " for the
+  chips, card dot, popover, listing-card tooltips and estimator (the master-list name stays the
+  key: ?finish=, option matching, admin). Two decors that differ only by texture keep it as
+  "Black (ST19)" / "Black (ST7)" until EK names them apart. The variant rename on the products
+  will be a scripted, dry-run-first job once EK confirms the SKU suffix per decor.
 - The thumbnails also swap the big photo on mouse hover (120 ms, like the product page gallery).
 - Card photos (1 Dec 2026 fix): the door-sample card's crossfade tracks the incoming photo by URL,
   not object identity — the server re-render after a pick used to reset it mid-fade and leave the

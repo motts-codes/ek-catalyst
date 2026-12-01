@@ -5,6 +5,7 @@ import { type ReactNode } from 'react';
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { Image } from '~/components/image';
 import { Link } from '~/components/link';
+import { finishLabel } from '~/lib/cabinets/finish-label';
 
 import { ListingFiltersAside } from './filters-visibility';
 
@@ -196,7 +197,7 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
                     className="inline-block size-3.5 rounded-full border border-white shadow-[0_0_0_1px_rgb(0_0_0/0.08)]"
                     key={swatch.name}
                     style={{ backgroundColor: swatch.hex || '#e5e5e5' }}
-                    title={swatch.name}
+                    title={finishLabel(swatch.name)}
                   />
                 ))}
               </span>

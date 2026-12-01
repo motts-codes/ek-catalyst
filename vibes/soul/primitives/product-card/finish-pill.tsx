@@ -30,13 +30,14 @@ export function FinishPill({ option }: { option: RequiredOption }) {
   if (state?.current == null) return null;
 
   const { current } = state;
+  const label = current.label ?? current.name;
   // A product missing the page's colour (rare: a one-off SKU) says so instead of pretending.
   const offered = matchFinishValue(option.swatches, current.name) != null;
 
   return (
     <Popover.Root onOpenChange={setOpen} open={open}>
       <Popover.Trigger
-        aria-label={`Finish: ${current.name}. Change the finish for every cabinet on this page`}
+        aria-label={`Finish: ${label}. Change the finish for every cabinet on this page`}
         className={clsx(
           'inline-flex shrink-0 rounded-full border p-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
           // Resting: a quiet grey ring around the dot; hovered or open: the brand-red ring.
@@ -45,7 +46,7 @@ export function FinishPill({ option }: { option: RequiredOption }) {
             : 'border-contrast-200 hover:border-[var(--button-primary-background,#d90716)]',
           !offered && 'opacity-40',
         )}
-        title={offered ? current.name : `${current.name} is not offered for this cabinet`}
+        title={offered ? label : `${label} is not offered for this cabinet`}
         type="button"
       >
         <FinishDot className="size-5" finish={current} />

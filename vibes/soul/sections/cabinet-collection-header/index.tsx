@@ -30,6 +30,8 @@ import {
 export interface CabinetSwatch {
   id: string;
   name: string;
+  /** What shoppers read (the name minus any internal decor code); the name stays the key. */
+  label?: string;
   hex?: string;
   image?: string;
   /** URL slug used by ?finish= when finishes are selectable. */
@@ -199,7 +201,7 @@ function Finishes({
           backgroundSize: usePhoto ? '400%' : 'cover',
           backgroundPosition: usePhoto ? '22% 50%' : 'center',
         }}
-        title={c.name}
+        title={c.label ?? c.name}
       />
     );
   };
@@ -217,7 +219,7 @@ function Finishes({
             return (
               <span className={clsx(chipClass, 'border-contrast-100 text-contrast-500')} key={c.id}>
                 {swatch(c)}
-                {c.name}
+                {c.label ?? c.name}
               </span>
             );
           }
@@ -238,7 +240,7 @@ function Finishes({
               key={c.id}
             >
               {swatch(c)}
-              {c.name}
+              {c.label ?? c.name}
               {active && <span className="sr-only"> (selected)</span>}
             </Link>
           );
@@ -421,6 +423,7 @@ export function CabinetCollectionHeader({
               <FinishChips
                 finishes={(data.colors ?? []).map((c) => ({
                   name: c.name,
+                  label: c.label,
                   slug: c.slug ?? c.name,
                   hex: c.hex,
                   image: c.swatch,

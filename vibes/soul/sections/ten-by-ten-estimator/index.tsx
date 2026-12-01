@@ -9,6 +9,7 @@ import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { Tooltip } from '@/vibes/soul/primitives/tooltip';
 import { Image } from '~/components/image';
 import { Link } from '~/components/link';
+import { finishLabel } from '~/lib/cabinets/finish-label';
 import {
   type ColorOption,
   colorsFor,
@@ -542,7 +543,7 @@ function ColorStep({ w, visuals }: { w: Wizard; visuals: EstimatorVisuals }) {
                   </span>
                 ) : null}
                 {!hex && on ? <Check size={14} strokeWidth={3} /> : null}
-                {c.name}
+                {finishLabel(c.name)}
               </button>
             );
           })}
@@ -563,7 +564,7 @@ function ColorStep({ w, visuals }: { w: Wizard; visuals: EstimatorVisuals }) {
           <Swatch
             hex={visuals.colors[c.name]?.hex}
             image={visuals.colors[c.name]?.image}
-            name={c.name}
+            name={finishLabel(c.name)}
             on={w.color === c.name}
             onPick={() => w.pickColor(c.name)}
             premium={c.tier === 'premium'}
@@ -914,7 +915,7 @@ function kitchenFor(w: Wizard, visuals: EstimatorVisuals): Picture | undefined {
 function colorLabel(w: Wizard): string {
   if (w.color === SINGLE_FINISH) return 'Standard finish';
 
-  return w.color ?? 'Not chosen yet';
+  return w.color ? finishLabel(w.color) : 'Not chosen yet';
 }
 
 // The price card: the layout render, the four picks with their pictures, the price, the

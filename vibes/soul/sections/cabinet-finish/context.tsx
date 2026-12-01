@@ -8,6 +8,8 @@ import { useRouter } from '~/i18n/routing';
 // name the product's "Color" option values are labelled with, its ?finish= slug, and its look.
 export interface CollectionFinish {
   name: string;
+  /** What shoppers read; the name minus any internal decor code (lib/cabinets/finish-label). */
+  label?: string;
   slug: string;
   hex?: string;
   image?: string;

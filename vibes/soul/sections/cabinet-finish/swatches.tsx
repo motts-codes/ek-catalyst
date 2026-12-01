@@ -47,6 +47,7 @@ export function FinishDots({
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const named = hovered ?? selected;
+  const labelOf = (name: string) => finishes.find((f) => f.name === name)?.label ?? name;
 
   return (
     <div className="flex flex-col gap-2">
@@ -60,7 +61,7 @@ export function FinishDots({
             return (
               <button
                 aria-checked={active}
-                aria-label={finish.name}
+                aria-label={finish.label ?? finish.name}
                 className={clsx(
                   'relative size-8 shrink-0 rounded-full border p-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
                   active
@@ -93,7 +94,9 @@ export function FinishDots({
         </div>
       </div>
       <p aria-live="polite" className="min-h-4 text-xs text-contrast-500">
-        <span className={clsx(named === selected && 'font-semibold text-foreground')}>{named}</span>
+        <span className={clsx(named === selected && 'font-semibold text-foreground')}>
+          {labelOf(named)}
+        </span>
         {named === selected && <span className="sr-only"> (selected)</span>}
       </p>
     </div>

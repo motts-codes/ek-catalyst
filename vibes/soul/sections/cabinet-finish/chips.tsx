@@ -43,7 +43,7 @@ export function FinishChips({
                 key={finish.name}
               >
                 <FinishDot className="size-5" finish={finish} />
-                {finish.name}
+                {finish.label ?? finish.name}
               </Link>
             );
           }
@@ -57,7 +57,7 @@ export function FinishChips({
               type="button"
             >
               <FinishDot className="size-5" finish={finish} />
-              {finish.name}
+              {finish.label ?? finish.name}
               {active && <span className="sr-only"> (selected)</span>}
             </button>
           );
@@ -66,7 +66,7 @@ export function FinishChips({
       {state != null && (
         // Screen readers hear the pick; sighted shoppers see it on every card's price line.
         <p aria-live="polite" className="sr-only">
-          Every cabinet below is shown and priced in {state.selected}.
+          Every cabinet below is shown and priced in {state.current?.label ?? state.selected}.
         </p>
       )}
     </div>

@@ -1,12 +1,4 @@
 import { cache } from 'react';
-import {
-  type BuildPoint,
-  howItsBuilt,
-  parseHowBuiltText,
-  parseSpecLines,
-  schemaProperties,
-  type SpecLine,
-} from './spec-translate';
 
 import { CabinetAssemblyVideo } from '@/vibes/soul/sections/cabinet-assembly';
 import { CabinetCollectionHeaderData } from '@/vibes/soul/sections/cabinet-collection-header';
@@ -15,10 +7,19 @@ import { type CollectionFinish } from '@/vibes/soul/sections/cabinet-finish/cont
 import { client } from '~/client';
 import { graphql } from '~/client/graphql';
 import { revalidate } from '~/client/revalidate-target';
+import { finishLabels } from '~/lib/cabinets/finish-label';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
 
 import { type CabinetProgram, CABINETS_CATEGORY_ID } from './cabinet-lines-data';
 import { isPerFinish } from './finish-mode';
+import {
+  type BuildPoint,
+  howItsBuilt,
+  parseHowBuiltText,
+  parseSpecLines,
+  schemaProperties,
+  type SpecLine,
+} from './spec-translate';
 
 // Child categories of Cabinets are the cabinet collections (Avon, Dover, …). Only these get the
 // collection header. Fetched once (small), cached per request.
@@ -617,6 +618,7 @@ export function collectionPageFinishes(
 
   const finishes = (header.colors ?? []).map((c) => ({
     name: c.name,
+    label: c.label,
     slug: c.slug ?? cabinetFinishSlug(c.name),
     hex: c.hex,
     image: c.swatch,
@@ -835,9 +837,12 @@ export const getCabinetCollectionHeader = cache(
     ).find((u): u is string => typeof u === 'string' && u !== '');
     const productLine = attributes.productLines.find((o) => o.id === spec?.product_line_id)?.name;
     const construction = attributes.constructions.find((o) => o.id === spec?.construction_id)?.name;
-    const colors = orderFinishes(colorOptions, perFinish).map((c) => ({
+    const ordered = orderFinishes(colorOptions, perFinish);
+    const labels = finishLabels(ordered.map((c) => c.name));
+    const colors = ordered.map((c) => ({
       id: c.id,
       name: c.name,
+      label: labels.get(c.name),
       slug: cabinetFinishSlug(c.name),
       hex: c.hex,
       image: c.image,
