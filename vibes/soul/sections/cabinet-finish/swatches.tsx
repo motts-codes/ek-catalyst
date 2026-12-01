@@ -133,6 +133,10 @@ export function FinishGrid({
   const namedKey = hovered ?? selected;
   const named = finishes.find((f) => f.name === namedKey);
   const groups = groupFinishes(finishes);
+  // Squares only where the swatches are material scans (Tribeca A's Egger decors): a square shows
+  // the grain's corners. A line of flat hex colours (Tribeca Shaker) keeps the round dots used
+  // everywhere else.
+  const square = finishes.every((f) => Boolean(f.image));
 
   return (
     <div>
@@ -167,7 +171,7 @@ export function FinishGrid({
                     aria-label={label}
                     className={clsx(
                       'relative size-11 shrink-0 border p-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
-                      SQUARE_PICKER_RADIUS,
+                      square ? SQUARE_PICKER_RADIUS : 'rounded-full',
                       active
                         ? 'border-[var(--button-primary-background,#d90716)]'
                         : 'border-transparent hover:border-contrast-300',
@@ -181,7 +185,11 @@ export function FinishGrid({
                     title={label}
                     type="button"
                   >
-                    <FinishDot className="size-full" finish={finish} shape="square" />
+                    <FinishDot
+                      className="size-full"
+                      finish={finish}
+                      shape={square ? 'square' : 'round'}
+                    />
                     {active && (
                       <Check
                         aria-hidden
