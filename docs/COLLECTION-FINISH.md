@@ -10,8 +10,31 @@ Built 30 Nov 2026 for the Euro Max / Euro Value lines, first on Euro Max Manhatt
 | Option-finish | Euro Max, Euro Value | one `Color` swatch option on every product (same 7–52 values) | **buttons** that set the page's finish (`finishMode: 'in-page'`) | unchanged; every card prices and adds that finish's variant |
 
 `finishMode` is set by `getCabinetCollectionHeader` in `lib/cabinets/cabinet-collection.ts`:
-`by_finish` has entries → `navigate`, else `in-page`. Single-colour collections never show
-chips or pills (the colour is in the name).
+`by_finish` **prices** a finish (`isPerFinish`, `lib/cabinets/finish-mode.ts`) → `navigate`, else
+`in-page`. Entries that only carry photos do not switch the mode (see the next section), so a
+Euro line can photograph each colour without its grid being filtered by a field its products
+don't have. Single-colour collections never show chips or pills (the colour is in the name).
+
+## Kitchen photo per colour (1 Dec 2026)
+
+A Euro line's header gallery follows the colour pick: `finishes.by_finish[<colour name>].kitchen_image`
+(and `door_image`) hold each colour's photos, the same slots Prism uses. The header is built
+with the selected colour's entry (the first colour when none is picked, so header and cards
+agree), and the gallery (`cabinet-collection-header/gallery.tsx`) also reads the page's selection
+through `useCollectionFinish` with the full `kitchenByFinish` map, so the picked colour's kitchen
+leads the moment it is picked, before the server re-renders for the new `?finish=`. Other
+colours' kitchens stay out of the strip; the collection's own door sample and the rest of
+`media.images` follow.
+
+- Edit in cabinet-admin → collection → **Photos by color** (shown when the collection has more
+  than one colour): kitchen + door URL per colour. "Pricing by finish" now shows only where a
+  finish is already priced, so a photo-only line cannot be flipped to per-finish from the panel.
+- Bulk: `scripts/live/set-collection-finish-photos.py --category <id> --kitchen-dir <folder>
+  --url-prefix <path>` matches `<colour-slug>.webp` files to the collection's colours.
+- Euro Max Manhattan HG (821): six renders from EK live in the repo at
+  `public/images/cabinets/kitchens/euro-max-manhattan-hg/` (no WebDAV access from here); Vanilla
+  Orchid keeps the store-hosted kitchen photo. Other Euro lines have no per-colour renders yet.
+- The thumbnails also swap the big photo on mouse hover (120 ms, like the product page gallery).
 
 ## How the in-page finish flows
 

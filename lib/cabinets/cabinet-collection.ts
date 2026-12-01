@@ -18,6 +18,7 @@ import { revalidate } from '~/client/revalidate-target';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
 
 import { type CabinetProgram, CABINETS_CATEGORY_ID } from './cabinet-lines-data';
+import { isPerFinish } from './finish-mode';
 
 // Child categories of Cabinets are the cabinet collections (Avon, Dover, …). Only these get the
 // collection header. Fetched once (small), cached per request.
@@ -556,7 +557,7 @@ const cabinetFinishSetup = cache(
     return {
       names: colors.map((c) => c.name),
       defaultName,
-      perFinish: Object.keys(byFinish).length > 0,
+      perFinish: isPerFinish(byFinish),
     };
   },
 );
@@ -745,6 +746,35 @@ export async function cabinetProgramContext(
   };
 }
 
+// The finish whose photos lead the gallery: the selected one; else, on an in-page collection
+// (Euro), the first colour, which the page picker selects by default (collectionPageFinishes), so
+// the header and the cards agree before anyone picks. Null leaves the collection's own photos.
+function leadFinishName(
+  finish: string | null,
+  perFinish: boolean,
+  colors: ColorOption[],
+): string | null {
+  if (finish) return finish;
+  if (perFinish || colors.length < 2) return null;
+
+  return colors[0]?.name ?? null;
+}
+
+// Each colour's kitchen render by name, for the gallery to follow the page's colour pick without
+// waiting for the server (in-page collections). Undefined when no colour has one.
+function kitchenRenders(
+  colors: Array<{ name: string }>,
+  byFinish: ByFinish,
+): Record<string, string> | undefined {
+  const entries = colors.flatMap((c) => {
+    const kitchen = finishPhotos(byFinish[c.name]).kitchen;
+
+    return kitchen ? [[c.name, kitchen] as const] : [];
+  });
+
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+}
+
 /** Build the collection-header data for a cabinet collection category + program (Assembled / RTA). */
 export const getCabinetCollectionHeader = cache(
   async (
@@ -761,7 +791,23 @@ export const getCabinetCollectionHeader = cache(
       parseJson<ByFinish>(
         cat.finishes.edges?.find((e) => e.node.key === 'by_finish')?.node.value,
       ) ?? {};
-    const finishEntry = finish ? byFinish[finish] : undefined;
+    const perFinish = isPerFinish(byFinish);
+
+    // Attribute selections: resolve ids against the 863 master-lists. Dangling ids (option deleted)
+    // are dropped silently.
+    const spec = parseJson<{
+      product_line_id?: string;
+      construction_id?: string;
+      color_ids?: string[];
+      default_color_id?: string;
+    }>(cat.spec.edges?.find((e) => e.node.key === 'info')?.node.value);
+    const attributes = await getCabinetAttributes();
+    const colorIds = spec?.color_ids ?? [];
+    const colorOptions = colorIds
+      .map((id) => attributes.colors.find((c) => c.id === id))
+      .filter((c): c is ColorOption => c != null);
+
+    const finishEntry = byFinish[leadFinishName(finish, perFinish, colorOptions) ?? ''];
     const finishPricing = finishEntry?.[program];
     const pricing =
       finishPricing?.price != null && finishPricing.price !== ''
@@ -782,16 +828,6 @@ export const getCabinetCollectionHeader = cache(
       cat.sample.edges?.find((e) => e.node.key === 'order_sample')?.node.value,
     );
 
-    // Attribute selections: resolve ids against the 863 master-lists. Dangling ids (option deleted)
-    // are dropped silently.
-    const spec = parseJson<{
-      product_line_id?: string;
-      construction_id?: string;
-      color_ids?: string[];
-      default_color_id?: string;
-    }>(cat.spec.edges?.find((e) => e.node.key === 'info')?.node.value);
-    const attributes = await getCabinetAttributes();
-
     // The collection's door-sample photo (media.images[0]) stands in as a swatch for a finish with
     // no hex/swatch in the master list and no photo of its own (single-finish collections).
     const doorPhoto = (
@@ -799,13 +835,7 @@ export const getCabinetCollectionHeader = cache(
     ).find((u): u is string => typeof u === 'string' && u !== '');
     const productLine = attributes.productLines.find((o) => o.id === spec?.product_line_id)?.name;
     const construction = attributes.constructions.find((o) => o.id === spec?.construction_id)?.name;
-    const colorIds = spec?.color_ids ?? [];
-    const colors = orderFinishes(
-      colorIds
-        .map((id) => attributes.colors.find((c) => c.id === id))
-        .filter((c): c is ColorOption => c != null),
-      Object.keys(byFinish).length > 0,
-    ).map((c) => ({
+    const colors = orderFinishes(colorOptions, perFinish).map((c) => ({
       id: c.id,
       name: c.name,
       slug: cabinetFinishSlug(c.name),
@@ -871,6 +901,7 @@ export const getCabinetCollectionHeader = cache(
       images: images.length > 0 ? images : undefined,
       doorImages,
       kitchenImages,
+      kitchenByFinish: kitchenRenders(colors, byFinish),
       line: merch?.line,
       doorStyle: merch?.door_style,
       defaultFinish: merch?.default_finish,
@@ -878,7 +909,7 @@ export const getCabinetCollectionHeader = cache(
       construction,
       colors,
       selectedFinish: finish ?? undefined,
-      finishMode: Object.keys(byFinish).length > 0 ? 'navigate' : 'in-page',
+      finishMode: perFinish ? 'navigate' : 'in-page',
       price: pricing?.price,
       strikePrice: pricing?.strike_price,
       emiText: pricing?.emi_text,
@@ -922,12 +953,11 @@ export const getCabinetCollectionContent = cache(
     );
 
     const buildContext = {
-      multiFinish:
-        Object.keys(
-          parseJson<ByFinish>(
-            cat?.finishes.edges?.find((e) => e.node.key === 'by_finish')?.node.value,
-          ) ?? {},
-        ).length > 0,
+      multiFinish: isPerFinish(
+        parseJson<ByFinish>(
+          cat?.finishes.edges?.find((e) => e.node.key === 'by_finish')?.node.value,
+        ) ?? {},
+      ),
       doorStyle: parseJson<MerchInfo>(
         cat?.merch.edges?.find((e) => e.node.key === 'info')?.node.value,
       )?.door_style,

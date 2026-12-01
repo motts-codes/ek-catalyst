@@ -7,6 +7,8 @@ import { graphql } from '~/client/graphql';
 import { revalidate } from '~/client/revalidate-target';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
 
+import { isPerFinish } from './finish-mode';
+
 // The "Cabinets" category (parent). When the category page resolves this id, it renders the
 // cabinet-lines view (a card per child line/finish) instead of the normal product grid.
 // Per store: sandbox tree 3 = 863 (default), live store tree 3 = 804 (docs/LIVE-CATEGORY-IDS.md).
@@ -431,9 +433,12 @@ export const getCabinetLines = cache(async (program: CabinetProgram): Promise<Ca
       // Per-finish (Prism) collections keep their photos per finish.
       const byFinish =
         parseJson<
-          Record<string, { door_image?: string; kitchen_image?: string; images?: string[] }>
+          Record<
+            string,
+            FinishPhotos & { assembled?: { price?: string }; rta?: { price?: string } }
+          >
         >(value('finishes', 'by_finish')) ?? {};
-      const perFinish = Object.keys(byFinish).length > 0;
+      const perFinish = isPerFinish(byFinish);
 
       // media.images = [door-sample, …, kitchen]. Cover + hover are chosen by audience.
       const mediaValue = (key: string) =>

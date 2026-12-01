@@ -92,3 +92,12 @@ each Prism finish's pair) into `~/Downloads/ek-collection-images/<collection>/`,
 `<collection>[-<finish>]-<door|kitchen>.<ext>`, with an `index.csv` mapping each file to its
 collection, finish, kind and source URL — for swapping photos one for one. `--out <dir>` to
 choose the folder.
+
+## live/set-collection-finish-photos.py
+
+Sets a tree-3 collection's photo per colour: `finishes.by_finish[<colour name>].kitchen_image`
+(and `door_image`). `--kitchen "Name=URL"` / `--door "Name=URL"`, or `--kitchen-dir <folder>
+--url-prefix <path>` to match `<colour-slug>.webp` files to the collection's colours. Merges into
+the stored entries (Prism pricing and harvested images untouched); an existing photo is kept
+unless `--force`. Dry run by default, `--apply` writes. First use: Euro Max Manhattan HG (821)
+from `public/images/cabinets/kitchens/euro-max-manhattan-hg/`, 1 Dec 2026.

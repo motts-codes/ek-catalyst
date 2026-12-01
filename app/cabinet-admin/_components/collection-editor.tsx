@@ -7,6 +7,8 @@ import { type CabinetAttributes } from '~/lib/cabinet-admin/attributes-shape';
 import {
   type AssemblyVideo,
   type CollectionMetafields,
+  emptyFinishEntry,
+  type FinishEntry,
 } from '~/lib/cabinet-admin/collection-shape';
 
 import { saveCollectionAction } from '../actions';
@@ -57,7 +59,18 @@ export function CollectionEditor({
     validateUrl(data.shopNowUrl.assembled) != null ||
     validateUrl(data.shopNowUrl.rta) != null ||
     data.images.some((u) => validateUrl(u) != null) ||
+    Object.values(data.finishes).some(
+      (f) => validateUrl(f.door_image) != null || validateUrl(f.kitchen_image) != null,
+    ) ||
     [...data.assembly.rta, ...data.assembly.assembled].some((v) => validateUrl(v.url) != null);
+
+  // Prism prices each finish; the Euro lines only photograph each colour. The per-finish pricing
+  // rows show only where a finish is already priced, so a photo-only collection can't be switched
+  // to one-finish-at-a-time (which filters its grid by a field its products don't have) by typing
+  // a price here.
+  const pricedByFinish = Object.values(data.finishes).some((f) =>
+    (['assembled', 'rta'] as const).some((p) => f[p].price.trim() !== ''),
+  );
 
   return (
     <div>
@@ -139,7 +152,7 @@ export function CollectionEditor({
         {/* Per-finish pricing (multi-finish collections such as Prism): one row per finish, both
             programs. The storefront uses a finish's price when the visitor picks that finish and
             falls back to the 10×10 price above. Finishes themselves come from the import. */}
-        {Object.keys(data.finishes).length > 0 && (
+        {pricedByFinish && (
           <Group title="Pricing by finish">
             <div className="space-y-3">
               {Object.entries(data.finishes).map(([name, entry]) => (
@@ -222,6 +235,23 @@ export function CollectionEditor({
             selectedIds={data.spec.colorIds}
           />
         </Group>
+
+        {data.spec.colorIds.length > 1 && (
+          <Group title="Photos by color">
+            <p className="text-xs text-gray-500">
+              One kitchen photo (and, if you have one, a door photo) per color. When a shopper picks
+              that color on the collection page, its kitchen photo leads the gallery; colors without
+              one show the collection&rsquo;s own photos below. Paste an image URL or a path on this
+              site such as /images/cabinets/kitchens/euro-max-manhattan-hg/black-high-gloss.webp.
+            </p>
+            <FinishPhotosEditor
+              colors={attributes.colors}
+              finishes={data.finishes}
+              onChange={(finishes) => setData((d) => ({ ...d, finishes }))}
+              selectedIds={data.spec.colorIds}
+            />
+          </Group>
+        )}
 
         <Group title="Photos">
           <p className="text-xs text-gray-500">
@@ -574,6 +604,71 @@ function ColorPicker({
           );
         })}
       </div>
+    </div>
+  );
+}
+
+// The named photo slots of each selected color (finishes.by_finish[name].kitchen_image /
+// door_image). Rows follow the color picker's selection; an entry is created on first edit and
+// dropped again on save when everything in it is empty (collection-shape.ts).
+function FinishPhotosEditor({
+  colors,
+  selectedIds,
+  finishes,
+  onChange,
+}: {
+  colors: Array<{ id: string; name: string; hex: string; image: string }>;
+  selectedIds: string[];
+  finishes: Record<string, FinishEntry>;
+  onChange: (next: Record<string, FinishEntry>) => void;
+}) {
+  const selected = selectedIds
+    .map((id) => colors.find((c) => c.id === id))
+    .filter((c): c is (typeof colors)[number] => c != null);
+  const patch = (name: string, p: Partial<Pick<FinishEntry, 'door_image' | 'kitchen_image'>>) =>
+    onChange({ ...finishes, [name]: { ...(finishes[name] ?? emptyFinishEntry()), ...p } });
+
+  return (
+    <div className="space-y-2">
+      {selected.map((c) => {
+        const entry = finishes[c.name];
+        const kitchen = entry?.kitchen_image ?? '';
+
+        return (
+          <div className="rounded-lg border border-gray-200 p-3" key={c.id}>
+            <div className="mb-2 flex items-center gap-3">
+              {kitchen.trim() !== '' && validateUrl(kitchen) == null ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img alt="" className="h-12 w-16 shrink-0 rounded object-cover" src={kitchen} />
+              ) : (
+                <span
+                  aria-hidden
+                  className="h-12 w-16 shrink-0 rounded border border-gray-200 bg-cover bg-center"
+                  style={{
+                    backgroundColor: c.hex || undefined,
+                    backgroundImage: c.image ? `url(${c.image})` : undefined,
+                  }}
+                />
+              )}
+              <p className="text-sm font-semibold">{c.name}</p>
+            </div>
+            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+              <Field
+                error={validateUrl(kitchen)}
+                label="Kitchen photo URL"
+                onChange={(v) => patch(c.name, { kitchen_image: v })}
+                value={kitchen}
+              />
+              <Field
+                error={validateUrl(entry?.door_image ?? '')}
+                label="Door photo URL"
+                onChange={(v) => patch(c.name, { door_image: v })}
+                value={entry?.door_image ?? ''}
+              />
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

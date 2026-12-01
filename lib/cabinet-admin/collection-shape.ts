@@ -18,10 +18,38 @@ export interface ProgramPricing {
   emi_text: string;
 }
 
+// One finish (colour) of a collection in finishes.by_finish. Prism prices each finish (the page
+// then shows one finish at a time); the Euro lines only photograph each colour (kitchen_image per
+// colour, picked up by the page's colour picker) and keep the 10×10 price above.
 export interface FinishEntry {
   assembled: ProgramPricing;
   rta: ProgramPricing;
+  /** Harvested photos from the import ([door, kitchen] by convention). */
   images: string[];
+  /** The named photo slots (win over `images`). */
+  door_image: string;
+  kitchen_image: string;
+}
+
+export const emptyFinishEntry = (): FinishEntry => ({
+  assembled: { price: '', strike_price: '', emi_text: '' },
+  rta: { price: '', strike_price: '', emi_text: '' },
+  images: [],
+  door_image: '',
+  kitchen_image: '',
+});
+
+// True when the entry carries nothing worth storing.
+export function isEmptyFinishEntry(entry: FinishEntry): boolean {
+  const priced = (p: ProgramPricing) => p.price || p.strike_price || p.emi_text;
+
+  return (
+    !priced(entry.assembled) &&
+    !priced(entry.rta) &&
+    entry.images.filter((u) => u !== '').length === 0 &&
+    entry.door_image.trim() === '' &&
+    entry.kitchen_image.trim() === ''
+  );
 }
 
 export interface FaqItem {
@@ -170,6 +198,8 @@ export async function readCollectionMetafields(categoryId: number): Promise<Coll
           assembled: Partial<ProgramPricing>;
           rta: Partial<ProgramPricing>;
           images: unknown;
+          door_image: unknown;
+          kitchen_image: unknown;
         }>
       >
     | undefined;
@@ -182,6 +212,8 @@ export async function readCollectionMetafields(categoryId: number): Promise<Coll
       images: Array.isArray(entry.images)
         ? entry.images.filter((u): u is string => typeof u === 'string')
         : [],
+      door_image: typeof entry.door_image === 'string' ? entry.door_image : '',
+      kitchen_image: typeof entry.kitchen_image === 'string' ? entry.kitchen_image : '',
     };
   });
   const faq = findValue(mfs, 'faq', 'by_program') as
@@ -313,17 +345,35 @@ export async function writeCollectionMetafields(
       url: data.sample.url.trim(),
     }),
   );
-  // Per-finish pricing/photos (Prism). Written only when the collection has any, so single-finish
-  // collections don't grow an empty metafield on every save.
-  if (Object.keys(data.finishes).length > 0) {
-    await upsertMetafield(
-      'categories',
-      categoryId,
-      'finishes',
-      'by_finish',
-      JSON.stringify(data.finishes),
-    );
-  }
+  // Per-finish pricing (Prism) and photos per colour (every multi-colour line). Entries with
+  // nothing in them are dropped, and the named photo slots are stored only when set, so the
+  // stored JSON stays the shape the storefront and scripts read. No entries left → the metafield
+  // goes (an empty value is a delete in upsertMetafield), so single-finish collections don't grow
+  // an empty one on every save.
+  const finishes = Object.fromEntries(
+    Object.entries(data.finishes)
+      .filter(([, entry]) => !isEmptyFinishEntry(entry))
+      .map(([name, entry]) => {
+        const stored: Record<string, unknown> = {
+          assembled: entry.assembled,
+          rta: entry.rta,
+          images: entry.images,
+        };
+
+        if (entry.door_image.trim() !== '') stored.door_image = entry.door_image.trim();
+        if (entry.kitchen_image.trim() !== '') stored.kitchen_image = entry.kitchen_image.trim();
+
+        return [name, stored];
+      }),
+  );
+
+  await upsertMetafield(
+    'categories',
+    categoryId,
+    'finishes',
+    'by_finish',
+    Object.keys(finishes).length > 0 ? JSON.stringify(finishes) : '',
+  );
   // Collection FAQ, split by program. Drop empty Q&A rows on save so the stored list is clean.
   const cleanSide = (side: { headline: string; items: FaqItem[] }) => ({
     headline: side.headline,

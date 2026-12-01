@@ -1,16 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { useCollectionFinish } from '@/vibes/soul/sections/cabinet-finish/context';
 import { Image } from '~/components/image';
 
 // Collection image gallery for the header: a large main image + a thumbnail strip. images[0] is the
-// initial main image; clicking a thumbnail swaps it. Client component so the swap is interactive.
+// initial main image; a thumbnail swaps it on click, and on hover the way the product page's
+// gallery does. Client component so the swap is interactive.
 export function Gallery({
   images,
   name,
   doorImages = [],
   kitchenImages = [],
+  kitchenByFinish = {},
 }: {
   images: string[];
   name: string;
@@ -19,9 +22,50 @@ export function Gallery({
   /** Kitchen photos: the only images that fill (cover) the frame. Anything else — spec sheets,
    *  detail graphics — fits the frame proportionally (touching it on the long side), never cropped. */
   kitchenImages?: string[];
+  /** Each colour's kitchen render by finish name. On a page with the colour picker (Euro lines)
+   *  the gallery leads with the picked colour's kitchen the moment it is picked; the server's
+   *  re-render then sends the same order. */
+  kitchenByFinish?: Record<string, string>;
 }) {
+  const page = useCollectionFinish();
+  const pickedKitchen = page ? kitchenByFinish[page.selected] : undefined;
+  // The picked colour's kitchen leads; the other colours' kitchens stay out (one colour at a time).
+  const shown = pickedKitchen
+    ? [
+        pickedKitchen,
+        ...images.filter((u) => u !== pickedKitchen && !Object.values(kitchenByFinish).includes(u)),
+      ]
+    : images;
+
   const [active, setActive] = useState(0);
-  const main = images[active] ?? images[0];
+  const main = shown[active] ?? shown[0];
+
+  // A new colour starts the gallery over on its kitchen.
+  useEffect(() => {
+    setActive(0);
+  }, [pickedKitchen]);
+
+  // Hover switches the big photo too (mouse only; touch and keyboard still click / focus), after
+  // the same short wait as the product gallery so a cursor crossing the strip doesn't flick
+  // through every image. The last hovered image stays up when the cursor leaves.
+  const hoverTimerRef = useRef<number | null>(null);
+  const cancelHover = useCallback(() => {
+    if (hoverTimerRef.current != null) window.clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = null;
+  }, []);
+  const onThumbHover = useCallback(
+    (index: number) => {
+      cancelHover();
+      hoverTimerRef.current = window.setTimeout(() => {
+        hoverTimerRef.current = null;
+        setActive(index);
+      }, 120);
+    },
+    [cancelHover],
+  );
+
+  useEffect(() => cancelHover, [cancelHover]);
+
   const fitClass = (src: string | undefined, thumb = false) => {
     if (src != null && kitchenImages.includes(src)) return 'object-cover';
     if (src != null && doorImages.includes(src))
@@ -47,9 +91,9 @@ export function Gallery({
         )}
       </div>
 
-      {images.length > 1 && (
+      {shown.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-2">
-          {images.map((src, i) => (
+          {shown.map((src, i) => (
             <button
               aria-label={`View image ${i + 1}`}
               // Thin brand-red outline on the active thumbnail with 2px of white inside it — the
@@ -59,8 +103,16 @@ export function Gallery({
                   ? 'border-[var(--button-primary-background,#d90716)]'
                   : 'border-transparent hover:border-contrast-200'
               }`}
-              key={i}
-              onClick={() => setActive(i)}
+              key={src}
+              onClick={() => {
+                cancelHover();
+                setActive(i);
+              }}
+              onFocus={() => setActive(i)}
+              onPointerEnter={(event) => {
+                if (event.pointerType === 'mouse') onThumbHover(i);
+              }}
+              onPointerLeave={cancelHover}
               type="button"
             >
               <span className="relative block size-full overflow-hidden rounded-[10px] bg-[#FAFAFA]">

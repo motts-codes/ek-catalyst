@@ -90,6 +90,8 @@ Companion docs: [CABINET-REPLICATION.md](CABINET-REPLICATION.md) (cabinet featur
 - [x] **Euro Max Manhattan HG (30 Nov 2026)**: EM Manhattan HG 640 → 821, Assembled only,
       342 products (341 visible). EMC ignored (Arun: hidden on the live site). Brunswick /
       Rochelle discontinued.
+      Per-colour kitchen renders (1 Dec 2026): six EK renders in `public/images/cabinets/kitchens/euro-max-manhattan-hg/`,
+      written to `finishes.by_finish[*].kitchen_image` via `set-collection-finish-photos.py`; the gallery follows the colour pick.
 - [x] **Rest of Euro Max + all Euro Value (30 Nov – 1 Dec 2026)**, Assembled only, 342 products
       each, same recipe (`set-cabinet-program.py --assembled <t1> --rta 0`,
       `assign-tree1-products.py --parent <t1> --parent3 <t3> --self`,
