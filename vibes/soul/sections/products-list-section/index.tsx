@@ -135,10 +135,10 @@ export function ProductsListSection({
 
   return (
     <FiltersVisibilityProvider>
-      {/* Listing band (trial, 1 Dec 2026): the site's cream #f6ebd6 at a 50% tint (#FAF5EA) in
-          place of the pale #f9fafd, so white product panels show an edge. Tried #F5F5F5 first
-          (commit 3cc0867). Revert the trial commits to go back. */}
-      <div className="group/products-list-section bg-[#FAF5EA] @container">
+      {/* Listing band #F5F5F5 (trial, 1 Dec 2026: the grey most big storefronts use behind white
+          cards) in place of the site's pale #f9fafd tint, so white product panels show an edge.
+          Revert this commit to go back. */}
+      <div className="group/products-list-section bg-[#F5F5F5] @container">
         <div className="mx-auto max-w-screen-2xl px-6 pb-10 pt-[15px] @xl:px-9 @xl:pb-14 @4xl:px-14 @4xl:pb-12">
           <div>
             <Stream fallback={<BreadcrumbsSkeleton />} value={streamableBreadcrumbs}>
