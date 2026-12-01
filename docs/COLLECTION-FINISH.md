@@ -48,6 +48,11 @@ colours' kitchens stay out of the strip; the collection's own door sample and th
   "Color" options still carry the old Euro names, so every card shows "Choose color" (a product
   link) and a faded finish dot until EK's catalog renames the option values to the Egger names;
   the Tribeca B grain-swatch folder prepared for renders is obsolete (old colours).
+  Per-colour renders (1 Dec 2026): EK's kitchen (1024²) and door-sample (1500²) renders for all
+  50 decors live in `public/images/cabinets/{kitchens,doors}/euro-tribeca-{a,b,c}/<name-slug>.webp`
+  (one folder per line, shared by the Euro Max and Euro Value twins), written to `by_finish` on all
+  six categories; `media.*` point at each line's first colour (Beige Textile / White Frozen Wood /
+  White Halifax Oak).
   Shoppers never see the decor code: `lib/cabinets/finish-label.ts` strips "H1176 ST37 " for the
   chips, card dot, popover, listing-card tooltips and estimator (the master-list name stays the
   key: ?finish=, option matching, admin). Two decors that differ only by texture keep it as
