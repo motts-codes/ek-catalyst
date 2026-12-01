@@ -188,7 +188,7 @@ export function ProductsCarouselSkeleton({
 }) {
   return (
     <Skeleton.Root
-      className={clsx('group-has-data-pending/product-carousel:animate-pulse', className)}
+      className={clsx('group-has-[[data-pending]]/product-carousel:animate-pulse', className)}
       hideOverflow={hideOverflow}
       pending
     >

@@ -36,7 +36,11 @@ function SkeletonRoot({
 }
 
 function SkeletonBox({ className }: { className?: string }) {
-  return <div className={clsx('bg-[var(--skeleton,hsl(var(--contrast-300)/15%))]', className)} />;
+  return (
+    <div
+      className={clsx('ek-skeleton bg-[var(--skeleton,hsl(var(--contrast-300)/15%))]', className)}
+    />
+  );
 }
 
 function SkeletonText({
@@ -50,7 +54,7 @@ function SkeletonText({
     <div className={clsx('flex h-[1lh] items-center', className)}>
       <div
         className={clsx(
-          `h-[1ex] max-w-full rounded-[inherit] bg-[var(--skeleton,hsl(var(--contrast-300)/15%))]`,
+          'ek-skeleton h-[1ex] max-w-full rounded-[inherit] bg-[var(--skeleton,hsl(var(--contrast-300)/15%))]',
         )}
         style={{ width: characterCount === 'full' ? '100%' : `${characterCount}ch` }}
       />

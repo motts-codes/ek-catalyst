@@ -38,6 +38,51 @@
   }
 }
 
+/* Loading skeletons: a soft light band sweeps across every grey placeholder so a page that is
+   still streaming reads as "loading", not "stuck" (Arun, 1 Dec 2026). The real content then fades
+   in instead of snapping. Both switch off under reduced motion. Added as one unit so it can be
+   reverted as one. */
+@keyframes ek-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@keyframes ek-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ek-skeleton {
+  /* A touch darker than the stock 15% grey so the white band has room to show. */
+  background-color: var(--skeleton, hsl(var(--contrast-300) / 24%));
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 30%,
+    rgb(255 255 255 / 0.85) 50%,
+    transparent 70%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: ek-shimmer 1.8s ease-in-out infinite;
+}
+.ek-fade-in {
+  animation: ek-fade-in 0.35s var(--ease-smooth) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ek-skeleton,
+  .ek-fade-in {
+    animation: none;
+  }
+}
+
 @layer base {
   :root {
     /* ease-out-quint: fast start, long soft landing. The one curve for every micro-interaction. */

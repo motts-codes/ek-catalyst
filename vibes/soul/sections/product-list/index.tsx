@@ -126,7 +126,7 @@ export function ProductList({
             maxCompareLimitMessage={maxCompareLimitMessage}
             maxItems={maxItems}
           >
-            <div className={clsx('w-full @container', className)}>
+            <div className={clsx('ek-fade-in w-full @container', className)}>
               <div className={GRID_CLASS[density]}>
                 {products.map((product) => (
                   <ProductCard
@@ -172,7 +172,7 @@ export function ProductListSkeleton({
 }: Pick<ProductListProps, 'className' | 'placeholderCount' | 'density'>) {
   return (
     <Skeleton.Root
-      className={clsx('group-has-data-pending/product-list:animate-pulse', className)}
+      className={clsx('group-has-[[data-pending]]/product-list:animate-pulse', className)}
       pending
     >
       <div className={GRID_CLASS[density]}>
