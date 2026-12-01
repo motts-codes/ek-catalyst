@@ -70,9 +70,15 @@ export const ProductSchema = ({ product, taxDisplay }: Props) => {
   const availability = Availability[product.availabilityV2.status];
 
   // The live countertop descriptions end with "Please call 860-247-1000 for pricing"; the PDP
-  // hides that line (the quote / call buttons say it), so the schema does too.
+  // hides that line (the quote / call buttons say it), so the schema does too. The
+  // "Specifications:" block EK writes into descriptions is the PDP's Product Specs table
+  // (lib/products/description-specs), so the schema description stops before it and reads as
+  // prose; its "About this item:" label goes too (the bullets stand on their own).
   const description = product.plainTextDescription
     .replace(/\s*Please call[^.]*?for pricing\.?/gi, '')
+    .replace(/\s*Specifications\s*:[\s\S]*$/i, '')
+    .replace(/\s*About this item\s*:\s*/i, ' ')
+    .replace(/\s*•\s*/g, ' • ')
     .replace(/\s+/g, ' ')
     .trim();
 
