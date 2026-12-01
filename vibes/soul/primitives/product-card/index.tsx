@@ -429,14 +429,15 @@ export function ProductCard({
   );
 }
 
-// The SKU code contractors quote ("B12 (RT1)"), in a quiet grey pill above the name of cabinet
-// products; the full SKU (with the line) is the tooltip and what a screen reader hears.
+// The SKU code contractors quote ("B12 (RT1)"), in a cream pill above the name of cabinet
+// products (the site's cream #f6ebd6, near-black text at 14.7:1; was grey until 1 Dec 2026); the
+// full SKU (with the line) is the tooltip and what a screen reader hears.
 function SkuPill({ sku }: { sku: Product['sku'] }) {
   if (sku == null) return null;
 
   return (
     <span
-      className="mb-1.5 inline-flex w-fit max-w-full items-center rounded-full bg-contrast-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-contrast-500"
+      className="mb-1.5 inline-flex w-fit max-w-full items-center rounded-full bg-[#f6ebd6] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#1a1a1a]"
       title={sku.full}
     >
       <span aria-hidden className="truncate">
