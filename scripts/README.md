@@ -57,6 +57,18 @@ uuid; existing names keep their id and get image/hex filled. Dry run by default,
 `--only H1210` for one decor. The master-list `image` is the root-relative path, which the admin's
 URL check and every swatch render accept.
 
+## live/set-collection-colors.py
+
+Points a collection (tree-3 category) at a list of master-list colours: `--category 823
+--category 831 --names scripts/live/colour-lists/tribeca-a.txt [--default NAME] [--apply]`.
+One name per line (`#` comments and a leading ★ ignored), resolved case/punctuation-insensitively
+against `attributes.colors` on the Cabinets parent; unknown names stop the run. Rewrites
+`spec.info.color_ids` in list order and `default_color_id` (kept if still listed, else the first).
+Used 1 Dec 2026 for EK's final Tribeca A/B/C lists (Egger decors) on 823/824/825 and the Euro
+Value twins 831/832/833; the previous lists are in `colour-lists/tribeca-*-old.txt` for rollback.
+The storefront matches these names to each product's "Color" option values, so until EK renames
+the product options the cards show "Choose color" (link) instead of "Add to Cart".
+
 ## live/set-cabinet-color-hex.py
 
 Fills `hex` on named colours in the cabinet colour master list (`attributes.colors` on the

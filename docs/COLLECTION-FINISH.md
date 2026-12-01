@@ -39,9 +39,15 @@ colours' kitchens stay out of the strip; the collection's own door sample and th
 - Euro Max Manhattan PM (822, 1 Dec 2026): same recipe, nine colours, renders in
   `public/images/cabinets/{kitchens,doors}/euro-max-manhattan-pm/`; `media.*` point at the
   Vanilla Orchid pair (the page opens on the first colour, per the 30 Nov decision, even though
-  822's `spec.info.default_color_id` says Black; when EK names defaults, move both). Tribeca B is next
-  (grain swatches + `colours.csv` handed to Arun in `~/Downloads/Euro Max Tribeca B/`). The other
+  822's `spec.info.default_color_id` says Black; when EK names defaults, move both). The other
   Euro lines have no per-colour photos yet.
+- Tribeca A/B/C (1 Dec 2026): EK's final colour lists are Egger decors ("H1210 ST12 Grey-Beige
+  Tossini Elm" …, 30/10/10, H1210 in both A and C), swatch scans + hex in the master list from
+  `import-egger-decors.py`. `set-collection-colors.py` pointed Euro Max 823/824/825 and Euro Value
+  831/832/833 at them (old lists kept in `scripts/live/colour-lists/*-old.txt`). The products'
+  "Color" options still carry the old Euro names, so every card shows "Choose color" (a product
+  link) and a faded finish dot until EK's catalog renames the option values to the Egger names;
+  the Tribeca B grain-swatch folder prepared for renders is obsolete (old colours).
 - The thumbnails also swap the big photo on mouse hover (120 ms, like the product page gallery).
 - Card photos (1 Dec 2026 fix): the door-sample card's crossfade tracks the incoming photo by URL,
   not object identity — the server re-render after a pick used to reset it mid-fade and leave the
