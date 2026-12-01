@@ -73,7 +73,10 @@ colours' kitchens stay out of the strip; the collection's own door sample and th
   where the name has no decor code; Shaker's 52 were classified from swatch texture (32 / 20). All
   swatches are round dots everywhere, grid included (Arun, 1 Dec). Shaker's per-colour kitchen +
   door renders (EK, 1 Dec) are in `public/images/cabinets/{kitchens,doors}/euro-tribeca-shaker/`,
-  written to `by_finish` on 826 and 834; `media.*` point at the Black pair (its default).
+  written to `by_finish` on 826 and 834; `media.*` point at the Black pair (its default). The
+  Euro Value Manhattan HG/PM twins (829/830) share the Euro Max Manhattan renders since 1 Dec.
+  Every Euro multi-colour line now has renders; only the single-colour Eden and Madison (819/820,
+  827/828) still show the store's padded door crops — they fill once EK renders a door for each.
 - The thumbnails also swap the big photo on mouse hover (120 ms, like the product page gallery).
 - Card photos (1 Dec 2026 fix): the door-sample card's crossfade tracks the incoming photo by URL,
   not object identity — the server re-render after a pick used to reset it mid-fade and leave the
