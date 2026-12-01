@@ -18,7 +18,8 @@ attributes.colors on the Cabinets parent).
 
 --kitchen-dir matches each file in the folder to a colour by slug ("black-high-gloss.webp" →
 "Black High Gloss"; the slug rule is cabinetFinishSlug in lib/cabinets/cabinet-collection.ts) and
-stores --url-prefix/<file> as the URL. Files that match no colour are listed and skipped.
+stores --url-prefix/<file> as the URL; --door-dir / --door-url-prefix do the same for door-sample
+photos. Files that match no colour are listed and skipped.
 """
 from __future__ import annotations
 
@@ -71,7 +72,9 @@ def main():
     ap.add_argument('--kitchen', action='append', default=[], metavar='NAME=URL')
     ap.add_argument('--door', action='append', default=[], metavar='NAME=URL')
     ap.add_argument('--kitchen-dir', help='folder of <colour-slug>.<ext> kitchen renders')
+    ap.add_argument('--door-dir', help='folder of <colour-slug>.<ext> door-sample photos')
     ap.add_argument('--url-prefix', help='URL (or site path) the files in --kitchen-dir are served under')
+    ap.add_argument('--door-url-prefix', help='the same for --door-dir')
     ap.add_argument('--force', action='store_true', help='replace a photo that is already set')
     ap.add_argument('--apply', action='store_true')
     a = ap.parse_args()
@@ -94,10 +97,10 @@ def main():
 
     kitchens = parse_pairs(a.kitchen)
     doors = parse_pairs(a.door)
-    if a.kitchen_dir:
-        if not a.url_prefix:
-            sys.exit('--kitchen-dir needs --url-prefix')
-        for f in sorted(os.listdir(a.kitchen_dir)):
+    def from_dir(folder: str, prefix: str | None, into: dict[str, str], flag: str):
+        if not prefix:
+            sys.exit(f'{flag} needs its --url-prefix')
+        for f in sorted(os.listdir(folder)):
             stem, ext = os.path.splitext(f)
             if ext.lower() not in ('.webp', '.jpg', '.jpeg', '.png', '.avif'):
                 continue
@@ -105,7 +108,12 @@ def main():
             if name is None:
                 print(f'  ?? {f}: matches no colour of this collection, skipped')
                 continue
-            kitchens.setdefault(name, f'{a.url_prefix.rstrip("/")}/{f}')
+            into.setdefault(name, f'{prefix.rstrip("/")}/{f}')
+
+    if a.kitchen_dir:
+        from_dir(a.kitchen_dir, a.url_prefix, kitchens, '--kitchen-dir')
+    if a.door_dir:
+        from_dir(a.door_dir, a.door_url_prefix, doors, '--door-dir')
 
     unknown = sorted((set(kitchens) | set(doors)) - set(names))
     if unknown:

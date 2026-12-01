@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useCollectionFinish } from '@/vibes/soul/sections/cabinet-finish/context';
 import { Image } from '~/components/image';
+import { doorHasOwnMargin } from '~/lib/cabinets/door-photo';
 
 // Collection image gallery for the header: a large main image + a thumbnail strip. images[0] is the
 // initial main image; a thumbnail swaps it on click, and on hover the way the product page's
@@ -13,7 +14,7 @@ export function Gallery({
   name,
   doorImages = [],
   kitchenImages = [],
-  kitchenByFinish = {},
+  photosByFinish = {},
 }: {
   images: string[];
   name: string;
@@ -22,28 +23,33 @@ export function Gallery({
   /** Kitchen photos: the only images that fill (cover) the frame. Anything else — spec sheets,
    *  detail graphics — fits the frame proportionally (touching it on the long side), never cropped. */
   kitchenImages?: string[];
-  /** Each colour's kitchen render by finish name. On a page with the colour picker (Euro lines)
-   *  the gallery leads with the picked colour's kitchen the moment it is picked; the server's
-   *  re-render then sends the same order. */
-  kitchenByFinish?: Record<string, string>;
+  /** Each colour's own photos (kitchen render, door sample) by finish name. On a page with the
+   *  colour picker (Euro lines) the gallery leads with the picked colour's photos the moment it
+   *  is picked; the server's re-render then sends the same order. */
+  photosByFinish?: Record<string, { kitchen?: string; door?: string }>;
 }) {
   const page = useCollectionFinish();
-  const pickedKitchen = page ? kitchenByFinish[page.selected] : undefined;
-  // The picked colour's kitchen leads; the other colours' kitchens stay out (one colour at a time).
-  const shown = pickedKitchen
-    ? [
-        pickedKitchen,
-        ...images.filter((u) => u !== pickedKitchen && !Object.values(kitchenByFinish).includes(u)),
-      ]
-    : images;
+  const picked = page ? photosByFinish[page.selected] : undefined;
+  const lead = [picked?.kitchen, picked?.door].filter((u): u is string => Boolean(u));
+  // The picked colour's photos lead (in the server's order, so images[] decides kitchen-first or
+  // door-first by audience); the other colours' photos stay out (one colour at a time).
+  const owned = new Set(Object.values(photosByFinish).flatMap((p) => [p.kitchen, p.door]));
+  const shown =
+    lead.length > 0
+      ? [
+          ...images.filter((u) => lead.includes(u)),
+          ...lead.filter((u) => !images.includes(u)),
+          ...images.filter((u) => !owned.has(u)),
+        ]
+      : images;
 
   const [active, setActive] = useState(0);
   const main = shown[active] ?? shown[0];
 
-  // A new colour starts the gallery over on its kitchen.
+  // A new colour starts the gallery over on its first photo.
   useEffect(() => {
     setActive(0);
-  }, [pickedKitchen]);
+  }, [page?.selected]);
 
   // Hover switches the big photo too (mouse only; touch and keyboard still click / focus), after
   // the same short wait as the product gallery so a cursor crossing the strip doesn't flick
@@ -68,8 +74,13 @@ export function Gallery({
 
   const fitClass = (src: string | undefined, thumb = false) => {
     if (src != null && kitchenImages.includes(src)) return 'object-cover';
-    if (src != null && doorImages.includes(src))
+
+    // A door render with its own margin fills the frame; a tight store crop gets padding.
+    if (src != null && doorImages.includes(src)) {
+      if (doorHasOwnMargin(src)) return 'object-cover';
+
       return thumb ? 'object-contain p-1.5' : 'object-contain p-10 @xl:p-14';
+    }
 
     // Other images (spec sheets, graphics) fit the frame edge to edge on their long side.
     return 'object-contain';

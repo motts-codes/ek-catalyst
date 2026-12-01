@@ -31,9 +31,12 @@ colours' kitchens stay out of the strip; the collection's own door sample and th
   finish is already priced, so a photo-only line cannot be flipped to per-finish from the panel.
 - Bulk: `scripts/live/set-collection-finish-photos.py --category <id> --kitchen-dir <folder>
   --url-prefix <path>` matches `<colour-slug>.webp` files to the collection's colours.
-- Euro Max Manhattan HG (821): six renders from EK live in the repo at
-  `public/images/cabinets/kitchens/euro-max-manhattan-hg/` (no WebDAV access from here); Vanilla
-  Orchid keeps the store-hosted kitchen photo. Other Euro lines have no per-colour renders yet.
+- Euro Max Manhattan HG (821): EK's seven kitchen renders and seven door samples live in the
+  repo at `public/images/cabinets/{kitchens,doors}/euro-max-manhattan-hg/` (no WebDAV access
+  from here); the collection's own `media.door_image` / `kitchen_image` point at the Vanilla
+  Orchid pair, so the old store photos are out. Each colour shows exactly its kitchen + its door.
+  Other Euro lines have no per-colour photos yet. The gallery's instant swap covers both photos
+  (`photosByFinish`).
 - The thumbnails also swap the big photo on mouse hover (120 ms, like the product page gallery).
 
 ## How the in-page finish flows

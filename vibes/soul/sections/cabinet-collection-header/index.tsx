@@ -53,9 +53,9 @@ export interface CabinetCollectionHeaderData {
   doorImages?: string[];
   /** Gallery images that are kitchen photos: the only ones that fill (cover) the frame. */
   kitchenImages?: string[];
-  /** Each colour's kitchen render by finish name (finishes.by_finish[name].kitchen_image); the
-   *  gallery leads with the colour the page picker holds. */
-  kitchenByFinish?: Record<string, string>;
+  /** Each colour's own photos by finish name (finishes.by_finish[name].kitchen_image /
+   *  door_image); the gallery leads with the colour the page picker holds. */
+  photosByFinish?: Record<string, { kitchen?: string; door?: string }>;
   /** Merch info: line / door style / default finish. */
   line?: string;
   doorStyle?: string;
@@ -355,9 +355,9 @@ export function CabinetCollectionHeader({
                 <Gallery
                   doorImages={data.doorImages}
                   images={images}
-                  kitchenByFinish={data.kitchenByFinish}
                   kitchenImages={data.kitchenImages}
                   name={data.name}
+                  photosByFinish={data.photosByFinish}
                 />
               ) : (
                 <div className="flex aspect-[4/3] items-center justify-center rounded-3xl bg-contrast-100 p-6 text-center text-2xl font-bold tracking-tighter text-foreground/10">

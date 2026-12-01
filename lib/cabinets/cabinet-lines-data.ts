@@ -7,6 +7,7 @@ import { graphql } from '~/client/graphql';
 import { revalidate } from '~/client/revalidate-target';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
 
+import { doorHasOwnMargin } from './door-photo';
 import { isPerFinish } from './finish-mode';
 
 // The "Cabinets" category (parent). When the category page resolves this id, it renders the
@@ -510,7 +511,8 @@ export const getCabinetLines = cache(async (program: CabinetProgram): Promise<Ca
         name: child.name,
         href,
         image,
-        containCover: containCover ?? false,
+        // A door render with its own margin fills the card (see door-photo.ts).
+        containCover: (containCover ?? false) && !doorHasOwnMargin(cover),
         hoverImage,
         photos: named,
         price: pricing?.price,

@@ -760,16 +760,16 @@ function leadFinishName(
   return colors[0]?.name ?? null;
 }
 
-// Each colour's kitchen render by name, for the gallery to follow the page's colour pick without
-// waiting for the server (in-page collections). Undefined when no colour has one.
-function kitchenRenders(
+// Each colour's own photos by name, for the gallery to follow the page's colour pick without
+// waiting for the server (in-page collections). Undefined when no colour has any.
+function finishRenders(
   colors: Array<{ name: string }>,
   byFinish: ByFinish,
-): Record<string, string> | undefined {
+): Record<string, { kitchen?: string; door?: string }> | undefined {
   const entries = colors.flatMap((c) => {
-    const kitchen = finishPhotos(byFinish[c.name]).kitchen;
+    const photos = finishPhotos(byFinish[c.name]);
 
-    return kitchen ? [[c.name, kitchen] as const] : [];
+    return photos.kitchen || photos.door ? [[c.name, photos] as const] : [];
   });
 
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
@@ -901,7 +901,7 @@ export const getCabinetCollectionHeader = cache(
       images: images.length > 0 ? images : undefined,
       doorImages,
       kitchenImages,
-      kitchenByFinish: kitchenRenders(colors, byFinish),
+      photosByFinish: finishRenders(colors, byFinish),
       line: merch?.line,
       doorStyle: merch?.door_style,
       defaultFinish: merch?.default_finish,
