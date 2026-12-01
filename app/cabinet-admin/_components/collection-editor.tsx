@@ -7,9 +7,8 @@ import { type CabinetAttributes } from '~/lib/cabinet-admin/attributes-shape';
 import {
   type AssemblyVideo,
   type CollectionMetafields,
-  emptyFinishEntry,
-  type FinishEntry,
 } from '~/lib/cabinet-admin/collection-shape';
+import { emptyFinishEntry, type FinishEntry } from '~/lib/cabinet-admin/finish-entry';
 
 import { saveCollectionAction } from '../actions';
 

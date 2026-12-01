@@ -1,6 +1,12 @@
 import { readCabinetAttributes } from './attributes-shape';
 import { CABINETS_PARENT_CATEGORY_ID } from './collection-shape-const';
 import {
+  emptyFinishEntry,
+  type FinishEntry,
+  isEmptyFinishEntry,
+  type ProgramPricing,
+} from './finish-entry';
+import {
   listCabinetCollections,
   listMetafields,
   type Metafield,
@@ -11,46 +17,6 @@ export { CABINETS_PARENT_CATEGORY_ID };
 
 // Structured shape of a cabinet collection's editable metafields. The panel edits these fields; the
 // helpers below convert to/from the stored JSON-string metafields (namespace.key = value).
-
-export interface ProgramPricing {
-  price: string;
-  strike_price: string;
-  emi_text: string;
-}
-
-// One finish (colour) of a collection in finishes.by_finish. Prism prices each finish (the page
-// then shows one finish at a time); the Euro lines only photograph each colour (kitchen_image per
-// colour, picked up by the page's colour picker) and keep the 10×10 price above.
-export interface FinishEntry {
-  assembled: ProgramPricing;
-  rta: ProgramPricing;
-  /** Harvested photos from the import ([door, kitchen] by convention). */
-  images: string[];
-  /** The named photo slots (win over `images`). */
-  door_image: string;
-  kitchen_image: string;
-}
-
-export const emptyFinishEntry = (): FinishEntry => ({
-  assembled: { price: '', strike_price: '', emi_text: '' },
-  rta: { price: '', strike_price: '', emi_text: '' },
-  images: [],
-  door_image: '',
-  kitchen_image: '',
-});
-
-// True when the entry carries nothing worth storing.
-export function isEmptyFinishEntry(entry: FinishEntry): boolean {
-  const priced = (p: ProgramPricing) => p.price || p.strike_price || p.emi_text;
-
-  return (
-    !priced(entry.assembled) &&
-    !priced(entry.rta) &&
-    entry.images.filter((u) => u !== '').length === 0 &&
-    entry.door_image.trim() === '' &&
-    entry.kitchen_image.trim() === ''
-  );
-}
 
 export interface FaqItem {
   q: string;
@@ -216,6 +182,7 @@ export async function readCollectionMetafields(categoryId: number): Promise<Coll
       kitchen_image: typeof entry.kitchen_image === 'string' ? entry.kitchen_image : '',
     };
   });
+
   const faq = findValue(mfs, 'faq', 'by_program') as
     Partial<CollectionMetafields['faq']> | undefined;
   const spec = findValue(mfs, 'spec', 'info') as
@@ -345,6 +312,7 @@ export async function writeCollectionMetafields(
       url: data.sample.url.trim(),
     }),
   );
+
   // Per-finish pricing (Prism) and photos per colour (every multi-colour line). Entries with
   // nothing in them are dropped, and the named photo slots are stored only when set, so the
   // stored JSON stays the shape the storefront and scripts read. No entries left → the metafield
@@ -374,6 +342,7 @@ export async function writeCollectionMetafields(
     'by_finish',
     Object.keys(finishes).length > 0 ? JSON.stringify(finishes) : '',
   );
+
   // Collection FAQ, split by program. Drop empty Q&A rows on save so the stored list is clean.
   const cleanSide = (side: { headline: string; items: FaqItem[] }) => ({
     headline: side.headline,
@@ -414,6 +383,7 @@ export async function writeCollectionMetafields(
   // Assembly videos — PER-PROGRAM (assembly.by_program). Drop rows with no name AND no url.
   const cleanVideos = (vs: AssemblyVideo[]) =>
     vs.filter((v) => v.name.trim() !== '' || v.url.trim() !== '');
+
   await upsertMetafield(
     'categories',
     categoryId,
@@ -473,6 +443,7 @@ export async function writeCollectionMetafields(
   // Gallery images — fixed 5 slots (images[0] = main); trailing blanks preserved so slot order is
   // stable, but a fully-empty gallery stores [].
   const trimmedImages = data.images.slice(0, IMAGE_SLOTS).map((u) => u.trim());
+
   await upsertMetafield(
     'categories',
     categoryId,
@@ -581,3 +552,5 @@ export async function listCollectionRows(): Promise<CollectionRow[]> {
     }),
   );
 }
+
+export { emptyFinishEntry, type FinishEntry, isEmptyFinishEntry, type ProgramPricing };
