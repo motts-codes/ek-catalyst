@@ -53,6 +53,12 @@ colours' kitchens stay out of the strip; the collection's own door sample and th
   key: ?finish=, option matching, admin). Two decors that differ only by texture keep it as
   "Black (ST19)" / "Black (ST7)" until EK names them apart. The variant rename on the products
   will be a scripted, dry-run-first job once EK confirms the SKU suffix per decor.
+- Swatch grid (1 Dec 2026): a line with 13+ colours (Tribeca A 30, Tribeca Shaker 52) shows
+  `FinishGrid` instead of chips — 44px rounded-square swatches, no text, the hovered/selected
+  name on the "Choose a finish" line and as a tooltip; Egger-decor lines split into "Woodgrains"
+  (H codes) and "Solid colors" (U/W/F). Threshold `GRID_FROM` in cabinet-finish/chips.tsx. Every
+  swatch on the site is now a rounded square (`SWATCH_RADIUS`, 20%): chips, card dot, popover,
+  Prism chips. Shaker's 52 are hex-only until its list is confirmed (client check pending).
 - The thumbnails also swap the big photo on mouse hover (120 ms, like the product page gallery).
 - Card photos (1 Dec 2026 fix): the door-sample card's crossfade tracks the incoming photo by URL,
   not object identity — the server re-render after a pick used to reset it mid-fade and leave the

@@ -26,3 +26,15 @@ export function finishLabels(names: string[]): Map<string, string> {
 
   return labels;
 }
+
+// The decor code's letter says what the decor is: H woodgrain, U uni (solid) colour, W white,
+// F material/textile. Lines made of Egger decors (Tribeca A/B/C) group their swatches by it.
+export type FinishFamily = 'woodgrain' | 'solid';
+
+export function finishFamily(name: string): FinishFamily | null {
+  const code = EGGER_DECOR.exec(name.trim())?.[1]?.toUpperCase();
+
+  if (code == null) return null;
+
+  return code.startsWith('H') ? 'woodgrain' : 'solid';
+}

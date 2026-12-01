@@ -193,7 +193,7 @@ function Finishes({
 
     return (
       <span
-        className="inline-block size-5 rounded-full border border-contrast-100 bg-center"
+        className="inline-block size-5 rounded-[20%] border border-contrast-100 bg-center"
         style={{
           backgroundColor: c.hex || undefined,
           backgroundImage: image ? `url(${image})` : undefined,

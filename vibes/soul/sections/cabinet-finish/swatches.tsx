@@ -4,10 +4,20 @@ import { clsx } from 'clsx';
 import { Check } from 'lucide-react';
 import { useState } from 'react';
 
+import { finishFamily } from '~/lib/cabinets/finish-label';
+
 import { type CollectionFinish } from './context';
 
-// A finish as a colour dot: its swatch image, else its hex. A hairline inside the dot keeps pale
-// finishes (Carte Blanche, white) visible on a white card; dark ones carry their own weight.
+// Every swatch on the site is a rounded square (Arun, 1 Dec 2026): a square shows the corners of a
+// woodgrain scan, where grain direction reads, and it is how EK's physical samples and Egger's
+// own decor pages present a material. The radius is a fifth of the size; a picker button around
+// a swatch takes a touch more so the two curves nest.
+export const SWATCH_RADIUS = 'rounded-[20%]';
+
+const PICKER_RADIUS = 'rounded-[26%]';
+
+// A finish as a swatch: its image, else its hex. A hairline inside keeps pale finishes (Carte
+// Blanche, white) visible on a white card; dark ones carry their own weight.
 export function FinishDot({
   finish,
   className,
@@ -19,7 +29,8 @@ export function FinishDot({
     <span
       aria-hidden
       className={clsx(
-        'inline-block shrink-0 rounded-full bg-center bg-no-repeat ring-1 ring-inset ring-black/15',
+        'inline-block shrink-0 bg-center bg-no-repeat ring-1 ring-inset ring-black/15',
+        SWATCH_RADIUS,
         className,
       )}
       style={{
@@ -63,7 +74,8 @@ export function FinishDots({
                 aria-checked={active}
                 aria-label={finish.label ?? finish.name}
                 className={clsx(
-                  'relative size-8 shrink-0 rounded-full border p-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
+                  'relative size-8 shrink-0 border p-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
+                  PICKER_RADIUS,
                   active
                     ? 'border-[var(--button-primary-background,#d90716)]'
                     : 'border-transparent hover:border-contrast-300',
@@ -101,6 +113,113 @@ export function FinishDots({
       </p>
     </div>
   );
+}
+
+// The header's finish picker for a line with more colours than chips can hold (Tribeca A: 30,
+// Tribeca Shaker: 52): swatches only, 44px rounded squares that wrap, the name of the hovered
+// (or focused) one on the heading line, the selected one's when nothing is hovered. Lines made
+// of Egger decors split into woodgrains and solids by the decor code; others are one run.
+export function FinishGrid({
+  finishes,
+  selected,
+  onSelect,
+}: {
+  finishes: CollectionFinish[];
+  selected: string;
+  onSelect: (name: string) => void;
+}) {
+  const [hovered, setHovered] = useState<string | null>(null);
+  const namedKey = hovered ?? selected;
+  const named = finishes.find((f) => f.name === namedKey);
+  const groups = groupFinishes(finishes);
+
+  return (
+    <div>
+      <p className="mb-2 flex flex-wrap items-baseline gap-x-2 text-xs font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)]">
+        Choose a finish
+        <span aria-live="polite" className="normal-case tracking-normal text-foreground">
+          <span aria-hidden>· </span>
+          {named?.label ?? named?.name}
+          {namedKey === selected && <span className="sr-only"> (selected)</span>}
+        </span>
+      </p>
+      <div className="flex flex-col gap-3" onMouseLeave={() => setHovered(null)}>
+        {groups.map((group) => (
+          <div key={group.label ?? 'all'}>
+            {group.label != null && (
+              <p className="mb-1.5 text-[11px] font-medium text-contrast-500">
+                {group.label} <span className="text-contrast-400">{group.finishes.length}</span>
+              </p>
+            )}
+            <div
+              aria-label={group.label ?? 'Finish'}
+              className="flex flex-wrap gap-1.5"
+              role="radiogroup"
+            >
+              {group.finishes.map((finish) => {
+                const active = finish.name === selected;
+                const label = finish.label ?? finish.name;
+
+                return (
+                  <button
+                    aria-checked={active}
+                    aria-label={label}
+                    className={clsx(
+                      'relative size-11 shrink-0 border p-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
+                      PICKER_RADIUS,
+                      active
+                        ? 'border-[var(--button-primary-background,#d90716)]'
+                        : 'border-transparent hover:border-contrast-300',
+                    )}
+                    key={finish.name}
+                    onBlur={() => setHovered(null)}
+                    onClick={() => onSelect(finish.name)}
+                    onFocus={() => setHovered(finish.name)}
+                    onMouseEnter={() => setHovered(finish.name)}
+                    role="radio"
+                    title={label}
+                    type="button"
+                  >
+                    <FinishDot className="size-full" finish={finish} />
+                    {active && (
+                      <Check
+                        aria-hidden
+                        className={clsx(
+                          'absolute inset-0 m-auto drop-shadow-[0_0_1px_rgb(0_0_0/0.6)]',
+                          isDark(finish.hex) ? 'text-white' : 'text-foreground',
+                        )}
+                        size={16}
+                        strokeWidth={3}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Woodgrains first, then solids, when every finish is an Egger decor; otherwise one unlabelled run.
+function groupFinishes(
+  finishes: CollectionFinish[],
+): Array<{ label: string | null; finishes: CollectionFinish[] }> {
+  const families = finishes.map((f) => finishFamily(f.name));
+
+  if (families.some((family) => family == null)) return [{ label: null, finishes }];
+
+  const woodgrains = finishes.filter((_, i) => families[i] === 'woodgrain');
+  const solids = finishes.filter((_, i) => families[i] === 'solid');
+
+  if (woodgrains.length === 0 || solids.length === 0) return [{ label: null, finishes }];
+
+  return [
+    { label: 'Woodgrains', finishes: woodgrains },
+    { label: 'Solid colors', finishes: solids },
+  ];
 }
 
 // Dark enough that a black tick would vanish on it: relative luminance of #rrggbb under 0.4.

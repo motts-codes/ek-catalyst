@@ -5,7 +5,11 @@ import { clsx } from 'clsx';
 import { Link } from '~/components/link';
 
 import { type CollectionFinish, useCollectionFinish } from './context';
-import { FinishDot } from './swatches';
+import { FinishDot, FinishGrid } from './swatches';
+
+// Chips (swatch + name) read best up to about a dozen colours; past that the header shows the
+// swatch grid with the name on hover (Tribeca A: 30, Tribeca Shaker: 52).
+const GRID_FROM = 13;
 
 const CHIP_CLASS =
   'inline-flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-3 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1';
@@ -25,6 +29,17 @@ export function FinishChips({
   finishes: Array<CollectionFinish & { href?: string }>;
 }) {
   const state = useCollectionFinish();
+
+  if (state != null && finishes.length >= GRID_FROM) {
+    return (
+      <div>
+        <FinishGrid finishes={finishes} onSelect={state.select} selected={state.selected} />
+        <p aria-live="polite" className="sr-only">
+          Every cabinet below is shown and priced in {state.current?.label ?? state.selected}.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div>

@@ -39,7 +39,7 @@ export function FinishPill({ option }: { option: RequiredOption }) {
       <Popover.Trigger
         aria-label={`Finish: ${label}. Change the finish for every cabinet on this page`}
         className={clsx(
-          'inline-flex shrink-0 rounded-full border p-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
+          'inline-flex shrink-0 rounded-[30%] border p-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
           // Resting: a quiet grey ring around the dot; hovered or open: the brand-red ring.
           open
             ? 'border-[var(--button-primary-background,#d90716)]'
