@@ -33,3 +33,10 @@ export const SAMPLES_HERO = {
   ],
   fine: 'Extra quarter doors, and door and door-and-drawer samples, are priced per sample.',
 };
+
+// The grid heading on the samples pages: "Door samples" on the parent, the kind on a child.
+export function samplesGridTitle(path: string): string {
+  const kind = SAMPLE_KINDS.find((k) => k.path === path && k.path !== SAMPLES_PATH);
+
+  return kind ? `${kind.label} samples` : 'Door samples';
+}

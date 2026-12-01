@@ -54,6 +54,7 @@ import { isCountertopPath, QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form'
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { Slot } from '~/lib/makeswift/slot';
+import { samplesGridTitle } from '~/lib/samples/samples-page';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
 import { cardWishlistAction } from '~/lib/wishlist/card-wishlist-action';
 import { getSavedItems } from '~/lib/wishlist/saved-items';
@@ -71,7 +72,11 @@ import {
 import { productCardAddToCartAction } from '../../product-card-add-to-cart';
 
 import { CategoryBreadcrumbs, CollectionConsult } from './_components/category-header';
-import { categoryHeaderKind, CategoryTopHeader } from './_components/category-top-header';
+import {
+  categoryHeaderKind,
+  type CategoryHeaderKind,
+  CategoryTopHeader,
+} from './_components/category-top-header';
 import { CategoryViewed } from './_components/category-viewed';
 import { getCategoryPageData } from './page-data';
 
@@ -87,11 +92,19 @@ type Program = 'assembled' | 'rta';
 
 const PROGRAM_WORD = { assembled: 'assembled', rta: 'RTA' };
 
-// On a collection page the grid heading names the program being shown ("Avon assembled cabinets").
-function getGridTitle(name: string, isCabinet: boolean, program: Program | null) {
-  if (!isCabinet) return name;
+// On a collection page the grid heading names the program being shown ("Avon assembled cabinets");
+// the samples pages say "Door samples" (or the kind); every other category its own name.
+function getGridTitle(
+  category: { name: string; path: string },
+  kind: CategoryHeaderKind,
+  program: Program | null,
+) {
+  if (kind === 'samples') return samplesGridTitle(category.path);
+  if (kind !== 'cabinet') return category.name;
 
-  return program ? `${name} ${PROGRAM_WORD[program]} cabinets` : `${name} cabinets`;
+  return program
+    ? `${category.name} ${PROGRAM_WORD[program]} cabinets`
+    : `${category.name} cabinets`;
 }
 
 // The same collection in the other program ("Switch to RTA").
@@ -845,7 +858,7 @@ export default async function Category(props: Props) {
             { value: 'relevance', label: t('SortBy.relevance') },
           ]}
           sortParamName="sort"
-          title={getGridTitle(category.name, isCabinet, selectedProgram)}
+          title={getGridTitle(category, headerKind, selectedProgram)}
           totalCount={streamableTotalCount}
           wishlistAction={cardWishlistAction}
         />
