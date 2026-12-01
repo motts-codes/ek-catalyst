@@ -71,7 +71,9 @@ colours' kitchens stay out of the strip; the collection's own door sample and th
   so its grid shows grain. Each master-list colour can carry `family: woodgrain | solid` (admin
   Attributes → Type; `set-cabinet-color-family.py --csv`), which the grid uses for its two groups
   where the name has no decor code; Shaker's 52 were classified from swatch texture (32 / 20). All
-  swatches are round dots everywhere, grid included (Arun, 1 Dec).
+  swatches are round dots everywhere, grid included (Arun, 1 Dec). Shaker's per-colour kitchen +
+  door renders (EK, 1 Dec) are in `public/images/cabinets/{kitchens,doors}/euro-tribeca-shaker/`,
+  written to `by_finish` on 826 and 834; `media.*` point at the Black pair (its default).
 - The thumbnails also swap the big photo on mouse hover (120 ms, like the product page gallery).
 - Card photos (1 Dec 2026 fix): the door-sample card's crossfade tracks the incoming photo by URL,
   not object identity — the server re-render after a pick used to reset it mid-fade and leave the
