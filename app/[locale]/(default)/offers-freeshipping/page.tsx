@@ -4,7 +4,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { CabinetFaq } from '@/vibes/soul/sections/cabinet-faq';
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { CategoryPoints } from '@/vibes/soul/sections/category-hero';
-import { FinePrint, PageBreadcrumbs, PageHero, Prose } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs, PageHero, Prose } from '@/vibes/soul/sections/page-kit';
 import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/offers-freeshipping');
@@ -31,8 +31,7 @@ export default async function FreeShippingOffer({
       <PageHero
         actions={[
           { label: 'Shop assembled', href: '/cabinets/assembled-cabinets', primary: true },
-          { label: 'Shop RTA', href: '/cabinets/rta-cabinets' },
-          { label: 'The terms', href: '#terms' },
+          { label: 'Shop RTA', href: '/cabinets/rta-cabinets', style: 'outline' },
         ]}
         description="Cabinets are heavy, and shipping them is not cheap. On any cabinet order above $2,500 we cover it: assembled or ready-to-assemble, every collection, delivered to your door. The discount applies itself at checkout once your cart passes the threshold."
         image={{
@@ -58,22 +57,34 @@ export default async function FreeShippingOffer({
             title: 'Build your order',
             description:
               'Add your cabinets, trim and accessories. The threshold is the cabinet subtotal before tax, so a 10×10 kitchen clears it on every collection.',
+            image: {
+              src: '/images/home/ways/estimator.webp',
+              alt: 'A couple at their kitchen island, building an order on a phone',
+            },
             imageLabel: 'Step 1',
           },
           {
             title: 'Shipping drops to $0',
             description:
               'Once the subtotal passes $2,500 the delivery line in your cart shows free. No code, nothing to remember.',
+            image: {
+              src: '/images/pages/shipping/free-shipping-truck-wide.jpg',
+              alt: 'An Express Kitchens truck outside the showroom at dusk',
+            },
             imageLabel: 'Step 2',
           },
           {
             title: 'We call to book',
             description:
               'Before delivery we call to agree a day, and again the night before. See our shipping page for how curbside delivery works.',
+            image: {
+              src: '/images/pages/shipping/delivery-day-phone-2.jpg',
+              alt: 'A phone showing a kitchen delivery notification: your kitchen is arriving today',
+            },
             imageLabel: 'Step 3',
           },
         ]}
-        hideImages
+        imageStyle="plain"
         kicker="How it works"
         tint
         title="Nothing to enter, nothing to claim"
@@ -110,10 +121,6 @@ export default async function FreeShippingOffer({
           ],
         }}
       />
-      <FinePrint>
-        The threshold, the shipping area and the exclusions are to be confirmed by Express Kitchens
-        before launch.
-      </FinePrint>
     </>
   );
 }
