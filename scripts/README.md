@@ -72,6 +72,14 @@ the collection header's swatch grid groups by when a colour's name has no Egger 
 1 Dec 2026 for Tribeca Shaker (`colour-lists/tribeca-shaker-families.csv`, classified from the
 grain swatches' texture). Dry run by default, `--apply` writes.
 
+## live/assign-samples.py
+
+Puts every door-sample product (SKU prefix `QDS` quarter door / `DS` door / `DFS` door + drawer,
+found by keyword inside the live cabinet collections) into Samples 891 and its kind child
+892 / 893 / 894. Additive: existing categories stay. Dry run by default, `--apply` writes.
+Built 1 Dec 2026 for the /samples shopping page; `create-subcategory.py --parent 0` created the
+top-level Samples category (new: parent 0 = top of tree 3).
+
 ## live/set-collection-colors.py
 
 Points a collection (tree-3 category) at a list of master-list colours: `--category 823

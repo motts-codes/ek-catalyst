@@ -77559,3 +77559,177 @@
 {"at": "2026-12-01T06:13:22.012789+00:00", "method": "PUT", "path": "/v3/catalog/categories/830/metafields/73519", "body": {"value": "/images/cabinets/kitchens/euro-max-manhattan-pm/vanilla-orchid-perfect-matte.webp"}, "result_ids": [73519]}
 {"at": "2026-12-01T06:32:18.059710+00:00", "method": "PUT", "path": "/v3/catalog/categories/844/metafields/73233", "body": {"value": "[\"https://store-dsdbflh9ev.mybigcommerce.com/product_images/Product%20Images%20Bigcommerce/Landing%20Page%20Images/webp%20images/Northampton_30offer.webp\", \"https://store-dsdbflh9ev.mybigcommerce.com/product_images/Product%20Images%20Bigcommerce/ExpressKitchens/InfoGraphics/NAPLES/Naples_B12_Construction.jpg\", \"https://store-dsdbflh9ev.mybigcommerce.com/product_images/Product%20Images%20Bigcommerce/ExpressKitchens/InfoGraphics/NAPLES/Naples_B12_Features.jpg\", \"https://store-dsdbflh9ev.mybigcommerce.com/product_images/Product%20Images%20Bigcommerce/ExpressKitchens/InfoGraphics/NAPLES/Naples_B12_Specifications.jpg\", \"/images/cabinets/kitchens/northampton.webp\"]"}, "result_ids": [73233]}
 {"at": "2026-12-01T06:32:19.107639+00:00", "method": "PUT", "path": "/v3/catalog/categories/844/metafields/73234", "body": {"value": "/images/cabinets/kitchens/northampton.webp"}, "result_ids": [73234]}
+{"at": "2026-12-01T07:38:34.048165+00:00", "method": "POST", "path": "/v3/catalog/trees/categories", "body": [{"name": "Samples", "tree_id": 3, "parent_id": 0, "url": {"path": "/samples/", "is_customized": true}, "is_visible": true, "sort_order": 9, "page_title": "Order Kitchen Cabinet Door Samples | First 2 Free", "meta_description": "See cabinet colors, textures and finishes in your own home before ordering. Choose door samples from your favorite collections and get your first two free."}], "result_ids": [891]}
+{"at": "2026-12-01T07:38:48.160637+00:00", "method": "POST", "path": "/v3/catalog/trees/categories", "body": [{"name": "Quarter Door Samples", "tree_id": 3, "parent_id": 891, "url": {"path": "/samples/quarter-door/", "is_customized": true}, "is_visible": true, "sort_order": 1, "page_title": "Quarter Door Samples ", "meta_description": " Cabinet Door Corner Samples|A corner section of the real cabinet door in the real finish. Your first two quarter-door samples are free with code FREESAMPLES."}], "result_ids": [892]}
+{"at": "2026-12-01T07:38:51.803584+00:00", "method": "POST", "path": "/v3/catalog/trees/categories", "body": [{"name": "Door Samples", "tree_id": 3, "parent_id": 891, "url": {"path": "/samples/door/", "is_customized": true}, "is_visible": true, "sort_order": 2, "page_title": "Cabinet Door Samples ", "meta_description": " Full Door in Your Finish|A full cabinet door sample in the real finish, priced per sample, so you can see the profile, edge and color exactly as they are."}], "result_ids": [893]}
+{"at": "2026-12-01T07:38:54.729775+00:00", "method": "POST", "path": "/v3/catalog/trees/categories", "body": [{"name": "Door & Drawer Samples", "tree_id": 3, "parent_id": 891, "url": {"path": "/samples/door-and-drawer/", "is_customized": true}, "is_visible": true, "sort_order": 3, "page_title": "Door & Drawer Front Samples ", "meta_description": " Cabinet Samples|A matching cabinet door and drawer front in the real finish, priced per sample."}], "result_ids": [894]}
+{"at": "2026-12-01T07:43:58.022164+00:00", "method": "PUT", "path": "/v3/catalog/products/9959", "body": {"categories": [40, 433, 810, 891, 894]}, "result_ids": [9959]}
+{"at": "2026-12-01T07:43:59.616922+00:00", "method": "PUT", "path": "/v3/catalog/products/9960", "body": {"categories": [40, 433, 810, 891, 893]}, "result_ids": [9960]}
+{"at": "2026-12-01T07:44:01.174939+00:00", "method": "PUT", "path": "/v3/catalog/products/14536", "body": {"categories": [74, 451, 817, 891, 894]}, "result_ids": [14536]}
+{"at": "2026-12-01T07:44:02.474780+00:00", "method": "PUT", "path": "/v3/catalog/products/14540", "body": {"categories": [74, 451, 817, 891, 893]}, "result_ids": [14540]}
+{"at": "2026-12-01T07:44:03.967264+00:00", "method": "PUT", "path": "/v3/catalog/products/17197", "body": {"categories": [39, 443, 842, 891, 894]}, "result_ids": [17197]}
+{"at": "2026-12-01T07:44:05.482129+00:00", "method": "PUT", "path": "/v3/catalog/products/17199", "body": {"categories": [39, 443, 842, 891, 893]}, "result_ids": [17199]}
+{"at": "2026-12-01T07:44:06.972154+00:00", "method": "PUT", "path": "/v3/catalog/products/17943", "body": {"categories": [66, 441, 818, 891, 894]}, "result_ids": [17943]}
+{"at": "2026-12-01T07:44:08.729586+00:00", "method": "PUT", "path": "/v3/catalog/products/17947", "body": {"categories": [66, 441, 818, 891, 893]}, "result_ids": [17947]}
+{"at": "2026-12-01T07:44:10.260511+00:00", "method": "PUT", "path": "/v3/catalog/products/20397", "body": {"categories": [59, 446, 812, 891, 894]}, "result_ids": [20397]}
+{"at": "2026-12-01T07:44:12.438766+00:00", "method": "PUT", "path": "/v3/catalog/products/20401", "body": {"categories": [59, 446, 812, 891, 893]}, "result_ids": [20401]}
+{"at": "2026-12-01T07:44:13.925282+00:00", "method": "PUT", "path": "/v3/catalog/products/21587", "body": {"categories": [52, 442, 841, 891, 894]}, "result_ids": [21587]}
+{"at": "2026-12-01T07:44:16.021631+00:00", "method": "PUT", "path": "/v3/catalog/products/21591", "body": {"categories": [52, 442, 841, 891, 893]}, "result_ids": [21591]}
+{"at": "2026-12-01T07:44:17.509965+00:00", "method": "PUT", "path": "/v3/catalog/products/24090", "body": {"categories": [86, 440, 815, 891, 894]}, "result_ids": [24090]}
+{"at": "2026-12-01T07:44:18.965693+00:00", "method": "PUT", "path": "/v3/catalog/products/24094", "body": {"categories": [86, 440, 815, 891, 893]}, "result_ids": [24094]}
+{"at": "2026-12-01T07:44:20.402547+00:00", "method": "PUT", "path": "/v3/catalog/products/25357", "body": {"categories": [90, 450, 816, 891, 894]}, "result_ids": [25357]}
+{"at": "2026-12-01T07:44:22.665936+00:00", "method": "PUT", "path": "/v3/catalog/products/25361", "body": {"categories": [90, 450, 816, 891, 893]}, "result_ids": [25361]}
+{"at": "2026-12-01T07:44:24.067183+00:00", "method": "PUT", "path": "/v3/catalog/products/26058", "body": {"categories": [92, 455, 840, 891, 894]}, "result_ids": [26058]}
+{"at": "2026-12-01T07:44:25.472871+00:00", "method": "PUT", "path": "/v3/catalog/products/26062", "body": {"categories": [92, 455, 840, 891, 893]}, "result_ids": [26062]}
+{"at": "2026-12-01T07:44:26.888732+00:00", "method": "PUT", "path": "/v3/catalog/products/27919", "body": {"categories": [136, 439, 814, 891, 894]}, "result_ids": [27919]}
+{"at": "2026-12-01T07:44:28.405854+00:00", "method": "PUT", "path": "/v3/catalog/products/29138", "body": {"categories": [530, 848, 891, 893]}, "result_ids": [29138]}
+{"at": "2026-12-01T07:44:29.849122+00:00", "method": "PUT", "path": "/v3/catalog/products/29368", "body": {"categories": [531, 849, 891, 894]}, "result_ids": [29368]}
+{"at": "2026-12-01T07:44:31.381903+00:00", "method": "PUT", "path": "/v3/catalog/products/29372", "body": {"categories": [531, 849, 891, 893]}, "result_ids": [29372]}
+{"at": "2026-12-01T07:44:33.534975+00:00", "method": "PUT", "path": "/v3/catalog/products/29731", "body": {"categories": [532, 850, 891, 894]}, "result_ids": [29731]}
+{"at": "2026-12-01T07:44:35.020914+00:00", "method": "PUT", "path": "/v3/catalog/products/29735", "body": {"categories": [532, 850, 891, 893]}, "result_ids": [29735]}
+{"at": "2026-12-01T07:44:36.509975+00:00", "method": "PUT", "path": "/v3/catalog/products/30103", "body": {"categories": [533, 851, 891, 894]}, "result_ids": [30103]}
+{"at": "2026-12-01T07:44:37.962865+00:00", "method": "PUT", "path": "/v3/catalog/products/30107", "body": {"categories": [533, 851, 891, 893]}, "result_ids": [30107]}
+{"at": "2026-12-01T07:44:40.183895+00:00", "method": "PUT", "path": "/v3/catalog/products/30457", "body": {"categories": [534, 852, 891, 894]}, "result_ids": [30457]}
+{"at": "2026-12-01T07:44:41.689078+00:00", "method": "PUT", "path": "/v3/catalog/products/30461", "body": {"categories": [534, 852, 891, 893]}, "result_ids": [30461]}
+{"at": "2026-12-01T07:44:43.170570+00:00", "method": "PUT", "path": "/v3/catalog/products/31156", "body": {"categories": [536, 848, 891, 893]}, "result_ids": [31156]}
+{"at": "2026-12-01T07:44:44.656221+00:00", "method": "PUT", "path": "/v3/catalog/products/31386", "body": {"categories": [537, 849, 891, 894]}, "result_ids": [31386]}
+{"at": "2026-12-01T07:44:46.230246+00:00", "method": "PUT", "path": "/v3/catalog/products/31390", "body": {"categories": [537, 849, 891, 893]}, "result_ids": [31390]}
+{"at": "2026-12-01T07:44:47.810955+00:00", "method": "PUT", "path": "/v3/catalog/products/31749", "body": {"categories": [538, 850, 891, 894]}, "result_ids": [31749]}
+{"at": "2026-12-01T07:44:49.173139+00:00", "method": "PUT", "path": "/v3/catalog/products/31753", "body": {"categories": [538, 850, 891, 893]}, "result_ids": [31753]}
+{"at": "2026-12-01T07:44:50.641536+00:00", "method": "PUT", "path": "/v3/catalog/products/32121", "body": {"categories": [539, 851, 891, 894]}, "result_ids": [32121]}
+{"at": "2026-12-01T07:44:52.197444+00:00", "method": "PUT", "path": "/v3/catalog/products/32125", "body": {"categories": [539, 851, 891, 893]}, "result_ids": [32125]}
+{"at": "2026-12-01T07:44:53.634096+00:00", "method": "PUT", "path": "/v3/catalog/products/32475", "body": {"categories": [540, 852, 891, 894]}, "result_ids": [32475]}
+{"at": "2026-12-01T07:44:55.836266+00:00", "method": "PUT", "path": "/v3/catalog/products/32479", "body": {"categories": [540, 852, 891, 893]}, "result_ids": [32479]}
+{"at": "2026-12-01T07:44:57.285257+00:00", "method": "PUT", "path": "/v3/catalog/products/33174", "body": {"categories": [542, 848, 891, 893]}, "result_ids": [33174]}
+{"at": "2026-12-01T07:44:59.556144+00:00", "method": "PUT", "path": "/v3/catalog/products/33404", "body": {"categories": [543, 849, 891, 894]}, "result_ids": [33404]}
+{"at": "2026-12-01T07:45:01.733713+00:00", "method": "PUT", "path": "/v3/catalog/products/33408", "body": {"categories": [543, 849, 891, 893]}, "result_ids": [33408]}
+{"at": "2026-12-01T07:45:03.266109+00:00", "method": "PUT", "path": "/v3/catalog/products/33767", "body": {"categories": [544, 850, 891, 894]}, "result_ids": [33767]}
+{"at": "2026-12-01T07:45:04.804123+00:00", "method": "PUT", "path": "/v3/catalog/products/33771", "body": {"categories": [544, 850, 891, 893]}, "result_ids": [33771]}
+{"at": "2026-12-01T07:45:06.334167+00:00", "method": "PUT", "path": "/v3/catalog/products/34139", "body": {"categories": [545, 851, 891, 894]}, "result_ids": [34139]}
+{"at": "2026-12-01T07:45:08.533243+00:00", "method": "PUT", "path": "/v3/catalog/products/34143", "body": {"categories": [545, 851, 891, 893]}, "result_ids": [34143]}
+{"at": "2026-12-01T07:45:10.035559+00:00", "method": "PUT", "path": "/v3/catalog/products/34493", "body": {"categories": [546, 852, 891, 894]}, "result_ids": [34493]}
+{"at": "2026-12-01T07:45:11.435563+00:00", "method": "PUT", "path": "/v3/catalog/products/34497", "body": {"categories": [546, 852, 891, 893]}, "result_ids": [34497]}
+{"at": "2026-12-01T07:45:12.846032+00:00", "method": "PUT", "path": "/v3/catalog/products/35192", "body": {"categories": [548, 848, 891, 893]}, "result_ids": [35192]}
+{"at": "2026-12-01T07:45:15.065686+00:00", "method": "PUT", "path": "/v3/catalog/products/35422", "body": {"categories": [549, 849, 891, 894]}, "result_ids": [35422]}
+{"at": "2026-12-01T07:45:18.208749+00:00", "method": "PUT", "path": "/v3/catalog/products/35426", "body": {"categories": [549, 849, 891, 893]}, "result_ids": [35426]}
+{"at": "2026-12-01T07:45:19.652015+00:00", "method": "PUT", "path": "/v3/catalog/products/35785", "body": {"categories": [550, 850, 891, 894]}, "result_ids": [35785]}
+{"at": "2026-12-01T07:45:21.045042+00:00", "method": "PUT", "path": "/v3/catalog/products/35789", "body": {"categories": [550, 850, 891, 893]}, "result_ids": [35789]}
+{"at": "2026-12-01T07:45:22.659542+00:00", "method": "PUT", "path": "/v3/catalog/products/36157", "body": {"categories": [551, 851, 891, 894]}, "result_ids": [36157]}
+{"at": "2026-12-01T07:45:24.194980+00:00", "method": "PUT", "path": "/v3/catalog/products/36161", "body": {"categories": [551, 851, 891, 893]}, "result_ids": [36161]}
+{"at": "2026-12-01T07:45:25.818901+00:00", "method": "PUT", "path": "/v3/catalog/products/36511", "body": {"categories": [552, 852, 891, 894]}, "result_ids": [36511]}
+{"at": "2026-12-01T07:45:28.023942+00:00", "method": "PUT", "path": "/v3/catalog/products/36515", "body": {"categories": [552, 852, 891, 893]}, "result_ids": [36515]}
+{"at": "2026-12-01T07:45:29.439767+00:00", "method": "PUT", "path": "/v3/catalog/products/37210", "body": {"categories": [554, 848, 891, 893]}, "result_ids": [37210]}
+{"at": "2026-12-01T07:45:31.051292+00:00", "method": "PUT", "path": "/v3/catalog/products/37440", "body": {"categories": [555, 849, 891, 894]}, "result_ids": [37440]}
+{"at": "2026-12-01T07:45:32.587958+00:00", "method": "PUT", "path": "/v3/catalog/products/37444", "body": {"categories": [555, 849, 891, 893]}, "result_ids": [37444]}
+{"at": "2026-12-01T07:45:34.103426+00:00", "method": "PUT", "path": "/v3/catalog/products/37803", "body": {"categories": [556, 850, 891, 894]}, "result_ids": [37803]}
+{"at": "2026-12-01T07:45:35.575347+00:00", "method": "PUT", "path": "/v3/catalog/products/37807", "body": {"categories": [556, 850, 891, 893]}, "result_ids": [37807]}
+{"at": "2026-12-01T07:45:37.096306+00:00", "method": "PUT", "path": "/v3/catalog/products/38175", "body": {"categories": [557, 851, 891, 894]}, "result_ids": [38175]}
+{"at": "2026-12-01T07:45:38.535699+00:00", "method": "PUT", "path": "/v3/catalog/products/38179", "body": {"categories": [557, 851, 891, 893]}, "result_ids": [38179]}
+{"at": "2026-12-01T07:45:40.231500+00:00", "method": "PUT", "path": "/v3/catalog/products/38529", "body": {"categories": [558, 852, 891, 894]}, "result_ids": [38529]}
+{"at": "2026-12-01T07:45:41.676118+00:00", "method": "PUT", "path": "/v3/catalog/products/38533", "body": {"categories": [558, 852, 891, 893]}, "result_ids": [38533]}
+{"at": "2026-12-01T07:45:43.198390+00:00", "method": "PUT", "path": "/v3/catalog/products/39228", "body": {"categories": [560, 848, 891, 893]}, "result_ids": [39228]}
+{"at": "2026-12-01T07:45:44.666336+00:00", "method": "PUT", "path": "/v3/catalog/products/39458", "body": {"categories": [561, 849, 891, 894]}, "result_ids": [39458]}
+{"at": "2026-12-01T07:45:46.176099+00:00", "method": "PUT", "path": "/v3/catalog/products/39462", "body": {"categories": [561, 849, 891, 893]}, "result_ids": [39462]}
+{"at": "2026-12-01T07:45:47.606166+00:00", "method": "PUT", "path": "/v3/catalog/products/39821", "body": {"categories": [562, 850, 891, 894]}, "result_ids": [39821]}
+{"at": "2026-12-01T07:45:49.730927+00:00", "method": "PUT", "path": "/v3/catalog/products/39825", "body": {"categories": [562, 850, 891, 893]}, "result_ids": [39825]}
+{"at": "2026-12-01T07:45:51.242071+00:00", "method": "PUT", "path": "/v3/catalog/products/40193", "body": {"categories": [563, 851, 891, 894]}, "result_ids": [40193]}
+{"at": "2026-12-01T07:45:52.639675+00:00", "method": "PUT", "path": "/v3/catalog/products/40197", "body": {"categories": [563, 851, 891, 893]}, "result_ids": [40197]}
+{"at": "2026-12-01T07:45:54.103299+00:00", "method": "PUT", "path": "/v3/catalog/products/40547", "body": {"categories": [564, 852, 891, 894]}, "result_ids": [40547]}
+{"at": "2026-12-01T07:45:55.625652+00:00", "method": "PUT", "path": "/v3/catalog/products/40551", "body": {"categories": [564, 852, 891, 893]}, "result_ids": [40551]}
+{"at": "2026-12-01T07:45:57.070321+00:00", "method": "PUT", "path": "/v3/catalog/products/41246", "body": {"categories": [566, 848, 891, 893]}, "result_ids": [41246]}
+{"at": "2026-12-01T07:45:59.228390+00:00", "method": "PUT", "path": "/v3/catalog/products/41476", "body": {"categories": [567, 849, 891, 894]}, "result_ids": [41476]}
+{"at": "2026-12-01T07:46:00.680364+00:00", "method": "PUT", "path": "/v3/catalog/products/41480", "body": {"categories": [567, 849, 891, 893]}, "result_ids": [41480]}
+{"at": "2026-12-01T07:46:02.991186+00:00", "method": "PUT", "path": "/v3/catalog/products/41839", "body": {"categories": [568, 850, 891, 894]}, "result_ids": [41839]}
+{"at": "2026-12-01T07:46:04.536516+00:00", "method": "PUT", "path": "/v3/catalog/products/41843", "body": {"categories": [568, 850, 891, 893]}, "result_ids": [41843]}
+{"at": "2026-12-01T07:46:06.034272+00:00", "method": "PUT", "path": "/v3/catalog/products/42211", "body": {"categories": [569, 851, 891, 894]}, "result_ids": [42211]}
+{"at": "2026-12-01T07:46:07.553453+00:00", "method": "PUT", "path": "/v3/catalog/products/42215", "body": {"categories": [569, 851, 891, 893]}, "result_ids": [42215]}
+{"at": "2026-12-01T07:46:08.924757+00:00", "method": "PUT", "path": "/v3/catalog/products/42565", "body": {"categories": [570, 852, 891, 894]}, "result_ids": [42565]}
+{"at": "2026-12-01T07:46:10.355450+00:00", "method": "PUT", "path": "/v3/catalog/products/42569", "body": {"categories": [570, 852, 891, 893]}, "result_ids": [42569]}
+{"at": "2026-12-01T07:46:11.869154+00:00", "method": "PUT", "path": "/v3/catalog/products/43264", "body": {"categories": [572, 848, 891, 893]}, "result_ids": [43264]}
+{"at": "2026-12-01T07:46:13.309928+00:00", "method": "PUT", "path": "/v3/catalog/products/43494", "body": {"categories": [573, 849, 891, 894]}, "result_ids": [43494]}
+{"at": "2026-12-01T07:46:14.699306+00:00", "method": "PUT", "path": "/v3/catalog/products/43498", "body": {"categories": [573, 849, 891, 893]}, "result_ids": [43498]}
+{"at": "2026-12-01T07:46:16.217515+00:00", "method": "PUT", "path": "/v3/catalog/products/43857", "body": {"categories": [574, 850, 891, 894]}, "result_ids": [43857]}
+{"at": "2026-12-01T07:46:17.703698+00:00", "method": "PUT", "path": "/v3/catalog/products/43861", "body": {"categories": [574, 850, 891, 893]}, "result_ids": [43861]}
+{"at": "2026-12-01T07:46:19.889706+00:00", "method": "PUT", "path": "/v3/catalog/products/44229", "body": {"categories": [575, 851, 891, 894]}, "result_ids": [44229]}
+{"at": "2026-12-01T07:46:21.333497+00:00", "method": "PUT", "path": "/v3/catalog/products/44233", "body": {"categories": [575, 851, 891, 893]}, "result_ids": [44233]}
+{"at": "2026-12-01T07:46:22.868228+00:00", "method": "PUT", "path": "/v3/catalog/products/44583", "body": {"categories": [576, 852, 891, 894]}, "result_ids": [44583]}
+{"at": "2026-12-01T07:46:24.371062+00:00", "method": "PUT", "path": "/v3/catalog/products/44587", "body": {"categories": [576, 852, 891, 893]}, "result_ids": [44587]}
+{"at": "2026-12-01T07:46:26.683175+00:00", "method": "PUT", "path": "/v3/catalog/products/45282", "body": {"categories": [578, 848, 891, 893]}, "result_ids": [45282]}
+{"at": "2026-12-01T07:46:28.124748+00:00", "method": "PUT", "path": "/v3/catalog/products/45512", "body": {"categories": [579, 849, 891, 894]}, "result_ids": [45512]}
+{"at": "2026-12-01T07:46:29.511948+00:00", "method": "PUT", "path": "/v3/catalog/products/45516", "body": {"categories": [579, 849, 891, 893]}, "result_ids": [45516]}
+{"at": "2026-12-01T07:46:30.922861+00:00", "method": "PUT", "path": "/v3/catalog/products/45875", "body": {"categories": [580, 850, 891, 894]}, "result_ids": [45875]}
+{"at": "2026-12-01T07:46:32.458427+00:00", "method": "PUT", "path": "/v3/catalog/products/45879", "body": {"categories": [580, 850, 891, 893]}, "result_ids": [45879]}
+{"at": "2026-12-01T07:46:33.877139+00:00", "method": "PUT", "path": "/v3/catalog/products/46247", "body": {"categories": [581, 851, 891, 894]}, "result_ids": [46247]}
+{"at": "2026-12-01T07:46:35.336887+00:00", "method": "PUT", "path": "/v3/catalog/products/46251", "body": {"categories": [581, 851, 891, 893]}, "result_ids": [46251]}
+{"at": "2026-12-01T07:46:36.738265+00:00", "method": "PUT", "path": "/v3/catalog/products/46601", "body": {"categories": [582, 852, 891, 894]}, "result_ids": [46601]}
+{"at": "2026-12-01T07:46:38.266279+00:00", "method": "PUT", "path": "/v3/catalog/products/46605", "body": {"categories": [582, 852, 891, 893]}, "result_ids": [46605]}
+{"at": "2026-12-01T07:46:39.717275+00:00", "method": "PUT", "path": "/v3/catalog/products/47329", "body": {"categories": [584, 848, 891, 893]}, "result_ids": [47329]}
+{"at": "2026-12-01T07:46:41.260836+00:00", "method": "PUT", "path": "/v3/catalog/products/47559", "body": {"categories": [585, 849, 891, 894]}, "result_ids": [47559]}
+{"at": "2026-12-01T07:46:43.447414+00:00", "method": "PUT", "path": "/v3/catalog/products/47563", "body": {"categories": [585, 849, 891, 893]}, "result_ids": [47563]}
+{"at": "2026-12-01T07:46:44.832054+00:00", "method": "PUT", "path": "/v3/catalog/products/47922", "body": {"categories": [586, 850, 891, 894]}, "result_ids": [47922]}
+{"at": "2026-12-01T07:46:46.296916+00:00", "method": "PUT", "path": "/v3/catalog/products/47926", "body": {"categories": [586, 850, 891, 893]}, "result_ids": [47926]}
+{"at": "2026-12-01T07:46:47.762030+00:00", "method": "PUT", "path": "/v3/catalog/products/48294", "body": {"categories": [587, 851, 891, 894]}, "result_ids": [48294]}
+{"at": "2026-12-01T07:46:49.262954+00:00", "method": "PUT", "path": "/v3/catalog/products/48298", "body": {"categories": [587, 851, 891, 893]}, "result_ids": [48298]}
+{"at": "2026-12-01T07:46:51.724771+00:00", "method": "PUT", "path": "/v3/catalog/products/48648", "body": {"categories": [588, 852, 891, 894]}, "result_ids": [48648]}
+{"at": "2026-12-01T07:46:53.356038+00:00", "method": "PUT", "path": "/v3/catalog/products/48652", "body": {"categories": [588, 852, 891, 893]}, "result_ids": [48652]}
+{"at": "2026-12-01T07:46:54.924403+00:00", "method": "PUT", "path": "/v3/catalog/products/50451", "body": {"categories": [136, 439, 814, 891, 893]}, "result_ids": [50451]}
+{"at": "2026-12-01T07:46:57.315921+00:00", "method": "PUT", "path": "/v3/catalog/products/57497", "body": {"categories": [639, 663, 820, 891, 893]}, "result_ids": [57497]}
+{"at": "2026-12-01T07:46:58.707179+00:00", "method": "PUT", "path": "/v3/catalog/products/57498", "body": {"categories": [638, 662, 819, 891, 893]}, "result_ids": [57498]}
+{"at": "2026-12-01T07:47:00.182664+00:00", "method": "PUT", "path": "/v3/catalog/products/57608", "body": {"categories": [290, 430, 809, 891, 893]}, "result_ids": [57608]}
+{"at": "2026-12-01T07:47:01.731437+00:00", "method": "PUT", "path": "/v3/catalog/products/58219", "body": {"categories": [599, 846, 891, 893]}, "result_ids": [58219]}
+{"at": "2026-12-01T07:47:03.275251+00:00", "method": "PUT", "path": "/v3/catalog/products/58552", "body": {"categories": [606, 846, 891, 893]}, "result_ids": [58552]}
+{"at": "2026-12-01T07:47:04.642112+00:00", "method": "PUT", "path": "/v3/catalog/products/58881", "body": {"categories": [600, 846, 891, 893]}, "result_ids": [58881]}
+{"at": "2026-12-01T07:47:06.031726+00:00", "method": "PUT", "path": "/v3/catalog/products/59207", "body": {"categories": [601, 846, 891, 893]}, "result_ids": [59207]}
+{"at": "2026-12-01T07:47:07.422781+00:00", "method": "PUT", "path": "/v3/catalog/products/59533", "body": {"categories": [602, 846, 891, 893]}, "result_ids": [59533]}
+{"at": "2026-12-01T07:47:08.879317+00:00", "method": "PUT", "path": "/v3/catalog/products/59859", "body": {"categories": [603, 846, 891, 893]}, "result_ids": [59859]}
+{"at": "2026-12-01T07:47:10.485422+00:00", "method": "PUT", "path": "/v3/catalog/products/60185", "body": {"categories": [604, 846, 891, 893]}, "result_ids": [60185]}
+{"at": "2026-12-01T07:47:11.979941+00:00", "method": "PUT", "path": "/v3/catalog/products/60511", "body": {"categories": [605, 846, 891, 893]}, "result_ids": [60511]}
+{"at": "2026-12-01T07:47:13.406447+00:00", "method": "PUT", "path": "/v3/catalog/products/60837", "body": {"categories": [608, 846, 891, 893]}, "result_ids": [60837]}
+{"at": "2026-12-01T07:47:14.743794+00:00", "method": "PUT", "path": "/v3/catalog/products/61163", "body": {"categories": [607, 846, 891, 893]}, "result_ids": [61163]}
+{"at": "2026-12-01T07:47:16.904720+00:00", "method": "PUT", "path": "/v3/catalog/products/61803", "body": {"categories": [290, 430, 809, 891, 892]}, "result_ids": [61803]}
+{"at": "2026-12-01T07:47:18.307526+00:00", "method": "PUT", "path": "/v3/catalog/products/61804", "body": {"categories": [40, 433, 810, 891, 892]}, "result_ids": [61804]}
+{"at": "2026-12-01T07:47:19.687858+00:00", "method": "PUT", "path": "/v3/catalog/products/61805", "body": {"categories": [52, 442, 841, 891, 892]}, "result_ids": [61805]}
+{"at": "2026-12-01T07:47:21.942137+00:00", "method": "PUT", "path": "/v3/catalog/products/61807", "body": {"categories": [92, 455, 840, 891, 892]}, "result_ids": [61807]}
+{"at": "2026-12-01T07:47:23.342161+00:00", "method": "PUT", "path": "/v3/catalog/products/61808", "body": {"categories": [39, 443, 842, 891, 892]}, "result_ids": [61808]}
+{"at": "2026-12-01T07:47:25.670200+00:00", "method": "PUT", "path": "/v3/catalog/products/61809", "body": {"categories": [275, 436, 811, 891, 892]}, "result_ids": [61809]}
+{"at": "2026-12-01T07:47:27.184236+00:00", "method": "PUT", "path": "/v3/catalog/products/61810", "body": {"categories": [59, 446, 812, 891, 892]}, "result_ids": [61810]}
+{"at": "2026-12-01T07:47:29.380068+00:00", "method": "PUT", "path": "/v3/catalog/products/61811", "body": {"categories": [86, 440, 815, 891, 892]}, "result_ids": [61811]}
+{"at": "2026-12-01T07:47:30.853716+00:00", "method": "PUT", "path": "/v3/catalog/products/61812", "body": {"categories": [74, 451, 817, 891, 892]}, "result_ids": [61812]}
+{"at": "2026-12-01T07:47:32.234758+00:00", "method": "PUT", "path": "/v3/catalog/products/61813", "body": {"categories": [90, 450, 816, 891, 892]}, "result_ids": [61813]}
+{"at": "2026-12-01T07:47:33.756421+00:00", "method": "PUT", "path": "/v3/catalog/products/61814", "body": {"categories": [136, 439, 814, 891, 892]}, "result_ids": [61814]}
+{"at": "2026-12-01T07:47:35.207393+00:00", "method": "PUT", "path": "/v3/catalog/products/61815", "body": {"categories": [66, 441, 818, 891, 892]}, "result_ids": [61815]}
+{"at": "2026-12-01T07:47:36.653082+00:00", "method": "PUT", "path": "/v3/catalog/products/67121", "body": {"categories": [612, 613, 844, 891, 894]}, "result_ids": [67121]}
+{"at": "2026-12-01T07:47:37.984504+00:00", "method": "PUT", "path": "/v3/catalog/products/67124", "body": {"categories": [612, 613, 844, 891, 893]}, "result_ids": [67124]}
+{"at": "2026-12-01T07:47:39.457648+00:00", "method": "PUT", "path": "/v3/catalog/products/67227", "body": {"categories": [612, 613, 844, 891, 892]}, "result_ids": [67227]}
+{"at": "2026-12-01T07:47:41.032512+00:00", "method": "PUT", "path": "/v3/catalog/products/69421", "body": {"categories": [638, 662, 819, 891, 892]}, "result_ids": [69421]}
+{"at": "2026-12-01T07:47:44.023626+00:00", "method": "PUT", "path": "/v3/catalog/products/69422", "body": {"categories": [654, 829, 891, 892]}, "result_ids": [69422]}
+{"at": "2026-12-01T07:47:45.405859+00:00", "method": "PUT", "path": "/v3/catalog/products/69423", "body": {"categories": [639, 663, 820, 891, 892]}, "result_ids": [69423]}
+{"at": "2026-12-01T07:47:47.739193+00:00", "method": "PUT", "path": "/v3/catalog/products/69424", "body": {"categories": [655, 830, 891, 892]}, "result_ids": [69424]}
+{"at": "2026-12-01T07:47:49.301290+00:00", "method": "PUT", "path": "/v3/catalog/products/69425", "body": {"categories": [640, 821, 891, 892]}, "result_ids": [69425]}
+{"at": "2026-12-01T07:47:51.230267+00:00", "method": "PUT", "path": "/v3/catalog/products/69426", "body": {"categories": [656, 831, 891, 892]}, "result_ids": [69426]}
+{"at": "2026-12-01T07:47:52.742826+00:00", "method": "PUT", "path": "/v3/catalog/products/69427", "body": {"categories": [641, 822, 891, 892]}, "result_ids": [69427]}
+{"at": "2026-12-01T07:47:55.143293+00:00", "method": "PUT", "path": "/v3/catalog/products/69428", "body": {"categories": [657, 832, 891, 892]}, "result_ids": [69428]}
+{"at": "2026-12-01T07:47:56.764645+00:00", "method": "PUT", "path": "/v3/catalog/products/69429", "body": {"categories": [642, 823, 891, 892]}, "result_ids": [69429]}
+{"at": "2026-12-01T07:47:58.480307+00:00", "method": "PUT", "path": "/v3/catalog/products/69430", "body": {"categories": [658, 833, 891, 892]}, "result_ids": [69430]}
+{"at": "2026-12-01T07:48:01.271950+00:00", "method": "PUT", "path": "/v3/catalog/products/69431", "body": {"categories": [643, 824, 891, 892]}, "result_ids": [69431]}
+{"at": "2026-12-01T07:48:03.626151+00:00", "method": "PUT", "path": "/v3/catalog/products/69432", "body": {"categories": [644, 825, 891, 892]}, "result_ids": [69432]}
+{"at": "2026-12-01T07:48:05.102396+00:00", "method": "PUT", "path": "/v3/catalog/products/69440", "body": {"categories": [652, 827, 891, 892]}, "result_ids": [69440]}
+{"at": "2026-12-01T07:48:06.532413+00:00", "method": "PUT", "path": "/v3/catalog/products/69441", "body": {"categories": [653, 828, 891, 892]}, "result_ids": [69441]}
+{"at": "2026-12-01T07:48:07.960054+00:00", "method": "PUT", "path": "/v3/catalog/products/69484", "body": {"categories": [640, 821, 891, 893]}, "result_ids": [69484]}
+{"at": "2026-12-01T07:48:10.495760+00:00", "method": "PUT", "path": "/v3/catalog/products/69932", "body": {"categories": [641, 822, 891, 893]}, "result_ids": [69932]}
+{"at": "2026-12-01T07:48:13.006320+00:00", "method": "PUT", "path": "/v3/catalog/products/70275", "body": {"categories": [642, 823, 891, 893]}, "result_ids": [70275]}
+{"at": "2026-12-01T07:48:14.667569+00:00", "method": "PUT", "path": "/v3/catalog/products/70390", "body": {"categories": [643, 824, 891, 893]}, "result_ids": [70390]}
+{"at": "2026-12-01T07:48:16.368596+00:00", "method": "PUT", "path": "/v3/catalog/products/70883", "body": {"categories": [644, 825, 891, 893]}, "result_ids": [70883]}
+{"at": "2026-12-01T07:48:17.861840+00:00", "method": "PUT", "path": "/v3/catalog/products/73536", "body": {"categories": [652, 827, 891, 893]}, "result_ids": [73536]}
+{"at": "2026-12-01T07:48:19.293562+00:00", "method": "PUT", "path": "/v3/catalog/products/73537", "body": {"categories": [653, 828, 891, 893]}, "result_ids": [73537]}
+{"at": "2026-12-01T07:48:20.749847+00:00", "method": "PUT", "path": "/v3/catalog/products/73538", "body": {"categories": [654, 829, 891, 893]}, "result_ids": [73538]}
+{"at": "2026-12-01T07:48:22.371848+00:00", "method": "PUT", "path": "/v3/catalog/products/73539", "body": {"categories": [655, 830, 891, 893]}, "result_ids": [73539]}
+{"at": "2026-12-01T07:48:23.988313+00:00", "method": "PUT", "path": "/v3/catalog/products/73540", "body": {"categories": [656, 831, 891, 893]}, "result_ids": [73540]}
+{"at": "2026-12-01T07:48:25.956487+00:00", "method": "PUT", "path": "/v3/catalog/products/73541", "body": {"categories": [657, 832, 891, 893]}, "result_ids": [73541]}
+{"at": "2026-12-01T07:48:27.704147+00:00", "method": "PUT", "path": "/v3/catalog/products/73542", "body": {"categories": [658, 833, 891, 893]}, "result_ids": [73542]}
+{"at": "2026-12-01T07:48:29.794749+00:00", "method": "PUT", "path": "/v3/catalog/products/74256", "body": {"categories": [659, 834, 891, 893]}, "result_ids": [74256]}
+{"at": "2026-12-01T07:48:32.431293+00:00", "method": "PUT", "path": "/v3/catalog/products/74280", "body": {"categories": [659, 834, 891, 892]}, "result_ids": [74280]}
+{"at": "2026-12-01T07:48:34.813827+00:00", "method": "PUT", "path": "/v3/catalog/products/74624", "body": {"categories": [664, 826, 891, 893]}, "result_ids": [74624]}
+{"at": "2026-12-01T07:48:37.542745+00:00", "method": "PUT", "path": "/v3/catalog/products/74643", "body": {"categories": [664, 826, 891, 892]}, "result_ids": [74643]}
+{"at": "2026-12-01T07:49:10.793297+00:00", "method": "PUT", "path": "/v3/catalog/trees/categories", "body": [{"category_id": 892, "page_title": "Quarter Door Samples | Cabinet Door Corner Samples", "meta_description": "A corner section of the real cabinet door in the real finish. Your first two quarter-door samples are free with code FREESAMPLES."}, {"category_id": 893, "page_title": "Cabinet Door Samples | Full Door in Your Finish", "meta_description": "A full cabinet door sample in the real finish, priced per sample, so you can see the profile, edge and color exactly as they are."}, {"category_id": 894, "page_title": "Door & Drawer Front Samples | Cabinet Samples", "meta_description": "A matching cabinet door and drawer front in the real finish, priced per sample."}], "result_ids": null}
+{"at": "2026-12-01T07:49:42.302952+00:00", "method": "POST", "path": "/v3/catalog/categories/891/metafields", "body": {"namespace": "faq", "key": "list", "value": "{\"headline\": \"Questions about samples\", \"items\": [{\"q\": \"Are the samples really free?\", \"a\": \"Your first two quarter-door samples are free with the code FREESAMPLES at checkout. Further quarter doors, and all door and door-and-drawer samples, are priced per sample.\"}, {\"q\": \"What size is a quarter door?\", \"a\": \"A quarter-door sample is a corner section of the real door, about 6\u00bd by 6\u00bd inches, in the real finish, so you can see the profile, the edge and the color exactly as they are on the full door.\"}, {\"q\": \"Do I need to send them back?\", \"a\": \"No. They're yours to keep.\"}, {\"q\": \"How long do they take to arrive?\", \"a\": \"Samples ship from Bristol within [X] days of your order.\"}]}", "permission_set": "write_and_sf_access"}, "result_ids": [73659]}

@@ -32,10 +32,14 @@ def main() -> None:
     args = a.parse_args()
 
     g = Guard(apply=args.apply)
-    parent = g.get(f'/v3/catalog/categories/{args.parent}')['data']
-    if parent.get('tree_id', TREE_ID) != TREE_ID:
-        sys.exit(f'parent {args.parent} is not in tree {TREE_ID}')
-    print(f"parent {parent['id']} {parent['name']} {parent['custom_url']['url']}")
+    if args.parent == 0:
+        # A new top-level category in tree 3 (e.g. Samples, 1 Dec 2026); the guard still checks tree_id.
+        print('parent 0: top level of tree', TREE_ID)
+    else:
+        parent = g.get(f'/v3/catalog/categories/{args.parent}')['data']
+        if parent.get('tree_id', TREE_ID) != TREE_ID:
+            sys.exit(f'parent {args.parent} is not in tree {TREE_ID}')
+        print(f"parent {parent['id']} {parent['name']} {parent['custom_url']['url']}")
 
     body = {
         'name': args.name,

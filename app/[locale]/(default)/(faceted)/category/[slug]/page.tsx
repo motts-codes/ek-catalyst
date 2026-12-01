@@ -53,8 +53,6 @@ import { parseSeoContent } from '~/lib/category/category-seo';
 import { isCountertopPath, QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
-import { EditableSection } from '~/lib/makeswift/components/editable-section';
-import { CATEGORY_HEADER_TYPE } from '~/lib/makeswift/components/section-types';
 import { Slot } from '~/lib/makeswift/slot';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
 import { cardWishlistAction } from '~/lib/wishlist/card-wishlist-action';
@@ -72,11 +70,8 @@ import {
 } from '../../paged-search';
 import { productCardAddToCartAction } from '../../product-card-add-to-cart';
 
-import {
-  CategoryBreadcrumbs,
-  CollectionConsult,
-  getCategoryHeaderDefaults,
-} from './_components/category-header';
+import { CategoryBreadcrumbs, CollectionConsult } from './_components/category-header';
+import { categoryHeaderKind, CategoryTopHeader } from './_components/category-top-header';
 import { CategoryViewed } from './_components/category-viewed';
 import { getCategoryPageData } from './page-data';
 
@@ -465,6 +460,11 @@ export default async function Category(props: Props) {
     return notFound();
   }
 
+  // Which header opens the page: cabinet collections draw their own below; the /samples pages
+  // (Samples + its kind children) get the samples hero and keep the grid heading; the rest the
+  // Makeswift-editable category header.
+  const headerKind = categoryHeaderKind(isCabinet, category.path);
+
   // Home / <category trail>, matching the PDP. Prepending Home means top-level categories
   // (whose own trail is a single crumb) still render a breadcrumb. Consecutive duplicate labels
   // are collapsed — the category data can repeat the current category (e.g. "Windows / Windows").
@@ -744,20 +744,14 @@ export default async function Category(props: Props) {
   const content = (
     <>
       <CategoryBreadcrumbs breadcrumbs={breadcrumbs} />
-      {!isCabinet && (
-        <EditableSection
-          defaults={{
-            categoryHeader: getCategoryHeaderDefaults({
-              category,
-              subcategories: categoryTree[0]?.children,
-              seoIntro: seoContent?.blocks.find((block) => block.type === 'p')?.text,
-            }),
-          }}
-          label={`${category.name} header`}
-          snapshotId={`category-${categoryId}-header`}
-          type={CATEGORY_HEADER_TYPE}
-        />
-      )}
+      <CategoryTopHeader
+        category={category}
+        categoryId={categoryId}
+        kind={headerKind}
+        seoIntro={seoContent?.blocks.find((block) => block.type === 'p')?.text}
+        subcategories={categoryTree[0]?.children}
+        term={emptyTerm}
+      />
       <Slot
         label={`${category.name} top content`}
         snapshotId={`category-${categoryId}-top-content`}
@@ -822,7 +816,7 @@ export default async function Category(props: Props) {
           filtersPanelTitle={t('FacetedSearch.filters')}
           headingLevel={2}
           hideFilters={isCabinet}
-          hideHeader={!isCabinet}
+          hideHeader={headerKind === 'generic'}
           maxCompareLimitMessage={t('Compare.maxCompareLimit')}
           maxItems={MAX_COMPARE_LIMIT}
           pagination={streamablePagination}
