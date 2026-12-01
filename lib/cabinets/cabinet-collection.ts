@@ -566,13 +566,14 @@ const cabinetFinishSetup = cache(
 );
 
 /** Resolve a ?finish= slug to the finish name among this collection's colours. With no slug, a
- *  per-finish collection (Prism) selects its default colour (spec.info.default_color_id, else the
- *  first); any other collection selects nothing. */
+ *  multi-colour collection opens on its default colour (spec.info.default_color_id, set per line
+ *  in the admin — EK named the first one, Tribeca A's Grey-Beige Tossini Elm, on 1 Dec 2026 —
+ *  else the first colour); a single-colour collection selects nothing. */
 export const resolveCabinetFinish = cache(
   async (categoryId: number, slug: string | null): Promise<string | null> => {
     const { names, defaultName, perFinish } = await cabinetFinishSetup(categoryId);
 
-    if (!slug) return perFinish ? defaultName : null;
+    if (!slug) return perFinish || names.length > 1 ? defaultName : null;
 
     return names.find((n) => cabinetFinishSlug(n) === slug) ?? null;
   },

@@ -38,8 +38,10 @@ colours' kitchens stay out of the strip; the collection's own door sample and th
   The gallery's instant swap covers both photos (`photosByFinish`).
 - Euro Max Manhattan PM (822, 1 Dec 2026): same recipe, nine colours, renders in
   `public/images/cabinets/{kitchens,doors}/euro-max-manhattan-pm/`; `media.*` point at the
-  Vanilla Orchid pair (the page opens on the first colour, per the 30 Nov decision, even though
-  822's `spec.info.default_color_id` says Black; when EK names defaults, move both). The other
+  Vanilla Orchid pair. Since 1 Dec 2026 every multi-colour collection opens on its
+  `spec.info.default_color_id` (admin: collection → Colors → default radio), else its first
+  colour; Tribeca A's is Grey-Beige Tossini Elm (EK), PM's was normalised to Vanilla Orchid (its
+  stored Black had never shown). `media.*` should point at the default colour's pair. The other
   Euro lines have no per-colour photos yet.
 - Tribeca A/B/C (1 Dec 2026): EK's final colour lists are Egger decors ("H1210 ST12 Grey-Beige
   Tossini Elm" …, 30/10/10, H1210 in both A and C), swatch scans + hex in the master list from
