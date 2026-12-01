@@ -955,7 +955,7 @@ export default async function Product({ params, searchParams }: Props) {
           the product's own information ends and the cards read as they do on listing pages. */}
       <FeaturedProductCarousel
         addToCartAction={productCardAddToCartAction}
-        className="border-t border-contrast-100 bg-[#F5F5F5]"
+        className="border-t border-contrast-100 bg-[#FAF5EA]"
         density="compact"
         emptyStateSubtitle={t('RelatedProducts.browseCatalog')}
         emptyStateTitle={t('RelatedProducts.noRelatedProducts')}
