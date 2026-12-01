@@ -65,6 +65,13 @@ one are kept unless `--force`). Used 1 Dec 2026 for Tribeca Shaker's 52 colours:
 from the Shaker door-sample product's variant images, cropped to the material, committed under
 `public/images/cabinets/finishes/shaker/`.
 
+## live/set-cabinet-color-family.py
+
+Sets `family` (woodgrain | solid) on master-list colours from a CSV (`name,family`), the field
+the collection header's swatch grid groups by when a colour's name has no Egger code. Used
+1 Dec 2026 for Tribeca Shaker (`colour-lists/tribeca-shaker-families.csv`, classified from the
+grain swatches' texture). Dry run by default, `--apply` writes.
+
 ## live/set-collection-colors.py
 
 Points a collection (tree-3 category) at a list of master-list colours: `--category 823

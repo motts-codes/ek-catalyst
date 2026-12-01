@@ -28,7 +28,7 @@ Two category "levels" hold metafields:
 | ------------ | --------------- | ----------------------------------------------- | ----------------------------------------------------- | ---------------------- |
 | `attributes` | `product_lines` | `[{id, name}]`                                  | Master list: Star / Prism / Euro Max / Euro Value     | Attributes tab         |
 | `attributes` | `constructions` | `[{id, name}]`                                  | Master list: Framed / Frameless / Slab                | Attributes tab         |
-| `attributes` | `colors`        | `[{id, name, hex, image}]`                      | Master color palette (image = swatch URL, or a root-relative `/images/…` path for the Egger decor scans shipped in the repo) | Attributes tab         |
+| `attributes` | `colors`        | `[{id, name, hex, image, family?}]`                      | Master color palette (image = swatch URL, or a root-relative `/images/…` path for the Egger decor scans shipped in the repo) | Attributes tab         |
 | `faq`        | `by_program`    | `{assembled:{headline,items:[{q,a}]}, rta:{…}}` | **Program-wide** FAQ (shown on `/cabinets/* listing`) | "Cabinet Assembly" tab |
 
 `id` values are stable UUIDs generated when an option is added. Collections reference options by

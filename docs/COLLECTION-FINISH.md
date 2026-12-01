@@ -66,7 +66,10 @@ colours' kitchens stay out of the strip; the collection's own door sample and th
   (Shaker) and the chips, card dot, popover and Prism chips are round dots (Arun, same day). Shaker keeps its 52 colours for now (client to
   confirm whether Egger decors follow); their grain squares, cropped from the Shaker door-sample
   variants into `public/images/cabinets/finishes/shaker/`, are the master-list images since 1 Dec,
-  so its grid shows grain (and therefore squares).
+  so its grid shows grain. Each master-list colour can carry `family: woodgrain | solid` (admin
+  Attributes → Type; `set-cabinet-color-family.py --csv`), which the grid uses for its two groups
+  where the name has no decor code; Shaker's 52 were classified from swatch texture (32 / 20). All
+  swatches are round dots everywhere, grid included (Arun, 1 Dec).
 - The thumbnails also swap the big photo on mouse hover (120 ms, like the product page gallery).
 - Card photos (1 Dec 2026 fix): the door-sample card's crossfade tracks the incoming photo by URL,
   not object identity — the server re-render after a pick used to reset it mid-fade and leave the

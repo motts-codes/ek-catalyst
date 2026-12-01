@@ -180,7 +180,8 @@ function ColorList({
   const patch = (i: number, p: Partial<ColorOption>) =>
     onChange(options.map((o, idx) => (idx === i ? { ...o, ...p } : o)));
   const remove = (i: number) => onChange(options.filter((_, idx) => idx !== i));
-  const add = () => onChange([...options, { id: newId(), name: '', hex: '', image: '' }]);
+  const add = () =>
+    onChange([...options, { id: newId(), name: '', hex: '', image: '', family: '' }]);
 
   return (
     <div className="space-y-3">
@@ -209,13 +210,29 @@ function ColorList({
               Remove
             </button>
           </div>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-4">
             <LabeledInput
               label="Name"
               onChange={(v) => patch(i, { name: v })}
               placeholder="Bisque"
               value={o.name}
             />
+            <label className="block text-xs font-medium text-gray-600">
+              Type
+              <select
+                className="mt-1 block w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm text-gray-900"
+                onChange={(e) => {
+                  const v = e.target.value;
+
+                  patch(i, { family: v === 'woodgrain' || v === 'solid' ? v : '' });
+                }}
+                value={o.family}
+              >
+                <option value="">Auto</option>
+                <option value="woodgrain">Woodgrain</option>
+                <option value="solid">Solid color</option>
+              </select>
+            </label>
             <LabeledInput
               error={validateHex(o.hex)}
               label="Hex"

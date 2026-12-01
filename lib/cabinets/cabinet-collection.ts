@@ -7,7 +7,7 @@ import { type CollectionFinish } from '@/vibes/soul/sections/cabinet-finish/cont
 import { client } from '~/client';
 import { graphql } from '~/client/graphql';
 import { revalidate } from '~/client/revalidate-target';
-import { finishLabels } from '~/lib/cabinets/finish-label';
+import { type FinishFamily, finishFamily, finishLabels } from '~/lib/cabinets/finish-label';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
 
 import { type CabinetProgram, CABINETS_CATEGORY_ID } from './cabinet-lines-data';
@@ -335,6 +335,8 @@ interface ColorOption {
   name: string;
   hex?: string;
   image?: string;
+  /** Woodgrain or solid, set in the admin for colours whose name carries no decor code. */
+  family?: string;
 }
 
 interface CabinetAttributeLists {
@@ -619,6 +621,7 @@ export function collectionPageFinishes(
   const finishes = (header.colors ?? []).map((c) => ({
     name: c.name,
     label: c.label,
+    family: c.family,
     slug: c.slug ?? cabinetFinishSlug(c.name),
     hex: c.hex,
     image: c.swatch,
@@ -751,6 +754,14 @@ export async function cabinetProgramContext(
 // The finish whose photos lead the gallery: the selected one; else, on an in-page collection
 // (Euro), the first colour, which the page picker selects by default (collectionPageFinishes), so
 // the header and the cards agree before anyone picks. Null leaves the collection's own photos.
+// The colour's family for the header grid's groups: the master-list field when the admin set
+// one, else what the Egger decor code says, else nothing (the grid stays one run).
+function colorFamily(c: ColorOption): FinishFamily | undefined {
+  if (c.family === 'woodgrain' || c.family === 'solid') return c.family;
+
+  return finishFamily(c.name) ?? undefined;
+}
+
 function leadFinishName(
   finish: string | null,
   perFinish: boolean,
@@ -843,6 +854,7 @@ export const getCabinetCollectionHeader = cache(
       id: c.id,
       name: c.name,
       label: labels.get(c.name),
+      family: colorFamily(c),
       slug: cabinetFinishSlug(c.name),
       hex: c.hex,
       image: c.image,

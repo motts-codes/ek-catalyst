@@ -10,6 +10,8 @@ export interface CollectionFinish {
   name: string;
   /** What shoppers read; the name minus any internal decor code (lib/cabinets/finish-label). */
   label?: string;
+  /** Woodgrain or solid, for the header grid's groups (master-list `family`, else the decor code). */
+  family?: 'woodgrain' | 'solid';
   slug: string;
   hex?: string;
   image?: string;

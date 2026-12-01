@@ -32,6 +32,7 @@ export interface CabinetSwatch {
   name: string;
   /** What shoppers read (the name minus any internal decor code); the name stays the key. */
   label?: string;
+  family?: 'woodgrain' | 'solid';
   hex?: string;
   image?: string;
   /** URL slug used by ?finish= when finishes are selectable. */
@@ -424,6 +425,7 @@ export function CabinetCollectionHeader({
                 finishes={(data.colors ?? []).map((c) => ({
                   name: c.name,
                   label: c.label,
+                  family: c.family,
                   slug: c.slug ?? c.name,
                   hex: c.hex,
                   image: c.swatch,

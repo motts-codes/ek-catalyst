@@ -8,30 +8,23 @@ import { finishFamily } from '~/lib/cabinets/finish-label';
 
 import { type CollectionFinish } from './context';
 
-// Swatches are round dots in the chips, on the card and in the card popover (Arun, 1 Dec 2026:
-// keep the dots). The header's big swatch grid alone uses rounded squares (a fifth of the size),
-// because a 44px square shows the corners of a woodgrain scan where the grain reads; its picker
-// button takes a touch more radius so the two curves nest.
-const SQUARE_RADIUS = 'rounded-[20%]';
-const SQUARE_PICKER_RADIUS = 'rounded-[26%]';
-
+// Every swatch is a round dot (Arun, 1 Dec 2026), in the chips, on the card, in the popover and
+// in the header grid alike.
 // A finish as a swatch: its image, else its hex. A hairline inside keeps pale finishes (Carte
 // Blanche, white) visible on a white card; dark ones carry their own weight.
 export function FinishDot({
   finish,
   className,
-  shape = 'round',
 }: {
   finish: Pick<CollectionFinish, 'name' | 'hex' | 'image'>;
   className?: string;
-  shape?: 'round' | 'square';
 }) {
   return (
     <span
       aria-hidden
       className={clsx(
         'inline-block shrink-0 bg-center bg-no-repeat ring-1 ring-inset ring-black/15',
-        shape === 'square' ? SQUARE_RADIUS : 'rounded-full',
+        'rounded-full',
         className,
       )}
       style={{
@@ -133,10 +126,6 @@ export function FinishGrid({
   const namedKey = hovered ?? selected;
   const named = finishes.find((f) => f.name === namedKey);
   const groups = groupFinishes(finishes);
-  // Squares only where the swatches are material scans (Tribeca A's Egger decors): a square shows
-  // the grain's corners. A line of flat hex colours (Tribeca Shaker) keeps the round dots used
-  // everywhere else.
-  const square = finishes.every((f) => Boolean(f.image));
 
   return (
     <div>
@@ -171,7 +160,7 @@ export function FinishGrid({
                     aria-label={label}
                     className={clsx(
                       'relative size-11 shrink-0 border p-[2px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
-                      square ? SQUARE_PICKER_RADIUS : 'rounded-full',
+                      'rounded-full',
                       active
                         ? 'border-[var(--button-primary-background,#d90716)]'
                         : 'border-transparent hover:border-contrast-300',
@@ -185,11 +174,7 @@ export function FinishGrid({
                     title={label}
                     type="button"
                   >
-                    <FinishDot
-                      className="size-full"
-                      finish={finish}
-                      shape={square ? 'square' : 'round'}
-                    />
+                    <FinishDot className="size-full" finish={finish} />
                     {active && (
                       <Check
                         aria-hidden
@@ -212,11 +197,12 @@ export function FinishGrid({
   );
 }
 
-// Woodgrains first, then solids, when every finish is an Egger decor; otherwise one unlabelled run.
+// Woodgrains first, then solids, when every finish has a family (the master list's `family`, or
+// the Egger decor code); otherwise one unlabelled run.
 function groupFinishes(
   finishes: CollectionFinish[],
 ): Array<{ label: string | null; finishes: CollectionFinish[] }> {
-  const families = finishes.map((f) => finishFamily(f.name));
+  const families = finishes.map((f) => f.family ?? finishFamily(f.name));
 
   if (families.some((family) => family == null)) return [{ label: null, finishes }];
 

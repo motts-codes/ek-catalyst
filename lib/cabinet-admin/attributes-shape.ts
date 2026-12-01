@@ -25,6 +25,7 @@ export interface ColorOption {
   name: string;
   hex: string;
   image: string; // image URL (swatch)
+  family: '' | 'woodgrain' | 'solid'; // '' = let the storefront infer (Egger code) / no grouping
 }
 
 export interface CabinetAttributes {
@@ -84,6 +85,7 @@ export async function readCabinetAttributes(): Promise<CabinetAttributes> {
       name: str(c.name),
       hex: str(c.hex),
       image: str(c.image),
+      family: c.family === 'woodgrain' || c.family === 'solid' ? c.family : '',
     })),
     recommendedTypeOrder: parseStrings(mfs, 'attributes', 'recommended_type_order'),
   };
@@ -108,7 +110,9 @@ function parseStrings(mfs: Metafield[], namespace: string, key: string): string[
 export async function writeCabinetAttributes(data: CabinetAttributes): Promise<void> {
   const lines = data.productLines.filter((o) => o.name.trim() !== '');
   const constructions = data.constructions.filter((o) => o.name.trim() !== '');
-  const colors = data.colors.filter((o) => o.name.trim() !== '');
+  const colors = data.colors
+    .filter((o) => o.name.trim() !== '')
+    .map(({ family, ...o }) => (family ? { ...o, family } : o));
 
   await upsertMetafield(
     'categories',
