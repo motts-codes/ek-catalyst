@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import { Sliders } from 'lucide-react';
-import { Suspense } from 'react';
+import { type ReactNode, Suspense } from 'react';
 
 import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
 import { Button } from '@/vibes/soul/primitives/button';
@@ -31,6 +31,25 @@ import {
   SortingSkeleton,
   Option as SortOption,
 } from '@/vibes/soul/sections/products-list-section/sorting';
+
+// Renders its children only once the filter list has resolved with something in it. A category
+// whose products carry no facets (the countertops: quote-only, no brand, no price band, no custom
+// fields in the channel's filter list) otherwise showed an empty sidebar and a grid narrowed to
+// make room for it (Arun, 2 Dec 2026). While the list is still loading the children render as
+// before, so pages that do have filters never shift.
+function WhenFilters({
+  filters,
+  children,
+}: {
+  filters: Streamable<Filter[]>;
+  children: ReactNode;
+}) {
+  return (
+    <Stream fallback={children} value={filters}>
+      {(list) => (list.length > 0 ? children : null)}
+    </Stream>
+  );
+}
 
 interface Props {
   breadcrumbs?: Streamable<Breadcrumb[]>;
@@ -236,38 +255,41 @@ export function ProductsListSection({
                       )}
                     </Stream>
                     {!hideFilters && (
-                      <div className="block @3xl:hidden">
-                        <SidePanel.Root>
-                          <SidePanel.Trigger asChild>
-                            <Button
-                              className="!h-8 text-xs [&>span]:!min-h-0"
-                              size="x-small"
-                              variant="secondary"
-                            >
-                              {filterLabel}
-                              <Sliders size={15} />
-                            </Button>
-                          </SidePanel.Trigger>
-                          <Stream value={streamableFiltersPanelTitle}>
-                            {(filtersPanelTitle) => (
-                              <SidePanel.Content title={filtersPanelTitle}>
-                                <FiltersPanel
-                                  filters={filters}
-                                  paginationInfo={paginationInfo}
-                                  rangeFilterApplyLabel={rangeFilterApplyLabel}
-                                  resetFiltersLabel={resetFiltersLabel}
-                                />
-                              </SidePanel.Content>
-                            )}
-                          </Stream>
-                        </SidePanel.Root>
-                      </div>
-                    )}
-                    {/* Desktop: show / hide the sidebar, last in the group. */}
-                    {!hideFilters && (
-                      <div className="hidden @3xl:block">
-                        <FiltersToggle hideLabel={hideFiltersLabel} showLabel={showFiltersLabel} />
-                      </div>
+                      <WhenFilters filters={filters}>
+                        <div className="block @3xl:hidden">
+                          <SidePanel.Root>
+                            <SidePanel.Trigger asChild>
+                              <Button
+                                className="!h-8 text-xs [&>span]:!min-h-0"
+                                size="x-small"
+                                variant="secondary"
+                              >
+                                {filterLabel}
+                                <Sliders size={15} />
+                              </Button>
+                            </SidePanel.Trigger>
+                            <Stream value={streamableFiltersPanelTitle}>
+                              {(filtersPanelTitle) => (
+                                <SidePanel.Content title={filtersPanelTitle}>
+                                  <FiltersPanel
+                                    filters={filters}
+                                    paginationInfo={paginationInfo}
+                                    rangeFilterApplyLabel={rangeFilterApplyLabel}
+                                    resetFiltersLabel={resetFiltersLabel}
+                                  />
+                                </SidePanel.Content>
+                              )}
+                            </Stream>
+                          </SidePanel.Root>
+                        </div>
+                        {/* Desktop: show / hide the sidebar, last in the group. */}
+                        <div className="hidden @3xl:block">
+                          <FiltersToggle
+                            hideLabel={hideFiltersLabel}
+                            showLabel={showFiltersLabel}
+                          />
+                        </div>
+                      </WhenFilters>
                     )}
                   </div>
                 </div>
@@ -276,17 +298,19 @@ export function ProductsListSection({
           </div>
           <div className="flex items-stretch gap-8 @4xl:gap-10">
             {!hideFilters && (
-              <FiltersAside>
-                <Stream value={streamableFiltersPanelTitle}>
-                  {(filtersPanelTitle) => <h2 className="sr-only">{filtersPanelTitle}</h2>}
-                </Stream>
-                <FiltersPanel
-                  filters={filters}
-                  paginationInfo={paginationInfo}
-                  rangeFilterApplyLabel={rangeFilterApplyLabel}
-                  resetFiltersLabel={resetFiltersLabel}
-                />
-              </FiltersAside>
+              <WhenFilters filters={filters}>
+                <FiltersAside>
+                  <Stream value={streamableFiltersPanelTitle}>
+                    {(filtersPanelTitle) => <h2 className="sr-only">{filtersPanelTitle}</h2>}
+                  </Stream>
+                  <FiltersPanel
+                    filters={filters}
+                    paginationInfo={paginationInfo}
+                    rangeFilterApplyLabel={rangeFilterApplyLabel}
+                    resetFiltersLabel={resetFiltersLabel}
+                  />
+                </FiltersAside>
+              </WhenFilters>
             )}
 
             <div className="min-w-0 flex-1 group-has-[[data-pending]]/products-list-section:animate-pulse">
