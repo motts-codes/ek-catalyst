@@ -38,3 +38,13 @@ export function finishFamily(name: string): FinishFamily | null {
 
   return code.startsWith('H') ? 'woodgrain' : 'solid';
 }
+
+// URL slug for a finish name, the value of ?finish= on a collection page: "French Vanilla" ->
+// "french-vanilla". Lives here (not in cabinet-collection.ts, which pulls in the GraphQL client)
+// so client components like the estimator can build those links too.
+export function cabinetFinishSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}

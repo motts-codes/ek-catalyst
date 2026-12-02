@@ -7,7 +7,12 @@ import { type CollectionFinish } from '@/vibes/soul/sections/cabinet-finish/cont
 import { client } from '~/client';
 import { graphql } from '~/client/graphql';
 import { revalidate } from '~/client/revalidate-target';
-import { type FinishFamily, finishFamily, finishLabels } from '~/lib/cabinets/finish-label';
+import {
+  cabinetFinishSlug,
+  type FinishFamily,
+  finishFamily,
+  finishLabels,
+} from '~/lib/cabinets/finish-label';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
 
 import { type CabinetProgram, CABINETS_CATEGORY_ID } from './cabinet-lines-data';
@@ -528,14 +533,6 @@ export function shortCollectionName(
     .trim();
 
   return stripped === '' ? name : stripped;
-}
-
-/** URL slug for a finish name: "French Vanilla" -> "french-vanilla". */
-export function cabinetFinishSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
 }
 
 /** The finish axis of a collection: its colour names, the default one, and whether it is priced

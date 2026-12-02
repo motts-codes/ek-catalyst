@@ -9,7 +9,7 @@ import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { Tooltip } from '@/vibes/soul/primitives/tooltip';
 import { Image } from '~/components/image';
 import { Link } from '~/components/link';
-import { finishLabel, finishLabels } from '~/lib/cabinets/finish-label';
+import { cabinetFinishSlug, finishLabel, finishLabels } from '~/lib/cabinets/finish-label';
 import {
   type ColorOption,
   colorsFor,
@@ -1037,11 +1037,23 @@ function resultPictures(w: Wizard, visuals: EstimatorVisuals) {
       : undefined;
   const door = finishDoor ?? (line && w.door ? visuals.doors[doorKey(line, w.door)] : undefined);
   const swatch = w.color ? visuals.colors[w.color] : undefined;
-  const lineHref =
-    (line && w.door ? visuals.collectionHrefs[programKey(line, w.program, w.door)] : undefined) ??
-    w.line?.href;
+  const collectionHref =
+    line && w.door ? visuals.collectionHrefs[programKey(line, w.program, w.door)] : undefined;
+  const lineHref = collectionHref
+    ? withFinish(collectionHref, line === 'star' || w.colorMode === 'single' ? null : w.color)
+    : w.line?.href;
 
   return { finishDoor, door, swatch, hex: swatch?.hex, kitchen: kitchenFor(w, visuals), lineHref };
+}
+
+// The collection page opened on the chosen colour (?finish=<slug>, as the collection's own finish
+// picker sets it), so the visitor lands on the kitchen they priced (Arun, 2 Dec 2026). Star has
+// no finish axis (its colour is the collection, "Avon Painted White") and a single-colour door had
+// nothing to select, so those links stay as they are.
+function withFinish(href: string, color: string | null): string {
+  if (!color || color === SINGLE_FINISH) return href;
+
+  return `${href}${href.includes('?') ? '&' : '?'}finish=${cabinetFinishSlug(color)}`;
 }
 
 // The price card: the layout render, the four picks with their pictures, the price, the
