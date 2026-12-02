@@ -1,6 +1,7 @@
 import {
   ItemAvailability,
   OfferItemCondition,
+  ProductGroup,
   Product as ProductSchemaType,
   WithContext,
 } from 'schema-dts';
@@ -12,6 +13,8 @@ import { TaxDisplay } from '~/data-transformers/prices-transformer';
 import { absoluteUrl, getSiteBaseUrl } from '~/lib/seo/canonical';
 import { pickPricesForTaxDisplay } from '~/lib/tax-pricing';
 
+import type { SchemaVariant } from '../../page-data';
+
 import { ProductSchemaFragment } from './fragment';
 
 interface Props {
@@ -20,6 +23,9 @@ interface Props {
   // Countertops are quoted, not carted: no price is shown and nothing can be bought on the page,
   // so the markup carries no Offer (an Offer there would misstate price and availability).
   quoteOnly?: boolean;
+  // The product's variants when it has more than one (closets by size and colour, windows by
+  // width and height…): the record then becomes a ProductGroup with one Product per variant.
+  variants?: SchemaVariant[];
 }
 
 const ITEM_CONDITION: Record<'NEW' | 'USED' | 'REFURBISHED', OfferItemCondition> = {
@@ -34,16 +40,38 @@ const AVAILABILITY: Record<'Preorder' | 'Unavailable' | 'Available', ItemAvailab
   Available: 'https://schema.org/InStock',
 };
 
-// The buyable product's record: name, image, identifiers, brand, rating and the Offer, every URL
-// absolute. The product's id (`<url>#product`) is shared with the review node the reviews section
-// emits, so the two merge into one Product.
-export const ProductSchema = async ({ product, taxDisplay, quoteOnly = false }: Props) => {
+const IN_STOCK: ItemAvailability = 'https://schema.org/InStock';
+const OUT_OF_STOCK: ItemAvailability = 'https://schema.org/OutOfStock';
+
+// Which schema.org variant property an option stands for, by the option's name on this store
+// ("Color", "Size", "Width Size", "Height"…). Anything else is kept as a named property.
+function variesBy(optionName: string): 'color' | 'size' | null {
+  const name = optionName.toLowerCase();
+
+  if (/colou?r|finish/.test(name)) return 'color';
+  if (/size|width|height|depth|length/.test(name)) return 'size';
+
+  return null;
+}
+
+// The product's record: name, image, identifiers, brand, rating and the Offer, every URL
+// absolute. The id (`<url>#product`) is shared with the review node the reviews section emits, so
+// the two merge into one record. With variants it is a ProductGroup: the family's shared details
+// here, each variant below with its own sku, price, stock and URL (the option values as the same
+// query string the page's option picker writes).
+export const ProductSchema = async ({
+  product,
+  taxDisplay,
+  quoteOnly = false,
+  variants = [],
+}: Props) => {
   const base = await getSiteBaseUrl();
   const url = absoluteUrl(base, product.path);
 
-  const image = product.defaultImage
-    ? { image: product.defaultImage.url.replace('{:size}', 'original') }
+  const productImage = product.defaultImage
+    ? product.defaultImage.url.replace('{:size}', 'original')
     : null;
+  const image = productImage ? { image: productImage } : null;
 
   const sku = product.sku ? { sku: product.sku } : null;
   const gtin = product.gtin ? { gtin: product.gtin } : null;
@@ -82,9 +110,7 @@ export const ProductSchema = async ({ product, taxDisplay, quoteOnly = false }: 
     .replace(/\s+/g, ' ')
     .trim();
 
-  const productSchema: WithContext<ProductSchemaType> = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
+  const shared = {
     '@id': `${url}#product`,
     name: product.name,
     url,
@@ -92,6 +118,38 @@ export const ProductSchema = async ({ product, taxDisplay, quoteOnly = false }: 
     ...(brand && { brand }),
     ...(aggregateRating && { aggregateRating }),
     ...image,
+  };
+
+  if (variants.length > 1) {
+    const optionNames = [...new Set(variants.flatMap((v) => v.options.map((o) => o.optionName)))];
+    const productGroup: WithContext<ProductGroup> = {
+      '@context': 'https://schema.org',
+      '@type': 'ProductGroup',
+      ...shared,
+      productGroupID: product.sku || product.path,
+      variesBy: optionNames.map((name) => {
+        const kind = variesBy(name);
+
+        return kind ? `https://schema.org/${kind}` : name;
+      }),
+      hasVariant: variants.map((variant) =>
+        variantNode(variant, {
+          url,
+          name: product.name,
+          image: productImage,
+          itemCondition,
+          quoteOnly,
+        }),
+      ),
+    };
+
+    return <JsonLd data={productGroup} />;
+  }
+
+  const productSchema: WithContext<ProductSchemaType> = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    ...shared,
     ...sku,
     ...gtin,
     ...mpn,
@@ -102,6 +160,58 @@ export const ProductSchema = async ({ product, taxDisplay, quoteOnly = false }: 
 
   return <JsonLd data={productSchema} />;
 };
+
+// One variant of the family: "<product> – 18 in., White Frozen Wood", its own sku, image, price
+// and stock, at the URL that opens the page on that variant.
+function variantNode(
+  variant: SchemaVariant,
+  family: {
+    url: string;
+    name: string;
+    image: string | null;
+    itemCondition: OfferItemCondition;
+    quoteOnly: boolean;
+  },
+) {
+  const query = variant.options.map((o) => `${o.optionId}=${o.valueId}`).join('&');
+  const variantUrl = query ? `${family.url}?${query}` : family.url;
+  const labels = variant.options.map((o) => o.label);
+  const image = variant.image?.replace('{:size}', 'original') ?? family.image;
+  const inStock = variant.inStock ?? variant.isPurchasable;
+
+  const properties: Record<string, string> = {};
+  const extra: Array<{ '@type': 'PropertyValue'; name: string; value: string }> = [];
+
+  variant.options.forEach((option) => {
+    const kind = variesBy(option.optionName);
+
+    if (kind && !(kind in properties)) properties[kind] = option.label;
+    else extra.push({ '@type': 'PropertyValue', name: option.optionName, value: option.label });
+  });
+
+  return {
+    '@type': 'Product' as const,
+    '@id': `${variantUrl}#variant`,
+    name: labels.length > 0 ? `${family.name} – ${labels.join(', ')}` : family.name,
+    sku: variant.sku,
+    url: variantUrl,
+    ...(image && { image }),
+    ...properties,
+    ...(extra.length > 0 && { additionalProperty: extra }),
+    ...(family.quoteOnly || !variant.price
+      ? {}
+      : {
+          offers: {
+            '@type': 'Offer' as const,
+            price: variant.price.value,
+            priceCurrency: variant.price.currencyCode,
+            availability: inStock ? IN_STOCK : OUT_OF_STOCK,
+            itemCondition: family.itemCondition,
+            url: variantUrl,
+          },
+        }),
+  };
+}
 
 // A single price is an Offer with `price`; a price range (variant prices differ) is an
 // AggregateOffer with low and high, which is how Google reads a range.

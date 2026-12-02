@@ -16,6 +16,7 @@ the channel's URL in BigCommerce, the same source the canonical tags use.
 | About / Contact | `AboutPage` / `ContactPage` about the business | `WebPageSchema` |
 | Category pages | `CollectionPage` + `ItemList` of the page's products; cabinet collections add `ProductGroup` with the build features | `WebPageSchema`, `CollectionSchema` (category page) |
 | Product pages | `Product` (`<url>#product`) with absolute url/brand/image, `Offer` with `price`/`priceCurrency` (or `AggregateOffer` for a range), schema.org availability URLs; **no Offer on quote-only countertops**; reviews on the same `@id` | `ProductSchema`, `ProductReviewSchema` |
+| Product pages with 2+ variants (closets, windows, appliances…) | `ProductGroup` (same `@id`) with `productGroupID` (base sku), `variesBy` (`schema.org/size`, `schema.org/color` by option name) and `hasVariant`: one `Product` per variant with its own sku, image, `size`/`color`, `Offer` (price, stock) and the URL that opens the page on it (`?<optionId>=<valueId>`, the picker's own query string). Variants come from `getProductVariantsForSchema` (page-data), a separate light query. | `ProductSchema` |
 | Showroom directory | `CollectionPage` + `ItemList` of the six showrooms | `WebPageSchema` |
 | Showroom detail | `HomeAndConstructionBusiness` (`/showrooms/<slug>#location`): address, phone, geo, `openingHoursSpecification` from the hours table, `parentOrganization` → business. No aggregateRating. | `ShowroomSchema` |
 | How-to videos, Testimonials | one `VideoObject` per YouTube embed (upload date + duration from `lib/pages/video-meta.ts`) | `VideoListSchema` |
@@ -41,7 +42,6 @@ year 1916, the six social profiles the live site already lists.
 - Promotions `Product`/`AggregateOffer`: the stale zero-price offers were a Stencil problem; the
   brief itself finds no qualifying offer set.
 - Homepage `ItemList` of navigation links: no search benefit.
-- `ProductGroup` for variants: almost no true variant products on the channel. Revisit with closets.
 - Stencil-only fixes (duplicate Organization/WebSite nodes, malformed FAQ script, review title
   holding an email): not present on this build.
 

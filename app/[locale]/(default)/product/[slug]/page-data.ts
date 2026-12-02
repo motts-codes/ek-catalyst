@@ -1,3 +1,4 @@
+import { removeEdgesAndNodes } from '@bigcommerce/catalyst-client';
 import { cache } from 'react';
 
 import { client } from '~/client';
@@ -305,6 +306,90 @@ export const getProduct = cache(async (entityId: number, customerAccessToken?: s
 
   return data.site;
 });
+
+// Every variant with what the structured data needs (components/seo + product-schema): its own
+// sku, price, image, stock and the option values that compose it. Kept apart from ProductQuery so
+// the page's main query stays within the API's complexity budget; only fetched for products with
+// more than one variant.
+const ProductVariantsSchemaQuery = graphql(`
+  query ProductVariantsSchemaQuery($entityId: Int!) {
+    site {
+      product(entityId: $entityId) {
+        variants(first: 250) {
+          edges {
+            node {
+              entityId
+              sku
+              isPurchasable
+              prices {
+                price {
+                  value
+                  currencyCode
+                }
+              }
+              defaultImage {
+                url: urlTemplate(lossy: true)
+              }
+              inventory {
+                isInStock
+              }
+              productOptions {
+                edges {
+                  node {
+                    entityId
+                    displayName
+                    ... on MultipleChoiceOption {
+                      values {
+                        edges {
+                          node {
+                            entityId
+                            label
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`);
+
+export const getProductVariantsForSchema = cache(
+  async (entityId: number, customerAccessToken?: string) => {
+    const { data } = await client.fetch({
+      document: ProductVariantsSchemaQuery,
+      variables: { entityId },
+      customerAccessToken,
+      fetchOptions: customerAccessToken ? { cache: 'no-store' } : { next: { revalidate } },
+    });
+
+    return removeEdgesAndNodes(data.site.product?.variants ?? { edges: [] }).map((variant) => ({
+      entityId: variant.entityId,
+      sku: variant.sku,
+      isPurchasable: variant.isPurchasable,
+      price: variant.prices?.price ?? null,
+      image: variant.defaultImage?.url ?? null,
+      inStock: variant.inventory?.isInStock ?? null,
+      options: removeEdgesAndNodes(variant.productOptions).flatMap((option) =>
+        'values' in option
+          ? removeEdgesAndNodes(option.values).map((value) => ({
+              optionId: option.entityId,
+              optionName: option.displayName,
+              valueId: value.entityId,
+              label: value.label,
+            }))
+          : [],
+      ),
+    }));
+  },
+);
+
+export type SchemaVariant = Awaited<ReturnType<typeof getProductVariantsForSchema>>[number];
 
 const StreamableProductVariantInventoryBySkuQuery = graphql(`
   query ProductVariantBySkuQuery($productId: Int!, $sku: String!) {

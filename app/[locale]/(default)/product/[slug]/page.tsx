@@ -53,6 +53,7 @@ import {
   getProduct,
   getProductPageMetadata,
   getProductPricingAndRelatedProducts,
+  getProductVariantsForSchema,
   getStreamableInventorySettingsQuery,
   getStreamableProduct,
   getStreamableProductInventory,
@@ -386,6 +387,14 @@ export default async function Product({ params, searchParams }: Props) {
 
     return removeEdgesAndNodes(variants).find((v) => v.sku === product.sku);
   });
+
+  // The variant family for the structured data (ProductGroup + hasVariant), only when there is
+  // one: single-variant products keep the plain Product record.
+  const streamableSchemaVariants = Streamable.from(async () =>
+    removeEdgesAndNodes(baseProduct.variants).length > 1
+      ? getProductVariantsForSchema(productId, customerAccessToken)
+      : [],
+  );
 
   const streamableProductPricingAndRelatedProducts = Streamable.from(async () => {
     const currencyCode = await getPreferredCurrencyCode();
@@ -986,10 +995,14 @@ export default async function Product({ params, searchParams }: Props) {
       <Stream
         fallback={null}
         value={Streamable.from(async () =>
-          Streamable.all([streamableProduct, streamableProductPricingAndRelatedProducts]),
+          Streamable.all([
+            streamableProduct,
+            streamableProductPricingAndRelatedProducts,
+            streamableSchemaVariants,
+          ]),
         )}
       >
-        {([extendedProduct, pricingProduct]) => (
+        {([extendedProduct, pricingProduct, schemaVariants]) => (
           <>
             <BreadcrumbSchema breadcrumbs={breadcrumbs} />
             <ProductSchema
@@ -1000,6 +1013,7 @@ export default async function Product({ params, searchParams }: Props) {
               }}
               quoteOnly={quoteOnly}
               taxDisplay={taxDisplay}
+              variants={schemaVariants}
             />
             <ProductViewed
               product={{
