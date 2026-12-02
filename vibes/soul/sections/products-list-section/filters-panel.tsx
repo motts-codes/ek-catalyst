@@ -5,7 +5,9 @@
 'use client';
 
 // The category/brand/search filter sidebar. Customizations (see docs/CATEGORY-PAGE.md):
-//  - Sections are always open (no accordion) — FilterSection: bold title + options below.
+//  - Sections are accordions (2 Dec 2026): the first three open, the rest collapsed, a section
+//    with a value applied opens; the visitor's toggles are kept for the session (sessionStorage).
+//    Same 12px bold titles and option sizes as the always-open version before it.
 //  - Multi-option facets render as vertical checkbox lists (not toggle chips).
 //  - The subcategory link-group heading is the current category's own name, subcategories indented.
 //  - Marketing-flag facets (__is_bestseller/__is_trending/__is_new) are hidden here — they surface
@@ -13,8 +15,9 @@
 //  - Compact price range inputs; 12px titles.
 
 import { clsx } from 'clsx';
+import { ChevronDown } from 'lucide-react';
 import { parseAsString, useQueryStates } from 'nuqs';
-import { useOptimistic, useTransition } from 'react';
+import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
 import { Checkbox } from '@/vibes/soul/form/checkbox';
 import { RangeInput } from '@/vibes/soul/form/range-input';
@@ -74,14 +77,100 @@ interface Props {
 
 type InnerProps = Props & { filters: Filter[] };
 
-// An always-open filter section: a bold title with its options below (no accordion toggle).
-function FilterSection({ title, children }: { title: string; children: React.ReactNode }) {
+// A filter section as an accordion row: the bold title (unchanged size) is the toggle, with a
+// chevron at the right that turns when open; the options sit below while open.
+function FilterSection({
+  id,
+  title,
+  open,
+  onToggle,
+  children,
+}: {
+  id: string;
+  title: string;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
   return (
-    <div>
-      <h3 className="mb-2 font-body text-xs font-bold uppercase text-foreground">{title}</h3>
-      {children}
+    <div className="border-b border-contrast-100 pb-3 last:border-b-0">
+      <h3 className="font-body text-xs font-bold uppercase text-foreground">
+        <button
+          aria-controls={`filter-${id}`}
+          aria-expanded={open}
+          className="flex w-full items-center justify-between gap-3 py-0.5 text-left font-body text-xs font-bold uppercase text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-2"
+          onClick={onToggle}
+          type="button"
+        >
+          <span>{title}</span>
+          <ChevronDown
+            aria-hidden
+            className={clsx(
+              'size-4 shrink-0 text-contrast-500 transition-transform duration-200',
+              open && 'rotate-180',
+            )}
+            strokeWidth={2}
+          />
+        </button>
+      </h3>
+      <div className="mt-2" hidden={!open} id={`filter-${id}`}>
+        {children}
+      </div>
     </div>
   );
+}
+
+// How many sections start open when the visitor has not touched them: the primary facets (type,
+// price…) stay in view, the long tail (stock, brands, shipping) is a click away.
+const OPEN_BY_DEFAULT = 3;
+const OPEN_STORAGE_KEY = 'ek-filters-open';
+
+// The visitor's own open/closed choices, kept for the browser session so a filter click (which
+// re-renders the list) does not fold everything back. Read after mount: the first paint uses the
+// defaults so server and client agree.
+function useOpenSections(): [Record<string, boolean>, (key: string, open: boolean) => void] {
+  const [chosen, setChosen] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    try {
+      const stored = window.sessionStorage.getItem(OPEN_STORAGE_KEY);
+
+      if (stored) setChosen(JSON.parse(stored));
+    } catch {
+      // Storage blocked or unreadable: defaults only.
+    }
+  }, []);
+
+  const choose = (key: string, open: boolean) => {
+    setChosen((prev) => {
+      const next = { ...prev, [key]: open };
+
+      try {
+        window.sessionStorage.setItem(OPEN_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Storage blocked: the choice still holds until the page is left.
+      }
+
+      return next;
+    });
+  };
+
+  return [chosen, choose];
+}
+
+// Whether a filter has a value applied (such a section opens so the applied filter shows).
+function hasValue(filter: Filter, params: Record<string, string | string[] | null | undefined>) {
+  switch (filter.type) {
+    case 'toggle-group':
+    case 'rating':
+      return (params[filter.paramName] ?? []).length > 0;
+
+    case 'range':
+      return params[filter.minParamName] != null || params[filter.maxParamName] != null;
+
+    default:
+      return false;
+  }
 }
 
 // Marketing-flag facets (__is_bestseller / __is_trending / __is_new). These are internal
@@ -147,6 +236,7 @@ export function FiltersPanelInner({
   );
   const [isPending, startTransition] = useTransition();
   const [optimisticParams, setOptimisticParams] = useOptimistic(params);
+  const [chosenOpen, chooseOpen] = useOpenSections();
 
   // Marketing-flag facets (Bestseller / Trending / New) are internal merchandising flags — hidden
   // from the filter sidebar entirely.
@@ -186,17 +276,24 @@ export function FiltersPanelInner({
           </ul>
         </div>
       ))}
-      {/* Filter sections are always open (no accordion toggle). Each has a bold title and its
-          options listed below. */}
-      <div className="space-y-5">
-        {accordionItems.map((accordionItem) => {
+      {/* Filter sections as accordion rows: the first few open, the rest collapsed, any with a
+          value applied open; the visitor's toggles win for the session. */}
+      <div className="space-y-3">
+        {accordionItems.map((accordionItem, index) => {
           const { key, filter } = accordionItem;
+          const open =
+            chosenOpen[key] ?? (index < OPEN_BY_DEFAULT || hasValue(filter, optimisticParams));
+          const onToggle = () => chooseOpen(key, !open);
+          const id = key.replace(/[^a-z0-9]+/g, '-');
 
           switch (filter.type) {
             case 'toggle-group':
               return (
                 <FilterSection
+                  id={id}
                   key={key}
+                  onToggle={onToggle}
+                  open={open}
                   title={`${filter.label}${getParamCountLabel(optimisticParams, filter.paramName)}`}
                 >
                   <div className="space-y-2">
@@ -240,7 +337,13 @@ export function FiltersPanelInner({
 
             case 'range':
               return (
-                <FilterSection key={key} title={filter.label}>
+                <FilterSection
+                  id={id}
+                  key={key}
+                  onToggle={onToggle}
+                  open={open}
+                  title={filter.label}
+                >
                   {/* Compact price range: Min/Max + apply circle in one row, with narrower inputs
                       (12px, tighter padding) and a smaller apply circle than the defaults. The
                       input wrappers are flex-1 by default; cap them so the fields stay compact. */}
@@ -284,7 +387,13 @@ export function FiltersPanelInner({
 
             case 'rating':
               return (
-                <FilterSection key={key} title={filter.label}>
+                <FilterSection
+                  id={id}
+                  key={key}
+                  onToggle={onToggle}
+                  open={open}
+                  title={filter.label}
+                >
                   <div className="space-y-3">
                     {[5, 4, 3, 2, 1].map((rating) => (
                       <Checkbox
