@@ -18,10 +18,12 @@ Outputs
 
 How a destination is chosen, in order:
   1. EXPLICIT — hand decisions below (restructured areas: bath, sinks/faucets, doors, misc)
-  2. MIRRORED — the tree-3 category the live products were mirrored into
-     (scripts/live/assign-products-progress.jsonl)
-  3. CABINETS — collection categories resolve to /cabinets/<collection>?program=assembled|rta
-     (the Catalyst shopping URL; the program is read from the live parent: Assembled vs RTA)
+  2. CABINETS — collection categories resolve to /cabinets/<collection>?program=assembled|rta
+     (the Catalyst shopping URL; the program is read from the live parent: Assembled vs RTA).
+     Before the mirror rule so the ?program= suffix survives once the products are mirrored.
+  3. MIRRORED — the tree-3 category the live products were mirrored into
+     (scripts/live/assign-products-progress.jsonl); where a hand decision or collection match
+     exists the mirror only confirms it (a disagreement prints CONFLICT and lands in the note)
   4. NAME — same-named child under the mapped parent (norm() ignores case/punctuation)
   5. PARENT — otherwise the mapped parent, flagged `review` so someone decides
 """
@@ -217,12 +219,18 @@ def main():
             how = 'explicit'
             if isinstance(dest, int):
                 dest_id = dest
+                # Once the live products have been mirrored, the mirror is the ground truth: a
+                # hand decision that disagrees with where the products actually went is a bug.
+                if n['id'] in mirrored:
+                    if mirrored[n['id']] == dest:
+                        how = 'explicit, confirmed by mirrored products'
+                    else:
+                        print(f"  CONFLICT {n['id']} {n['name']}: explicit -> {dest}, products mirrored -> {mirrored[n['id']]}", file=sys.stderr)
+                        note = f'CONFLICT: products were mirrored into {by3[mirrored[n["id"]]]["name"]} ({mirrored[n["id"]]}), not {by3[dest]["name"]}. {note}'
             else:
                 dest_path = dest
         elif n['id'] in PARENTS:
             dest_id, how = PARENTS[n['id']], 'parent-map'
-        elif n['id'] in mirrored:
-            dest_id, how = mirrored[n['id']], 'mirrored products'
         elif program and parents and parents[-1]['id'] in CABINET_PROGRAM:
             c = match_collection(n['name'], collections)
             if c:
@@ -233,6 +241,16 @@ def main():
             else:
                 dest_id, how = 804, 'parent'
                 note = f'DECIDE: no single Catalyst collection matches "{n["name"]}" (Euro Max or Euro Value?) -> Cabinets'
+            # The collection's products were mirrored (Nov 2026): the mirror must agree with the
+            # name match, and it says so in the sheet. The ?program= suffix stays either way.
+            if n['id'] in mirrored and dest_id is not None:
+                if mirrored[n['id']] == dest_id:
+                    how = 'cabinet collection, confirmed by mirrored products'
+                elif c:
+                    print(f"  CONFLICT {n['id']} {n['name']}: collection -> {dest_id}, products mirrored -> {mirrored[n['id']]}", file=sys.stderr)
+                    note = f'CONFLICT: products were mirrored into {by3[mirrored[n["id"]]]["name"]} ({mirrored[n["id"]]}). {note}'
+        elif n['id'] in mirrored:
+            dest_id, how = mirrored[n['id']], 'mirrored products'
         else:
             # Same-named child under the mapped parent, else the parent itself.
             parent3 = next((by3[resolved[p['id']]] for p in reversed(parents) if p['id'] in resolved), None)

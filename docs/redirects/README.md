@@ -5,6 +5,11 @@ Re-run it whenever a category is added, renamed or moved in either tree; the CSV
 source of truth, and the review copy for the team is the Google Sheet
 **"EK Category URL Redirects (live → Catalyst)"** (Arun's Drive, 29 Nov 2026).
 
+Last refreshed 2 Dec 2026, after the last departments (Bath, Sinks & Faucets) were mirrored into
+the Catalyst tree. The products landed exactly where the map points: not one URL changed, and
+`matched_by` now reads `…, confirmed by mirrored products` on every row the mirror vouches for.
+A hand decision that disagrees with the mirror prints `CONFLICT` and lands in the note.
+
 | File                          | What it is                                                                          |
 | ----------------------------- | ----------------------------------------------------------------------------------- |
 | `category-redirects.csv`      | One row per live (tree 1) category: old URL, new Catalyst URL, status, counts, note |
@@ -13,7 +18,8 @@ source of truth, and the review copy for the team is the Google Sheet
 ## Why only categories
 
 Product and brand URLs are store-wide (`custom_url` on the product/brand), so they are the same on
-both storefronts and need no redirect. Category URLs belong to a tree, and the Catalyst tree (3)
+both storefronts and need no redirect. Checked 2 Dec 2026: a live product path (slash-less) returns
+200 on both the live site and the Catalyst preview. Hidden products 404 on both, by design. Category URLs belong to a tree, and the Catalyst tree (3)
 was built with a new structure, so most category URLs change.
 
 ## Status column
@@ -24,10 +30,11 @@ was built with a new structure, so most category URLs change.
 - **redirect** — a clear 1:1 destination (185 rows). Cabinet collections go to the Catalyst
   shopping URL `/cabinets/<collection>?program=assembled|rta`; Prism colour categories fold into
   the one Prism collection; `EM`/`EV` become `euro-max-`/`euro-value-`.
-- **review** — the destination is a best guess and someone should confirm (25 rows, note starts
+- **review** — the destination is a best guess and someone should confirm (24 rows, note starts
   with `DECIDE`): Quick Ship (7, no quick-ship page on Catalyst; Eden/Madison could be Euro Max or
-  Euro Value), EMC (7, hidden, 1 product each), hidden Bath subcategories (6), Closets lines (2),
-  Slab Doors, Sliding Patio Door, Services.
+  Euro Value), EMC (7, hidden, 1 product each), hidden Bath subcategories (6, none mirrored: no
+  Catalyst category exists for them), Closets lines (2, client decision pending), Slab Doors,
+  Services. Sliding Patio Door was resolved on 29 Nov (own Catalyst subcategory, same URL).
 
 ## Applying the redirects (at go-live, not before)
 
