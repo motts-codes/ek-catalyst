@@ -13,6 +13,12 @@ import { getAudienceMode } from '~/lib/navigation/audience-mode';
 import { type CabinetProgram, CABINETS_CATEGORY_ID } from './cabinet-lines-data';
 import { isPerFinish } from './finish-mode';
 import {
+  sampleForFinish,
+  sampleHrefFor,
+  type SampleInfo,
+  type SamplesByFinish,
+} from './sample-link';
+import {
   type BuildPoint,
   howItsBuilt,
   parseHowBuiltText,
@@ -632,17 +638,6 @@ export function collectionPageFinishes(
   return finishes.length > 1 && initial != null ? { finishes, initial } : null;
 }
 
-interface SampleInfo {
-  product_id?: number;
-  price?: string;
-  /** "Order sample" link (a path on this store, or a full URL) — from the collection metafield. */
-  url?: string;
-}
-
-/** sample.by_finish: a finish's own sample product (Prism: one 13x13 door sample per colour on
- *  the live store), written by scripts/live/set-prism-finish-samples.py. Wins over order_sample. */
-type SamplesByFinish = Record<string, SampleInfo | undefined>;
-
 // faq.by_program = { assembled: {headline, items[]}, rta: {headline, items[]} } — written by the
 // admin panel (lib/cabinet-admin/collection-shape.ts) and by the program-wide FAQ editor.
 interface FaqSide {
@@ -683,96 +678,6 @@ const fetchCabinetCollection = cache(async (categoryId: number) => {
 
   return data.site.category;
 });
-
-const SampleProductQuery = graphql(`
-  query CabinetSampleProductQuery($entityId: Int!) {
-    site {
-      product(entityId: $entityId) {
-        entityId
-        path
-        productOptions(first: 5) {
-          edges {
-            node {
-              entityId
-              displayName
-              ... on MultipleChoiceOption {
-                values(first: 50) {
-                  edges {
-                    node {
-                      entityId
-                      label
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-`);
-
-const sameFinish = (a: string, b: string) =>
-  a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '');
-
-// The "Order sample" link for a collection's sample product (sample.order_sample.product_id). The
-// storefront returns null for a product that is hidden or off this channel, and a link to that
-// would 404 (the six Euro Max door samples were hidden on the live store, 2 Dec 2026), so no
-// product → no link. The Euro samples carry one Color option with a value per finish; when the
-// page's finish matches a value, the link preselects it (?<optionId>=<valueId>, as the product
-// cards do) so the shopper lands on the right sample, not the first colour.
-const getSampleLink = cache(
-  async (productId: number, finish: string | null): Promise<string | null> => {
-    // A failed lookup costs the sample button, never the header.
-    const product = await client
-      .fetch({
-        document: SampleProductQuery,
-        variables: { entityId: productId },
-        fetchOptions: { next: { revalidate } },
-      })
-      .then(({ data }) => data.site.product)
-      .catch(() => null);
-
-    if (!product) return null;
-
-    const path = product.path.replace(/\/$/, '');
-    const match =
-      finish == null
-        ? undefined
-        : (product.productOptions.edges ?? []).flatMap(({ node: option }) =>
-            'values' in option
-              ? (option.values.edges ?? [])
-                  .filter(({ node }) => sameFinish(node.label, finish))
-                  .map(({ node }) => `${path}?${option.entityId}=${node.entityId}`)
-              : [],
-          )[0];
-
-    return match ?? path;
-  },
-);
-
-// The header's sample link: the channel-resolved product link when the collection names a sample
-// product, else whatever URL the metafield holds (older collections), else nothing.
-async function sampleHrefFor(
-  sample: SampleInfo | undefined,
-  finish: string | null,
-): Promise<string | undefined> {
-  if (sample?.product_id) return (await getSampleLink(sample.product_id, finish)) ?? undefined;
-
-  return sample?.url || undefined;
-}
-
-// The finish's own sample when the collection has one per colour, else the collection's.
-function sampleForFinish(
-  sample: SampleInfo | undefined,
-  byFinish: SamplesByFinish | undefined,
-  finish: string | null,
-): SampleInfo | undefined {
-  const own = finish == null ? undefined : byFinish?.[finish];
-
-  return own?.product_id ? own : sample;
-}
 
 /** The per-collection FAQ for a program (Avon's Assembled FAQ, etc.), or null when none is authored. */
 export const getCabinetCollectionFaq = cache(

@@ -9,6 +9,12 @@ import { getAudienceMode } from '~/lib/navigation/audience-mode';
 
 import { doorHasOwnMargin } from './door-photo';
 import { isPerFinish } from './finish-mode';
+import {
+  sampleForFinish,
+  sampleHrefFor,
+  type SampleInfo,
+  type SamplesByFinish,
+} from './sample-link';
 
 // The "Cabinets" category (parent). When the category page resolves this id, it renders the
 // cabinet-lines view (a card per child line/finish) instead of the normal product grid.
@@ -106,7 +112,7 @@ const CabinetLineMetafieldsQuery = graphql(`
             }
           }
         }
-        sample: metafields(namespace: "sample", keys: ["order_sample"]) {
+        sample: metafields(namespace: "sample", keys: ["order_sample", "by_finish"]) {
           edges {
             node {
               key
@@ -351,14 +357,18 @@ function collectionCardPhotos({
   gallery: string[];
   byFinish: Record<string, FinishPhotos>;
   defaultColor?: string;
-}): { door?: string; kitchen?: string } {
-  const finishEntry =
-    (defaultColor ? byFinish[defaultColor] : undefined) ??
-    Object.values(byFinish).find((f) => f.kitchen_image || f.door_image);
+}): { door?: string; kitchen?: string; finish?: string } {
+  const finishName =
+    defaultColor && byFinish[defaultColor]
+      ? defaultColor
+      : Object.keys(byFinish).find((n) => byFinish[n]?.kitchen_image || byFinish[n]?.door_image);
+  const finishEntry = finishName ? byFinish[finishName] : undefined;
   const hasNamedSlots = Boolean(mediaValue('door_image') || mediaValue('kitchen_image'));
   const legacyKitchen = !hasNamedSlots && gallery.length > 1 ? gallery.at(-1) : undefined;
 
   return {
+    // The colour the card's photos show, so its Order sample can be that colour's sample.
+    finish: finishName,
     door:
       finishEntry?.door_image || finishEntry?.images?.[0] || mediaValue('door_image') || gallery[0],
     kitchen:
@@ -367,6 +377,28 @@ function collectionCardPhotos({
       mediaValue('kitchen_image') ||
       legacyKitchen,
   };
+}
+
+// The card's "Order sample": the sample of the colour its photos show (sample.by_finish, one
+// product per Prism colour), else the collection's sample.order_sample, resolved on the channel
+// (a hidden sample gives no link) with that colour preselected where the product has it. The
+// caller falls back to the collection page when nothing links.
+function cardSampleHref(
+  sampleValue: (key: string) => string | undefined,
+  /** The colour the card's photos show, else the collection's default colour. */
+  photoFinish: string | undefined,
+  defaultColor: string | undefined,
+): Promise<string | undefined> {
+  const finish = photoFinish ?? defaultColor ?? null;
+
+  return sampleHrefFor(
+    sampleForFinish(
+      parseJson<SampleInfo>(sampleValue('order_sample')),
+      parseJson<SamplesByFinish>(sampleValue('by_finish')),
+      finish,
+    ),
+    finish,
+  );
 }
 
 /**
@@ -447,12 +479,10 @@ export const getCabinetLines = cache(async (program: CabinetProgram): Promise<Ca
       const gallery = (parseJson<string[]>(mediaValue('images')) ?? []).filter(
         (u): u is string => typeof u === 'string' && u !== '',
       );
-      const named = collectionCardPhotos({
-        mediaValue,
-        gallery,
-        byFinish,
-        defaultColor: spec?.default_color_id ? names.colors.get(spec.default_color_id) : undefined,
-      });
+      const defaultColor = spec?.default_color_id
+        ? names.colors.get(spec.default_color_id)
+        : undefined;
+      const named = collectionCardPhotos({ mediaValue, gallery, byFinish, defaultColor });
       const { cover, hover, containCover } = pickCardImages(named, audience);
       const mainSrc = cover ?? child.image?.url; // fall back to native BC category image
       const image = mainSrc ? { src: mainSrc, alt: child.name } : undefined;
@@ -474,10 +504,11 @@ export const getCabinetLines = cache(async (program: CabinetProgram): Promise<Ca
         finishTypes: finishTypesOf(specHtml),
       };
 
-      // sample.order_sample = { product_id, price, url } — the card's "Order sample" goes to the
-      // collection's own sample link; collection page when none is set.
-      const sampleRaw = cat?.sample.edges?.find((e) => e.node.key === 'order_sample')?.node.value;
-      const sampleUrl = parseJson<{ url?: string }>(sampleRaw)?.url;
+      const sampleUrl = await cardSampleHref(
+        (key) => cat?.sample.edges?.find((e) => e.node.key === key)?.node.value,
+        named.finish,
+        defaultColor,
+      );
 
       // Multi-colour collections: the colours as swatches for the card ("Choose from 10 colors").
       // Per-finish lines (Prism) and lines that keep colour as a product option (Euro Max / Euro
