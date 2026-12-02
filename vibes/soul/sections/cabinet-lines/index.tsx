@@ -43,8 +43,10 @@ export interface CabinetLine {
   orderSampleHref?: string;
   /** Product line name from the Cabinets master list, e.g. "Star", "Prism", "Euro Max". */
   productLine?: string;
-  /** Per-finish (Prism) collections: each finish's kitchen photo by finish name. */
+  /** Multi-colour collections: each finish's kitchen photo by finish name. */
   finishKitchens?: Record<string, string>;
+  /** Multi-colour collections: each finish's door render by finish name. */
+  finishDoors?: Record<string, string>;
   /** Multi-colour collections: the colours, for the swatch row beside the name. */
   finishSwatches?: Array<{ name: string; hex: string }>;
   /** What the listing's filter panel can narrow by (lib/cabinets/cabinet-lines-data). */

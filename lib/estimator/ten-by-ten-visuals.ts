@@ -1,6 +1,7 @@
 import type { CabinetLine } from '@/vibes/soul/sections/cabinet-lines';
 import type { CabinetPaletteColor } from '~/lib/cabinets/cabinet-collection';
 import { LINE_SAMPLE_COLLECTIONS } from '~/lib/cabinets/cabinets-hub-content';
+import { finishLabel } from '~/lib/cabinets/finish-label';
 
 import { type LineId, LINES } from './ten-by-ten';
 import { TEN_BY_TEN_ROWS } from './ten-by-ten-prices';
@@ -19,8 +20,19 @@ export interface EstimatorVisuals {
   doors: Record<string, Picture>;
   /** The kitchen photo of the collection a door style lives in, keyed like `doors`. */
   kitchens: Record<string, Picture>;
-  /** A finish's own kitchen photo (Prism), keyed by `${lineId}:${door}|${color}`. */
+  /** A finish's own kitchen photo, keyed by `${lineId}:${door}|${color}` and, for the Euro
+   *  programs, `${lineId}:${program}:${door}|${color}` (programFinishKey). */
   finishKitchens: Record<string, Picture>;
+  /** A finish's own door render, keyed like `finishKitchens`. */
+  finishDoors: Record<string, Picture>;
+  /** The colours a door style comes in TODAY, from its collection, keyed by programKey (Euro
+   *  only: the workbook's colour lists lag the collections, which now carry the Egger decors). */
+  programColors: Record<string, string[]>;
+  /** The collection page for a line + program + door ("Browse the line"), keyed by programKey. */
+  collectionHrefs: Record<string, string>;
+  /** Door styles that have an active collection; a door without one (Tribeca Shaker while it is
+   *  switched off in the admin) is left out of the picker. */
+  activeDoors: Partial<Record<LineId, string[]>>;
   /** Keyed by the workbook's color name: Prism's measured hexes, and the master-list hex (and
    *  swatch image, for a laminate decor) of any other finish the list names, matched by name. */
   colors: Record<string, { hex: string; image?: string }>;
@@ -29,6 +41,14 @@ export interface EstimatorVisuals {
 export const doorKey = (line: LineId, door: string) => `${line}:${door}`;
 export const finishKey = (line: LineId, door: string, color: string) =>
   `${doorKey(line, door)}|${color}`;
+export const programKey = (line: LineId, program: string | undefined, door: string) =>
+  `${line}:${program ?? ''}:${door}`;
+export const programFinishKey = (
+  line: LineId,
+  program: string | undefined,
+  door: string,
+  color: string,
+) => `${programKey(line, program, door)}|${color}`;
 
 const letters = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
 
@@ -91,6 +111,7 @@ function collectionFor(
   lines: CabinetLine[],
   lineId: LineId,
   door: string,
+  program?: string,
 ): CabinetLine | undefined {
   const want = letters(door);
   const inLine = (names: string[]) => lines.filter((l) => names.includes(l.productLine ?? ''));
@@ -103,10 +124,12 @@ function collectionFor(
     return inLine(['Prism']).find((l) => letters(l.name) === `prism${want}`);
   }
 
-  return (
-    inLine(['Euro Max']).find((l) => letters(l.name) === `euromax${want}`) ??
-    inLine(['Euro Value']).find((l) => letters(l.name) === `eurovalue${want}`)
-  );
+  // Euro: the Value program's collection for Euro Value, the Max one otherwise; each falls back
+  // to the other so a door sold in one of them still has pictures.
+  const max = inLine(['Euro Max']).find((l) => letters(l.name) === `euromax${want}`);
+  const value = inLine(['Euro Value']).find((l) => letters(l.name) === `eurovalue${want}`);
+
+  return program?.includes('Value') ? (value ?? max) : (max ?? value);
 }
 
 // The kitchen each line card shows: the hub's sample collection for the line (a finish's kitchen
@@ -140,6 +163,10 @@ export function buildEstimatorVisuals(
     doors: {},
     kitchens: {},
     finishKitchens: {},
+    finishDoors: {},
+    programColors: {},
+    collectionHrefs: {},
+    activeDoors: {},
     colors: {},
   };
 
@@ -148,34 +175,64 @@ export function buildEstimatorVisuals(
 
     if (kitchen) visuals.lines[line.id] = kitchen;
 
+    // Star and Prism read the same collection whatever the program; Euro's programs map to the
+    // Euro Max and Euro Value collections, each with its own colours, photos and page.
+    const programs = line.variants.length > 0 ? line.variants.map((v) => v.program) : [undefined];
+    const active = new Set<string>();
+
     doorsByLine[line.id].forEach((door) => {
-      const collection = collectionFor(collections, line.id, door);
-      const doorPhoto = collection ? photosOf(collection).door : undefined;
+      programs.forEach((program) => {
+        const collection = collectionFor(collections, line.id, door, program);
 
-      if (doorPhoto)
-        visuals.doors[doorKey(line.id, door)] = { src: doorPhoto, alt: `${door} door` };
+        if (!collection) return;
 
-      const kitchenPhoto = collection ? photosOf(collection).kitchen : undefined;
+        active.add(door);
+        // The collections are read for the Assembled listing; the RTA programs open the same
+        // page scoped to RTA.
+        visuals.collectionHrefs[programKey(line.id, program, door)] = /\bRTA\b/.test(program ?? '')
+          ? collection.href.replace(/program=assembled/, 'program=rta')
+          : collection.href;
 
-      if (collection && kitchenPhoto) {
-        visuals.kitchens[doorKey(line.id, door)] = {
-          src: kitchenPhoto,
-          alt: `A ${collection.name} kitchen`,
-        };
-      }
+        const doorPhoto = photosOf(collection).door;
+        const key = doorKey(line.id, door);
 
-      Object.entries(collection?.finishKitchens ?? {}).forEach(([finish, src]) => {
-        visuals.finishKitchens[finishKey(line.id, door, finish)] = {
-          src,
-          alt: `A ${collection?.name ?? door} kitchen in ${finish}`,
-        };
-      });
+        if (doorPhoto && !visuals.doors[key])
+          visuals.doors[key] = { src: doorPhoto, alt: `${door} door` };
 
-      collection?.finishSwatches?.forEach((swatch) => {
-        if (swatch.hex && !visuals.colors[swatch.name])
-          visuals.colors[swatch.name] = { hex: swatch.hex };
+        const kitchenPhoto = photosOf(collection).kitchen;
+
+        if (kitchenPhoto && !visuals.kitchens[key]) {
+          visuals.kitchens[key] = { src: kitchenPhoto, alt: `A ${collection.name} kitchen` };
+        }
+
+        const colours = collection.finishSwatches?.map((swatch) => swatch.name) ?? [];
+
+        if (line.id === 'euro' && colours.length > 1) {
+          visuals.programColors[programKey(line.id, program, door)] = colours;
+        }
+
+        Object.entries(collection.finishKitchens ?? {}).forEach(([finish, src]) => {
+          const picture = { src, alt: `A ${collection.name} kitchen in ${finishLabel(finish)}` };
+
+          visuals.finishKitchens[programFinishKey(line.id, program, door, finish)] = picture;
+          visuals.finishKitchens[finishKey(line.id, door, finish)] ??= picture;
+        });
+
+        Object.entries(collection.finishDoors ?? {}).forEach(([finish, src]) => {
+          const picture = { src, alt: `${door} door in ${finishLabel(finish)}` };
+
+          visuals.finishDoors[programFinishKey(line.id, program, door, finish)] = picture;
+          visuals.finishDoors[finishKey(line.id, door, finish)] ??= picture;
+        });
+
+        collection.finishSwatches?.forEach((swatch) => {
+          if (swatch.hex && !visuals.colors[swatch.name])
+            visuals.colors[swatch.name] = { hex: swatch.hex };
+        });
       });
     });
+
+    visuals.activeDoors[line.id] = [...active];
   });
 
   // Master-list swatches for the workbook's other colours (the Euro laminates and high-gloss
@@ -190,7 +247,12 @@ export function buildEstimatorVisuals(
   });
 
   if (byKey.size > 0) {
-    new Set(TEN_BY_TEN_ROWS.map((row) => row.color)).forEach((name) => {
+    const names = new Set([
+      ...TEN_BY_TEN_ROWS.map((row) => row.color),
+      ...Object.values(visuals.programColors).flat(),
+    ]);
+
+    names.forEach((name) => {
       const own = visuals.colors[name];
       const swatch = paletteSwatchFor(name, byKey);
 

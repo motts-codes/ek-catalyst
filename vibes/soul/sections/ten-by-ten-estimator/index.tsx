@@ -31,6 +31,8 @@ import {
   type EstimatorVisuals,
   finishKey,
   type Picture,
+  programFinishKey,
+  programKey,
 } from '~/lib/estimator/ten-by-ten-visuals';
 
 import { fireConfetti } from './confetti';
@@ -54,9 +56,10 @@ const SINGLE_FINISH = 'Standard finish (single color)';
 const RESULT = 5;
 
 // How the color step is asked for a door style: Prism's painted colors as swatches; a door that
-// comes in one standard finish (Star) shown as that door, already chosen; a Euro door's long list
-// of laminates (same price for every one) as named chips.
-type ColorMode = 'pick' | 'single' | 'any';
+// comes in one standard finish (Star) shown as that door, already chosen; a Euro door whose
+// collection has a door render per colour as those doors; else a long list of laminates (same
+// price for every one) as named chips.
+type ColorMode = 'pick' | 'single' | 'any' | 'doors';
 
 interface Wizard {
   step: number;
@@ -65,6 +68,8 @@ interface Wizard {
   program: string | undefined;
   door: string | null;
   color: string | null;
+  /** Door styles on offer for the line + program (those with an active collection). */
+  doors: string[];
   colors: ColorOption[];
   colorMode: ColorMode;
   estimate: TenByTenEstimate | null;
@@ -93,8 +98,16 @@ function colorModeFor(
   colors: ColorOption[],
   visuals: EstimatorVisuals,
   line: LineId | undefined,
+  program?: string,
+  door?: string | null,
 ): ColorMode {
   if (colors.length <= 1) return 'single';
+
+  // Every colour has its own door render (the Euro collections): pick the door you like the look
+  // of, and the price card shows that colour's kitchen.
+  if (line && door && colors.every((c) => finishDoorFor(visuals, line, program, door, c.name))) {
+    return 'doors';
+  }
 
   const known = colors.filter((c) => visuals.colors[c.name]).length;
 
@@ -102,6 +115,50 @@ function colorModeFor(
   if (known === colors.length && colors.length <= SWATCH_GRID_MAX) return 'pick';
 
   return 'any';
+}
+
+// The door styles to offer: the workbook's, minus any whose collection is switched off in the
+// cabinet admin (no active collection → no pictures, no page → not offered).
+function doorsAvailable(
+  visuals: EstimatorVisuals,
+  line: LineId | undefined,
+  program: string | undefined,
+): string[] {
+  if (!line) return [];
+
+  const active = visuals.activeDoors[line];
+
+  return doorsFor(line, program).filter((d) => active == null || active.includes(d));
+}
+
+// The colours to offer: a Euro door's current colours from its collection (the workbook lags
+// behind, e.g. the Tribeca lines' Egger decors), else the workbook's list.
+function colorsAvailable(
+  visuals: EstimatorVisuals,
+  line: LineId | undefined,
+  program: string | undefined,
+  door: string | null,
+): ColorOption[] {
+  if (!line || !door) return [];
+
+  const current = visuals.programColors[programKey(line, program, door)];
+
+  if (current) return current.map((name) => ({ name, tier: 'standard' as const }));
+
+  return colorsFor(line, program, door);
+}
+
+function finishDoorFor(
+  visuals: EstimatorVisuals,
+  line: LineId,
+  program: string | undefined,
+  door: string,
+  color: string,
+): Picture | undefined {
+  return (
+    visuals.finishDoors[programFinishKey(line, program, door, color)] ??
+    visuals.finishDoors[finishKey(line, door, color)]
+  );
 }
 
 function useWizard(visuals: EstimatorVisuals): Wizard {
@@ -114,8 +171,9 @@ function useWizard(visuals: EstimatorVisuals): Wizard {
 
   const line = LINES.find((l) => l.id === lineId);
   const lineReady = line !== undefined && (line.variants.length === 0 || program !== undefined);
-  const colors = line && door ? colorsFor(line.id, program, door) : [];
-  const colorMode = colorModeFor(colors, visuals, line?.id);
+  const doors = doorsAvailable(visuals, line?.id, program);
+  const colors = colorsAvailable(visuals, line?.id, program, door);
+  const colorMode = colorModeFor(colors, visuals, line?.id, program, door);
   const row = line && door && color ? rowFor(line.id, program, door, color) : null;
   const estimate = row ? estimateFor(row.price) : null;
 
@@ -134,6 +192,7 @@ function useWizard(visuals: EstimatorVisuals): Wizard {
     program,
     door,
     color,
+    doors,
     colors,
     colorMode,
     estimate,
@@ -157,8 +216,8 @@ function useWizard(visuals: EstimatorVisuals): Wizard {
       setColor(null);
     },
     pickDoor: (d) => {
-      const next = line ? colorsFor(line.id, program, d) : [];
-      const mode = colorModeFor(next, visuals, line?.id);
+      const next = colorsAvailable(visuals, line?.id, program, d);
+      const mode = colorModeFor(next, visuals, line?.id, program, d);
 
       setDoor(d);
       // One finish: chosen for them (the color step shows it). Otherwise they pick.
@@ -437,13 +496,11 @@ function LineStep({ w, visuals }: { w: Wizard; visuals: EstimatorVisuals }) {
 
 // 3 · Door style: door samples in boxes, the name beneath.
 function DoorStep({ w, visuals }: { w: Wizard; visuals: EstimatorVisuals }) {
-  const doors = w.line ? doorsFor(w.line.id, w.program) : [];
-
   return (
     <Panel n={3} title="Which door style?" w={w}>
       <BalancedRows
         colsFor={(width) => columnsFor(width, 6)}
-        items={doors}
+        items={w.doors}
         keyOf={(d) => d}
         label="Door style"
       >
@@ -493,6 +550,41 @@ function ColorStep({ w, visuals }: { w: Wizard; visuals: EstimatorVisuals }) {
             sizes="(min-width: 56rem) 14rem, 60vw"
           />
         </div>
+      </Panel>
+    );
+  }
+
+  if (w.colorMode === 'doors' && w.line && w.door) {
+    const line = w.line.id;
+    const chosenDoor = w.door;
+
+    return (
+      <Panel
+        help={`${door} comes in ${w.colors.length} finishes, all at the same price. Pick the door you like the look of; you can change it with your designer.`}
+        n={4}
+        title={`Which finish for ${door}?`}
+        w={w}
+      >
+        <BalancedRows
+          colsFor={(width) => columnsFor(width, 6)}
+          items={w.colors}
+          keyOf={(c) => c.name}
+          label="Finish"
+        >
+          {(c) => (
+            <PictureChoice
+              aspect="aspect-square"
+              compact
+              fit="contain"
+              inset="p-[10%]"
+              label={finishLabel(c.name)}
+              on={w.color === c.name}
+              onPick={() => w.pickColor(c.name)}
+              picture={finishDoorFor(visuals, line, w.program, chosenDoor, c.name)}
+              sizes="(min-width: 56rem) 11rem, 30vw"
+            />
+          )}
+        </BalancedRows>
       </Panel>
     );
   }
@@ -695,8 +787,9 @@ function PictureChoice({
   );
 }
 
-// A toggle between a few options (Assembled / Ready to assemble; the Euro tiers): one white
-// track, the chosen option a red pill.
+// A toggle between a few options (Assembled / Ready to assemble; the Euro tiers): each option its
+// own outlined pill, the chosen one filled red (no shared track, so the row wraps cleanly on a
+// phone; Arun, 2 Dec 2026).
 function Segmented({
   options,
   value,
@@ -709,11 +802,7 @@ function Segmented({
   labelledBy: string;
 }) {
   return (
-    <div
-      aria-labelledby={labelledBy}
-      className="inline-flex flex-wrap gap-1 rounded-full border border-contrast-200 bg-white p-1"
-      role="radiogroup"
-    >
+    <div aria-labelledby={labelledBy} className="inline-flex flex-wrap gap-2" role="radiogroup">
       {options.map((o) => {
         const on = o.value === value;
 
@@ -721,11 +810,11 @@ function Segmented({
           <button
             aria-checked={on}
             className={clsx(
-              'inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors',
+              'inline-flex min-h-10 items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors',
               RING,
               on
-                ? 'bg-[var(--button-primary-background,#d90716)] text-white shadow-sm'
-                : 'text-foreground hover:bg-[#fdf3f5]',
+                ? 'border-[var(--button-primary-background,#d90716)] bg-[var(--button-primary-background,#d90716)] text-white shadow-sm'
+                : 'border-contrast-200 bg-transparent text-foreground hover:border-[#fcb6bb] hover:bg-[#fdf3f5]',
             )}
             key={o.value}
             onClick={() => onPick(o.value)}
@@ -905,7 +994,8 @@ function kitchenFor(w: Wizard, visuals: EstimatorVisuals): Picture | undefined {
   if (!w.line || !w.door) return undefined;
 
   const byFinish = w.color
-    ? visuals.finishKitchens[finishKey(w.line.id, w.door, w.color)]
+    ? (visuals.finishKitchens[programFinishKey(w.line.id, w.program, w.door, w.color)] ??
+      visuals.finishKitchens[finishKey(w.line.id, w.door, w.color)])
     : undefined;
 
   return byFinish ?? visuals.kitchens[doorKey(w.line.id, w.door)];
@@ -916,6 +1006,24 @@ function colorLabel(w: Wizard): string {
   if (w.color === SINGLE_FINISH) return 'Standard finish';
 
   return w.color ? finishLabel(w.color) : 'Not chosen yet';
+}
+
+// The pictures and link the price card shows for the picks: the chosen colour's door render (else
+// the door style's), its swatch, its kitchen, and where "Browse the line" goes (the collection the
+// picks name, Euro Value Eden for the Value program rather than the line's default listing).
+function resultPictures(w: Wizard, visuals: EstimatorVisuals) {
+  const line = w.line?.id;
+  const finishDoor =
+    line && w.door && w.color
+      ? finishDoorFor(visuals, line, w.program, w.door, w.color)
+      : undefined;
+  const door = finishDoor ?? (line && w.door ? visuals.doors[doorKey(line, w.door)] : undefined);
+  const swatch = w.color ? visuals.colors[w.color] : undefined;
+  const lineHref =
+    (line && w.door ? visuals.collectionHrefs[programKey(line, w.program, w.door)] : undefined) ??
+    w.line?.href;
+
+  return { finishDoor, door, swatch, hex: swatch?.hex, kitchen: kitchenFor(w, visuals), lineHref };
 }
 
 // The price card: the layout render, the four picks with their pictures, the price, the
@@ -931,10 +1039,7 @@ function ResultStep({
 }) {
   const shape = SHAPES.find((s) => s.id === w.shape);
   const build = w.line?.variants.find((v) => v.program === w.program)?.label;
-  const door = w.line && w.door ? visuals.doors[doorKey(w.line.id, w.door)] : undefined;
-  const swatch = w.color ? visuals.colors[w.color] : undefined;
-  const hex = swatch?.hex;
-  const kitchen = kitchenFor(w, visuals);
+  const { finishDoor, door, swatch, hex, kitchen, lineHref } = resultPictures(w, visuals);
 
   // A little celebration the moment the price lands.
   useEffect(() => fireConfetti(), []);
@@ -994,12 +1099,24 @@ function ResultStep({
                 ) : null}
               </PickRow>
               <PickRow edit={() => w.go(4)} label="Color" value={colorLabel(w)}>
-                {hex ? (
+                {finishDoor ? (
+                  <span className="relative size-9 shrink-0 overflow-hidden rounded-lg border border-contrast-100 bg-[#f6f6f8]">
+                    <Image
+                      alt=""
+                      className="object-contain p-0.5"
+                      fill
+                      sizes="36px"
+                      src={finishDoor.src}
+                      unoptimized={finishDoor.src.startsWith('http')}
+                    />
+                  </span>
+                ) : null}
+                {!finishDoor && hex ? (
                   <span
                     className="size-9 shrink-0 rounded-full border border-black/10 bg-cover bg-center"
                     style={{
                       backgroundColor: hex,
-                      backgroundImage: swatch.image ? `url(${swatch.image})` : undefined,
+                      backgroundImage: swatch?.image ? `url(${swatch.image})` : undefined,
                     }}
                   />
                 ) : null}
@@ -1018,7 +1135,7 @@ function ResultStep({
               </PickRow>
             </dl>
             <div className="mt-6 border-t border-contrast-100 pt-6">
-              <Result designHref={designHref} estimate={w.estimate} lineHref={w.line?.href} />
+              <Result designHref={designHref} estimate={w.estimate} lineHref={lineHref} />
             </div>
           </div>
         </div>

@@ -523,20 +523,26 @@ export const getCabinetLines = cache(async (program: CabinetProgram): Promise<Ca
               .filter((c) => c.name !== '')
           : undefined;
 
-      const finishKitchens = perFinish
-        ? Object.fromEntries(
-            Object.entries(byFinish).flatMap(([finish, photos]) => {
-              const kitchen = photos.kitchen_image || photos.images?.[1];
+      // Each colour's own photos by finish name, for any collection that has them: the per-finish
+      // lines (Prism) and the in-page ones (Euro Max / Euro Value, whose by_finish carries a
+      // kitchen and a door render per colour), so the estimator can show the picked colour.
+      const finishPhotoMap = (pick: (photos: FinishPhotos) => string | undefined) => {
+        const entries = Object.entries(byFinish).flatMap(([finish, photos]) => {
+          const src = pick(photos);
 
-              return kitchen ? [[finish, kitchen]] : [];
-            }),
-          )
-        : undefined;
+          return src ? [[finish, src] as const] : [];
+        });
+
+        return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+      };
+      const finishKitchens = finishPhotoMap((photos) => photos.kitchen_image || photos.images?.[1]);
+      const finishDoors = finishPhotoMap((photos) => photos.door_image || photos.images?.[0]);
 
       return {
         productLine,
         facets,
         finishKitchens,
+        finishDoors,
         finishSwatches,
         entityId: child.entityId,
         name: child.name,

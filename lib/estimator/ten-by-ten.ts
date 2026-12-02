@@ -162,6 +162,8 @@ export function doorsFor(line: LineId, program?: string): string[] {
   return [...doors].sort((a, b) => a.localeCompare(b));
 }
 
+const CODED_COLOR = /\(|\bEB$/;
+
 // Colors offered for a door style (standard first, then premium for Prism).
 export function colorsFor(line: LineId, program: string | undefined, door: string): ColorOption[] {
   const programs = programsFor(line, program);
@@ -169,6 +171,9 @@ export function colorsFor(line: LineId, program: string | undefined, door: strin
 
   TEN_BY_TEN_ROWS.forEach((row) => {
     if (!programs.includes(row.program) || row.door !== door || seen.has(row.color)) return;
+    // Workbook rows for a colour's edge-band or SKU variants ("CARTE BLANCHE HIGH GLOSS - 1S
+    // (HG115-1S)", "…-SILVER EB") price the same door; they are not colours a shopper picks.
+    if (CODED_COLOR.test(row.color)) return;
 
     seen.set(row.color, {
       name: row.color,
@@ -191,12 +196,15 @@ export function rowFor(
   color: string,
 ): TenByTenRow | null {
   const programs = programsFor(line, program);
-
-  return (
-    TEN_BY_TEN_ROWS.find(
-      (row) => programs.includes(row.program) && row.door === door && row.color === color,
-    ) ?? null
+  const inDoor = TEN_BY_TEN_ROWS.filter(
+    (row) => programs.includes(row.program) && row.door === door,
   );
+  const exact = inDoor.find((row) => row.color === color);
+
+  // Outside Prism (where the colour sets the tier) every colour of a door prices the same, so a
+  // colour the workbook has not caught up with (the Euro collections' current colours) takes the
+  // door's price.
+  return exact ?? (line === 'prism' ? null : (inDoor[0] ?? null));
 }
 
 export interface TenByTenEstimate {
