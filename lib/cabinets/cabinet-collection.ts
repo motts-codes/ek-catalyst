@@ -639,6 +639,10 @@ interface SampleInfo {
   url?: string;
 }
 
+/** sample.by_finish: a finish's own sample product (Prism: one 13x13 door sample per colour on
+ *  the live store), written by scripts/live/set-prism-finish-samples.py. Wins over order_sample. */
+type SamplesByFinish = Record<string, SampleInfo | undefined>;
+
 // faq.by_program = { assembled: {headline, items[]}, rta: {headline, items[]} } — written by the
 // admin panel (lib/cabinet-admin/collection-shape.ts) and by the program-wide FAQ editor.
 interface FaqSide {
@@ -757,6 +761,17 @@ async function sampleHrefFor(
   if (sample?.product_id) return (await getSampleLink(sample.product_id, finish)) ?? undefined;
 
   return sample?.url || undefined;
+}
+
+// The finish's own sample when the collection has one per colour, else the collection's.
+function sampleForFinish(
+  sample: SampleInfo | undefined,
+  byFinish: SamplesByFinish | undefined,
+  finish: string | null,
+): SampleInfo | undefined {
+  const own = finish == null ? undefined : byFinish?.[finish];
+
+  return own?.product_id ? own : sample;
 }
 
 /** The per-collection FAQ for a program (Avon's Assembled FAQ, etc.), or null when none is authored. */
@@ -917,10 +932,17 @@ export const getCabinetCollectionHeader = cache(
     const specSheets = parseJson<Record<string, string>>(
       cat.assets.edges?.find((e) => e.node.key === 'spec_sheets')?.node.value,
     );
-    const sample = parseJson<SampleInfo>(
-      cat.sample.edges?.find((e) => e.node.key === 'order_sample')?.node.value,
+    const leadFinish = leadFinishName(finish, perFinish, colorOptions);
+    const sample = sampleForFinish(
+      parseJson<SampleInfo>(
+        cat.sample.edges?.find((e) => e.node.key === 'order_sample')?.node.value,
+      ),
+      parseJson<SamplesByFinish>(
+        cat.sample.edges?.find((e) => e.node.key === 'by_finish')?.node.value,
+      ),
+      leadFinish,
     );
-    const sampleHref = await sampleHrefFor(sample, leadFinishName(finish, perFinish, colorOptions));
+    const sampleHref = await sampleHrefFor(sample, leadFinish);
 
     // The collection's door-sample photo (media.images[0]) stands in as a swatch for a finish with
     // no hex/swatch in the master list and no photo of its own (single-finish collections).
