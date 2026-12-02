@@ -1,5 +1,6 @@
 import { type Breadcrumb, Breadcrumbs } from '@/vibes/soul/sections/breadcrumbs';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
+import { BreadcrumbSchema } from '~/components/seo/breadcrumb-schema';
 import {
   DEFAULT_CATEGORY_CONTENT,
   getCategoryContent,
@@ -132,6 +133,7 @@ export function CategoryBreadcrumbs({ breadcrumbs }: { breadcrumbs: Breadcrumb[]
 
   return (
     <div className="bg-white @container">
+      <BreadcrumbSchema breadcrumbs={breadcrumbs} />
       <div className="mx-auto max-w-screen-2xl px-6 pt-[15px] @xl:px-9 @4xl:px-14">
         <Breadcrumbs
           breadcrumbs={breadcrumbs}

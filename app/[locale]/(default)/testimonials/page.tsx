@@ -3,8 +3,11 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
-import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageHero } from '@/vibes/soul/sections/page-kit';
 import { VideoGrid } from '@/vibes/soul/sections/page-kit/media';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
+import { VideoListSchema } from '~/components/seo/video-schema';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import type { Video } from '~/lib/pages/projects';
 import { pageMeta } from '~/lib/seo/page-meta';
@@ -55,6 +58,8 @@ export default async function Testimonials({ params }: { params: Promise<{ local
 
   return (
     <>
+      <WebPageSchema name="Customer testimonials" path="/testimonials" type="WebPage" />
+      <VideoListSchema path="/testimonials" videos={VIDEOS} />
       <PageBreadcrumbs
         breadcrumbs={[
           { label: 'Inspiration', href: '/inspiration/best-sellers' },

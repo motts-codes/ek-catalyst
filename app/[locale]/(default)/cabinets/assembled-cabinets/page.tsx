@@ -9,7 +9,7 @@ import { CabinetLines } from '@/vibes/soul/sections/cabinet-lines';
 import { ListingFiltersProvider } from '@/vibes/soul/sections/cabinet-lines/filters-visibility';
 import { CabinetProgramContentSection } from '@/vibes/soul/sections/cabinet-program-content';
 import { CategoryHero } from '@/vibes/soul/sections/category-hero';
-import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { Link } from '~/components/link';
 import { CABINET_LINE_COPY } from '~/lib/cabinets/cabinet-line-copy';
 import {

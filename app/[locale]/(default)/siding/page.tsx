@@ -8,7 +8,7 @@ import {
   SubcategoryTiles,
 } from '@/vibes/soul/sections/category-hero';
 import { LeadFormCard } from '@/vibes/soul/sections/lead-form-card';
-import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { CODE_PAGE_HERO_IMAGES } from '~/lib/category/category-content';
 import { ZIP_MESSAGE, ZIP_PATTERN } from '~/lib/forms/fields';
 import { submitQuoteLead } from '~/lib/forms/submit-lead';

@@ -5,12 +5,14 @@ import { setRequestLocale } from 'next-intl/server';
 import { CabinetFaq } from '@/vibes/soul/sections/cabinet-faq';
 import { CategoryHero } from '@/vibes/soul/sections/category-hero';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
-import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { ShowroomStatusPill } from '@/vibes/soul/sections/page-kit/showroom-status-pill';
 import { ProjectManagerPanel } from '@/vibes/soul/sections/page-kit/showrooms';
 import { ReviewMarquee } from '@/vibes/soul/sections/review-marquee';
 import { SeoProse } from '@/vibes/soul/sections/seo-prose';
 import { ShowroomLocation } from '@/vibes/soul/sections/showroom-location';
+import { ShowroomSchema } from '~/components/seo/showroom-schema';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { HOME_REVIEWS } from '~/lib/home/home-content';
 import {
   directionsHref,
@@ -85,6 +87,12 @@ export default async function ShowroomPage({ params }: Props) {
           { label: showroom.name, href: `/showrooms/${slug}` },
         ]}
       />
+      <WebPageSchema
+        name={`Express Kitchens ${showroom.name} showroom`}
+        path={`/showrooms/${slug}`}
+        type="WebPage"
+      />
+      <ShowroomSchema showroom={showroom} />
       {/* The same deep-red panel as the Assembled listing: copy inside the box, the showroom
           photo on the right (Arun, Oct 29 2026). */}
       <CategoryHero

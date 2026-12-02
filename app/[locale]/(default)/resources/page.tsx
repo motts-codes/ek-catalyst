@@ -3,7 +3,8 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
-import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { EXPLAINER_V2_HREF } from '~/lib/cabinets/explainer-v2-content';
 import { ESTIMATOR_HREF, FREE_DESIGN_HREF, SAMPLES_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import { pageMeta } from '~/lib/seo/page-meta';

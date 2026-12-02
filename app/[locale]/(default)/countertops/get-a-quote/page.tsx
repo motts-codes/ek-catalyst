@@ -3,7 +3,8 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { CabinetFaq } from '@/vibes/soul/sections/cabinet-faq';
 import { CountertopQuote } from '@/vibes/soul/sections/countertop-quote';
-import { PageBreadcrumbs, PageHero, Prose, StepsRow } from '@/vibes/soul/sections/page-kit';
+import { PageHero, Prose, StepsRow } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import {
   asCountertopMaterial,
   COUNTERTOP_PHONE,

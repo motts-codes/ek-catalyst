@@ -6,7 +6,8 @@ import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { CategoryPoints } from '@/vibes/soul/sections/category-hero';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
-import { CheckTable, PageBreadcrumbs, PageHero, Prose } from '@/vibes/soul/sections/page-kit';
+import { CheckTable, PageHero, Prose } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { Image } from '~/components/image';
 import { pageMeta } from '~/lib/seo/page-meta';
 

@@ -3,7 +3,8 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { KitchenGallery } from '@/vibes/soul/sections/kitchen-gallery';
-import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { ReviewMarquee } from '@/vibes/soul/sections/review-marquee';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { FREE_DESIGN_HREF, HOME_REVIEWS, SHOWROOMS } from '~/lib/home/home-content';

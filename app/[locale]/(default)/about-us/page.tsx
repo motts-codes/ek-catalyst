@@ -5,14 +5,15 @@ import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import {
   AudienceRows,
-  PageBreadcrumbs,
   type Person,
   StackedHero,
   StoryTimeline,
   TeamRow,
 } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { ShowroomMapBand } from '@/vibes/soul/sections/showroom-map-band';
 import { MetricsTicker } from '@/vibes/soul/sections/why-us-scroll';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { EK_METRICS, FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import { getShowroom, SHOWROOMS as SHOWROOM_DETAILS, showroomHref } from '~/lib/pages/showrooms';
 import { pageMeta } from '~/lib/seo/page-meta';
@@ -53,6 +54,12 @@ export default async function About({ params }: { params: Promise<{ locale: stri
   return (
     <>
       <PageBreadcrumbs breadcrumbs={[{ label: 'About', href: '/about-us' }]} />
+      <WebPageSchema
+        aboutBusiness
+        name="About Express Kitchens"
+        path="/about-us"
+        type="AboutPage"
+      />
       <StackedHero
         actions={[{ label: 'Meet your showroom team', href: '/showrooms', primary: true }]}
         description="Our Project Managers, cabinetmakers, drivers and the team in Bristol are the reason customers come back, and the people they name in their reviews. Two families have run this business across four generations since 1916, and every kitchen still goes through people who know the work."

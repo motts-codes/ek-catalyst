@@ -45,7 +45,9 @@ const VanityUrlQuery = graphql(`
   }
 `);
 
-const getVanityUrl = cache(async () => {
+// The storefront's own URL as BigCommerce has it for this channel (the live domain once it is
+// assigned; the Vercel alias until then).
+export const getVanityUrl = cache(async () => {
   const { data } = await client.fetch({
     document: VanityUrlQuery,
     fetchOptions: { next: { revalidate } },
@@ -83,6 +85,22 @@ export async function getMetadataAlternates(options: CanonicalUrlOptions) {
   languages['x-default'] = buildLocalizedUrl(baseUrl, path, defaultLocale);
 
   return { canonical, languages };
+}
+
+// The base URL every absolute link on the page should use: the preview deployment's own host on
+// Vercel previews (so nothing on a preview points at the live domain), else the channel's URL.
+export const getSiteBaseUrl = cache(async (): Promise<string> => {
+  const previewUrl =
+    process.env.VERCEL_ENV === 'preview' ? `https://${process.env.VERCEL_URL}` : undefined;
+  const base = previewUrl && URL.canParse(previewUrl) ? previewUrl : await getVanityUrl();
+
+  return base.replace(/\/$/, '');
+});
+
+// A path made absolute on the site's base URL, with the same trailing-slash rule as the canonical
+// URLs (BigCommerce paths arrive with the slash, the code pages' hrefs without; this evens them).
+export function absoluteUrl(baseUrl: string, pathname: string): string {
+  return buildLocalizedUrl(baseUrl, pathname, defaultLocale);
 }
 
 function buildLocalizedUrl(baseUrl: string, pathname: string, locale: string): string {

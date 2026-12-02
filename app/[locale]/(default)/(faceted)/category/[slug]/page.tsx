@@ -23,6 +23,8 @@ import { ProductsListSection } from '@/vibes/soul/sections/products-list-section
 import { getFilterParsers } from '@/vibes/soul/sections/products-list-section/filter-parsers';
 import { SeoContentSection } from '@/vibes/soul/sections/seo-content';
 import { getSessionCustomerAccessToken } from '~/auth';
+import { JsonLd } from '~/components/seo/json-ld';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { facetsTransformer } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { redirect } from '~/i18n/routing';
@@ -62,7 +64,7 @@ import {
   samplesGridTitle,
   selectedSampleKind,
 } from '~/lib/samples/samples-page';
-import { getMetadataAlternates } from '~/lib/seo/canonical';
+import { absoluteUrl, getMetadataAlternates, getSiteBaseUrl } from '~/lib/seo/canonical';
 import { cardWishlistAction } from '~/lib/wishlist/card-wishlist-action';
 import { getSavedItems } from '~/lib/wishlist/saved-items';
 
@@ -263,7 +265,7 @@ const FINISH_PARAM = 'finish';
 // The build features as structured data (schema.org ProductGroup additionalProperty), so search
 // and AI see "Box material: Plywood" etc. without the copy sounding technical. Nothing without
 // properties.
-function CollectionSchema({
+async function CollectionSchema({
   name,
   path,
   content,
@@ -276,19 +278,24 @@ function CollectionSchema({
 
   if (properties.length === 0) return null;
 
-  const json = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'ProductGroup',
-    name: `${name} cabinets`,
-    url: path,
-    additionalProperty: properties.map((property) => ({
-      '@type': 'PropertyValue',
-      name: property.name,
-      value: property.value,
-    })),
-  });
+  const url = absoluteUrl(await getSiteBaseUrl(), path);
 
-  return <script dangerouslySetInnerHTML={{ __html: json }} type="application/ld+json" />;
+  return (
+    <JsonLd
+      data={{
+        '@context': 'https://schema.org',
+        '@type': 'ProductGroup',
+        '@id': `${url}#productgroup`,
+        name: `${name} cabinets`,
+        url,
+        additionalProperty: properties.map((property) => ({
+          '@type': 'PropertyValue',
+          name: property.name,
+          value: property.value,
+        })),
+      }}
+    />
+  );
 }
 
 // Every listing opens on BigCommerce's Featured order; collection pages add a "Recommended" entry
@@ -809,6 +816,17 @@ export default async function Category(props: Props) {
   const content = (
     <>
       <CategoryBreadcrumbs breadcrumbs={breadcrumbs} />
+      {/* CollectionPage + the page of products as an ItemList, in the order the grid shows them. */}
+      <Stream fallback={null} value={streamableProducts}>
+        {(products) => (
+          <WebPageSchema
+            items={products.map((product) => ({ name: product.title, path: product.href }))}
+            name={category.name}
+            path={category.path}
+            type="CollectionPage"
+          />
+        )}
+      </Stream>
       <CategoryTopHeader
         category={category}
         categoryId={categoryId}

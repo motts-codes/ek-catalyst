@@ -5,8 +5,9 @@ import { setRequestLocale } from 'next-intl/server';
 import { type Field } from '@/vibes/soul/form/dynamic-form/schema';
 import { CardsRow, type RowCard } from '@/vibes/soul/sections/cards-row';
 import { LeadFormCard } from '@/vibes/soul/sections/lead-form-card';
-import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { Link } from '~/components/link';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { AUDIENCE_OPTIONS, ZIP_MESSAGE, ZIP_PATTERN } from '~/lib/forms/fields';
 import { submitContactLead } from '~/lib/forms/submit-lead';
 import { FACTORY_OUTLET_URL } from '~/lib/home/pro-content';
@@ -109,6 +110,12 @@ export default async function Contact({ params }: { params: Promise<{ locale: st
   return (
     <>
       <PageBreadcrumbs breadcrumbs={[{ label: 'Contact', href: '/contact' }]} />
+      <WebPageSchema
+        aboutBusiness
+        name="Contact Express Kitchens"
+        path="/contact"
+        type="ContactPage"
+      />
       <CardsRow
         cardTone="alternate"
         cards={WAYS}

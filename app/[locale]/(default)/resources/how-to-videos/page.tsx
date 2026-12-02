@@ -2,8 +2,11 @@ import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
-import { PageBreadcrumbs, PageHero, Prose } from '@/vibes/soul/sections/page-kit';
+import { PageHero, Prose } from '@/vibes/soul/sections/page-kit';
 import { VideoGrid } from '@/vibes/soul/sections/page-kit/media';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
+import { VideoListSchema } from '~/components/seo/video-schema';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import type { Video } from '~/lib/pages/projects';
 import { pageMeta } from '~/lib/seo/page-meta';
@@ -49,6 +52,11 @@ export default async function HowToVideos({ params }: { params: Promise<{ locale
 
   return (
     <>
+      <WebPageSchema name="How-to videos" path="/resources/how-to-videos" type="WebPage" />
+      <VideoListSchema
+        path="/resources/how-to-videos"
+        videos={[...INSTALLATION_VIDEOS, ...CLOSET_VIDEOS]}
+      />
       <PageBreadcrumbs
         breadcrumbs={[
           { label: 'Resources', href: '/resources' },

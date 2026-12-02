@@ -1,8 +1,15 @@
-import { Product as ProductSchemaType, WithContext } from 'schema-dts';
+import {
+  ItemAvailability,
+  OfferItemCondition,
+  Product as ProductSchemaType,
+  WithContext,
+} from 'schema-dts';
 
 import { PricingFragment } from '~/client/fragments/pricing';
 import { FragmentOf } from '~/client/graphql';
+import { JsonLd } from '~/components/seo/json-ld';
 import { TaxDisplay } from '~/data-transformers/prices-transformer';
+import { absoluteUrl, getSiteBaseUrl } from '~/lib/seo/canonical';
 import { pickPricesForTaxDisplay } from '~/lib/tax-pricing';
 
 import { ProductSchemaFragment } from './fragment';
@@ -10,11 +17,33 @@ import { ProductSchemaFragment } from './fragment';
 interface Props {
   product: FragmentOf<typeof ProductSchemaFragment> & FragmentOf<typeof PricingFragment>;
   taxDisplay?: TaxDisplay | null;
+  // Countertops are quoted, not carted: no price is shown and nothing can be bought on the page,
+  // so the markup carries no Offer (an Offer there would misstate price and availability).
+  quoteOnly?: boolean;
 }
 
-export const ProductSchema = ({ product, taxDisplay }: Props) => {
-  /* TODO: use common default image when product has no images */
-  const image = product.defaultImage ? { image: product.defaultImage.url } : null;
+const ITEM_CONDITION: Record<'NEW' | 'USED' | 'REFURBISHED', OfferItemCondition> = {
+  NEW: 'https://schema.org/NewCondition',
+  USED: 'https://schema.org/UsedCondition',
+  REFURBISHED: 'https://schema.org/RefurbishedCondition',
+};
+
+const AVAILABILITY: Record<'Preorder' | 'Unavailable' | 'Available', ItemAvailability> = {
+  Preorder: 'https://schema.org/PreOrder',
+  Unavailable: 'https://schema.org/OutOfStock',
+  Available: 'https://schema.org/InStock',
+};
+
+// The buyable product's record: name, image, identifiers, brand, rating and the Offer, every URL
+// absolute. The product's id (`<url>#product`) is shared with the review node the reviews section
+// emits, so the two merge into one Product.
+export const ProductSchema = async ({ product, taxDisplay, quoteOnly = false }: Props) => {
+  const base = await getSiteBaseUrl();
+  const url = absoluteUrl(base, product.path);
+
+  const image = product.defaultImage
+    ? { image: product.defaultImage.url.replace('{:size}', 'original') }
+    : null;
 
   const sku = product.sku ? { sku: product.sku } : null;
   const gtin = product.gtin ? { gtin: product.gtin } : null;
@@ -23,7 +52,7 @@ export const ProductSchema = ({ product, taxDisplay }: Props) => {
   const brand = product.brand
     ? {
         '@type': 'Brand' as const,
-        url: product.brand.path,
+        url: absoluteUrl(base, product.brand.path),
         name: product.brand.name,
       }
     : null;
@@ -37,37 +66,8 @@ export const ProductSchema = ({ product, taxDisplay }: Props) => {
         }
       : null;
 
-  const prices = pickPricesForTaxDisplay(product, taxDisplay);
-
-  const priceSpecification = prices
-    ? {
-        '@type': 'PriceSpecification' as const,
-        price: prices.price.value,
-        priceCurrency: prices.price.currencyCode,
-        ...(prices.priceRange.min.value !== prices.priceRange.max.value
-          ? {
-              minPrice: prices.priceRange.min.value,
-              maxPrice: prices.priceRange.max.value,
-            }
-          : null),
-      }
-    : null;
-
-  enum ItemCondition {
-    NEW = 'https://schema.org/NewCondition',
-    USED = 'https://schema.org/UsedCondition',
-    REFURBISHED = 'https://schema.org/RefurbishedCondition',
-  }
-
-  const itemCondition = ItemCondition[product.condition ?? 'NEW'];
-
-  enum Availability {
-    Preorder = 'PreOrder',
-    Unavailable = 'OutOfStock',
-    Available = 'InStock',
-  }
-
-  const availability = Availability[product.availabilityV2.status];
+  const itemCondition = ITEM_CONDITION[product.condition ?? 'NEW'];
+  const availability = AVAILABILITY[product.availabilityV2.status];
 
   // The live countertop descriptions end with "Please call 860-247-1000 for pricing"; the PDP
   // hides that line (the quote / call buttons say it), so the schema does too. The
@@ -85,8 +85,9 @@ export const ProductSchema = ({ product, taxDisplay }: Props) => {
   const productSchema: WithContext<ProductSchemaType> = {
     '@context': 'https://schema.org',
     '@type': 'Product',
+    '@id': `${url}#product`,
     name: product.name,
-    url: product.path,
+    url,
     ...(description && { description }),
     ...(brand && { brand }),
     ...(aggregateRating && { aggregateRating }),
@@ -94,19 +95,44 @@ export const ProductSchema = ({ product, taxDisplay }: Props) => {
     ...sku,
     ...gtin,
     ...mpn,
-    offers: {
-      '@type': 'Offer',
-      ...(priceSpecification && { priceSpecification }),
-      itemCondition,
-      availability,
-      url: product.path,
-    },
+    ...(quoteOnly
+      ? {}
+      : { offers: offerFor(product, taxDisplay, url, itemCondition, availability) }),
   };
 
-  return (
-    <script
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
-      type="application/ld+json"
-    />
-  );
+  return <JsonLd data={productSchema} />;
 };
+
+// A single price is an Offer with `price`; a price range (variant prices differ) is an
+// AggregateOffer with low and high, which is how Google reads a range.
+function offerFor(
+  product: Props['product'],
+  taxDisplay: TaxDisplay | null | undefined,
+  url: string,
+  itemCondition: OfferItemCondition,
+  availability: ItemAvailability,
+) {
+  const prices = pickPricesForTaxDisplay(product, taxDisplay);
+  const common = { itemCondition, availability, url };
+
+  if (!prices) return { '@type': 'Offer' as const, ...common };
+
+  const { min, max } = prices.priceRange;
+
+  if (min.value !== max.value) {
+    return {
+      '@type': 'AggregateOffer' as const,
+      lowPrice: min.value,
+      highPrice: max.value,
+      priceCurrency: prices.price.currencyCode,
+      ...common,
+    };
+  }
+
+  return {
+    '@type': 'Offer' as const,
+    price: prices.price.value,
+    priceCurrency: prices.price.currencyCode,
+    ...common,
+  };
+}

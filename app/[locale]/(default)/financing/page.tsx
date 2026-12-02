@@ -3,13 +3,8 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { CabinetFaq } from '@/vibes/soul/sections/cabinet-faq';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
-import {
-  FinePrint,
-  PageBreadcrumbs,
-  PageHero,
-  SplitCardGrid,
-  StepsRow,
-} from '@/vibes/soul/sections/page-kit';
+import { FinePrint, PageHero, SplitCardGrid, StepsRow } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { Image } from '~/components/image';
 import { FREE_DESIGN_HREF } from '~/lib/home/home-content';
 import { FINANCING_PLANS, monthlyExample } from '~/lib/pages/financing';

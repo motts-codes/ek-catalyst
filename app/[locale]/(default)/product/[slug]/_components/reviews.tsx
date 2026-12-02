@@ -199,13 +199,19 @@ export const Reviews = async ({
         streamableUser={streamableUser}
         totalCount={streamableTotalCount}
       />
-      <Stream fallback={null} value={streamableReviewsData}>
-        {(product) =>
+      <Stream
+        fallback={null}
+        value={Streamable.from(async () =>
+          Streamable.all([streamableReviewsData, streamableProduct]),
+        )}
+      >
+        {([reviewed, product]) =>
+          reviewed &&
           product &&
-          removeEdgesAndNodes(product.reviews).length > 0 && (
+          removeEdgesAndNodes(reviewed.reviews).length > 0 && (
             <ProductReviewSchema
-              productId={productId}
-              reviews={removeEdgesAndNodes(product.reviews)}
+              productPath={product.path}
+              reviews={removeEdgesAndNodes(reviewed.reviews)}
             />
           )
         }

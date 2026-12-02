@@ -5,9 +5,11 @@ import { setRequestLocale } from 'next-intl/server';
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { CategoryHero } from '@/vibes/soul/sections/category-hero';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
-import { FinePrint, PageBreadcrumbs, Prose } from '@/vibes/soul/sections/page-kit';
+import { FinePrint, Prose } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { ShowroomCards } from '@/vibes/soul/sections/page-kit/showrooms';
 import { ShowroomLocator } from '@/vibes/soul/sections/showroom-locator';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { rememberShowroomZip } from '~/lib/delivery/remember-showroom-zip';
 import { getDeliveryZip } from '~/lib/delivery/zip';
 import {
@@ -15,7 +17,7 @@ import {
   SAMPLES_HREF,
   SHOWROOMS as SHOWROOM_LINKS,
 } from '~/lib/home/home-content';
-import { SHOWROOMS } from '~/lib/pages/showrooms';
+import { showroomHref, SHOWROOMS } from '~/lib/pages/showrooms';
 import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/showrooms');
@@ -31,6 +33,15 @@ export default async function Showrooms({ params }: { params: Promise<{ locale: 
   return (
     <>
       <PageBreadcrumbs breadcrumbs={[{ label: 'Showrooms', href: '/showrooms' }]} />
+      <WebPageSchema
+        items={SHOWROOMS.map((s) => ({
+          name: `Express Kitchens ${s.name}`,
+          path: showroomHref(s.slug),
+        }))}
+        name="Express Kitchens showrooms"
+        path="/showrooms"
+        type="CollectionPage"
+      />
       <CategoryHero
         actions={[
           { label: 'Book a visit', href: '/book' },

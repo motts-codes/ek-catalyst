@@ -3,7 +3,8 @@ import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
-import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { ShowroomMapBand } from '@/vibes/soul/sections/showroom-map-band';
 import { SHOWROOMS } from '~/lib/pages/showrooms';
 import { pageMeta } from '~/lib/seo/page-meta';

@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
 import { OfferPage } from '@/vibes/soul/sections/offer-page';
-import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 
 export const metadata: Metadata = {
   title: 'Free Appliance with Every Kitchen',

@@ -10,6 +10,7 @@ import { FeaturedProductCarousel } from '@/vibes/soul/sections/featured-product-
 import { FeaturesGrid } from '@/vibes/soul/sections/features-grid';
 import { ProductInformation } from '@/vibes/soul/sections/product-information';
 import { auth, getSessionCustomerAccessToken } from '~/auth';
+import { BreadcrumbSchema } from '~/components/seo/breadcrumb-schema';
 import { faqTransformer } from '~/data-transformers/faq-transformer';
 import { featuresGridTransformer } from '~/data-transformers/features-grid-transformer';
 import { rewriteWysiwygContentUrls } from '~/data-transformers/html-content-transformer';
@@ -990,12 +991,14 @@ export default async function Product({ params, searchParams }: Props) {
       >
         {([extendedProduct, pricingProduct]) => (
           <>
+            <BreadcrumbSchema breadcrumbs={breadcrumbs} />
             <ProductSchema
               product={{
                 ...extendedProduct,
                 pricesIncludingTax: pricingProduct?.pricesIncludingTax ?? null,
                 pricesExcludingTax: pricingProduct?.pricesExcludingTax ?? null,
               }}
+              quoteOnly={quoteOnly}
               taxDisplay={taxDisplay}
             />
             <ProductViewed

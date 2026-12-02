@@ -8,7 +8,7 @@ import {
   SubcategoryTiles,
 } from '@/vibes/soul/sections/category-hero';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
-import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { CODE_PAGE_HERO_IMAGES } from '~/lib/category/category-content';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 

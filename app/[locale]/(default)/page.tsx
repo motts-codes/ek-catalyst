@@ -19,6 +19,7 @@ import {
   getNewestProducts,
   GetProductsResponse,
 } from '~/client/queries/get-products';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { locales } from '~/i18n/locales';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
@@ -176,6 +177,7 @@ export default async function Home({ params }: Props) {
 
   return (
     <>
+      <WebPageSchema aboutBusiness name="Express Kitchens" path="/" type="WebPage" />
       {/* 1 · Hero — 65/35: rotating photos + the offers. Editable in Makeswift ("Home / Hero Split"). */}
       <EditableSection
         defaults={{ slides: HERO_SLIDES, offers: HERO_OFFERS }}

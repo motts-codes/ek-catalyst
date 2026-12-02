@@ -5,7 +5,8 @@ import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { FaqSchema } from '@/vibes/soul/sections/faq/faq-schema';
 import { FaqExplorer } from '@/vibes/soul/sections/faq-explorer';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
-import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { FAQ_CLOSING, FAQ_GROUPS, FAQ_HERO } from '~/lib/pages/faq';
 import { pageMeta } from '~/lib/seo/page-meta';
 

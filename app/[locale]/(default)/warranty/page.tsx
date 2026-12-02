@@ -11,11 +11,11 @@ import {
   Actions,
   CheckTable,
   LegalText,
-  PageBreadcrumbs,
   PageHero,
   Prose,
   StepsRow,
 } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/warranty');

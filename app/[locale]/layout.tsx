@@ -22,6 +22,7 @@ import { AnalyticsProvider } from '~/components/analytics/provider';
 import { ConsentManager } from '~/components/consent-manager';
 import { ScriptsFragment } from '~/components/consent-manager/scripts-fragment';
 import { ContainerQueryPolyfill } from '~/components/polyfills/container-query';
+import { SiteSchema } from '~/components/seo/site-schema';
 import { scriptsTransformer } from '~/data-transformers/scripts-transformer';
 import { routing } from '~/i18n/routing';
 import { BRAND_NAME } from '~/lib/brand';
@@ -180,6 +181,7 @@ export default async function RootLayout({ params, children }: Props) {
               </NuqsAdapter>
             </ConsentManager>
           </NextIntlClientProvider>
+          <SiteSchema />
           <VercelComponents />
           <ContainerQueryPolyfill />
         </body>

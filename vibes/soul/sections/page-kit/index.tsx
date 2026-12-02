@@ -2,9 +2,7 @@ import { clsx } from 'clsx';
 import { ArrowRight, Check, Quote, User, X } from 'lucide-react';
 import { ReactNode } from 'react';
 
-import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { StarCheck } from '@/vibes/soul/primitives/icons/star-check';
-import { type Breadcrumb, Breadcrumbs } from '@/vibes/soul/sections/breadcrumbs';
 import {
   homeHeadingClassName,
   HomeSection,
@@ -14,9 +12,12 @@ import { SectionLayout } from '@/vibes/soul/sections/section-layout';
 import { Image } from '~/components/image';
 import { Link } from '~/components/link';
 
+import { Actions, type PageAction } from './actions';
 import { AudienceAccordion, type AudienceAccordionItem } from './audience-accordion';
 import { StepsTimeline } from './steps-timeline';
 import { StoryTimelineList } from './story-timeline';
+
+export { Actions, OUTLINE_BUTTON, OUTLINE_RED_BUTTON, type PageAction } from './actions';
 
 // Building blocks shared by the content pages (about, financing, showrooms, resources…), in the
 // home page's design language: the same container, section rhythm, rounded panels and type.
@@ -24,95 +25,6 @@ import { StoryTimelineList } from './story-timeline';
 export interface PageImage {
   src: string;
   alt: string;
-}
-
-export interface PageAction {
-  label: string;
-  href: string;
-  primary?: boolean;
-  /** `outline`: thin black outline, solid black on hover (the site's secondary button). */
-  style?: 'solid' | 'outline' | 'outline-red';
-}
-
-export const OUTLINE_BUTTON =
-  'transition-colors [--button-ghost-background:white] [--button-ghost-background-hover:hsl(var(--foreground))] [--button-ghost-border:hsl(var(--foreground))] hover:[--button-ghost-text:white]';
-
-// Brand-red outline and text, filling red on hover.
-export const OUTLINE_RED_BUTTON =
-  'transition-colors [--button-ghost-background:white] [--button-ghost-background-hover:var(--button-primary-background,#d90716)] [--button-ghost-border:var(--button-primary-background,#d90716)] [--button-ghost-text:var(--button-primary-background,#d90716)] hover:[--button-ghost-text:white]';
-
-// The outline styles ride on the ghost variant with their own colours.
-function outlineClass(action: PageAction): string | undefined {
-  if (action.primary) return undefined;
-  if (action.style === 'outline') return OUTLINE_BUTTON;
-  if (action.style === 'outline-red') return OUTLINE_RED_BUTTON;
-
-  return undefined;
-}
-
-function actionVariant(action: PageAction): 'primary' | 'secondary' | 'ghost' {
-  if (action.primary) return 'primary';
-
-  return action.style === 'outline' || action.style === 'outline-red' ? 'ghost' : 'secondary';
-}
-
-// Breadcrumb at the top of a page. Small, in the body's secondary grey (34%): the lighter 45%
-// read as washed out on Windows screens (client feedback, 12 Nov 2026).
-export function PageBreadcrumbs({ breadcrumbs }: { breadcrumbs: Breadcrumb[] }) {
-  const trail = [{ label: 'Home', href: '/' }, ...breadcrumbs];
-
-  return (
-    <div className="bg-white @container">
-      <div className="mx-auto max-w-screen-2xl px-6 pt-[15px] @xl:px-9 @4xl:px-14">
-        <Breadcrumbs
-          breadcrumbs={trail}
-          className="[&_a]:!text-contrast-500 [&_ol]:!text-[11px] [&_span]:!text-contrast-500 [&_svg]:!text-contrast-400"
-        />
-      </div>
-    </div>
-  );
-}
-
-// Buttons inside the red box: black primary (the brand-red button would sit at 1.3:1 on the
-// panel) and white-outline secondaries, as on the closing band.
-const RED_BOX_PRIMARY_BUTTON =
-  'border-foreground bg-foreground text-white after:!bg-white hover:!text-foreground focus-visible:ring-white focus-visible:ring-offset-[#9f3632] [&>span]:mix-blend-normal';
-const RED_BOX_OUTLINE_BUTTON =
-  'transition-colors [--button-ghost-background-hover:white] [--button-ghost-border:rgb(255_255_255/0.3)] [--button-ghost-text:white] hover:[--button-ghost-border:white] hover:[--button-ghost-text:#9f3632] focus-visible:ring-white focus-visible:ring-offset-[#9f3632]';
-
-const redBoxClass = (action: PageAction) =>
-  action.primary ? RED_BOX_PRIMARY_BUTTON : RED_BOX_OUTLINE_BUTTON;
-const redBoxVariant = (action: PageAction): 'secondary' | 'ghost' =>
-  action.primary ? 'secondary' : 'ghost';
-
-export function Actions({
-  actions,
-  className,
-  onRed = false,
-}: {
-  actions: PageAction[];
-  className?: string;
-  /** Inside a `RedBox`: black primary, white outlines. */
-  onRed?: boolean;
-}) {
-  if (actions.length === 0) return null;
-
-  return (
-    <div className={clsx('flex flex-wrap gap-3', className)}>
-      {actions.map((action) => (
-        <ButtonLink
-          className={onRed ? redBoxClass(action) : outlineClass(action)}
-          href={action.href}
-          key={action.label}
-          shape="pill"
-          size="small"
-          variant={onRed ? redBoxVariant(action) : actionVariant(action)}
-        >
-          {action.label}
-        </ButtonLink>
-      ))}
-    </div>
-  );
 }
 
 // "EK red box content": a section's content inset in a rounded deep-red panel with white copy,

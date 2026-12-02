@@ -6,7 +6,7 @@ import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { FeatureRows } from '@/vibes/soul/sections/feature-rows';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { NightKitchen } from '@/vibes/soul/sections/night-kitchen';
-import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { StepsAccordion } from '@/vibes/soul/sections/page-kit/steps-accordion';
 import { ProgramCards } from '@/vibes/soul/sections/program-cards';
 import { ReviewMarquee } from '@/vibes/soul/sections/review-marquee';

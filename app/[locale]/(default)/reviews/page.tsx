@@ -2,7 +2,8 @@ import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
-import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { ReviewMarquee } from '@/vibes/soul/sections/review-marquee';
 import { ReviewSpotlight } from '@/vibes/soul/sections/review-spotlight';
 import { MetricsTicker } from '@/vibes/soul/sections/why-us-scroll';

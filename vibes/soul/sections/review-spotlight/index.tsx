@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, Star } from 'lucide-react';
 import { useState } from 'react';
 
 import { HomeSection } from '@/vibes/soul/sections/home-section';
-import { Actions, type PageAction } from '@/vibes/soul/sections/page-kit';
+import { Actions, type PageAction } from '@/vibes/soul/sections/page-kit/actions';
 import { Image } from '~/components/image';
 
 export interface SpotlightReview {

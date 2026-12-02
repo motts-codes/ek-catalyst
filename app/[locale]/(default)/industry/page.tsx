@@ -1,8 +1,9 @@
 import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
-import { LinkCards, PageBreadcrumbs, PageHero, StatsRow } from '@/vibes/soul/sections/page-kit';
+import { LinkCards, PageHero, StatsRow } from '@/vibes/soul/sections/page-kit';
 import { ProjectGrid } from '@/vibes/soul/sections/page-kit/media';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { PROJECTS } from '~/lib/pages/projects';
 import { pageMeta } from '~/lib/seo/page-meta';
 

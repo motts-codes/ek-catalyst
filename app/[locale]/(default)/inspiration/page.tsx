@@ -2,8 +2,9 @@ import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
-import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageHero } from '@/vibes/soul/sections/page-kit';
 import { PhotoGallery, ProjectGrid } from '@/vibes/soul/sections/page-kit/media';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import { PROJECTS } from '~/lib/pages/projects';
 import { pageMeta } from '~/lib/seo/page-meta';

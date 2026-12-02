@@ -3,7 +3,8 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { OfferPage } from '@/vibes/soul/sections/offer-page';
-import { PageBreadcrumbs, Prose } from '@/vibes/soul/sections/page-kit';
+import { Prose } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { SHOWROOMS } from '~/lib/home/home-content';
 import { pageMeta } from '~/lib/seo/page-meta';
 

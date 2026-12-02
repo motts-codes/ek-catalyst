@@ -6,7 +6,8 @@ import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { CategoryPoints } from '@/vibes/soul/sections/category-hero';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { LeadFormCard } from '@/vibes/soul/sections/lead-form-card';
-import { PageBreadcrumbs, PageHero, RedBox } from '@/vibes/soul/sections/page-kit';
+import { PageHero, RedBox } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { submitSupportLead } from '~/lib/forms/submit-lead';
 import { pageMeta } from '~/lib/seo/page-meta';
 

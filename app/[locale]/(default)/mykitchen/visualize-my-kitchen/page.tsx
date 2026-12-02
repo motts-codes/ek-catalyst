@@ -2,7 +2,8 @@ import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
-import { LinkCards, PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
+import { LinkCards, PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { FREE_DESIGN_HREF, SAMPLES_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import { pageMeta } from '~/lib/seo/page-meta';
 

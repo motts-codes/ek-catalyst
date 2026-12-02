@@ -7,13 +7,8 @@ import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { CategoryPoints } from '@/vibes/soul/sections/category-hero';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { LeadFormCard } from '@/vibes/soul/sections/lead-form-card';
-import {
-  CheckTable,
-  PageBreadcrumbs,
-  PageHero,
-  Prose,
-  StepsRow,
-} from '@/vibes/soul/sections/page-kit';
+import { CheckTable, PageHero, Prose, StepsRow } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { Link } from '~/components/link';
 import { contactRows } from '~/lib/forms/fields';
 import { submitReturnLead } from '~/lib/forms/submit-lead';

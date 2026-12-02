@@ -1,8 +1,9 @@
 import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
-import { PageBreadcrumbs, PageHero } from '@/vibes/soul/sections/page-kit';
+import { PageHero } from '@/vibes/soul/sections/page-kit';
 import { LegalDocument } from '@/vibes/soul/sections/page-kit/legal';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { PRIVACY_SECTIONS } from '~/lib/pages/legal';
 import { pageMeta } from '~/lib/seo/page-meta';
 

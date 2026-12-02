@@ -1,0 +1,11 @@
+import { serializeJsonLd } from '~/lib/seo/schema';
+
+// One JSON-LD script tag. Renders nothing visible.
+export function JsonLd({ data }: { data: unknown }) {
+  return (
+    <script
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
+      type="application/ld+json"
+    />
+  );
+}

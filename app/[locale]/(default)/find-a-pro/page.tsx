@@ -5,7 +5,8 @@ import { setRequestLocale } from 'next-intl/server';
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
-import { Actions, PageBreadcrumbs, PageHero, Prose, RedBox } from '@/vibes/soul/sections/page-kit';
+import { Actions, PageHero, Prose, RedBox } from '@/vibes/soul/sections/page-kit';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { Link } from '~/components/link';
 import { pageMeta } from '~/lib/seo/page-meta';
 
