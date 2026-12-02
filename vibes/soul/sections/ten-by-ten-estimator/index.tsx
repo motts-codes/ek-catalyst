@@ -9,7 +9,7 @@ import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { Tooltip } from '@/vibes/soul/primitives/tooltip';
 import { Image } from '~/components/image';
 import { Link } from '~/components/link';
-import { finishLabel } from '~/lib/cabinets/finish-label';
+import { finishLabel, finishLabels } from '~/lib/cabinets/finish-label';
 import {
   type ColorOption,
   colorsFor,
@@ -89,10 +89,11 @@ interface Wizard {
 }
 
 // Whether the color is a choice with swatches to show, or there is only one, or the door comes in
-// a long list of finishes (Euro laminates). Prism's painted colours are always the swatch grid
-// (it carries the premium tag); another door gets the grid only when every finish has a swatch
-// and the list is short enough to scan, else named chips, each with its swatch dot when known.
-const SWATCH_GRID_MAX = 16;
+// a long list of finishes (Euro laminates). Up to a dozen colours with door renders are picked as
+// doors (two rows, no scrolling: Manhattan, Tribeca B and C); Prism's painted colours are always
+// the swatch grid (it carries the premium tag); a longer list (Tribeca A, 30 decors) is the swatch
+// grid when every finish has a swatch, else named chips, each with its swatch dot when known.
+const DOOR_TILES_MAX = 12;
 
 function colorModeFor(
   colors: ColorOption[],
@@ -105,14 +106,19 @@ function colorModeFor(
 
   // Every colour has its own door render (the Euro collections): pick the door you like the look
   // of, and the price card shows that colour's kitchen.
-  if (line && door && colors.every((c) => finishDoorFor(visuals, line, program, door, c.name))) {
+  if (
+    line &&
+    door &&
+    colors.length <= DOOR_TILES_MAX &&
+    colors.every((c) => finishDoorFor(visuals, line, program, door, c.name))
+  ) {
     return 'doors';
   }
 
   const known = colors.filter((c) => visuals.colors[c.name]).length;
 
   if (line === 'prism') return known > 0 ? 'pick' : 'any';
-  if (known === colors.length && colors.length <= SWATCH_GRID_MAX) return 'pick';
+  if (known === colors.length) return 'pick';
 
   return 'any';
 }
@@ -557,6 +563,7 @@ function ColorStep({ w, visuals }: { w: Wizard; visuals: EstimatorVisuals }) {
   if (w.colorMode === 'doors' && w.line && w.door) {
     const line = w.line.id;
     const chosenDoor = w.door;
+    const doorLabels = finishLabels(w.colors.map((c) => c.name));
 
     return (
       <Panel
@@ -577,7 +584,7 @@ function ColorStep({ w, visuals }: { w: Wizard; visuals: EstimatorVisuals }) {
               compact
               fit="contain"
               inset="p-[10%]"
-              label={finishLabel(c.name)}
+              label={doorLabels.get(c.name) ?? finishLabel(c.name)}
               on={w.color === c.name}
               onPick={() => w.pickColor(c.name)}
               picture={finishDoorFor(visuals, line, w.program, chosenDoor, c.name)}
@@ -644,19 +651,25 @@ function ColorStep({ w, visuals }: { w: Wizard; visuals: EstimatorVisuals }) {
     );
   }
 
+  // A long list (Tribeca A's 30 decors) packs into small swatches, three rows at desktop, so the
+  // whole choice stays on screen without scrolling.
+  const dense = w.colors.length > DOOR_TILES_MAX;
+  const labels = finishLabels(w.colors.map((c) => c.name));
+
   return (
-    <Panel n={4} title={`Which color for ${door}?`} w={w}>
+    <Panel n={4} title={`Which ${dense ? 'finish' : 'color'} for ${door}?`} w={w}>
       <BalancedRows
-        colsFor={(width) => columnsFor(width, 7, 5, 4)}
+        colsFor={(width) => (dense ? columnsFor(width, 10, 6, 4) : columnsFor(width, 7, 5, 4))}
         items={w.colors}
         keyOf={(c) => c.name}
         label="Color"
       >
         {(c) => (
           <Swatch
+            dense={dense}
             hex={visuals.colors[c.name]?.hex}
             image={visuals.colors[c.name]?.image}
-            name={finishLabel(c.name)}
+            name={labels.get(c.name) ?? finishLabel(c.name)}
             on={w.color === c.name}
             onPick={() => w.pickColor(c.name)}
             premium={c.tier === 'premium'}
@@ -848,6 +861,7 @@ function Swatch({
   premium,
   on,
   onPick,
+  dense = false,
 }: {
   name: string;
   hex?: string;
@@ -856,12 +870,15 @@ function Swatch({
   premium: boolean;
   on: boolean;
   onPick: () => void;
+  /** Smaller tile and label, for a long list that must fit on screen. */
+  dense?: boolean;
 }) {
   return (
     <button
       aria-checked={on}
       className={clsx(
-        'group relative flex w-full flex-col items-center gap-2 rounded-2xl border bg-white p-2.5 text-center transition-[border-color,box-shadow,transform] @xl:p-3',
+        'group relative flex w-full flex-col items-center rounded-2xl border bg-white text-center transition-[border-color,box-shadow,transform]',
+        dense ? 'gap-1 p-1.5' : 'gap-2 p-2.5 @xl:p-3',
         RING,
         on
           ? 'border-[var(--button-primary-background,#d90716)] shadow-[0_0_0_1px_var(--button-primary-background,#d90716),0_24px_48px_-28px_rgb(0_0_0/0.3)]'
@@ -888,7 +905,8 @@ function Swatch({
       </span>
       <span
         className={clsx(
-          'font-heading text-sm font-bold leading-tight',
+          'font-heading font-bold leading-tight',
+          dense ? 'text-[11px]' : 'text-sm',
           on ? RED : 'text-foreground',
         )}
       >
