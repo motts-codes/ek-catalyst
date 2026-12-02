@@ -2,7 +2,7 @@ import { SamplesHeader } from '@/vibes/soul/sections/samples-header';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { EditableSection } from '~/lib/makeswift/components/editable-section';
 import { CATEGORY_HEADER_TYPE } from '~/lib/makeswift/components/section-types';
-import { groupSampleCollections, isSamplesPath } from '~/lib/samples/samples-page';
+import { groupSampleCollections, isSamplesPath, type SampleKind } from '~/lib/samples/samples-page';
 
 import { getCategoryHeaderDefaults } from './category-header';
 
@@ -24,6 +24,7 @@ export async function CategoryTopHeader({
   subcategories,
   seoIntro,
   term,
+  sampleKind,
 }: {
   kind: CategoryHeaderKind;
   categoryId: number;
@@ -32,6 +33,8 @@ export async function CategoryTopHeader({
   seoIntro: string | undefined;
   /** The search-within term (?term=), which the samples collection picker reflects. */
   term: string;
+  /** The samples page's kind chip in force (?kind=), null for all samples. */
+  sampleKind: SampleKind | null;
 }) {
   if (kind === 'samples') {
     const lines = await getCabinetLines('assembled');
@@ -41,6 +44,7 @@ export async function CategoryTopHeader({
         groups={groupSampleCollections(lines)}
         path={category.path}
         selectedCollection={term}
+        selectedKind={sampleKind}
       />
     );
   }

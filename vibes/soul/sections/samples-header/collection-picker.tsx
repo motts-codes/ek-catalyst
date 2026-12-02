@@ -3,6 +3,7 @@
 import { ChevronDown } from 'lucide-react';
 
 import { useRouter } from '~/i18n/routing';
+import { type SampleKind, sampleKindHref } from '~/lib/samples/samples-page';
 
 // "Filter by collection": a plain select that re-runs the samples grid as a search within the
 // category (?term=Dublin), which the faceted search applies before pagination. A select, not
@@ -15,10 +16,13 @@ export interface SampleCollectionGroup {
 
 export function SamplesCollectionPicker({
   path,
+  kind,
   groups,
   selected,
 }: {
   path: string;
+  /** The kind chip in force, kept when the collection changes. */
+  kind: SampleKind | null;
   /** Collections grouped by line, in the order the lines should appear. */
   groups: SampleCollectionGroup[];
   selected: string;
@@ -34,9 +38,7 @@ export function SamplesCollectionPicker({
           onChange={(event) => {
             const name = event.target.value;
 
-            router.push(name ? `${path}?term=${encodeURIComponent(name)}` : path, {
-              scroll: false,
-            });
+            router.push(sampleKindHref(path, kind, name), { scroll: false });
           }}
           value={selected}
         >

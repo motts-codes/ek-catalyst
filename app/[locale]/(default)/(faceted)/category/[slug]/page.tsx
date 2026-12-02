@@ -25,6 +25,7 @@ import { SeoContentSection } from '@/vibes/soul/sections/seo-content';
 import { getSessionCustomerAccessToken } from '~/auth';
 import { facetsTransformer } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
+import { redirect } from '~/i18n/routing';
 import {
   cabinetFinishContext,
   cabinetProgramContext,
@@ -54,7 +55,13 @@ import { isCountertopPath, QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form'
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { Slot } from '~/lib/makeswift/slot';
-import { samplesGridTitle } from '~/lib/samples/samples-page';
+import {
+  KIND_PARAM,
+  sampleKindCategoryIds,
+  samplesChildRedirect,
+  samplesGridTitle,
+  selectedSampleKind,
+} from '~/lib/samples/samples-page';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
 import { cardWishlistAction } from '~/lib/wishlist/card-wishlist-action';
 import { getSavedItems } from '~/lib/wishlist/saved-items';
@@ -80,11 +87,16 @@ import {
 import { CategoryViewed } from './_components/category-viewed';
 import { getCategoryPageData } from './page-data';
 
-const getCachedCategory = cache((categoryId: number) => {
-  return {
-    category: categoryId,
-  };
+// The category a listing searches: the page's own category, or, on the samples page, the kind
+// children it lists (categoryIn, the search filter, so the door-and-drawer child stays out and a
+// collection term still applies). Cached on primitives so every reader gets the same object and
+// the faceted-search cache sees one key.
+const getCachedScope = cache((categoryId: number, categoryInKey: string) => {
+  // Ids as strings: the public search params take them as the URL would and parse them.
+  return categoryInKey ? { categoryIn: categoryInKey.split(',') } : { category: categoryId };
 });
+
+type SearchScope = ReturnType<typeof getCachedScope>;
 
 const compareLoader = createCompareLoader();
 
@@ -107,14 +119,29 @@ function hiddenFacet(kind: CategoryHeaderKind, name: string): boolean {
   return kind === 'samples' && SAMPLES_HIDDEN_FACETS.has(name);
 }
 
+// The samples page's kind (?kind=) and the search scope key for it: the listed kind children's
+// ids, comma-joined (empty = the page's own category, which every other listing uses).
+function samplesScope(
+  kind: CategoryHeaderKind,
+  rawKind: string | string[] | undefined,
+  children: ReadonlyArray<{ path: string | null; entityId: number }> | undefined,
+): { sampleKind: ReturnType<typeof selectedSampleKind>; scopeKey: string } {
+  if (kind !== 'samples') return { sampleKind: null, scopeKey: '' };
+
+  const sampleKind = selectedSampleKind(rawKind);
+
+  return { sampleKind, scopeKey: sampleKindCategoryIds(sampleKind, children ?? []).join(',') };
+}
+
 // On a collection page the grid heading names the program being shown ("Avon assembled cabinets");
-// the samples pages say "Door samples" (or the kind); every other category its own name.
+// the samples page says "Door samples" (or the kind); every other category its own name.
 function getGridTitle(
   category: { name: string; path: string },
   kind: CategoryHeaderKind,
   program: Program | null,
+  sampleKind: ReturnType<typeof selectedSampleKind>,
 ) {
-  if (kind === 'samples') return samplesGridTitle(category.path);
+  if (kind === 'samples') return samplesGridTitle(sampleKind);
   if (kind !== 'cabinet') return category.name;
 
   return program
@@ -178,7 +205,7 @@ function cabinetGridFilters(
 // Program and Product Finish facets, scoped to the category. The grid and the size chips must
 // build the same object so they share one cached walk.
 function collectionWalkParams(
-  categoryId: number,
+  scope: SearchScope,
   searchParams: Record<string, string | string[] | undefined>,
   parsedSearchParams: Record<string, unknown>,
   programFilter: Record<string, string[]>,
@@ -188,7 +215,7 @@ function collectionWalkParams(
     ...withoutRecommendedSort(searchParams, order),
     ...parsedSearchParams,
     ...programFilter,
-    category: categoryId,
+    ...scope,
   };
 }
 
@@ -344,9 +371,8 @@ function getFinishHref(
 }
 
 const createCategorySearchParamsLoader = cache(
-  async (categoryId: number, customerAccessToken?: string) => {
-    const cachedCategory = getCachedCategory(categoryId);
-    const categorySearch = await fetchFacetedSearch(cachedCategory, undefined, customerAccessToken);
+  async (scope: SearchScope, customerAccessToken?: string) => {
+    const categorySearch = await fetchFacetedSearch(scope, undefined, customerAccessToken);
     const categoryFacets = categorySearch.facets.items.filter(
       (facet) => facet.__typename !== 'CategorySearchFilter',
     );
@@ -493,6 +519,19 @@ export default async function Category(props: Props) {
   // Makeswift-editable category header.
   const headerKind = categoryHeaderKind(isCabinet, category.path);
 
+  // The samples page filters by kind in place (?kind=); its kind children redirect here so their
+  // URLs keep working, and the grid searches the listed children (never the door-and-drawer one).
+  const childRedirect = samplesChildRedirect(category.path);
+
+  if (childRedirect) return redirect({ href: childRedirect, locale });
+
+  const { sampleKind, scopeKey } = samplesScope(
+    headerKind,
+    searchParamsForLinks[KIND_PARAM],
+    categoryTree[0]?.children,
+  );
+  const searchScope = getCachedScope(categoryId, scopeKey);
+
   // Home / <category trail>, matching the PDP. Prepending Home means top-level categories
   // (whose own trail is a single crumb) still render a breadcrumb. Consecutive duplicate labels
   // are collapsed — the category data can repeat the current category (e.g. "Windows / Windows").
@@ -518,7 +557,7 @@ export default async function Category(props: Props) {
     const currencyCode = await getPreferredCurrencyCode();
 
     const loadSearchParams = await createCategorySearchParamsLoader(
-      categoryId,
+      searchScope,
       customerAccessToken,
     );
     const parsedSearchParams = loadSearchParams?.(searchParams) ?? {};
@@ -537,7 +576,7 @@ export default async function Category(props: Props) {
     // BigCommerce sort), so that value never reaches the search.
     const order = recommendedOrderFor(isCabinet, searchParams.sort, hasGridFilters(gridFilters));
     const walkParams = collectionWalkParams(
-      categoryId,
+      searchScope,
       searchParams,
       parsedSearchParams,
       { ...programFilter, ...finishFilter },
@@ -595,7 +634,7 @@ export default async function Category(props: Props) {
 
     const searchParams = await props.searchParams;
     const loadSearchParams = await createCategorySearchParamsLoader(
-      categoryId,
+      searchScope,
       customerAccessToken,
     );
     const parsedSearchParams = loadSearchParams?.(searchParams) ?? {};
@@ -604,7 +643,7 @@ export default async function Category(props: Props) {
 
     return cabinetSizeOptions({
       searchParams: collectionWalkParams(
-        categoryId,
+        searchScope,
         searchParams,
         parsedSearchParams,
         { ...programFilter, ...finishFilter },
@@ -668,12 +707,11 @@ export default async function Category(props: Props) {
     const searchParams = await props.searchParams;
 
     const loadSearchParams = await createCategorySearchParamsLoader(
-      categoryId,
+      searchScope,
       customerAccessToken,
     );
     const parsedSearchParams = loadSearchParams?.(searchParams) ?? {};
-    const cachedCategory = getCachedCategory(categoryId);
-    const categorySearch = await fetchFacetedSearch(cachedCategory, undefined, customerAccessToken);
+    const categorySearch = await fetchFacetedSearch(searchScope, undefined, customerAccessToken);
     const refinedSearch = await streamableFacetedSearch;
 
     const keep = (facet: { __typename: string; displayName: string }) =>
@@ -775,6 +813,7 @@ export default async function Category(props: Props) {
         category={category}
         categoryId={categoryId}
         kind={headerKind}
+        sampleKind={sampleKind}
         seoIntro={seoContent?.blocks.find((block) => block.type === 'p')?.text}
         subcategories={categoryTree[0]?.children}
         term={emptyTerm}
@@ -874,7 +913,7 @@ export default async function Category(props: Props) {
             { value: 'relevance', label: t('SortBy.relevance') },
           ]}
           sortParamName="sort"
-          title={getGridTitle(category, headerKind, selectedProgram)}
+          title={getGridTitle(category, headerKind, selectedProgram, sampleKind)}
           totalCount={streamableTotalCount}
           wishlistAction={cardWishlistAction}
         />

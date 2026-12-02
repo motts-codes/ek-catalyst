@@ -1,21 +1,84 @@
 // The /samples shopping page (1 Dec 2026). The door-sample products live in a Samples category in
 // the Catalyst tree (891, /samples/) with one child per kind — Quarter Door 892, Door 893, Door &
 // Drawer 894 — filled by scripts/live/assign-samples.py from the SKU prefix (QDS / DS / DFS). The
-// faceted category page renders them; this module tells it which category paths are the samples
-// pages, so nothing here depends on the ids.
+// faceted category page renders the parent; the kind chips narrow its grid in place (?kind=, the
+// search scoped to that child's id) rather than opening the child pages, which redirect here
+// (Arun, 2 Dec 2026: a true filter that keeps the page and the scroll position). Nothing here
+// depends on the ids: the children are found by path in the category tree.
 export const SAMPLES_PATH = '/samples/';
 
 export function isSamplesPath(path: string | null | undefined): boolean {
   return path != null && (path === SAMPLES_PATH || path.startsWith(SAMPLES_PATH));
 }
 
-// The kind chips above the grid: the parent shows every sample, each child one kind.
-export const SAMPLE_KINDS: ReadonlyArray<{ label: string; path: string }> = [
-  { label: 'All samples', path: SAMPLES_PATH },
-  { label: 'Quarter door', path: `${SAMPLES_PATH}quarter-door/` },
-  { label: 'Door', path: `${SAMPLES_PATH}door/` },
-  { label: 'Door & drawer', path: `${SAMPLES_PATH}door-and-drawer/` },
+export const KIND_PARAM = 'kind';
+
+export type SampleKind = 'quarter-door' | 'door';
+
+// The kind chips above the grid: "All samples" shows every listed kind, each chip one kind. The
+// kind is also the child category's path slug. Door-and-drawer samples (894) are deliberately not
+// listed (Arun, 2 Dec 2026: not required on this page); they stay purchasable through search and
+// their own product pages.
+export const SAMPLE_KINDS: ReadonlyArray<{ label: string; kind: SampleKind | null }> = [
+  { label: 'All samples', kind: null },
+  { label: 'Quarter door', kind: 'quarter-door' },
+  { label: 'Door', kind: 'door' },
 ];
+
+const LISTED_KINDS = SAMPLE_KINDS.flatMap((k) => (k.kind ? [k.kind] : []));
+
+const noSlash = (path: string) => path.replace(/\/$/, '');
+
+// The ?kind= value when it names a listed kind, else null (all samples).
+export function selectedSampleKind(raw: string | string[] | undefined): SampleKind | null {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+
+  return LISTED_KINDS.find((k) => k === value) ?? null;
+}
+
+// The category ids the samples grid searches: the chosen kind's child, or every listed kind's
+// child for "All samples" (so the door-and-drawer child never shows). Empty when the children
+// are not in the tree; the page then falls back to the parent category.
+export function sampleKindCategoryIds(
+  kind: SampleKind | null,
+  children: ReadonlyArray<{ path: string | null; entityId: number }>,
+): number[] {
+  const wanted = kind ? [kind] : LISTED_KINDS;
+
+  return wanted.flatMap((k) => {
+    const child = children.find(
+      (c) => c.path != null && noSlash(c.path) === noSlash(SAMPLES_PATH + k),
+    );
+
+    return child ? [child.entityId] : [];
+  });
+}
+
+// The samples page URL for a kind (null = all) and a collection term (empty = all).
+export function sampleKindHref(path: string, kind: SampleKind | null, term: string): string {
+  const params = new URLSearchParams();
+
+  if (kind) params.set(KIND_PARAM, kind);
+  if (term) params.set('term', term);
+
+  const query = params.toString();
+
+  return query ? `${path}?${query}` : path;
+}
+
+// Where a child samples page (/samples/door/) sends its visitors: the parent with that kind
+// selected, or the bare parent for a kind no longer listed. Null for every other path.
+export function samplesChildRedirect(path: string): string | null {
+  if (!isSamplesPath(path) || noSlash(path) === noSlash(SAMPLES_PATH)) return null;
+
+  const slug = noSlash(path).slice(SAMPLES_PATH.length);
+  const kind = selectedSampleKind(slug);
+  // Without the trailing slash, the form the store serves (and the chips link to), so the
+  // redirect is one hop.
+  const parent = noSlash(SAMPLES_PATH);
+
+  return kind ? sampleKindHref(parent, kind, '') : parent;
+}
 
 // Hero copy, carried over from the page this replaced (Arun, 1 Dec 2026: keep the hero).
 export const SAMPLES_HERO = {
@@ -34,11 +97,11 @@ export const SAMPLES_HERO = {
   fine: 'Extra quarter doors, and door and door-and-drawer samples, are priced per sample.',
 };
 
-// The grid heading on the samples pages: "Door samples" on the parent, the kind on a child.
-export function samplesGridTitle(path: string): string {
-  const kind = SAMPLE_KINDS.find((k) => k.path === path && k.path !== SAMPLES_PATH);
+// The grid heading on the samples page: "Door samples" for all, else the kind.
+export function samplesGridTitle(kind: SampleKind | null): string {
+  const chip = kind ? SAMPLE_KINDS.find((k) => k.kind === kind) : undefined;
 
-  return kind ? `${kind.label} samples` : 'Door samples';
+  return chip ? `${chip.label} samples` : 'Door samples';
 }
 
 // The collection picker's groups: by product line, Star first (the order the listings' line

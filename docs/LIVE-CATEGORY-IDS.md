@@ -87,6 +87,12 @@ old→new map is `scripts/live/category-id-map.json`. Cabinets parent = **804** 
 | **892** | —          | ↳ Quarter Door Samples      | `/samples/quarter-door/`                            |
 | **893** | —          | ↳ Door Samples              | `/samples/door/`                                    |
 | **894** | —          | ↳ Door & Drawer Samples     | `/samples/door-and-drawer/`                         |
+
+  Since 2 Dec 2026 the kind children are not pages of their own: `/samples` filters by kind in place
+  (`?kind=quarter-door` / `?kind=door`, the search scoped to that child's id via `categoryIn`), and
+  `/samples/<kind>/` redirects there. "All samples" searches 892 + 893 only: Door & Drawer 894 is
+  not offered on the page (Arun, 2 Dec 2026); its 47 products stay purchasable via search / PDP.
+  `lib/samples/samples-page.ts` finds the children by path, never by id.
 | **843** | 857        | ↳ New Construction          | `/windows/new-construction/`                        |
 | **890** | —          | ↳ Sliding Patio Door        | `/windows/sliding-patio-door/`                      |
 | **854** | 856        | ↳ Replacement               | `/windows/replacement/`                             |
