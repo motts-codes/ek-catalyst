@@ -78,8 +78,9 @@ export function FiltersAside({ children }: { children: ReactNode }) {
     <aside
       className={clsx(
         'hidden shrink-0 self-start transition-[width,opacity,margin,transform] duration-300 ease-smooth @3xl:sticky @3xl:top-4 @3xl:block @3xl:max-h-[calc(100vh-2rem)]',
+        // A thin, rounded, light scrollbar when the filter list is taller than the viewport.
         visible
-          ? 'w-52 translate-x-0 overflow-y-auto opacity-100 @4xl:w-60'
+          ? 'w-52 translate-x-0 overflow-y-auto opacity-100 [scrollbar-color:hsl(var(--contrast-200))_transparent] [scrollbar-width:thin] @4xl:w-60 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-contrast-200 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1.5'
           : 'w-0 -translate-x-4 overflow-hidden opacity-0 @3xl:-mr-8 @4xl:-mr-10',
       )}
       id={ASIDE_ID}

@@ -33,7 +33,9 @@ function Content({ title, children }: Props) {
             </Dialog.Close>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-6 pb-6 @md:px-8 @md:pb-8">{children}</div>
+          <div className="flex-1 overflow-y-auto px-6 pb-6 [scrollbar-color:hsl(var(--contrast-200))_transparent] [scrollbar-width:thin] @md:px-8 @md:pb-8 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-contrast-200 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1.5">
+            {children}
+          </div>
         </Dialog.Content>
       </Dialog.Overlay>
     </Dialog.Portal>
