@@ -79,11 +79,15 @@ export default async function CabinetsHub({ params }: Props) {
       ...row,
       // A row's own photo wins; otherwise the kitchen it names, else the first with one.
       image: row.image ?? kitchen,
-      tiles: matched.map(({ label, line }) => ({
-        name: label,
-        href: line?.href ?? ASSEMBLED_LISTING_HREF,
-        image: line?.hoverImage ?? line?.image,
-      })),
+      // A collection that is not in `lines` is inactive (cabinet-admin Status) or unpriced, so
+      // it gets no tile: the admin promises the overview hides it too (Tribeca Shaker, 2 Dec 2026).
+      tiles: matched
+        .filter(({ line }) => line != null)
+        .map(({ label, line }) => ({
+          name: label,
+          href: line?.href ?? ASSEMBLED_LISTING_HREF,
+          image: line?.hoverImage ?? line?.image,
+        })),
     };
   });
 
