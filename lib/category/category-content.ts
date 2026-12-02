@@ -287,7 +287,7 @@ const STOCKED_POINTS: CategoryPoint[] = [
 const CATEGORY_CONTENT: Record<string, CategoryContent> = {
   '/bath': {
     heading: 'Your whole vanity in one order',
-    lede: 'Tops, sinks, faucets and drains, sized to our vanities so everything fits.',
+    lede: 'Tops, sinks, faucets and side splashes, sized to our vanities so everything fits.',
     imageLabel: 'A bathroom vanity with a quartz top, undermount sink and brushed-nickel faucet',
     points: STOCKED_POINTS,
     fine: 'Lead times to be confirmed.',
@@ -312,11 +312,11 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
         fallbackHref: search('side splash'),
         image: navImage('side-splashes', 'Vanity side splash'),
       },
-      {
-        name: 'Drains & Accessories',
-        fallbackHref: search('drain'),
-        image: navImage('drains-accessories', 'Drain and accessories'),
-      },
+      // Drains & Accessories: category 868 hidden since 2 Dec 2026 (all 54 products hidden on the
+      // live store), so no tile; the search fallback would only find faucets. Restore when EK
+      // makes the products visible:
+      // { name: 'Drains & Accessories', fallbackHref: search('drain'),
+      //   image: navImage('drains-accessories', 'Drain and accessories') },
     ],
   },
   '/sinks-faucets': {

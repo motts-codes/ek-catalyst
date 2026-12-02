@@ -195,11 +195,11 @@ const menu: MenuItem[] = [
             href: '/bath/side-splashes',
             image: nav('side-splashes', 'Vanity side splash'),
           },
-          {
-            label: 'Drains & Accessories',
-            href: '/bath/drains-accessories',
-            image: nav('drains-accessories', 'Drain and accessories'),
-          },
+          // Drains & Accessories (/bath/drains-accessories, category 868) is hidden since 2 Dec
+          // 2026: all 54 of its products are hidden on the live store. Restore the link below when
+          // EK makes them visible.
+          // { label: 'Drains & Accessories', href: '/bath/drains-accessories',
+          //   image: nav('drains-accessories', 'Drain and accessories') },
         ],
       },
     ],
