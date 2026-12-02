@@ -680,6 +680,85 @@ const fetchCabinetCollection = cache(async (categoryId: number) => {
   return data.site.category;
 });
 
+const SampleProductQuery = graphql(`
+  query CabinetSampleProductQuery($entityId: Int!) {
+    site {
+      product(entityId: $entityId) {
+        entityId
+        path
+        productOptions(first: 5) {
+          edges {
+            node {
+              entityId
+              displayName
+              ... on MultipleChoiceOption {
+                values(first: 50) {
+                  edges {
+                    node {
+                      entityId
+                      label
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`);
+
+const sameFinish = (a: string, b: string) =>
+  a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// The "Order sample" link for a collection's sample product (sample.order_sample.product_id). The
+// storefront returns null for a product that is hidden or off this channel, and a link to that
+// would 404 (the six Euro Max door samples were hidden on the live store, 2 Dec 2026), so no
+// product → no link. The Euro samples carry one Color option with a value per finish; when the
+// page's finish matches a value, the link preselects it (?<optionId>=<valueId>, as the product
+// cards do) so the shopper lands on the right sample, not the first colour.
+const getSampleLink = cache(
+  async (productId: number, finish: string | null): Promise<string | null> => {
+    // A failed lookup costs the sample button, never the header.
+    const product = await client
+      .fetch({
+        document: SampleProductQuery,
+        variables: { entityId: productId },
+        fetchOptions: { next: { revalidate } },
+      })
+      .then(({ data }) => data.site.product)
+      .catch(() => null);
+
+    if (!product) return null;
+
+    const path = product.path.replace(/\/$/, '');
+    const match =
+      finish == null
+        ? undefined
+        : (product.productOptions.edges ?? []).flatMap(({ node: option }) =>
+            'values' in option
+              ? (option.values.edges ?? [])
+                  .filter(({ node }) => sameFinish(node.label, finish))
+                  .map(({ node }) => `${path}?${option.entityId}=${node.entityId}`)
+              : [],
+          )[0];
+
+    return match ?? path;
+  },
+);
+
+// The header's sample link: the channel-resolved product link when the collection names a sample
+// product, else whatever URL the metafield holds (older collections), else nothing.
+async function sampleHrefFor(
+  sample: SampleInfo | undefined,
+  finish: string | null,
+): Promise<string | undefined> {
+  if (sample?.product_id) return (await getSampleLink(sample.product_id, finish)) ?? undefined;
+
+  return sample?.url || undefined;
+}
+
 /** The per-collection FAQ for a program (Avon's Assembled FAQ, etc.), or null when none is authored. */
 export const getCabinetCollectionFaq = cache(
   async (categoryId: number, program: CabinetProgram): Promise<CabinetFaqData | null> => {
@@ -841,6 +920,7 @@ export const getCabinetCollectionHeader = cache(
     const sample = parseJson<SampleInfo>(
       cat.sample.edges?.find((e) => e.node.key === 'order_sample')?.node.value,
     );
+    const sampleHref = await sampleHrefFor(sample, leadFinishName(finish, perFinish, colorOptions));
 
     // The collection's door-sample photo (media.images[0]) stands in as a swatch for a finish with
     // no hex/swatch in the master list and no photo of its own (single-finish collections).
@@ -933,8 +1013,9 @@ export const getCabinetCollectionHeader = cache(
       emiText: pricing?.emi_text,
       deliveryTime: delivery,
       specSheetUrl: specSheets?.[program],
-      // The "Order sample" link stored on the collection (sample.order_sample.url). No link → no CTA.
-      orderSampleHref: sample?.url || undefined,
+      // The "Order sample" link: the sample product on the collection (resolved on the channel,
+      // with the page's finish preselected), else the stored URL. No link → no CTA.
+      orderSampleHref: sampleHref,
       orderSamplePrice: sample?.price,
     };
   },
