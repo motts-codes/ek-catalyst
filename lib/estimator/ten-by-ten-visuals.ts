@@ -191,9 +191,16 @@ export function buildEstimatorVisuals(
 
   if (byKey.size > 0) {
     new Set(TEN_BY_TEN_ROWS.map((row) => row.color)).forEach((name) => {
-      if (visuals.colors[name]) return;
-
+      const own = visuals.colors[name];
       const swatch = paletteSwatchFor(name, byKey);
+
+      if (own) {
+        // A collection's swatch carries only the hex; the board image still comes from the list
+        // (before 2 Dec 2026 every finish a collection named lost its image here).
+        if (!own.image && swatch?.image) own.image = swatch.image;
+
+        return;
+      }
 
       if (swatch) visuals.colors[name] = swatch;
     });
