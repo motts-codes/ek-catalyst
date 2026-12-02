@@ -226,8 +226,8 @@ class Guard:
 
         if route == '/v3/catalog/products' and method == 'PUT':
             # Batch category update (<=10 products per request): same rule as the single-product
-            # "categories" rule below — never removes a category, adds only tree-3 categories —
-            # checked against the live state with one GET for the whole batch.
+            # "categories" rule below — never removes a tree-1 category, adds (or removes) only
+            # tree-3 categories — checked against the live state with one GET for the whole batch.
             if not isinstance(body, list) or not body or len(body) > 10:
                 raise GuardRefused('batch product PUT needs a list of 1-10 items')
             for item in body:
@@ -241,8 +241,8 @@ class Guard:
                 if item['id'] not in cur:
                     raise GuardRefused(f'product {item["id"]}: not found')
                 new = set(int(x) for x in item['categories'])
-                if not cur[item['id']] <= new:
-                    raise GuardRefused(f'product {item["id"]}: would REMOVE categories {sorted(cur[item["id"]] - new)}')
+                if not (cur[item['id']] - new) <= self.tree_ids:
+                    raise GuardRefused(f'product {item["id"]}: would REMOVE tree-1 categories {sorted(cur[item["id"]] - new - self.tree_ids)}')
                 if not (new - cur[item['id']]) <= self.tree_ids:
                     raise GuardRefused(f'product {item["id"]}: added categories outside tree {TREE_ID}: {sorted(new - cur[item["id"]] - self.tree_ids)}')
             return
@@ -263,8 +263,10 @@ class Guard:
                 raise GuardRefused(f'product {m.group(1)}: only "categories" may change, got {sorted(body)}')
             cur = set(self.get(f'{route}?include_fields=categories')['data']['categories'])
             new = set(int(x) for x in body['categories'])
-            if not cur <= new:
-                raise GuardRefused(f'product {m.group(1)}: would REMOVE categories {sorted(cur - new)}')
+            # Removing is allowed only for tree-3 categories (undoing a mirror that copied a live
+            # misfiling, 2 Dec 2026); a tree-1 category can never be taken off a product.
+            if not (cur - new) <= self.tree_ids:
+                raise GuardRefused(f'product {m.group(1)}: would REMOVE tree-1 categories {sorted(cur - new - self.tree_ids)}')
             if not (new - cur) <= self.tree_ids:
                 raise GuardRefused(f'product {m.group(1)}: added categories outside tree {TREE_ID}: {sorted(new - cur - self.tree_ids)}')
             return

@@ -36,6 +36,14 @@ from lib.bc_guard import CHANNEL_ID, TREE_ID, Guard  # noqa: E402
 PROGRESS = os.path.join(os.path.dirname(__file__), 'assign-products-progress.jsonl')
 
 
+# Tree-3 categories a product must NEVER be given, even though its live (tree-1) filing says so:
+# the live store misfiles these, and the mirror would copy the mistake. Removed from the product
+# with scripts/live/unassign-product-category.py; listed here so a re-run leaves them out.
+#   75032 Rev-A-Shelf pull-out waste container: live has it in Bath > Tops & Sinks (366) as well as
+#         Cabinets > Accessories (27); on Catalyst it is cabinet hardware only (2 Dec 2026).
+EXCLUDE: dict[int, set[int]] = {75032: {857, 802}}
+
+
 def walk(nodes, depth=0):
     for n in nodes:
         yield n, depth
@@ -182,8 +190,12 @@ def main():
             done += 1
             counts['products'] += 1
             tag = f'  {p["id"]} {p["sku"]} {"" if p["is_visible"] else "[hidden] "}{p["name"][:50]}'
-            want = {dst['id']} | (set(ancestors) if a.also_parent else set())
+            want = ({dst['id']} | (set(ancestors) if a.also_parent else set())) - EXCLUDE.get(p['id'], set())
             add = want - set(p['categories'])
+            if not want:
+                if a.verbose:
+                    print(f'{tag}: excluded here (EXCLUDE)')
+                continue
             if not add:
                 counts['cat_same'] += 1
                 if a.verbose:
