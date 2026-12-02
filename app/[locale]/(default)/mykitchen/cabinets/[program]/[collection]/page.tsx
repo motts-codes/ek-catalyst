@@ -8,6 +8,8 @@ import { CabinetCollectionHeader } from '@/vibes/soul/sections/cabinet-collectio
 import { ProductList } from '@/vibes/soul/sections/product-list';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { getCabinetCollectionHeader } from '~/lib/cabinets/cabinet-collection';
+
+import { productCardAddToCartAction } from '../../../../(faceted)/product-card-add-to-cart';
 import {
   type CabinetProgram,
   resolveCabinetCollectionBySlug,
@@ -77,7 +79,13 @@ export default async function CabinetEducationPage(props: Props) {
 
   return (
     <>
-      {header && <CabinetCollectionHeader data={header} program={prog} />}
+      {header && (
+        <CabinetCollectionHeader
+          data={header}
+          orderSampleAction={productCardAddToCartAction}
+          program={prog}
+        />
+      )}
 
       {/* Material & Factory — placeholder headings for now (to be wired with Makeswift content). */}
       <PlaceholderSection

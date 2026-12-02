@@ -793,6 +793,7 @@ export default async function Category(props: Props) {
             }
             howBuilt={cabinetContent?.howBuilt}
             offers={cabinetOffers}
+            orderSampleAction={productCardAddToCartAction}
             program={cabinetProgram}
             specRows={cabinetContent?.specRows}
             specifications={cabinetContent?.specifications}

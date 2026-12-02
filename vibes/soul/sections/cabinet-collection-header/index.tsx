@@ -3,12 +3,14 @@ import { ArrowDown, PencilRuler, Repeat, Truck, WalletMinimal } from 'lucide-rea
 
 import { slideFill } from '@/vibes/soul/lib/slide-fill';
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
+import { type ProductCardAddToCartAction } from '@/vibes/soul/primitives/product-card/add-to-cart-cta';
 import { FinishChips } from '@/vibes/soul/sections/cabinet-finish/chips';
 import { Amount, withCommas } from '@/vibes/soul/sections/cabinet-lines';
 import { Image } from '~/components/image';
 import { Link } from '~/components/link';
 
 import { Gallery } from './gallery';
+import { OrderSampleButton } from './order-sample-button';
 import {
   type BuildPoint,
   type CollectionOffer,
@@ -79,8 +81,11 @@ export interface CabinetCollectionHeaderData {
   deliveryTime?: string;
   /** Spec-sheet PDF for the shown program. */
   specSheetUrl?: string;
-  /** Order-sample link (add-to-cart of the sample product; category link fallback for now). */
+  /** Order-sample link (the sample's product page, with the page's colour preselected). */
   orderSampleHref?: string;
+  /** The sample to add to the cart from the header button (wins over the link when an action is
+   *  given): the product on this channel and the page's colour as "optionId:valueId". */
+  orderSample?: { productId: number; option?: string };
   orderSamplePrice?: string;
 }
 
@@ -89,13 +94,16 @@ export interface CabinetCollectionHeaderData {
 function Actions({
   data,
   productsHref,
+  orderSampleAction,
 }: {
   data: CabinetCollectionHeaderData;
   productsHref: string;
+  orderSampleAction?: ProductCardAddToCartAction;
 }) {
   const sampleHref = data.orderSampleHref ?? '';
   const samplePrice = data.orderSamplePrice ?? '';
-  const hasSample = sampleHref !== '';
+  const cartable = orderSampleAction && data.orderSample ? data.orderSample : undefined;
+  const hasSample = cartable != null || sampleHref !== '';
 
   return (
     <div>
@@ -112,7 +120,15 @@ function Actions({
             <ArrowDown size={17} strokeWidth={2.25} />
           </span>
         </ButtonLink>
-        {hasSample && (
+        {cartable && orderSampleAction && (
+          <OrderSampleButton
+            action={orderSampleAction}
+            option={cartable.option}
+            price={samplePrice}
+            productId={cartable.productId}
+          />
+        )}
+        {!cartable && hasSample && (
           <ButtonLink
             // Same outlined-black treatment as the listing cards (fills black on hover).
             className="w-full whitespace-nowrap !border-[0.5px] border-foreground bg-white text-foreground after:!bg-foreground hover:!text-white [&>span]:w-full [&>span]:justify-center"
@@ -159,6 +175,9 @@ interface Props {
   offers?: CollectionOffer[];
   /** Where "Shop products" scrolls to. */
   productsHref?: string;
+  /** Adds the collection's sample to the cart from the header (product-card add-to-cart action);
+   *  without it the button links to the sample's product page. */
+  orderSampleAction?: ProductCardAddToCartAction;
   className?: string;
 }
 
@@ -334,6 +353,7 @@ export function CabinetCollectionHeader({
   finishHrefFor,
   offers = [],
   productsHref = '#products',
+  orderSampleAction,
   className,
 }: Props) {
   const hasPricing = data.price != null && data.price !== '';
@@ -453,7 +473,11 @@ export function CabinetCollectionHeader({
               <HelpRow />
             </div>
 
-            <Actions data={data} productsHref={productsHref} />
+            <Actions
+              data={data}
+              orderSampleAction={orderSampleAction}
+              productsHref={productsHref}
+            />
           </div>
         </div>
       </div>

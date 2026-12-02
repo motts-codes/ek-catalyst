@@ -17,6 +17,7 @@ import {
   sampleHrefFor,
   type SampleInfo,
   type SamplesByFinish,
+  sampleTargetFor,
 } from './sample-link';
 import {
   type BuildPoint,
@@ -847,7 +848,10 @@ export const getCabinetCollectionHeader = cache(
       ),
       leadFinish,
     );
-    const sampleHref = await sampleHrefFor(sample, leadFinish);
+    const [sampleHref, sampleTarget] = await Promise.all([
+      sampleHrefFor(sample, leadFinish),
+      sampleTargetFor(sample, leadFinish),
+    ]);
 
     // The collection's door-sample photo (media.images[0]) stands in as a swatch for a finish with
     // no hex/swatch in the master list and no photo of its own (single-finish collections).
@@ -943,6 +947,10 @@ export const getCabinetCollectionHeader = cache(
       // The "Order sample" link: the sample product on the collection (resolved on the channel,
       // with the page's finish preselected), else the stored URL. No link → no CTA.
       orderSampleHref: sampleHref,
+      // The header's button adds this straight to the cart (the link above is the fallback).
+      orderSample: sampleTarget?.purchasable
+        ? { productId: sampleTarget.productId, option: sampleTarget.option }
+        : undefined,
       orderSamplePrice: sample?.price,
     };
   },

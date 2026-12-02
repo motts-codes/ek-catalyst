@@ -10,11 +10,18 @@ const SampleProductQuery = graphql(`
       product(entityId: $entityId) {
         entityId
         path
+        availabilityV2 {
+          status
+        }
+        inventory {
+          isInStock
+        }
         productOptions(first: 5) {
           edges {
             node {
               entityId
               displayName
+              isRequired
               ... on MultipleChoiceOption {
                 values(first: 50) {
                   edges {
@@ -46,8 +53,8 @@ const sameFinish = (a: string, b: string) =>
  * preselects it (?<optionId>=<valueId>, as the product cards do) so the shopper lands on the right
  * colour, not the first one. A failed lookup is a null too, never a thrown page.
  */
-export const getSampleLink = cache(
-  async (productId: number, finish: string | null): Promise<string | null> => {
+export const getSampleTarget = cache(
+  async (productId: number, finish: string | null): Promise<SampleTarget | null> => {
     const product = await client
       .fetch({
         document: SampleProductQuery,
@@ -67,13 +74,45 @@ export const getSampleLink = cache(
             'values' in option
               ? (option.values.edges ?? [])
                   .filter(({ node }) => sameFinish(node.label, finish))
-                  .map(({ node }) => `${path}?${option.entityId}=${node.entityId}`)
+                  .map(({ node }) => ({ optionId: option.entityId, valueId: node.entityId }))
               : [],
           )[0];
 
-    return match ?? path;
+    // Cartable only when the store will take the add: in stock, and no required option beyond
+    // the colour we can name (a required modifier needs the product page's form).
+    const required = (product.productOptions.edges ?? []).filter(
+      ({ node }) => node.isRequired && !('values' in node && match),
+    );
+    const purchasable =
+      product.availabilityV2.status === 'Available' &&
+      product.inventory.isInStock &&
+      required.length === 0;
+
+    return {
+      productId,
+      href: match ? `${path}?${match.optionId}=${match.valueId}` : path,
+      option: match ? `${match.optionId}:${match.valueId}` : undefined,
+      purchasable,
+    };
   },
 );
+
+// The same, as the link only.
+export async function getSampleLink(productId: number, finish: string | null) {
+  return (await getSampleTarget(productId, finish))?.href ?? null;
+}
+
+/** A sample ready to be carted or linked: the product on this channel, the colour as the
+ *  "optionId:valueId" the add-to-cart action takes (when the product has that colour), and the
+ *  product page link with that colour preselected. */
+export interface SampleTarget {
+  productId: number;
+  href: string;
+  option?: string;
+  /** False when a direct add would be refused (out of stock, a required option we cannot set):
+   *  the page then links to the product page instead of carting. */
+  purchasable: boolean;
+}
 
 /** sample.order_sample / one entry of sample.by_finish: a sample product on the live store. */
 export interface SampleInfo {
@@ -107,4 +146,15 @@ export async function sampleHrefFor(
   if (sample?.product_id) return (await getSampleLink(sample.product_id, finish)) ?? undefined;
 
   return sample?.url || undefined;
+}
+
+// The cartable sample for a collection page: the product on this channel with the page's colour
+// (undefined when hidden / off-channel, or when the metafield holds only a URL).
+export async function sampleTargetFor(
+  sample: SampleInfo | undefined,
+  finish: string | null,
+): Promise<SampleTarget | undefined> {
+  return sample?.product_id
+    ? ((await getSampleTarget(sample.product_id, finish)) ?? undefined)
+    : undefined;
 }
