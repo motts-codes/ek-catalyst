@@ -175,6 +175,7 @@ export default async function FreeDesign({ params }: { params: Promise<{ locale:
         }}
         imageStyle="plain"
         kicker={pro ? 'Free quote for the trade' : 'Free design consult'}
+        kickerIsHeading
         title={
           pro
             ? "Send us the job. We'll price it."

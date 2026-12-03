@@ -38,6 +38,7 @@ export default async function FindAPro({ params }: { params: Promise<{ locale: s
           alt: 'An installer levelling a white shaker base cabinet',
         }}
         kicker="Find an installer"
+        kickerIsHeading
         title="Your cabinets, installed right."
       />
 

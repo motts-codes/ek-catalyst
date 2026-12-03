@@ -78,6 +78,7 @@ export default async function MeasuringGuide({ params }: { params: Promise<{ loc
         }}
         imageStyle="plain"
         kicker="Measuring guide"
+        kickerIsHeading
         split="even"
         title="Measure your kitchen like a pro, in 20 minutes"
       />

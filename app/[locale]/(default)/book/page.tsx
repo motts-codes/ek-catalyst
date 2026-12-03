@@ -149,6 +149,7 @@ export default async function Book({
         }}
         imageStyle="plain"
         kicker="Schedule a showroom appointment"
+        kickerIsHeading
         title={chosen ? `Book a visit to ${chosen.name}` : 'Sit down with a designer, in person'}
       />
       <LeadFormCard

@@ -41,6 +41,7 @@ export default async function BestSellers({ params }: { params: Promise<{ locale
         ]}
         description="The collections our customers order most, in real kitchens. Tap a kitchen to see the collection, finish and how it's built, then view the collection."
         kicker="Best-selling designs"
+        kickerIsHeading
         textOnly
         title="The kitchens people order most"
       />

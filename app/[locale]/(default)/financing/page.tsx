@@ -55,6 +55,7 @@ export default async function Financing({ params }: { params: Promise<{ locale: 
         }}
         imageStyle="plain"
         kicker="Financing"
+        kickerIsHeading
         note="Financing is available in our showrooms only. It isn't available on online orders or at our Factory Outlet."
         title="Pay for your kitchen over time"
       />

@@ -95,6 +95,7 @@ export default async function PriceMyKitchen({ params }: { params: Promise<{ loc
         }}
         imageStyle="soft"
         kicker="Kitchen estimator"
+        kickerIsHeading
         note="This isn’t a quote. It’s a ballpark, with a price per foot so you can rough out your own room. For a price on your exact layout, a designer can quote it for free."
         spacing="roomy"
         title="What would your kitchen cost? Find out in 4 steps."

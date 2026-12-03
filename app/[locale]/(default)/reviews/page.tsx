@@ -40,6 +40,7 @@ export default async function Reviews({ params }: { params: Promise<{ locale: st
         }}
         imageStyle="plain"
         kicker="Reviews"
+        kickerIsHeading
         title="5,000+ reviews from people who've lived with our kitchens"
       />
       <MetricsTicker

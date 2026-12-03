@@ -187,6 +187,7 @@ export default async function Commercial({ params }: { params: Promise<{ locale:
         }}
         imageStyle="plain"
         kicker="Commercial · WBE/MBE certified"
+        kickerIsHeading
         title="Hit your date, on every unit."
       />
       <ProjectShowcase

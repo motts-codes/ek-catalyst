@@ -66,6 +66,7 @@ export default async function TenByTen({ params }: { params: Promise<{ locale: s
         imageLabel={TEN_BY_TEN_HERO.imageLabel}
         imageStyle="soft"
         kicker={TEN_BY_TEN_HERO.kicker}
+        kickerIsHeading
         spacing="roomy"
         title={TEN_BY_TEN_HERO.title}
       />

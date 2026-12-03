@@ -63,6 +63,7 @@ export default async function Warranty({ params }: { params: Promise<{ locale: s
         }}
         imageStyle="plain"
         kicker="Warranty"
+        kickerIsHeading
         title="A 1-year warranty on every cabinet"
       />
       <CategoryPoints

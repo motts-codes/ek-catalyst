@@ -40,6 +40,7 @@ export function SamplesHeader({
         image={SAMPLES_HERO.image}
         imageStyle="plain"
         kicker={SAMPLES_HERO.kicker}
+        kickerIsHeading
         title={SAMPLES_HERO.title}
       />
       <CategoryPoints fine={SAMPLES_HERO.fine} points={SAMPLES_HERO.points} />

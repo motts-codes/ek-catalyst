@@ -119,6 +119,7 @@ export default async function CabinetsHub({ params }: Props) {
             imageHeight="medium"
             imageLabel={HUB_HERO.imageLabel}
             kicker={HUB_HERO.kicker}
+            kickerIsHeading
             note={HUB_HERO.note}
             plate={false}
             split="even"

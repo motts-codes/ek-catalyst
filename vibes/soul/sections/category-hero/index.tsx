@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { type ReactNode } from 'react';
 
+import { heroHeadingTags } from '@/vibes/soul/lib/heading-tags';
 import { animatedUnderlineClassName } from '@/vibes/soul/primitives/animated-underline';
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { ShieldHouse } from '@/vibes/soul/primitives/icons/shield-house';
@@ -188,13 +189,6 @@ function HeroPromises({
   );
 }
 
-// Which element carries the h1: the headline by default, the eyebrow when it is the page name.
-function headingTags(eyebrowIsHeading: boolean) {
-  return eyebrowIsHeading
-    ? { EyebrowTag: 'h1' as const, TitleTag: 'p' as const }
-    : { EyebrowTag: 'p' as const, TitleTag: 'h1' as const };
-}
-
 // Category page header, 50 / 50: the headline and one paragraph on a black panel, the category
 // photo beside it. Same rounded panel as the home hero. Stacks on narrow screens (text first).
 // Top-level categories sit on the brand red; subcategories get the compact version: shorter,
@@ -218,7 +212,7 @@ export function CategoryHero({
   promisesLayout = 'columns',
   className,
 }: HeroProps) {
-  const { EyebrowTag, TitleTag } = headingTags(eyebrowIsHeading);
+  const { KickerTag: EyebrowTag, TitleTag } = heroHeadingTags('h1', eyebrowIsHeading);
 
   return (
     <section className={clsx('@container', className)}>

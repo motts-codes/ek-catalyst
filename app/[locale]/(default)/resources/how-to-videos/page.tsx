@@ -75,6 +75,7 @@ export default async function HowToVideos({ params }: { params: Promise<{ locale
         }}
         imageStyle="plain"
         kicker="Video library"
+        kickerIsHeading
         title="Watch it done, then do it yourself"
       />
       <div id="videos" />

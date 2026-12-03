@@ -44,6 +44,7 @@ export default async function CabinetCare({ params }: { params: Promise<{ locale
         }}
         imageStyle="plain"
         kicker="Cabinet care"
+        kickerIsHeading
         title="Keep your kitchen looking new"
       />
       <CategoryPoints

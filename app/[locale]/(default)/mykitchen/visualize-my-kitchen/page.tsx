@@ -27,6 +27,7 @@ export default async function Visualizer({ params }: { params: Promise<{ locale:
       <PageHero
         description="We're building a tool that lets you try our finishes on a photo of your own kitchen. It isn't ready yet, and we'd rather tell you that than show you something half-done. In the meantime, the two links below answer the same question: the gallery shows every finish in real rooms, and a free sample door shows it in your light."
         kicker="Visualizer"
+        kickerIsHeading
         textOnly
         title="See a finish in your room"
       />

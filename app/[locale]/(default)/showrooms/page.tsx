@@ -49,6 +49,7 @@ export default async function Showrooms({ params }: { params: Promise<{ locale: 
         ]}
         description="Walk through full kitchens, hold the doors, and get your kitchen priced by a designer while you're there. Free, and walk-ins are welcome."
         eyebrow="Six showrooms across Connecticut"
+        eyebrowIsHeading
         image={{
           src: '/images/showrooms/hero.webp',
           alt: 'A bright showroom floor with white, sage, navy and oak display kitchens',

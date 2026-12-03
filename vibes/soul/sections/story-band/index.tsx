@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { ArrowRight } from 'lucide-react';
 import { type ReactNode } from 'react';
 
+import { heroHeadingTags } from '@/vibes/soul/lib/heading-tags';
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import {
   homeHeadingClassName,
@@ -30,6 +31,9 @@ interface Props {
   imagePosition?: 'left' | 'right';
   /** 1 when the band opens a page (bigger title, h1). */
   headingLevel?: 1 | 2;
+  /** The kicker is the page name and the title a promise: the kicker takes the heading tag and the
+   *  title becomes a paragraph. Styling is unchanged. */
+  kickerIsHeading?: boolean;
   /** Small line under the paragraph, e.g. a stock/line count. */
   note?: string;
   /** A quiet text link under the buttons, e.g. "Rather have a designer help? Book a free consult". */
@@ -70,6 +74,7 @@ export function StoryBand({
   imageLabel,
   imagePosition = 'right',
   headingLevel = 2,
+  kickerIsHeading = false,
   note,
   textLink,
   tint = false,
@@ -83,7 +88,16 @@ export function StoryBand({
   tone = 'default',
   className,
 }: Props) {
-  const copy = { kicker, title, description, note, textLink, actions, headingLevel };
+  const copy = {
+    kicker,
+    title,
+    description,
+    note,
+    textLink,
+    actions,
+    headingLevel,
+    kickerIsHeading,
+  };
 
   if (tone === 'red') {
     return (
@@ -179,6 +193,7 @@ function Copy({
   textLink,
   actions,
   headingLevel,
+  kickerIsHeading,
   red = false,
 }: {
   kicker?: string;
@@ -188,27 +203,36 @@ function Copy({
   textLink?: { label: string; href: string };
   actions: Action[];
   headingLevel: 1 | 2;
+  kickerIsHeading: boolean;
   red?: boolean;
 }) {
+  const { KickerTag, TitleTag } = heroHeadingTags(
+    headingLevel === 1 ? 'h1' : 'h2',
+    kickerIsHeading,
+  );
+
   return (
     <>
       {Boolean(kicker) && (
-        <p
+        <KickerTag
           className={clsx(
             'mb-2 text-xs font-semibold uppercase tracking-wide',
             red ? 'text-white' : 'text-[var(--button-primary-background,#d90716)]',
+            kickerIsHeading && 'ek-eyebrow-heading',
           )}
         >
           {kicker}
-        </p>
+        </KickerTag>
       )}
-      {headingLevel === 1 ? (
-        <h1 className="font-heading text-3xl font-bold leading-tight @xl:text-4xl @4xl:text-[44px]">
-          {title}
-        </h1>
-      ) : (
-        <h2 className={homeHeadingClassName}>{title}</h2>
-      )}
+      <TitleTag
+        className={
+          headingLevel === 1
+            ? 'font-heading text-3xl font-bold leading-tight @xl:text-4xl @4xl:text-[44px]'
+            : homeHeadingClassName
+        }
+      >
+        {title}
+      </TitleTag>
       <p
         className={clsx(
           'mt-4 max-w-2xl text-sm leading-relaxed @xl:text-base',

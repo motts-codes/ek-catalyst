@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { ArrowRight, Check, Quote, User, X } from 'lucide-react';
 import { ReactNode } from 'react';
 
+import { heroHeadingTags } from '@/vibes/soul/lib/heading-tags';
 import { StarCheck } from '@/vibes/soul/primitives/icons/star-check';
 import {
   homeHeadingClassName,
@@ -165,6 +166,9 @@ interface HeroProps {
   textOnly?: boolean;
   /** `2` when the page already has an h1 above (e.g. a scroll hero). */
   headingLevel?: 1 | 2;
+  /** The kicker is the page name and the title a promise: the kicker takes the heading tag and the
+   *  title becomes a paragraph. Styling is unchanged. */
+  kickerIsHeading?: boolean;
   /** `roomy` gives the opener the full section padding instead of the compact one. */
   spacing?: 'compact' | 'roomy';
   /** `even` splits copy and photo 50/50 instead of giving the copy the wider column. */
@@ -221,12 +225,16 @@ export function PageHero({
   imageSize = 'default',
   textOnly = false,
   headingLevel = 1,
+  kickerIsHeading = false,
   spacing = 'compact',
   split = 'default',
   actionsAside,
   className,
 }: HeroProps) {
-  const Heading = headingLevel === 2 ? 'h2' : 'h1';
+  const { KickerTag, TitleTag } = heroHeadingTags(
+    headingLevel === 2 ? 'h2' : 'h1',
+    kickerIsHeading,
+  );
 
   return (
     <HomeSection className={className} compact={spacing === 'compact'}>
@@ -239,13 +247,18 @@ export function PageHero({
       >
         <div className={clsx(textOnly && 'max-w-3xl')}>
           {Boolean(kicker) && (
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)]">
+            <KickerTag
+              className={clsx(
+                'mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)]',
+                kickerIsHeading && 'ek-eyebrow-heading',
+              )}
+            >
               {kicker}
-            </p>
+            </KickerTag>
           )}
-          <Heading className="font-heading text-3xl font-bold leading-tight @xl:text-4xl @4xl:text-[44px]">
+          <TitleTag className="font-heading text-3xl font-bold leading-tight @xl:text-4xl @4xl:text-[44px]">
             {title}
-          </Heading>
+          </TitleTag>
           {Boolean(description) && (
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-contrast-500 @xl:text-base">
               {description}
