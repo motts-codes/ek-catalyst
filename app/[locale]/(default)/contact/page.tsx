@@ -149,6 +149,7 @@ export default async function Contact({ params }: { params: Promise<{ locale: st
           src: '/images/pages/measuring/designer-customer-screen.jpg',
           alt: 'A designer and a customer looking at a kitchen plan on a showroom screen',
         }}
+        imagePriority
         kicker="Contact form"
         steps={STEPS}
         submitLabel="Send message"

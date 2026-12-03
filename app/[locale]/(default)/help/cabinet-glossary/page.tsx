@@ -72,6 +72,7 @@ export default async function CabinetGlossary({ params }: { params: Promise<{ lo
           },
         ]}
         columns={3}
+        imagePriority
         imageStyle="plain"
         kicker="Where next"
         title="Put the words to work"

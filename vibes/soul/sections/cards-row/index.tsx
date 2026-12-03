@@ -34,6 +34,9 @@ interface Props {
   title?: string;
   description?: string;
   cards: RowCard[];
+  /** The row is the first thing with a photo on the page: its first card's image is the page's
+   *  largest image, so it loads eagerly with high priority instead of lazily. */
+  imagePriority?: boolean;
   columns?: 2 | 3 | 4 | 5;
   /** Hide the image area (text-only reasons-to-believe cards get an accent bar instead). */
   hideImages?: boolean;
@@ -123,11 +126,16 @@ function CardBadge({ label }: { label?: string }) {
   );
 }
 
+// Eager, high-priority loading for the page's first photo (see `imagePriority`); nothing else.
+const leadImageProps = (lead: boolean) =>
+  lead ? { fetchPriority: 'high' as const, preload: true } : {};
+
 export function CardsRow({
   kicker,
   title,
   description,
   cards,
+  imagePriority = false,
   columns = 3,
   hideImages = false,
   numbered = false,
@@ -228,6 +236,7 @@ export function CardsRow({
                       alt={card.image.alt}
                       className="object-cover"
                       fill
+                      {...leadImageProps(imagePriority && i === 0)}
                       sizes="(min-width: 56rem) 25vw, 100vw"
                       src={card.image.src}
                       unoptimized={card.image.src.startsWith('http')}
@@ -253,6 +262,7 @@ export function CardsRow({
                         alt={card.image.alt}
                         className={imageClassName}
                         fill
+                        {...leadImageProps(imagePriority && i === 0)}
                         sizes="(min-width: 56rem) 33vw, 100vw"
                         src={card.image.src}
                         unoptimized={card.image.src.startsWith('http')}

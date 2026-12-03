@@ -80,6 +80,7 @@ export default async function Resources({ params }: { params: Promise<{ locale: 
         columns={4}
         ctaStyle="link"
         imageFit="contain"
+        imagePriority
         imageStyle="plain"
         kicker="New to cabinets?"
         title="Learn the basics"

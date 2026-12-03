@@ -62,14 +62,16 @@ export function FactoryRail({ kicker, title, stations }: Props) {
           className="ek-rail flex gap-6 px-6 will-change-transform @xl:px-9 @4xl:px-14"
           ref={railRef}
         >
-          {stations.map((station) => (
+          {stations.map((station, index) => (
             <div className="flex w-[min(78vw,560px)] shrink-0 flex-col gap-3" key={station.title}>
               <div className="relative aspect-[5/3] overflow-hidden rounded-2xl bg-white/10">
                 {station.image ? (
                   <Image
                     alt={station.image.alt}
                     className="object-cover"
+                    fetchPriority={index === 0 ? 'high' : undefined}
                     fill
+                    preload={index === 0}
                     sizes="(min-width: 42rem) 560px, 78vw"
                     src={station.image.src}
                   />

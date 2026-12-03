@@ -21,6 +21,8 @@ interface Props<F extends Field> {
   submitLabel?: string;
   /** Photo for the left half of the card. Without one the form sits centred on its own. */
   image?: { src: string; alt: string };
+  /** The card opens the page (no hero above): its photo loads eagerly with high priority. */
+  imagePriority?: boolean;
   /** Small print under the button; defaults to the privacy line. */
   fine?: ReactNode;
   /** Split the form into steps (see DynamicForm). */
@@ -44,6 +46,7 @@ export function LeadFormCard<F extends Field>({
   fields,
   submitLabel = 'Send',
   image,
+  imagePriority = false,
   fine = 'Your details stay with us. No spam, ever.',
   steps,
   linkedDefaults,
@@ -69,7 +72,9 @@ export function LeadFormCard<F extends Field>({
                 <Image
                   alt={image.alt}
                   className="object-cover"
+                  fetchPriority={imagePriority ? 'high' : undefined}
                   fill
+                  preload={imagePriority}
                   sizes="(min-width: 64rem) 50vw, 100vw"
                   src={image.src}
                 />
