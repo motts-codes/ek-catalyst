@@ -63,13 +63,19 @@ export async function fetchStoreSitemap(
   return response.text();
 }
 
+// Store URLs with no page on this storefront: BigCommerce's brand index (/brands) has no
+// Catalyst route, so its <url> entry is dropped from the re-hosted brands sitemap.
+const NO_PAGE_HERE = /<url>\s*<loc>[^<]*\/brands\/?<\/loc>\s*<\/url>/g;
+
 // Every <loc> moved from the store's host to this site's base URL (no trailing slash on base),
 // with the site's trailing-slash rule applied so each entry matches the page's canonical URL.
 export function rehostSitemap(xml: string, baseUrl: string): string {
-  return xml.replace(
-    /<loc>\s*https?:\/\/[^/<\s]+(\/[^<\s]*)?\s*<\/loc>/g,
-    (_match, path: string | undefined) => `<loc>${baseUrl}${canonicalPath(path ?? '/')}</loc>`,
-  );
+  return xml
+    .replace(
+      /<loc>\s*https?:\/\/[^/<\s]+(\/[^<\s]*)?\s*<\/loc>/g,
+      (_match, path: string | undefined) => `<loc>${baseUrl}${canonicalPath(path ?? '/')}</loc>`,
+    )
+    .replace(NO_PAGE_HERE, '');
 }
 
 // Code pages that are not in lib/seo/page-meta.ts (their copy lives in the page file).
