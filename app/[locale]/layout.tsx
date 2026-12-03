@@ -164,7 +164,14 @@ export default async function RootLayout({ params, children }: Props) {
 
   return (
     <MakeswiftProvider locale={locale} siteVersion={siteVersion}>
-      <html className={clsx(fonts.map((f) => f.variable))} lang={locale}>
+      {/* data-scroll-behavior lets Next turn the page's smooth scrolling (globals.css) off for the
+          instant of a route change, so a new page opens at the very top instead of a few pixels
+          down; anchor links within a page still glide. */}
+      <html
+        className={clsx(fonts.map((f) => f.variable))}
+        data-scroll-behavior="smooth"
+        lang={locale}
+      >
         <head>
           <SiteTheme />
         </head>
