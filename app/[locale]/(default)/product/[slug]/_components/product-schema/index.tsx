@@ -75,6 +75,22 @@ function variesBy(optionName: string): 'color' | 'size' | null {
   return null;
 }
 
+// GTIN-8 / -12 / -13 / -14 (UPC, EAN, ISBN-13 included): digits only, and the GS1 mod-10 check
+// digit must hold. Dashes and spaces around the digits are tolerated.
+function isValidGtin(raw: string): boolean {
+  const digits = raw.replace(/[\s-]/g, '');
+
+  if (!/^\d+$/.test(digits) || ![8, 12, 13, 14].includes(digits.length)) return false;
+
+  const body = digits.slice(0, -1);
+  const check = Number(digits.at(-1));
+  const sum = Array.from(body, Number)
+    .reverse()
+    .reduce((total, digit, index) => total + digit * (index % 2 === 0 ? 3 : 1), 0);
+
+  return (10 - (sum % 10)) % 10 === check;
+}
+
 // The product's record: name, image, identifiers, brand, rating and the Offer, every URL
 // absolute. The id (`<url>#product`) is shared with the review node the reviews section emits, so
 // the two merge into one record. With variants it is a ProductGroup: the family's shared details
@@ -95,7 +111,9 @@ export const ProductSchema = async ({
   const image = productImage ? { image: productImage } : null;
 
   const sku = product.sku ? { sku: product.sku } : null;
-  const gtin = product.gtin ? { gtin: product.gtin } : null;
+  // A GTIN that fails its check digit is a data-entry slip; Google rejects the whole product
+  // record for it, so it is left out rather than published.
+  const gtin = product.gtin && isValidGtin(product.gtin) ? { gtin: product.gtin } : null;
   const mpn = product.mpn ? { mpn: product.mpn } : null;
 
   const brand = product.brand
