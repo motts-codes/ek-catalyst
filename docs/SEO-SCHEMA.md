@@ -75,3 +75,15 @@ or paste the URL into Google's Rich Results Test / the Schema Markup Validator.
   asset URLs to the CDN; `/product_images/*` redirects (308) to the CDN as a safety net.
 - **Product availability**: `schemaAvailability()` in the product schema follows inventory
   (OutOfStock / BackOrder / PreOrder / InStock), the same source as the PDP badge.
+
+## Blog (3 Dec 2026)
+
+- **Post pages**: BreadcrumbList, WebPage and a `BlogPosting` (components/seo/blog-schema.tsx)
+  with headline, the SEO description or the post's summary, the thumbnail at 1200px,
+  `datePublished` (BigCommerce has no modified date, so none is claimed), author as a Person when
+  the post names one else the business, publisher = the business node, `mainEntityOfPage` = the
+  page's WebPage id, `isPartOf` = the Blog node, tags as keywords.
+- **Index** (`/blog`, tag and page views too): BreadcrumbList, CollectionPage with the listed
+  posts as its ItemList, and a `Blog` node whose `blogPost` entries reuse the post pages' ids.
+- To change what a post says, edit it in BigCommerce (title, summary, thumbnail, author, tags);
+  the markup reads the same fields the page shows.

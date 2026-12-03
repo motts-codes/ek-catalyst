@@ -6,6 +6,9 @@ import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/ser
 
 import { Streamable } from '@/vibes/soul/lib/streamable';
 import { FeaturedBlogPostList } from '@/vibes/soul/sections/featured-blog-post-list';
+import { BlogSchema } from '~/components/seo/blog-schema';
+import { BreadcrumbSchema } from '~/components/seo/breadcrumb-schema';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { defaultPageInfo, pageInfoTransformer } from '~/data-transformers/page-info-transformer';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
@@ -91,30 +94,62 @@ export default async function Blog(props: Props) {
 
   const tagCrumb = tag ? [{ label: tag, href: '#' }] : [];
 
+  const schemaPosts = (await listBlogPosts(props.searchParams)).map((post) => ({
+    name: post.title,
+    path: post.href,
+    publishedAt: post.publishedAt,
+    image: post.image ? { url: post.image.src } : null,
+  }));
+  const blogDescription =
+    blog.description ||
+    'Practical help with planning, pricing and living with a new kitchen, from the people who build the cabinets.';
+
   return (
-    <FeaturedBlogPostList
-      breadcrumbs={[
-        {
-          label: t('home'),
-          href: '/',
-        },
-        {
-          label: blog.name,
-          href: tag ? blog.path : '#',
-        },
-        ...tagCrumb,
-      ]}
-      description={
-        blog.description ||
-        'Practical help with planning, pricing and living with a new kitchen, from the people who build the cabinets.'
-      }
-      emptyStateSubtitle={Streamable.from(getEmptyStateSubtitle)}
-      emptyStateTitle={Streamable.from(getEmptyStateTitle)}
-      kicker="Blog"
-      paginationInfo={Streamable.from(() => getPaginationInfo(props.searchParams))}
-      placeholderCount={6}
-      posts={Streamable.from(() => listBlogPosts(props.searchParams))}
-      title="Ideas and guides for the kitchen you're planning"
-    />
+    <>
+      {/* Blog + CollectionPage for this view of the index (the page's posts as its list). */}
+      <BreadcrumbSchema
+        breadcrumbs={[
+          { label: t('home'), href: '/' },
+          { label: blog.name, href: blog.path },
+        ]}
+      />
+      <WebPageSchema
+        description={blogDescription}
+        items={schemaPosts.map((post) => ({ name: post.name, path: post.path }))}
+        name={blog.name}
+        path={blog.path}
+        type="CollectionPage"
+      />
+      <BlogSchema
+        description={blogDescription}
+        name={blog.name}
+        path={blog.path}
+        posts={schemaPosts}
+      />
+      <FeaturedBlogPostList
+        breadcrumbs={[
+          {
+            label: t('home'),
+            href: '/',
+          },
+          {
+            label: blog.name,
+            href: tag ? blog.path : '#',
+          },
+          ...tagCrumb,
+        ]}
+        description={
+          blog.description ||
+          'Practical help with planning, pricing and living with a new kitchen, from the people who build the cabinets.'
+        }
+        emptyStateSubtitle={Streamable.from(getEmptyStateSubtitle)}
+        emptyStateTitle={Streamable.from(getEmptyStateTitle)}
+        kicker="Blog"
+        paginationInfo={Streamable.from(() => getPaginationInfo(props.searchParams))}
+        placeholderCount={6}
+        posts={Streamable.from(() => listBlogPosts(props.searchParams))}
+        title="Ideas and guides for the kitchen you're planning"
+      />
+    </>
   );
 }

@@ -16,6 +16,7 @@ const BlogPageQuery = graphql(`
             htmlBody
             name
             path
+            plainTextSummary(characterLimit: 220)
             publishedDate {
               utc
             }

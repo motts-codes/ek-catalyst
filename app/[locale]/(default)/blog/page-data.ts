@@ -134,6 +134,8 @@ export const getBlogPosts = cache(
           : undefined,
         href: post.path,
         title: post.name,
+        // ISO date for the Blog schema (the card shows `date`).
+        publishedAt: post.publishedDate.utc,
       })),
     };
   },

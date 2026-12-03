@@ -5,6 +5,9 @@ import { cache } from 'react';
 
 import { BlogPostContent, BlogPostContentBlogPost } from '@/vibes/soul/sections/blog-post-content';
 import { Breadcrumb } from '@/vibes/soul/sections/breadcrumbs';
+import { BlogPostingSchema } from '~/components/seo/blog-schema';
+import { BreadcrumbSchema } from '~/components/seo/breadcrumb-schema';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { rewriteWysiwygContentUrls } from '~/data-transformers/html-content-transformer';
 import { prepareBlogPostHtml } from '~/lib/blog/post-html';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
@@ -129,6 +132,47 @@ export default async function Blog(props: Props) {
   setRequestLocale(locale);
 
   return (
-    <BlogPostContent blogPost={getBlogPost(props)} breadcrumbs={getBlogPostBreadcrumbs(props)} />
+    <>
+      <BlogPostSchemas props={props} />
+      <BlogPostContent blogPost={getBlogPost(props)} breadcrumbs={getBlogPostBreadcrumbs(props)} />
+    </>
+  );
+}
+
+// The post's structured data: its breadcrumb trail, the WebPage node and the BlogPosting itself
+// (with the post's summary, picture, date, author and tags), all joined by shared ids.
+async function BlogPostSchemas({ props }: { props: Props }) {
+  const { blogId } = await props.params;
+  const blog = await getBlogPageData(cachedBlogPageDataVariables(blogId));
+  const blogPost = blog?.post;
+
+  if (!blog || !blogPost) return null;
+
+  const crumbs = await getBlogPostBreadcrumbs(props);
+  // The trail's last step links nowhere on screen; the schema names the page by its real path.
+  const schemaCrumbs = crumbs.map((crumb, index) =>
+    index === crumbs.length - 1 ? { ...crumb, href: blogPost.path } : crumb,
+  );
+
+  return (
+    <>
+      <BreadcrumbSchema breadcrumbs={schemaCrumbs} />
+      <WebPageSchema
+        description={blogPost.seo.metaDescription || blogPost.plainTextSummary}
+        name={blogPost.name}
+        path={blogPost.path}
+        type="WebPage"
+      />
+      <BlogPostingSchema
+        author={blogPost.author}
+        blogPath={blog.path}
+        description={blogPost.seo.metaDescription || blogPost.plainTextSummary}
+        image={blogPost.thumbnailImage ? { url: blogPost.thumbnailImage.url } : null}
+        name={blogPost.name}
+        path={blogPost.path}
+        publishedAt={blogPost.publishedDate.utc}
+        tags={blogPost.tags}
+      />
+    </>
   );
 }
