@@ -415,8 +415,17 @@ interface Props {
   searchParams: Promise<SearchParams>;
 }
 
+// A cabinet collection is one page for both programs (/cabinets/avon?program=rta|assembled); the
+// canonical stays the bare path, but the tab title names the program being shown.
+function programTitlePrefix(program: string | string[] | undefined): string {
+  if (program === 'rta') return 'RTA ';
+  if (program === 'assembled') return 'Assembled ';
+
+  return '';
+}
+
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { slug, locale } = await props.params;
+  const [{ slug, locale }, { program }] = await Promise.all([props.params, props.searchParams]);
   const customerAccessToken = await getSessionCustomerAccessToken();
 
   const categoryId = Number(slug);
@@ -438,10 +447,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     // No BigCommerce page title: use the keyword h1 (seo.h1 metafield) so five "Accessories"
     // categories do not share one title; the bare category name is the last resort.
     title:
-      makeswiftMetadata?.title ||
-      pageTitle ||
-      parseSeoH1(category.seoContent.edges) ||
-      category.name,
+      programTitlePrefix(program) +
+      (makeswiftMetadata?.title ||
+        pageTitle ||
+        parseSeoH1(category.seoContent.edges) ||
+        category.name),
     ...((makeswiftMetadata?.description || metaDescription) && {
       description: makeswiftMetadata?.description || metaDescription,
     }),
