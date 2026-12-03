@@ -340,12 +340,11 @@ export function ProductCard({
                   {specLine}
                 </span>
               )}
-              {/* Grey divider below the brand name, above the price (margin below the line). */}
-              <hr className="mb-3 mt-2 border-t border-contrast-100" />
               {/* Price with, on a collection page, the finish dot it is priced in at the right
                   (a bare dot; lifted above the full-card link so it can be clicked). A range
-                  price may wrap; the dot keeps its size and stays on the first line. */}
-              <div className="flex items-start justify-between gap-2">
+                  price may wrap; the dot keeps its size and stays on the first line. A plain gap
+                  separates it from the title block (the hairline that sat here went, 3 Dec 2026). */}
+              <div className="mt-3 flex items-start justify-between gap-2">
                 <CardPrice colorScheme={colorScheme} price={price} unit={priceUnit} />
                 {colorOption != null && (
                   <span className="relative z-10 mt-1.5 shrink-0 @[16rem]:mt-2">

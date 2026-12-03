@@ -45,9 +45,9 @@ interface ProductListProps {
 // 80rem), never more — so a card stays ~250px either way instead of growing or shrinking.
 const GRID_CLASS = {
   default:
-    'mx-auto grid grid-cols-2 gap-x-4 gap-y-6 @2xl:grid-cols-3 @2xl:gap-x-6 @2xl:gap-y-8 @5xl:grid-cols-4',
+    'mx-auto grid grid-cols-2 gap-x-4 gap-y-7 @2xl:grid-cols-3 @2xl:gap-x-6 @2xl:gap-y-10 @5xl:grid-cols-4',
   compact:
-    'mx-auto grid grid-cols-2 gap-x-3 gap-y-5 @md:gap-x-4 @md:gap-y-6 @2xl:grid-cols-3 @5xl:grid-cols-4 @7xl:grid-cols-5',
+    'mx-auto grid grid-cols-2 gap-x-3 gap-y-6 @md:gap-x-4 @md:gap-y-7 @2xl:grid-cols-3 @5xl:grid-cols-4 @7xl:grid-cols-5',
 } as const;
 
 // eslint-disable-next-line valid-jsdoc
