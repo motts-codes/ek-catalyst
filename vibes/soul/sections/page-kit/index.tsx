@@ -348,6 +348,7 @@ export function PageHero({
             {image ? (
               <Image
                 alt={image.alt}
+                fetchPriority="high"
                 fill
                 preload
                 sizes="(min-width: 56rem) 45vw, 100vw"
@@ -421,6 +422,7 @@ export function StackedHero({
             <Image
               alt={image.alt}
               className="object-cover"
+              fetchPriority="high"
               fill
               preload
               sizes="(min-width: 80rem) 1280px, 100vw"

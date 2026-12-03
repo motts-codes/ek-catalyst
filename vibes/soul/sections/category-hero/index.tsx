@@ -294,6 +294,7 @@ export function CategoryHero({
               <Image
                 alt={image.alt}
                 className="object-cover"
+                fetchPriority="high"
                 fill
                 preload
                 sizes="(min-width: 56rem) 40vw, 100vw"

@@ -311,6 +311,7 @@ export function ProductGallery({
                     cover: 'object-cover',
                   }[fit],
                 )}
+                fetchPriority={idx === 0 ? 'high' : undefined}
                 fill
                 preload={idx === 0}
                 sizes="(min-width: 42rem) 50vw, 100vw"

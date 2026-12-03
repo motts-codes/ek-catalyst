@@ -293,6 +293,7 @@ export function HomeHeroSplit({ slides, offers, slideInterval = 8000, className 
                               slide.imagePosition === 'left' && 'object-[35%_50%] @xl:object-left',
                               slide.imagePosition === 'right' && 'object-right',
                             )}
+                            fetchPriority={index === 0 ? 'high' : undefined}
                             fill
                             preload={index === 0}
                             sizes="(min-width: 56rem) 65vw, 100vw"
@@ -302,6 +303,7 @@ export function HomeHeroSplit({ slides, offers, slideInterval = 8000, className 
                             <Image
                               alt={slide.mobileImage.alt}
                               className="object-cover @xl:hidden"
+                              fetchPriority={index === 0 ? 'high' : undefined}
                               fill
                               preload={index === 0}
                               sizes="100vw"

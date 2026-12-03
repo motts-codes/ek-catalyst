@@ -111,7 +111,9 @@ export function StoryBand({
               <Image
                 alt={image.alt}
                 className="object-cover"
+                fetchPriority={headingLevel === 1 ? 'high' : undefined}
                 fill
+                preload={headingLevel === 1}
                 sizes="(min-width: 56rem) 40vw, 100vw"
                 src={image.src}
               />
@@ -168,7 +170,9 @@ export function StoryBand({
                     imageFit === 'contain' ? 'object-contain' : 'object-cover',
                     imageAlign === 'left' && 'object-left',
                   )}
+                  fetchPriority={headingLevel === 1 ? 'high' : undefined}
                   fill
+                  preload={headingLevel === 1}
                   sizes="(min-width: 56rem) 40vw, 100vw"
                   src={image.src}
                 />

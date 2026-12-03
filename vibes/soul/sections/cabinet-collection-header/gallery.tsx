@@ -129,10 +129,14 @@ export function Gallery({
     <div>
       <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-[#FAFAFA]">
         {main != null && (
+          // The page's largest image: fetched eagerly and first (preload + high priority) rather
+          // than lazily, so the hero is painted before the thumbnails and the grid below it.
           <Image
             alt={name}
             className={`size-full ${fitClass(main)}`}
+            fetchPriority="high"
             height={900}
+            preload
             sizes="(min-width: 48rem) 40vw, 100vw"
             src={main}
             unoptimized

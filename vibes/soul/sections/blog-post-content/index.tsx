@@ -95,6 +95,7 @@ export function BlogPostContent({
                       <Image
                         alt={image.alt}
                         className="object-cover"
+                        fetchPriority="high"
                         fill
                         preload
                         sizes="(min-width: 56rem) 50vw, 100vw"
