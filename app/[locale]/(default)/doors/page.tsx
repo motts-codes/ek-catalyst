@@ -14,9 +14,9 @@ import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import { codePageMeta } from '~/lib/seo/social';
 
 export const metadata: Metadata = codePageMeta('/doors', {
-  title: 'Interior Doors',
+  title: 'Interior Doors in Stock: Slab & Prehung',
   description:
-    'Interior doors in stock in Bristol: slab or prehung, hollow, solid or fire-rated core, primed and paint-ready. Standard sizes ready to collect or ship.',
+    'Hollow core, solid core and fire-rated interior doors, as slabs, slab and jamb, or prehung. Primed and paint-ready, in stock for pickup in Bristol, CT.',
 });
 
 export default async function Doors({ params }: { params: Promise<{ locale: string }> }) {

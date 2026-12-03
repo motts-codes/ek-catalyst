@@ -361,15 +361,77 @@ def collection_meta(fact: dict) -> tuple[str, str]:
     return title, desc
 
 
+# ---------------------------------------------------------------------------------------------
+# Arun's review, 3 Dec 2026 (evening): titles of 41 characters or fewer so the storefront's
+# " - Express Kitchens" suffix keeps them within 60; no program tail on collections. A None
+# description keeps whatever is on the category today. Applied on top of META / the generator.
+OVERRIDES: dict[str, tuple[str, str | None]] = {
+    '/cabinets': ('Kitchen Cabinets, Assembled or RTA',
+                  'Kitchen cabinets in 100+ door styles and 30+ colors, built in our Connecticut factory. Choose assembled or ready to assemble, with 10x10 pricing up front.'),
+    '/cabinets/avon': ('Avon White Shaker Kitchen Cabinets', None),
+    '/cabinets/barcelona': ('Barcelona White Shaker Kitchen Cabinets', None),
+    '/cabinets/beacon-hill': ('Beacon Hill White Raised Panel Cabinets', None),
+    '/cabinets/birmingham': ('Birmingham Driftwood Shaker Cabinets', None),
+    '/cabinets/brunswick': ('Brunswick Walnut Recessed Panel Cabinets', None),
+    '/cabinets/cambridge': ('Cambridge White Shaker Kitchen Cabinets', None),
+    '/cabinets/derry-stratus': ('Derry Stratus Shaker Kitchen Cabinets',
+                                'Derry Stratus shaker cabinets in Painted Stratus: framed, plywood box, built in Connecticut. Assembled ships in 3 weeks, RTA in 2. Order a door sample first.'),
+    '/cabinets/dover': ('Dover Caramel Shaker Kitchen Cabinets', None),
+    '/cabinets/dublin': ('Dublin Espresso Recessed Panel Cabinets', None),
+    '/cabinets/edinburgh': ('Edinburgh Stratus Shaker Kitchen Cabinets', None),
+    '/cabinets/euro-max-eden': ('Euro Max Eden Grey Wood Slab Cabinets', None),
+    '/cabinets/euro-max-madison': ('Euro Max Madison White Slab Cabinets', None),
+    '/cabinets/euro-max-manhattan-hg': ('Euro Max Manhattan HG Gloss Cabinets', None),
+    '/cabinets/euro-max-manhattan-pm': ('Euro Max Manhattan PM Matte Cabinets', None),
+    '/cabinets/euro-max-tribeca-a': ('Euro Max Tribeca A Slab, 30 Colors', None),
+    '/cabinets/euro-max-tribeca-b': ('Euro Max Tribeca B Slab, 10 Colors', None),
+    '/cabinets/euro-max-tribeca-c': ('Euro Max Tribeca C Slab, 10 Colors', None),
+    '/cabinets/euro-max-tribeca-shaker': ('Euro Max Tribeca Shaker, 52 Colors', None),
+    '/cabinets/euro-value-eden': ('Euro Value Eden Grey Wood Slab Cabinets', None),
+    '/cabinets/euro-value-madison': ('Euro Value Madison White Slab Cabinets', None),
+    '/cabinets/euro-value-manhattan-hg': ('Euro Value Manhattan HG Gloss Cabinets', None),
+    '/cabinets/euro-value-manhattan-pm': ('Euro Value Manhattan PM Matte Cabinets', None),
+    '/cabinets/euro-value-tribeca-a': ('Euro Value Tribeca A Slab, 30 Colors', None),
+    '/cabinets/euro-value-tribeca-b': ('Euro Value Tribeca B Slab, 10 Colors', None),
+    '/cabinets/euro-value-tribeca-c': ('Euro Value Tribeca C Slab, 10 Colors', None),
+    '/cabinets/euro-value-tribeca-shaker': ('Euro Value Tribeca Shaker, 52 Colors',
+                                            'Euro Value Tribeca Shaker: frameless shaker cabinets in 52 textured finishes, engineered-board box. Fully assembled, ships in 2 weeks. Order a door sample.'),
+    '/cabinets/lasalle': ('Lasalle Bordeaux Raised Panel Cabinets', None),
+    '/cabinets/lexington': ('Lexington Vanilla Raised Panel Cabinets', None),
+    '/cabinets/mero': ('Mero White Shaker Kitchen Cabinets', None),
+    '/cabinets/northampton': ('Northampton Walnut Shaker Cabinets', None),
+    '/cabinets/prism-avon': ('Prism Avon Shaker Cabinets, 10 Colors', None),
+    '/cabinets/prism-beacon-hill': ('Prism Beacon Hill Raised Panel Cabinets', None),
+    '/cabinets/prism-cambridge': ('Prism Cambridge Shaker, 10 Colors', None),
+    '/cabinets/prism-derry': ('Prism Derry Shaker Cabinets, 10 Colors', None),
+    '/cabinets/prism-edinburgh': ('Prism Edinburgh Shaker, 10 Colors', None),
+    '/cabinets/prism-lexington': ('Prism Lexington Raised Panel Cabinets', None),
+    '/cabinets/prism-mero': ('Prism Mero Shaker Cabinets, 10 Colors', None),
+    '/cabinets/rochelle': ('Rochelle Bordeaux Recessed Panel Cabinets', None),
+    '/samples': ('Cabinet Door Samples, First 2 Free',
+                 'Order cabinet door samples to see the color and finish in your own kitchen: quarter door, full door and door-and-drawer sets. First two quarter doors free.'),
+    '/samples/quarter-door': ('Quarter Door Cabinet Samples',
+                              'Quarter door cabinet samples: the corner of a real door, the cheapest way to check a color against your walls and floor before you order a kitchen.'),
+    '/samples/door': ('Full Door Cabinet Samples',
+                      'Full-size cabinet door samples in every collection and color, so you can see the profile, finish and sheen exactly as it will hang in your kitchen.'),
+    '/samples/door-and-drawer': ('Door & Drawer Cabinet Samples',
+                                 'Door and drawer front sample sets that show the full look of a collection, door and drawer together, before you commit to a kitchen.'),
+    '/windows/sliding-patio-door': ('Vinyl Sliding Patio Doors',
+                                    'Crystal 1600 Series white vinyl sliding patio doors with Low-E argon glass and a half screen, in two widths. In stock in Bristol, CT, ready in two days.'),
+}
+
+
 def load_facts() -> list[dict]:
     with open(os.path.join(HERE, 'data', 'collections-facts.json')) as f:
         return json.load(f)
 
 
-def all_meta() -> dict[str, tuple[str, str]]:
-    out = dict(META)
+def all_meta() -> dict[str, tuple[str, str | None]]:
+    out: dict[str, tuple[str, str | None]] = dict(META)
     for fact in load_facts():
         out['/' + fact['url'].strip('/')] = collection_meta(fact)
+    for path, (title, desc) in OVERRIDES.items():
+        out[path] = (title, desc if desc is not None else out.get(path, ('', ''))[1])
     return out
 
 
@@ -395,6 +457,7 @@ def main() -> None:
     ap.add_argument('--force', action='store_true', help='overwrite titles/descriptions already set')
     ap.add_argument('--only', help='one storefront path')
     ap.add_argument('--under', help='only paths starting with this prefix (e.g. /cabinets/)')
+    ap.add_argument('--overrides', action='store_true', help='only the paths in OVERRIDES')
     ap.add_argument('--markdown', help='write the review table to this file and exit')
     a = ap.parse_args()
 
@@ -421,6 +484,8 @@ def main() -> None:
             continue
         if a.under and not path.startswith(a.under):
             continue
+        if a.overrides and path not in OVERRIDES:
+            continue
         node = by_url.get(path)
         if not node:
             counts['missing'] += 1
@@ -433,7 +498,9 @@ def main() -> None:
         if len(title) > 70 or len(desc) > 165:
             print(f'WARN long: {path} title={len(title)} desc={len(desc)}')
         print(f"{'SET' if a.apply else 'would set'} {node['id']:>4} {path}\n      {title}\n      {desc}")
-        batch.append({'category_id': node['id'], 'page_title': title, 'meta_description': desc})
+        live_desc = OVERRIDES.get(path, ('', ''))[1] is None and current.get('meta_description')
+        batch.append({'category_id': node['id'], 'page_title': title,
+                      'meta_description': live_desc or desc})
         counts['set'] += 1
     for i in range(0, len(batch), 50):
         g.write('PUT', '/v3/catalog/trees/categories', batch[i:i + 50])
