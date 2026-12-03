@@ -366,8 +366,10 @@ def collection_meta(fact: dict) -> tuple[str, str]:
 # " - Express Kitchens" suffix keeps them within 60; no program tail on collections. A None
 # description keeps whatever is on the category today. Applied on top of META / the generator.
 OVERRIDES: dict[str, tuple[str, str | None]] = {
-    '/cabinets': ('Kitchen Cabinets, Assembled or RTA',
-                  'Kitchen cabinets in 100+ door styles and 30+ colors, built in our Connecticut factory. Choose assembled or ready to assemble, with 10x10 pricing up front.'),
+    # /cabinets is served by the code page (app/.../cabinets/page.tsx carries the same copy); the
+    # BigCommerce category mirrors it so the two never disagree.
+    '/cabinets': ('Kitchen Cabinet Styles: RTA vs Assembled',
+                  'Compare shaker, slab and raised panel kitchen cabinets in 30+ colors, then choose RTA or assembled. See how they differ, lead times and 10x10 prices.'),
     '/cabinets/avon': ('Avon White Shaker Kitchen Cabinets', None),
     '/cabinets/barcelona': ('Barcelona White Shaker Kitchen Cabinets', None),
     '/cabinets/beacon-hill': ('Beacon Hill White Raised Panel Cabinets', None),

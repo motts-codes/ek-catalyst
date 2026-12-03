@@ -37,9 +37,9 @@ interface Props {
 }
 
 export const metadata: Metadata = codePageMeta('/cabinets', {
-  title: 'Kitchen Cabinets',
+  title: 'Kitchen Cabinet Styles: RTA vs Assembled',
   description:
-    'Kitchen cabinets in shaker, modern and traditional styles. Framed or frameless, assembled or ready to assemble, from 50,000+ in stock. RTA ships in 2 weeks, assembled in 3.',
+    'Compare shaker, slab and raised panel kitchen cabinets in 30+ colors, then choose RTA or assembled. See how they differ, lead times and 10x10 prices.',
 });
 
 // The Cabinets hub: the education page between the home page and the two program listings. Not a
