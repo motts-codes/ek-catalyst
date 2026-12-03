@@ -156,11 +156,11 @@ old_url,new_url,status,live_id,live_category,live_visible,products_total,product
 /bath/wall-hung-sinks/,/bath/bathroom-sinks,redirect,368,Bath > Wall Hung Sinks,no,9,0,858,Bathroom Sinks,"explicit, confirmed by mirrored products",Wall Hung Sinks -> Bathroom Sinks
 /bath/basins-bowls/,/bath/bathroom-sinks,redirect,360,Bath > Basins & Bowls,yes,319,110,858,Bathroom Sinks,"explicit, confirmed by mirrored products",Basins & Bowls -> Bathroom Sinks
 /bath/bathroom-faucet/,/bath/bathroom-faucets,redirect,377,Bath > Bathroom Faucet,yes,111,7,864,Bathroom Faucets,"explicit, confirmed by mirrored products",Bathroom Faucet -> Bathroom Faucets
-/bath/accessories/,/bath/drains-accessories,redirect,369,Bath > Accessories,no,54,0,868,Drains & Accessories,"explicit, confirmed by mirrored products",Bath Accessories -> Drains & Accessories
+/bath/accessories/,/bath,redirect,369,Bath > Accessories,no,54,0,868,Drains & Accessories,"explicit, confirmed by mirrored products",Bath Accessories -> Bath (Drains & Accessories is hidden on the Catalyst tree)
 /bath/side-splash/,/bath/side-splashes,redirect,365,Bath > Side Splash,yes,16,13,867,Side Splashes,"explicit, confirmed by mirrored products",Side Splash -> Side Splashes
 /bath/shower-tub/,/bath,review,378,Bath > Shower & Tub,no,49,0,802,Bath,explicit,"DECIDE: Shower & Tub has no Catalyst category (hidden, 49 products) -> Bath"
 /bath/vanity-cabinets/,/bath,review,367,Bath > Vanity Cabinets,no,76,0,802,Bath,explicit,"DECIDE: Vanity Cabinets has no Catalyst category (hidden, 76 products) -> Bath"
-/bath/lavatory-drain/,/bath/drains-accessories,redirect,379,Bath > Lavatory Drain,no,0,0,868,Drains & Accessories,explicit,Lavatory Drain -> Drains & Accessories
+/bath/lavatory-drain/,/bath,redirect,379,Bath > Lavatory Drain,no,0,0,868,Drains & Accessories,explicit,Lavatory Drain -> Bath (Drains & Accessories is hidden on the Catalyst tree)
 /bath/lavatory-faucet/,/bath/bathroom-faucets,redirect,484,Bath > Lavatory Faucet,no,0,0,864,Bathroom Faucets,explicit,Lavatory Faucet -> Bathroom Faucets
 /bath/medicine-cabinets/,/bath,review,361,Bath > Medicine Cabinets,no,51,0,802,Bath,explicit,DECIDE: Medicine Cabinets (hidden) -> Bath
 /bath/mirrors/,/bath,review,362,Bath > Mirrors,no,40,0,802,Bath,explicit,DECIDE: Mirrors (hidden) -> Bath

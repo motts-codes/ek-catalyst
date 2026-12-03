@@ -14,6 +14,8 @@ A hand decision that disagrees with the mirror prints `CONFLICT` and lands in th
 | ----------------------------- | ----------------------------------------------------------------------------------- |
 | `category-redirects.csv`      | One row per live (tree 1) category: old URL, new Catalyst URL, status, counts, note |
 | `category-redirects-bc.csv`   | Only the rows that redirect, in the BigCommerce "Import redirects" column layout    |
+| `other-redirects.csv`         | Non-category one-offs from the SEO crawl (old sample product URLs, /ge, /shop-all, the hidden drains category), 3 Dec 2026 |
+| `other-redirects-bc.csv`      | The same in the BigCommerce import layout                                           |
 
 ## Why only categories
 
