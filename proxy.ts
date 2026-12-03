@@ -27,13 +27,14 @@ export const config = {
      * - _vercel (vercel internals, eg: web vitals)
      * - favicon.ico (favicon file)
      * - admin (admin panel)
-     * - sitemap.xml (sitemap route)
+     * - sitemap.xml (sitemap index route) and sitemaps/* (its child sitemaps)
      * - xmlsitemap.php (legacy sitemap route)
      * - robots.txt (robots route)
+     * - product_images (redirected to the BigCommerce CDN in next.config.ts)
      * - images (static assets in /public/images — otherwise withRoutes tries to resolve them as
      *   BigCommerce entities and 404s)
      * - cabinet-admin (internal admin panel — a top-level route, not locale-prefixed or a BC entity)
      */
-    '/((?!api|admin|cabinet-admin|_next/static|_next/image|_vercel|favicon.ico|xmlsitemap.php|sitemap.xml|robots.txt|images).*)',
+    '/((?!api|admin|cabinet-admin|_next/static|_next/image|_vercel|favicon.ico|xmlsitemap.php|sitemap.xml|sitemaps|robots.txt|images|product_images).*)',
   ],
 };
