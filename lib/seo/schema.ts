@@ -60,6 +60,11 @@ export function organizationNode(base: string) {
   };
 }
 
+// Sale prices are set in BigCommerce without an end date, so the Offer's priceValidUntil (which
+// Google recommends on every price) names the end of the current promotional period instead.
+// Move it forward when EK sets the next period; a past date would hide the price in results.
+export const SALE_PRICE_VALID_UNTIL = '2026-12-31';
+
 export function websiteNode(base: string) {
   return {
     '@type': 'WebSite' as const,
@@ -67,6 +72,16 @@ export function websiteNode(base: string) {
     name: BUSINESS_NAME,
     url: `${base}/`,
     publisher: { '@id': organizationId(base) },
+    // Site search: /search?term=... (the header search). Google retired the sitelinks search box
+    // in 2024, so this earns nothing there; it stays for other engines and for completeness.
+    potentialAction: {
+      '@type': 'SearchAction' as const,
+      target: {
+        '@type': 'EntryPoint' as const,
+        urlTemplate: `${base}/search?term={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    },
   };
 }
 

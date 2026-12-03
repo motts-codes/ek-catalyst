@@ -87,3 +87,12 @@ or paste the URL into Google's Rich Results Test / the Schema Markup Validator.
   posts as its ItemList, and a `Blog` node whose `blogPost` entries reuse the post pages' ids.
 - To change what a post says, edit it in BigCommerce (title, summary, thumbnail, author, tags);
   the markup reads the same fields the page shows.
+
+## Offers and site search (3 Dec 2026)
+
+- **priceValidUntil** is set on sale-priced Offers only (sale price present, or price below base
+  price): `SALE_PRICE_VALID_UNTIL` in lib/seo/schema.ts, the end of the current promotional
+  period (2026-12-31). Move it forward each period; a past date hides the price in results.
+  Regular prices carry no date, because BigCommerce holds none and nothing should be invented.
+- **SearchAction** on the WebSite node points at `/search?term=`. Google retired the sitelinks
+  search box in 2024, so this is for completeness and other engines.
