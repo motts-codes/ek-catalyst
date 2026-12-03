@@ -27,6 +27,26 @@ export const BRAND_LOGO_FILES: Record<string, string> = {
   'Star Hardware': 'star-hardware.png',
   'United Windows': 'united-windows.png',
   Whirlpool: 'whirlpool.svg',
+  // Trimmed copies of the 120px logos BigCommerce holds for these brands (3 Dec 2026): the
+  // originals carried wide white margins and read tiny in the tiles. Replace with the brands'
+  // own files when EK has them; these are soft on high-density screens.
+  'Ace Hardware': 'ace-hardware.png',
+  'Architectural Depot': 'architectural-depot.png',
+  'Aristokraft, Inc.': 'aristokraft-inc.png',
+  Avanti: 'avanti.png',
+  Blomberg: 'blomberg.png',
+  Broan: 'broan.png',
+  'Connecticut Plywood': 'connecticut-plywood.png',
+  Electrolux: 'electrolux.png',
+  'Grass America Inc.': 'grass-america-inc.png',
+  'Hartford Lumber Co': 'hartford-lumber-co.png',
+  Hotpoint: 'hotpoint.png',
+  JennAir: 'jennair.png',
+  KitchenAid: 'kitchenaid.png',
+  'Marble and Granite Inc': 'marble-and-granite-inc.png',
+  'PPG Architectural Finishes, Inc.': 'ppg-architectural-finishes-inc.png',
+  Summit: 'summit.png',
+  Swanstone: 'swanstone.png',
 };
 
 // Shorter names for the tiles and headings where BigCommerce's legal name is a mouthful.
