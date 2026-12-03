@@ -83,7 +83,19 @@ export default async (): Promise<NextConfig> => {
     // journey now owns /mykitchen/cabinets/*). Redirect the old URLs so shared links still work.
     // eslint-disable-next-line @typescript-eslint/require-await
     async redirects() {
+      // WebDAV asset paths the live Stencil site served from its own domain (blog images at
+      // /product_images/uploaded_images/..., 1,600+ of them). On this storefront they would 404,
+      // so they go to the same files on the BigCommerce CDN. A redirect rather than a rewrite:
+      // the image bytes come straight from the CDN instead of through this app.
+      const cdnHost = settings.urls.cdnUrls[0] ?? '';
+      const storeHash = process.env.BIGCOMMERCE_STORE_HASH ?? '';
+
       return [
+        {
+          source: '/product_images/:path*',
+          destination: `https://${cdnHost}/s-${storeHash}/product_images/:path*`,
+          permanent: true,
+        },
         // The About page keeps the live site's URL (/about-us); the build used /about for a while.
         { source: '/about', destination: '/about-us', permanent: true },
         // Pro Program removed at the client's request (8 Nov 2026); the Pro home carries trade info.
