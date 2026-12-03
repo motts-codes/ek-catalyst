@@ -52,7 +52,7 @@ import {
   RECOMMENDED_SORT,
 } from '~/lib/cabinets/type-filter-fallback';
 import { pickFaq } from '~/lib/category/category-faq';
-import { parseSeoContent } from '~/lib/category/category-seo';
+import { parseSeoContent, parseSeoH1 } from '~/lib/category/category-seo';
 import { isCountertopPath, QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
@@ -828,7 +828,7 @@ export default async function Category(props: Props) {
         )}
       </Stream>
       <CategoryTopHeader
-        category={category}
+        category={{ ...category, h1: parseSeoH1(category.seoContent.edges) }}
         categoryId={categoryId}
         kind={headerKind}
         sampleKind={sampleKind}

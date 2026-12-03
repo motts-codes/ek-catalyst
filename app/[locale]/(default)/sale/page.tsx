@@ -24,7 +24,7 @@ export default async function Sale({ params }: { params: Promise<{ locale: strin
       <CategoryHero
         description="Everything with a sale price on it right now, across cabinets, closets, appliances, windows and accessories."
         imageLabel="A kitchen with sale-tagged cabinets"
-        title="Sale"
+        title="Kitchen Cabinet & Appliance Sale"
       />
       <CategoryPoints
         fine="*Free shipping on orders over $2,500. Conditions apply."

@@ -33,6 +33,8 @@ export default async function Doors({ params }: { params: Promise<{ locale: stri
       />
       <CategoryHero
         description="Interior doors in stock in Bristol: measure, order and collect without waiting weeks."
+        eyebrow="Interior Doors"
+        eyebrowIsHeading
         image={CODE_PAGE_HERO_IMAGES.doors}
         imageLabel="A white shaker interior door in a hallway"
         title="Doors that fit, the first time"

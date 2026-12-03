@@ -84,7 +84,7 @@ export default async function Siding({ params }: { params: Promise<{ locale: str
         description="Vinyl clapboard, Dutch lap, board and batten and shake, quoted by the square from your elevation."
         image={CODE_PAGE_HERO_IMAGES.siding}
         imageLabel="Clapboard siding on a house, close"
-        title="Siding"
+        title="Vinyl Siding"
       />
       <CategoryPoints
         fine="Lead times to be confirmed."

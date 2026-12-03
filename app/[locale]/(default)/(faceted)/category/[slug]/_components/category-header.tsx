@@ -22,6 +22,8 @@ interface Props {
     path: string;
     description: string;
     defaultImage: CategoryImage | null;
+    /** The keyword heading from the `seo.h1` metafield; the name stands in without it. */
+    h1?: string;
   };
   subcategories?: Array<{ name: string; path: string; image: CategoryImage | null }>;
   /** The page's SEO copy (seo.content); its first paragraph stands in when there is no description. */
@@ -62,8 +64,15 @@ export function getCategoryHeaderDefaults({
   // Authored line first; otherwise the first sentence of the BigCommerce description or SEO copy.
   const description = content.lede ?? firstSentence(toPlainText(category.description) || seoIntro);
 
+  // The page name (seo.h1, else the BigCommerce name) is always the h1. With an authored tagline
+  // the name sits in the eyebrow pill as the h1 and the tagline is the big line underneath.
+  const name = category.h1 ?? category.name;
+  const tagline = content.heading;
+
   return {
-    title: content.heading ?? category.name,
+    title: tagline ?? name,
+    eyebrow: tagline ? name : undefined,
+    eyebrowIsHeading: Boolean(tagline),
     description,
     compact,
     tone: content.heroTone ?? 'red',

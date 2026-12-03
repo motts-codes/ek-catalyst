@@ -31,6 +31,14 @@ function parseBlock(raw: unknown): SeoBlock | null {
   return null;
 }
 
+// The category's keyword heading: the `seo.h1` metafield (plain text), which the SEO team owns.
+// Undefined when absent or blank; the page then falls back to the BigCommerce category name.
+export function parseSeoH1(edges: MetafieldEdge[] | null | undefined): string | undefined {
+  const raw = edges?.find((edge) => edge.node.key === 'h1')?.node.value.trim();
+
+  return raw || undefined;
+}
+
 // A category's SEO copy: the `seo.content` metafield = { headline, blocks: [{ type: 'p' | 'h3',
 // text } | { type: 'ul', items }] }, seeded by scripts/seed-categories-and-faqs.py. Null when
 // absent or malformed.

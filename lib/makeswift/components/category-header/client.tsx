@@ -61,6 +61,8 @@ export function MSCategoryHeader({
       <CategoryHero
         compact={defaults.compact}
         description={description || defaults.description}
+        eyebrow={defaults.eyebrow}
+        eyebrowIsHeading={defaults.eyebrowIsHeading}
         image={image}
         imageLabel={defaults.imageLabel}
         title={title || defaults.title}

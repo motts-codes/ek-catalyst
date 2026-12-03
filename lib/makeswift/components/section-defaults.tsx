@@ -29,6 +29,9 @@ export interface SectionDefaults {
 
 export interface CategoryHeaderDefaults {
   title: string;
+  /** The page name above the headline; when `eyebrowIsHeading` it is the h1 and the title a <p>. */
+  eyebrow?: string;
+  eyebrowIsHeading?: boolean;
   description?: string;
   /** Subcategory page: the shorter, dark-grey hero. */
   compact: boolean;
