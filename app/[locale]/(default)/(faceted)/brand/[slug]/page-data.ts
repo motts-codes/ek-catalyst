@@ -10,6 +10,10 @@ const BrandPageQuery = graphql(`
       brand(entityId: $entityId) {
         name
         path
+        defaultImage {
+          url: urlTemplate(lossy: true)
+          altText
+        }
         seo {
           pageTitle
           metaDescription

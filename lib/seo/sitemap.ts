@@ -63,8 +63,8 @@ export async function fetchStoreSitemap(
   return response.text();
 }
 
-// Store URLs with no page on this storefront: BigCommerce's brand index (/brands) has no
-// Catalyst route, so its <url> entry is dropped from the re-hosted brands sitemap.
+// BigCommerce's brand index (/brands) is a code page here and already listed in pages.xml, so
+// its <url> entry is dropped from the re-hosted brands sitemap rather than listed twice.
 const NO_PAGE_HERE = /<url>\s*<loc>[^<]*\/brands\/?<\/loc>\s*<\/url>/g;
 
 // Every <loc> moved from the store's host to this site's base URL (no trailing slash on base),

@@ -29,6 +29,12 @@ export const PAGE_META = {
     description:
       'Replacement windows, siding and interior doors, in stock in Bristol. Double hung windows $179.99 in almost any size, ready in 2 days.',
   },
+  // Brand index (the old site's /brands grid), rebuilt 3 Dec 2026; not on the SEO team's sheet yet.
+  '/brands': {
+    title: 'Shop by Brand | Express Kitchens',
+    description:
+      'Every brand we stock in one place: GE, Whirlpool, Samsung, Frigidaire, Bosch, Richelieu, Amerock, Rev-A-Shelf and more. Pick a brand to see all of its products.',
+  },
   '/mykitchen': {
     title: 'Shop Kitchen Cabinets, Countertops & Appliances',
     description:

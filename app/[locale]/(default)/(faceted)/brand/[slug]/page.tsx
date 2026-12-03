@@ -9,8 +9,10 @@ import { createCompareLoader } from '@/vibes/soul/primitives/compare-drawer/load
 import { ProductsListSection } from '@/vibes/soul/sections/products-list-section';
 import { getFilterParsers } from '@/vibes/soul/sections/products-list-section/filter-parsers';
 import { getSessionCustomerAccessToken } from '~/auth';
+import { Image } from '~/components/image';
 import { facetsTransformer } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
+import { brandDisplayName, brandLogoFor } from '~/lib/brands/brand-logos';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
@@ -241,44 +243,68 @@ export default async function Brand(props: Props) {
     }));
   });
 
+  const logo = brandLogoFor(brand.name, brand.defaultImage);
+
   return (
-    <ProductsListSection
-      compareLabel={t('Compare.compare')}
-      compareProducts={streamableCompareProducts}
-      countLabel={streamableCountLabel}
-      density="compact"
-      emptyStateSubtitle={t('Brand.Empty.subtitle')}
-      emptyStateTitle={t('Brand.Empty.title')}
-      filterLabel={t('FacetedSearch.filters')}
-      filters={streamableFilters}
-      filtersPanelTitle={t('FacetedSearch.filters')}
-      maxCompareLimitMessage={t('Compare.maxCompareLimit')}
-      maxItems={MAX_COMPARE_LIMIT}
-      pagination={streamablePagination}
-      products={streamableProducts}
-      rangeFilterApplyLabel={t('FacetedSearch.Range.apply')}
-      removeLabel={t('Compare.remove')}
-      resetFiltersLabel={t('FacetedSearch.resetFilters')}
-      savedItems={Streamable.from(async () => getSavedItems(await getSessionCustomerAccessToken()))}
-      showCompare={productComparisonsEnabled}
-      showRating={showRating}
-      sortDefaultValue="featured"
-      sortLabel={t('Search.title')}
-      sortOptions={[
-        { value: 'featured', label: t('SortBy.featuredItems') },
-        { value: 'newest', label: t('SortBy.newestItems') },
-        { value: 'best_selling', label: t('SortBy.bestSellingItems') },
-        { value: 'a_to_z', label: t('SortBy.aToZ') },
-        { value: 'z_to_a', label: t('SortBy.zToA') },
-        { value: 'best_reviewed', label: t('SortBy.byReview') },
-        { value: 'lowest_price', label: t('SortBy.priceAscending') },
-        { value: 'highest_price', label: t('SortBy.priceDescending') },
-        { value: 'relevance', label: t('SortBy.relevance') },
-      ]}
-      sortParamName="sort"
-      title={brand.name}
-      totalCount={streamableTotalCount}
-      wishlistAction={cardWishlistAction}
-    />
+    <>
+      {/* The brand's logo, centred at the top of the page; the listing (breadcrumb, name,
+          products) follows. Per Arun, 3 Dec 2026, after the old site's brand pages. */}
+      {logo && (
+        <div className="flex justify-center px-6 pt-8 @xl:pt-10">
+          <span className="relative block h-16 w-48 @xl:h-20 @xl:w-64">
+            <Image
+              alt={logo.alt}
+              className="object-contain"
+              fetchPriority="high"
+              fill
+              preload
+              sizes="256px"
+              src={logo.src}
+              unoptimized
+            />
+          </span>
+        </div>
+      )}
+      <ProductsListSection
+        compareLabel={t('Compare.compare')}
+        compareProducts={streamableCompareProducts}
+        countLabel={streamableCountLabel}
+        density="compact"
+        emptyStateSubtitle={t('Brand.Empty.subtitle')}
+        emptyStateTitle={t('Brand.Empty.title')}
+        filterLabel={t('FacetedSearch.filters')}
+        filters={streamableFilters}
+        filtersPanelTitle={t('FacetedSearch.filters')}
+        maxCompareLimitMessage={t('Compare.maxCompareLimit')}
+        maxItems={MAX_COMPARE_LIMIT}
+        pagination={streamablePagination}
+        products={streamableProducts}
+        rangeFilterApplyLabel={t('FacetedSearch.Range.apply')}
+        removeLabel={t('Compare.remove')}
+        resetFiltersLabel={t('FacetedSearch.resetFilters')}
+        savedItems={Streamable.from(async () =>
+          getSavedItems(await getSessionCustomerAccessToken()),
+        )}
+        showCompare={productComparisonsEnabled}
+        showRating={showRating}
+        sortDefaultValue="featured"
+        sortLabel={t('Search.title')}
+        sortOptions={[
+          { value: 'featured', label: t('SortBy.featuredItems') },
+          { value: 'newest', label: t('SortBy.newestItems') },
+          { value: 'best_selling', label: t('SortBy.bestSellingItems') },
+          { value: 'a_to_z', label: t('SortBy.aToZ') },
+          { value: 'z_to_a', label: t('SortBy.zToA') },
+          { value: 'best_reviewed', label: t('SortBy.byReview') },
+          { value: 'lowest_price', label: t('SortBy.priceAscending') },
+          { value: 'highest_price', label: t('SortBy.priceDescending') },
+          { value: 'relevance', label: t('SortBy.relevance') },
+        ]}
+        sortParamName="sort"
+        title={brandDisplayName(brand.name)}
+        totalCount={streamableTotalCount}
+        wishlistAction={cardWishlistAction}
+      />
+    </>
   );
 }

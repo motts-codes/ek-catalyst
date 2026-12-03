@@ -311,7 +311,9 @@ const getRouteInfo = async (
 // Paths whose page is code (app/[locale]/(default)/<path>/page.tsx) even though BigCommerce also
 // has a category at that URL. The Cabinets hub masks the "/cabinets/" category, which lives on as
 // the parent of the collection categories; its listing is reachable through the program pages.
-const CODE_OWNED_PATHS = ['/cabinets'];
+// Paths that are a code page here even though BigCommerce has a route of the same name
+// (/cabinets is also category 804; /brands is BigCommerce's brand index).
+const CODE_OWNED_PATHS = ['/cabinets', '/brands'];
 
 const isCodeOwnedPath = (pathname: string, locale: string) => {
   const path = clearLocaleFromPath(pathname, locale).replace(/\/+$/, '') || '/';

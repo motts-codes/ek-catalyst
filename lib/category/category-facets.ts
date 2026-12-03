@@ -1,3 +1,5 @@
+import { BRAND_DISPLAY_NAMES, BRAND_LOGO_FILES } from '~/lib/brands/brand-logos';
+
 import { brandLogo } from './brand-logo';
 import type { BrandTile, ChipGroup, SubcategoryOverride, TileGroupLook } from './category-content';
 import facets from './category-facets.json' with { type: 'json' };
@@ -80,38 +82,10 @@ const FINISH_COLORS: Record<string, string> = {
 };
 
 // The tile shows the trade name; BigCommerce holds the legal one. The brand id does the filtering.
-const BRAND_DISPLAY_NAMES: Record<string, string> = {
-  'M S International': 'MSI',
-  'Home Products Source Ltd': 'Home Products Source',
-  'Infinity Design Co. Inc.': 'Infinity Design',
-  'Rynone Manufacturing Corp.': 'Rynone',
-  'Silver Line Building Products': 'Silver Line',
-  'Hartson-Kennedy Cabinet Top': 'Hartson-Kennedy',
-  'Rev-a-shelf': 'Rev-A-Shelf',
-};
-
-// Logos on file in public/images/brands, keyed by the BigCommerce brand name (the live store's
-// uploads plus the brands' own, see docs/brand-logo-sources.csv). Brands without one render as a
-// wordmark: Paani, Everyday Basics (an Amerock line), Swanstone, Infinity Design and Rynone.
-const BRAND_LOGOS: Record<string, string> = {
-  'M S International': 'msi.svg',
-  Oakland: 'oakland.png',
-  Amerock: 'amerock.png',
-  'Fine Fixtures': 'fine-fixtures.png',
-  'Home Products Source Ltd': 'home-products-source.png',
-  'Star Hardware': 'star-hardware.png',
-  'Crystal Windows': 'crystal-windows.svg',
-  'United Windows': 'united-windows.png',
-  'Silver Line Building Products': 'silver-line.png',
-  Richelieu: 'richelieu.png',
-  'Rev-a-shelf': 'rev-a-shelf.png',
-  'Star Cabinetry': 'star-cabinetry.png',
-  'Hartson-Kennedy Cabinet Top': 'hartson-kennedy.png',
-};
 
 function brandTile(path: string, brand: FacetBrand): BrandTile {
   const name = BRAND_DISPLAY_NAMES[brand.name] ?? brand.name;
-  const file = BRAND_LOGOS[brand.name];
+  const file = BRAND_LOGO_FILES[brand.name];
 
   return {
     name,
