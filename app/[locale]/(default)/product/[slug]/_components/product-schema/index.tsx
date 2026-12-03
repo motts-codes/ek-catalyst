@@ -248,6 +248,7 @@ function variantNode(
             availability: inStock ? IN_STOCK : OUT_OF_STOCK,
             itemCondition: family.itemCondition,
             url: variantUrl,
+            ...(variant.onSale ? { priceValidUntil: SALE_PRICE_VALID_UNTIL } : {}),
           },
         }),
   };

@@ -8,6 +8,8 @@ import { DeliveryLadder } from '@/vibes/soul/sections/delivery-ladder';
 import { FeatureRows } from '@/vibes/soul/sections/feature-rows';
 import { ProgramSplit } from '@/vibes/soul/sections/program-split';
 import { StoryBand } from '@/vibes/soul/sections/story-band';
+import { BreadcrumbSchema } from '~/components/seo/breadcrumb-schema';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import {
   ACCESSORIES_BAND,
@@ -105,6 +107,20 @@ export default async function CabinetsHub({ params }: Props) {
 
   return (
     <>
+      {/* Home > Cabinets, and the hub as a CollectionPage listing the collections it leads to. */}
+      <BreadcrumbSchema
+        breadcrumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'Cabinets', href: '/cabinets' },
+        ]}
+      />
+      <WebPageSchema
+        description={metadata.description ?? undefined}
+        items={lines.map((line) => ({ name: line.name, path: line.href }))}
+        name="Kitchen Cabinets"
+        path="/cabinets"
+        type="CollectionPage"
+      />
       <Slot
         fallback={
           <StoryBand

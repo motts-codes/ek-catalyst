@@ -4,12 +4,14 @@ import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/serve
 import { createLoader, SearchParams } from 'nuqs/server';
 import { cache } from 'react';
 
-import { Streamable } from '@/vibes/soul/lib/streamable';
+import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
 import { createCompareLoader } from '@/vibes/soul/primitives/compare-drawer/loader';
 import { ProductsListSection } from '@/vibes/soul/sections/products-list-section';
 import { getFilterParsers } from '@/vibes/soul/sections/products-list-section/filter-parsers';
 import { getSessionCustomerAccessToken } from '~/auth';
 import { Image } from '~/components/image';
+import { BreadcrumbSchema } from '~/components/seo/breadcrumb-schema';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { facetsTransformer } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { brandDisplayName, brandLogoFor } from '~/lib/brands/brand-logos';
@@ -244,9 +246,26 @@ export default async function Brand(props: Props) {
   });
 
   const logo = brandLogoFor(brand.name, brand.defaultImage);
+  const breadcrumbs = [
+    { label: 'Home', href: '/' },
+    { label: 'Brands', href: '/brands' },
+    { label: brandDisplayName(brand.name), href: brand.path },
+  ];
 
   return (
     <>
+      {/* Home > Brands > brand, and the page as a CollectionPage listing the products it shows. */}
+      <BreadcrumbSchema breadcrumbs={breadcrumbs} />
+      <Stream fallback={null} value={streamableProducts}>
+        {(products) => (
+          <WebPageSchema
+            items={products.map((product) => ({ name: product.title, path: product.href }))}
+            name={brandDisplayName(brand.name)}
+            path={brand.path}
+            type="CollectionPage"
+          />
+        )}
+      </Stream>
       {/* The brand's logo, centred at the top of the page; the listing (breadcrumb, name,
           products) follows. Per Arun, 3 Dec 2026, after the old site's brand pages. */}
       {logo && (
@@ -266,6 +285,7 @@ export default async function Brand(props: Props) {
         </div>
       )}
       <ProductsListSection
+        breadcrumbs={breadcrumbs}
         compareLabel={t('Compare.compare')}
         compareProducts={streamableCompareProducts}
         countLabel={streamableCountLabel}

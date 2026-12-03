@@ -66,6 +66,7 @@ import {
 } from '~/lib/samples/samples-page';
 import { absoluteUrl, getMetadataAlternates, getSiteBaseUrl } from '~/lib/seo/canonical';
 import { socialMeta } from '~/lib/seo/social';
+import { pickPricesForTaxDisplay } from '~/lib/tax-pricing';
 import { cardWishlistAction } from '~/lib/wishlist/card-wishlist-action';
 import { getSavedItems } from '~/lib/wishlist/saved-items';
 
@@ -266,14 +267,25 @@ const FINISH_PARAM = 'finish';
 // The build features as structured data (schema.org ProductGroup additionalProperty), so search
 // and AI see "Box material: Plywood" etc. without the copy sounding technical. Nothing without
 // properties.
+// The price span of the cabinets a collection page lists: lowest and highest on the page, how
+// many the collection holds in all. Null when nothing on the page carries a price.
+interface CollectionOffers {
+  low: number;
+  high: number;
+  currency: string;
+  count: number;
+}
+
 async function CollectionSchema({
   name,
   path,
   content,
+  offers,
 }: {
   name: string;
   path: string;
   content: { schemaProperties: Array<{ name: string; value: string }> } | null | undefined;
+  offers?: CollectionOffers | null;
 }) {
   const properties = content?.schemaProperties ?? [];
 
@@ -294,6 +306,19 @@ async function CollectionSchema({
           name: property.name,
           value: property.value,
         })),
+        // The door style's cabinets as one AggregateOffer (the SEO check asked for offers here).
+        ...(offers
+          ? {
+              offers: {
+                '@type': 'AggregateOffer',
+                lowPrice: offers.low,
+                highPrice: offers.high,
+                priceCurrency: offers.currency,
+                offerCount: offers.count,
+                url,
+              },
+            }
+          : {}),
       }}
     />
   );
@@ -712,6 +737,24 @@ export default async function Category(props: Props) {
     );
   });
 
+  // Lowest and highest cabinet price on the page, for the collection's AggregateOffer.
+  const streamableCollectionOffers = Streamable.from(async (): Promise<CollectionOffers | null> => {
+    const search = await streamableFacetedSearch;
+    const priced = search.products.items
+      .map((product) => pickPricesForTaxDisplay(product, taxDisplay))
+      .filter((prices) => prices != null);
+    const values = priced.map((prices) => prices.price.value);
+
+    if (values.length === 0) return null;
+
+    return {
+      low: Math.min(...values),
+      high: Math.max(...values),
+      currency: priced[0]?.price.currencyCode ?? 'USD',
+      count: search.products.collectionInfo?.totalItems ?? values.length,
+    };
+  });
+
   const streamableTotalCount = Streamable.from(async () => {
     const format = await getFormatter();
     const search = await streamableFacetedSearch;
@@ -886,7 +929,16 @@ export default async function Category(props: Props) {
               programSwitchable ? getSwitchHref(category.path, cabinetProgram) : undefined
             }
           />
-          <CollectionSchema content={cabinetContent} name={category.name} path={category.path} />
+          <Stream fallback={null} value={streamableCollectionOffers}>
+            {(offers) => (
+              <CollectionSchema
+                content={cabinetContent}
+                name={category.name}
+                offers={offers}
+                path={category.path}
+              />
+            )}
+          </Stream>
           <CabinetTypeFilter
             className="pb-5"
             hrefFor={(value) =>
