@@ -34,14 +34,35 @@ const ITEM_CONDITION: Record<'NEW' | 'USED' | 'REFURBISHED', OfferItemCondition>
   REFURBISHED: 'https://schema.org/RefurbishedCondition',
 };
 
-const AVAILABILITY: Record<'Preorder' | 'Unavailable' | 'Available', ItemAvailability> = {
-  Preorder: 'https://schema.org/PreOrder',
-  Unavailable: 'https://schema.org/OutOfStock',
-  Available: 'https://schema.org/InStock',
-};
-
 const IN_STOCK: ItemAvailability = 'https://schema.org/InStock';
 const OUT_OF_STOCK: ItemAvailability = 'https://schema.org/OutOfStock';
+const PRE_ORDER: ItemAvailability = 'https://schema.org/PreOrder';
+const BACK_ORDER: ItemAvailability = 'https://schema.org/BackOrder';
+
+interface AvailabilitySource {
+  availabilityV2: { status: 'Available' | 'Preorder' | 'Unavailable' };
+  inventory: {
+    isInStock: boolean;
+    aggregated: { availableForBackorder: number | null; unlimitedBackorder: boolean } | null;
+  };
+}
+
+// BigCommerce's availability says whether a product may be sold at all; its inventory says
+// whether it is on the shelf today. The PDP shows "Out of stock" from the inventory, so the
+// schema follows the same source (the old mapping said InStock for anything sellable).
+function schemaAvailability(product: AvailabilitySource): ItemAvailability {
+  const { status } = product.availabilityV2;
+
+  if (status === 'Preorder') return PRE_ORDER;
+  if (status === 'Unavailable') return OUT_OF_STOCK;
+  if (product.inventory.isInStock) return IN_STOCK;
+
+  const aggregated = product.inventory.aggregated;
+  const backorderable =
+    (aggregated?.unlimitedBackorder ?? false) || (aggregated?.availableForBackorder ?? 0) > 0;
+
+  return backorderable ? BACK_ORDER : OUT_OF_STOCK;
+}
 
 // Which schema.org variant property an option stands for, by the option's name on this store
 // ("Color", "Size", "Width Size", "Height"…). Anything else is kept as a named property.
@@ -95,7 +116,7 @@ export const ProductSchema = async ({
       : null;
 
   const itemCondition = ITEM_CONDITION[product.condition ?? 'NEW'];
-  const availability = AVAILABILITY[product.availabilityV2.status];
+  const availability = schemaAvailability(product);
 
   // The live countertop descriptions end with "Please call 860-247-1000 for pricing"; the PDP
   // hides that line (the quote / call buttons say it), so the schema does too. The

@@ -23,5 +23,12 @@ export const ProductSchemaFragment = graphql(`
     availabilityV2 {
       status
     }
+    inventory {
+      isInStock
+      aggregated {
+        availableForBackorder
+        unlimitedBackorder
+      }
+    }
   }
 `);
