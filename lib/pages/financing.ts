@@ -14,6 +14,20 @@ export interface FinancingPlan {
 }
 
 export const FINANCING_PLANS: FinancingPlan[] = [
+  // Order and wording per Arun, 3 Dec 2026 (promo plans first).
+  {
+    plan: '4129',
+    title: '12 months, no interest if paid in full',
+    what: "Pay in full within 12 months and you pay no interest. If you don't, interest is charged from the purchase date.",
+    factor: 0.0141,
+  },
+  {
+    plan: '2531',
+    title: '18 months, no payments',
+    what: "No payments for 18 months, and no interest if you pay in full in that time. If you don't, interest is charged from the purchase date.",
+    factor: 0.0242,
+    qualifier: 'after the promo',
+  },
   {
     plan: '2739',
     title: 'Fixed rate, 10 years',
@@ -25,19 +39,6 @@ export const FINANCING_PLANS: FinancingPlan[] = [
     title: 'Fixed rate, 15 years',
     what: '11.99% APR for 180 months. The lowest monthly payment.',
     factor: 0.012,
-  },
-  {
-    plan: '4129',
-    title: '12 months, interest waived',
-    what: 'Pay in full within 12 months and the interest is waived. 108 monthly payments at 9.99% APR, starting right away.',
-    factor: 0.0141,
-  },
-  {
-    plan: '2531',
-    title: '18 months, no payments',
-    what: 'No payments for 18 months, and the interest is waived if you pay in full in that time. After that, 84 monthly payments at 15.08–23.07% APR.',
-    factor: 0.0242,
-    qualifier: 'after the promo',
   },
 ];
 

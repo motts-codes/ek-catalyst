@@ -7,7 +7,7 @@ import { FinePrint, PageHero, SplitCardGrid, StepsRow } from '@/vibes/soul/secti
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { Image } from '~/components/image';
 import { FREE_DESIGN_HREF } from '~/lib/home/home-content';
-import { FINANCING_PLANS, monthlyExample } from '~/lib/pages/financing';
+import { FINANCING_PLANS } from '~/lib/pages/financing';
 import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/financing');
@@ -60,13 +60,9 @@ export default async function Financing({ params }: { params: Promise<{ locale: 
         title="Pay for your kitchen over time"
       />
       <SplitCardGrid
-        cards={FINANCING_PLANS.map((plan) => ({
-          title: plan.title,
-          meta: monthlyExample(plan),
-          description: `${plan.what} Plan ${plan.plan}.`,
-        }))}
-        description="Plans start with a deposit of about 20%, and you finance the rest. Monthly examples are for $10,000 financed (for example, a $12,500 kitchen with a 20% deposit). Your designer will show you the exact figures for your order."
-        footnote="*Once you're approved, you have 6 months to use your credit line, so you can plan your kitchen without rushing. Subject to credit approval by GreenSky."
+        cards={FINANCING_PLANS.map((plan) => ({ title: plan.title, description: plan.what }))}
+        description="Pay a deposit of about 20% and finance the rest. Your designer will show you the monthly payment for your order."
+        footnote="Once you're approved, you have 6 months to use your credit line. Financing is available in our showrooms only, subject to credit approval by GreenSky."
         kicker="The plans"
         tint
         title="Four ways to pay"
