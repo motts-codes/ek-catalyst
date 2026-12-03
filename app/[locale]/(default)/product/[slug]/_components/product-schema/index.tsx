@@ -11,7 +11,7 @@ import { FragmentOf } from '~/client/graphql';
 import { JsonLd } from '~/components/seo/json-ld';
 import { TaxDisplay } from '~/data-transformers/prices-transformer';
 import { absoluteUrl, getSiteBaseUrl } from '~/lib/seo/canonical';
-import { SALE_PRICE_VALID_UNTIL } from '~/lib/seo/schema';
+import { priceValidUntil } from '~/lib/seo/schema';
 import { pickPricesForTaxDisplay } from '~/lib/tax-pricing';
 
 import type { SchemaVariant } from '../../page-data';
@@ -248,7 +248,7 @@ function variantNode(
             availability: inStock ? IN_STOCK : OUT_OF_STOCK,
             itemCondition: family.itemCondition,
             url: variantUrl,
-            ...(variant.onSale ? { priceValidUntil: SALE_PRICE_VALID_UNTIL } : {}),
+            priceValidUntil: priceValidUntil(),
           },
         }),
   };
@@ -267,16 +267,7 @@ function offerFor(
 
   if (!prices) return { '@type': 'Offer' as const, itemCondition, availability, url };
 
-  // A sale price (lower than the base price) is good until the end of the promotional period.
-  const onSale =
-    prices.salePrice != null ||
-    (prices.basePrice != null && prices.price.value < prices.basePrice.value);
-  const common = {
-    itemCondition,
-    availability,
-    url,
-    ...(onSale ? { priceValidUntil: SALE_PRICE_VALID_UNTIL } : {}),
-  };
+  const common = { itemCondition, availability, url, priceValidUntil: priceValidUntil() };
 
   const { min, max } = prices.priceRange;
 

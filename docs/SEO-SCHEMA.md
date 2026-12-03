@@ -90,10 +90,9 @@ or paste the URL into Google's Rich Results Test / the Schema Markup Validator.
 
 ## Offers and site search (3 Dec 2026)
 
-- **priceValidUntil** is set on sale-priced Offers only (sale price present, or price below base
-  price): `SALE_PRICE_VALID_UNTIL` in lib/seo/schema.ts, the end of the current promotional
-  period (2026-12-31). Move it forward each period; a past date hides the price in results.
-  Regular prices carry no date, because BigCommerce holds none and nothing should be invented.
+- **priceValidUntil** is on every Offer and variant Offer: one year from the render date
+  (`priceValidUntil()` in lib/seo/schema.ts). Pages revalidate, so it keeps moving; nothing to
+  maintain by hand.
 - **SearchAction** on the WebSite node points at `/search?term=`. Google retired the sitelinks
   search box in 2024, so this is for completeness and other engines.
 - **/cabinets hub and brand pages** (3 Dec 2026): BreadcrumbList + CollectionPage (the collections,
@@ -102,4 +101,4 @@ or paste the URL into Google's Rich Results Test / the Schema Markup Validator.
 - **Collection ProductGroup offers**: an AggregateOffer with the lowest and highest price on the
   page and the collection's total count. Note the lowest is often the door sample, which sits in
   the listing.
-- **Variant Offers** carry priceValidUntil when that variant is on sale (same rule as the parent).
+- **Variant Offers** carry the same rolling priceValidUntil as the parent.

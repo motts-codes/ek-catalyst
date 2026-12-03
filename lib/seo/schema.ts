@@ -60,10 +60,16 @@ export function organizationNode(base: string) {
   };
 }
 
-// Sale prices are set in BigCommerce without an end date, so the Offer's priceValidUntil (which
-// Google recommends on every price) names the end of the current promotional period instead.
-// Move it forward when EK sets the next period; a past date would hide the price in results.
-export const SALE_PRICE_VALID_UNTIL = '2026-12-31';
+// Offer.priceValidUntil, which Google recommends on every price: BigCommerce holds no end date
+// for a price, so every Offer states one year from the day the page was rendered (the pages
+// revalidate, so the date keeps moving). A past date would hide the price in results.
+export function priceValidUntil(now = new Date()): string {
+  const next = new Date(now);
+
+  next.setUTCFullYear(next.getUTCFullYear() + 1);
+
+  return next.toISOString().slice(0, 10);
+}
 
 export function websiteNode(base: string) {
   return {

@@ -326,12 +326,6 @@ const ProductVariantsSchemaQuery = graphql(`
                   value
                   currencyCode
                 }
-                basePrice {
-                  value
-                }
-                salePrice {
-                  value
-                }
               }
               defaultImage {
                 url: urlTemplate(lossy: true)
@@ -379,12 +373,6 @@ export const getProductVariantsForSchema = cache(
       sku: variant.sku,
       isPurchasable: variant.isPurchasable,
       price: variant.prices?.price ?? null,
-      // On sale: a sale price is set, or the price sits below the base price (same rule as the PDP).
-      onSale:
-        variant.prices != null &&
-        (variant.prices.salePrice != null ||
-          (variant.prices.basePrice != null &&
-            variant.prices.price.value < variant.prices.basePrice.value)),
       image: variant.defaultImage?.url ?? null,
       inStock: variant.inventory?.isInStock ?? null,
       options: removeEdgesAndNodes(variant.productOptions).flatMap((option) =>
