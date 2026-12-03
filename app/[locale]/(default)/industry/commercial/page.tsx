@@ -186,8 +186,9 @@ export default async function Commercial({ params }: { params: Promise<{ locale:
           alt: 'A project manager in a hard hat and hi-vis vest with a tablet beside a shrink-wrapped pallet of cabinets',
         }}
         imageStyle="plain"
-        kicker="Commercial · WBE/MBE certified"
+        kicker="Commercial"
         kickerIsHeading
+        kickerNote="WBE/MBE certified"
         title="Hit your date, on every unit."
       />
       <ProjectShowcase

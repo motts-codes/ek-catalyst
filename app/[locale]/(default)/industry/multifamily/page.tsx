@@ -153,8 +153,9 @@ export default async function Multifamily({ params }: { params: Promise<{ locale
           alt: 'A property manager in red handing keys to a couple carrying a moving box, in a new white kitchen',
         }}
         imageStyle="plain"
-        kicker="Multifamily · 5-day kitchens"
+        kicker="Multifamily"
         kickerIsHeading
+        kickerNote="5-day kitchens"
         title="Fewer vacant days. More rental income."
       />
       <MetricsTicker className="mt-10 @xl:mt-14" metrics={[...METRICS]} />

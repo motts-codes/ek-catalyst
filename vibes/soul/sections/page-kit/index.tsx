@@ -169,6 +169,9 @@ interface HeroProps {
   /** The kicker is the page name and the title a promise: the kicker takes the heading tag and the
    *  title becomes a paragraph. Styling is unchanged. */
   kickerIsHeading?: boolean;
+  /** A short qualifier after the kicker ("WBE/MBE certified"), kept out of the heading text so the
+   *  h1 stays a clean keyword. Rendered as " · note" in the same red kicker line. */
+  kickerNote?: string;
   /** `roomy` gives the opener the full section padding instead of the compact one. */
   spacing?: 'compact' | 'roomy';
   /** `even` splits copy and photo 50/50 instead of giving the copy the wider column. */
@@ -210,6 +213,36 @@ function heroMediaClassName(
   );
 }
 
+// The red kicker line. With a note, the kicker tag (h1 when kickerIsHeading) holds only the page
+// name and the note follows it as plain text, so the heading reads "Commercial", not
+// "Commercial · WBE/MBE certified".
+function HeroKicker({
+  kicker,
+  note,
+  Tag,
+  isHeading,
+}: {
+  kicker?: string;
+  note?: string;
+  Tag: 'h1' | 'h2' | 'p';
+  isHeading: boolean;
+}) {
+  const lineClassName =
+    'mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)]';
+  const headingClassName = clsx(isHeading && 'ek-eyebrow-heading');
+
+  if (!note) {
+    return <Tag className={clsx(lineClassName, headingClassName)}>{kicker}</Tag>;
+  }
+
+  return (
+    <div className={lineClassName}>
+      <Tag className={clsx('inline', headingClassName)}>{kicker}</Tag>
+      <span> · {note}</span>
+    </div>
+  );
+}
+
 // `textOnly`.
 export function PageHero({
   kicker,
@@ -226,6 +259,7 @@ export function PageHero({
   textOnly = false,
   headingLevel = 1,
   kickerIsHeading = false,
+  kickerNote,
   spacing = 'compact',
   split = 'default',
   actionsAside,
@@ -247,14 +281,12 @@ export function PageHero({
       >
         <div className={clsx(textOnly && 'max-w-3xl')}>
           {Boolean(kicker) && (
-            <KickerTag
-              className={clsx(
-                'mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)]',
-                kickerIsHeading && 'ek-eyebrow-heading',
-              )}
-            >
-              {kicker}
-            </KickerTag>
+            <HeroKicker
+              Tag={KickerTag}
+              isHeading={kickerIsHeading}
+              kicker={kicker}
+              note={kickerNote}
+            />
           )}
           <TitleTag className="font-heading text-3xl font-bold leading-tight @xl:text-4xl @4xl:text-[44px]">
             {title}

@@ -78,3 +78,11 @@ Rename only (no tagline on these pages):
 
 Not changed: cabinet collection pages (their own header), /samples (hero kept as is), and the
 content pages, whose label/tagline swap is a separate change of the same shape.
+
+## Page titles follow the same keyword
+
+When a category has no page title set in BigCommerce (true for most tree-3 categories at the time
+of writing), the `<title>` falls back to the `seo.h1` metafield before the bare category name. That
+is why the five "Accessories" categories now have distinct titles ("Kitchen Sink Accessories -
+Express Kitchens", "Window Accessories - Express Kitchens", ...). A page title set in BigCommerce
+still wins, so the SEO team can override either independently.

@@ -434,7 +434,13 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const categoryPath = breadcrumbs[breadcrumbs.length - 1]?.path;
 
   return {
-    title: makeswiftMetadata?.title || pageTitle || category.name,
+    // No BigCommerce page title: use the keyword h1 (seo.h1 metafield) so five "Accessories"
+    // categories do not share one title; the bare category name is the last resort.
+    title:
+      makeswiftMetadata?.title ||
+      pageTitle ||
+      parseSeoH1(category.seoContent.edges) ||
+      category.name,
     ...((makeswiftMetadata?.description || metaDescription) && {
       description: makeswiftMetadata?.description || metaDescription,
     }),
