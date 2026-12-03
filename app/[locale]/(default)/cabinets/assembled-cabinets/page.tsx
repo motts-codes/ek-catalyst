@@ -71,6 +71,7 @@ export default async function AssembledCabinets({ params, searchParams }: Props)
         // other category pages stay on brand red.
         description="Assembled and finished in our factory. Choose framed or frameless cabinets in shaker, modern and traditional styles, in 100+ colors, stains and finishes. Most collections ship in 3 weeks."
         eyebrow="Assembled Kitchen Cabinets"
+        eyebrowIsHeading
         image={{
           src: '/images/home/programs/assembled.webp',
           alt: 'A finished kitchen in sage-green shaker cabinets with a white quartz island and black pendants',

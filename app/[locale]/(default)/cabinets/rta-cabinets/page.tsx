@@ -66,6 +66,7 @@ export default async function RtaCabinets({ params, searchParams }: Props) {
         // Brand red, like the other category pages.
         description="Quality kitchen cabinets, shipped flat for you to put together and priced lower than assembled. Every one has a plywood box and soft-close doors and drawers, in framed or frameless styles. Star collections ship in 2 weeks."
         eyebrow="RTA Kitchen Cabinets"
+        eyebrowIsHeading
         image={{
           src: '/images/home/programs/rta.webp',
           alt: 'A kitchen in dark grey shaker cabinets',

@@ -85,6 +85,11 @@ interface HeroProps {
   eyebrow?: string;
   /** A ready-made eyebrow (e.g. a live status pill) shown instead of the plain one. */
   eyebrowSlot?: ReactNode;
+  /**
+   * The eyebrow is the page's real name (e.g. "Assembled Kitchen Cabinets") and the headline is a
+   * promise: render the eyebrow as the h1 and the headline as a paragraph. Styling is unchanged.
+   */
+  eyebrowIsHeading?: boolean;
   /** Rendered over the photo (e.g. the 'Watch the explainer' chip). */
   imageOverlay?: ReactNode;
   /** Where on the photo: top-right (default) or bottom-left, the usual spot for a video chip. */
@@ -183,6 +188,13 @@ function HeroPromises({
   );
 }
 
+// Which element carries the h1: the headline by default, the eyebrow when it is the page name.
+function headingTags(eyebrowIsHeading: boolean) {
+  return eyebrowIsHeading
+    ? { EyebrowTag: 'h1' as const, TitleTag: 'p' as const }
+    : { EyebrowTag: 'p' as const, TitleTag: 'h1' as const };
+}
+
 // Category page header, 50 / 50: the headline and one paragraph on a black panel, the category
 // photo beside it. Same rounded panel as the home hero. Stacks on narrow screens (text first).
 // Top-level categories sit on the brand red; subcategories get the compact version: shorter,
@@ -197,6 +209,7 @@ export function CategoryHero({
   tone = 'red',
   eyebrow,
   eyebrowSlot,
+  eyebrowIsHeading = false,
   imageOverlay,
   imageOverlayPosition = 'top-right',
   tall = false,
@@ -205,6 +218,8 @@ export function CategoryHero({
   promisesLayout = 'columns',
   className,
 }: HeroProps) {
+  const { EyebrowTag, TitleTag } = headingTags(eyebrowIsHeading);
+
   return (
     <section className={clsx('@container', className)}>
       <div className={clsx(containerClassName, 'pt-3')}>
@@ -231,18 +246,18 @@ export function CategoryHero({
           >
             {eyebrowSlot}
             {eyebrowSlot == null && Boolean(eyebrow) && (
-              <p className="mb-5 inline-flex w-fit items-center rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-foreground">
+              <EyebrowTag className="mb-5 inline-flex w-fit items-center rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-foreground">
                 {eyebrow}
-              </p>
+              </EyebrowTag>
             )}
-            <h1
+            <TitleTag
               className={clsx(
                 'm-0 max-w-[26ch] font-heading font-bold leading-[1.1]',
                 compact ? 'text-[22px] @xl:text-3xl' : 'text-[26px] @xl:text-[40px]',
               )}
             >
               {title}
-            </h1>
+            </TitleTag>
             {Boolean(description) && (
               <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-white @xl:text-base">
                 {description}
