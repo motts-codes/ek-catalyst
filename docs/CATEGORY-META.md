@@ -8,15 +8,15 @@ Written 3 Dec 2026 for the Catalyst-tree categories, which had none. The storefr
 |---|---|---|
 | /appliances | Kitchen Appliances in Stock in Connecticut (42) | Fridges, ranges, dishwashers, microwaves and laundry from GE, Whirlpool, Samsung, LG and Frigidaire, in stock below retail. Pick up in Bristol, CT in two days. (159) |
 | /appliances/accessories | Appliance Accessories (21) | Trim kits, hoses, vents, cords and filters that finish an appliance install, in stock in Bristol, CT alongside the appliances they fit. (135) |
-| /appliances/air-conditioning | Air Conditioners (16) | Window and portable air conditioners sized by room, in stock in Bristol, CT. Pick up in two days or arrange local delivery. (123) |
+| /appliances/air-conditioning | Air Conditioners (16) | Window and portable air conditioners sized by room, in stock in Bristol, CT. Pick up in two days. (97) |
 | /appliances/dishwashers | Dishwashers (11) | Built-in dishwashers that fit the standard 24-inch opening, from GE, Whirlpool, Bosch, Samsung and LG. In stock in Bristol, CT; pick up in two days. (148) |
-| /appliances/fridges-freezers | Refrigerators & Freezers (24) | French door, side-by-side, top and bottom freezer and counter-depth refrigerators in stock in Bristol, CT. Pick up in two days or arrange local delivery. (153) |
-| /appliances/garbage-disposals | Garbage Disposals (17) | Garbage disposals from 1/2 to 1 horsepower, sized to your sink and household, in stock in Bristol, CT. Pick up in two days or arrange local delivery. (149) |
-| /appliances/microwaves | Microwaves (10) | Countertop, over-the-range and built-in microwaves in stock in Bristol, CT. Match your range, then pick up in two days or arrange local delivery. (145) |
-| /appliances/range-hoods | Range Hoods (11) | Under-cabinet, wall-mount and insert range hoods matched to your cooktop width, in stock in Bristol, CT. Pick up in two days or arrange local delivery. (151) |
-| /appliances/ranges-cooktops | Ranges & Cooktops (17) | Gas, electric and induction ranges and cooktops in 24 and 30 inch widths, in stock in Bristol, CT. Pick up in two days or arrange local delivery. (145) |
-| /appliances/wall-ovens | Wall Ovens (10) | Single and double wall ovens in 24 and 30 inch widths, in stock in Bristol, CT. Bake at eye level; pick up in two days or arrange local delivery. (145) |
-| /appliances/washers-dryers | Washers & Dryers (16) | Front-load, top-load and stackable washers, dryers and laundry centers in stock in Bristol, CT. Pick up in two days or arrange local delivery. (142) |
+| /appliances/fridges-freezers | Refrigerators & Freezers (24) | French door, side-by-side, top and bottom freezer and counter-depth refrigerators in stock in Bristol, CT. Pick up in two days. (127) |
+| /appliances/garbage-disposals | Garbage Disposals (17) | Garbage disposals from 1/2 to 1 horsepower, sized to your sink and household, in stock in Bristol, CT. Pick up in two days. (123) |
+| /appliances/microwaves | Microwaves (10) | Countertop, over-the-range and built-in microwaves in stock in Bristol, CT. Match your range, then pick up in two days. (119) |
+| /appliances/range-hoods | Range Hoods (11) | Under-cabinet, wall-mount and insert range hoods matched to your cooktop width, in stock in Bristol, CT. Pick up in two days. (125) |
+| /appliances/ranges-cooktops | Ranges & Cooktops (17) | Gas, electric and induction ranges and cooktops in 24 and 30 inch widths, in stock in Bristol, CT. Pick up in two days. (119) |
+| /appliances/wall-ovens | Wall Ovens (10) | Single and double wall ovens in 24 and 30 inch widths, in stock in Bristol, CT. Bake at eye level; pick up in two days. (119) |
+| /appliances/washers-dryers | Washers & Dryers (16) | Front-load, top-load and stackable washers, dryers and laundry centers in stock in Bristol, CT. Pick up in two days. (116) |
 | /bath | Bathroom Vanity Tops, Sinks & Faucets (37) | Vanity tops, side splashes, bathroom sinks, faucets and drains sized to our vanities and stocked in Bristol, CT, so the whole bath arrives in one order. (152) |
 | /bath/bathroom-faucets | Bathroom Faucets (16) | Single-hole, centerset and widespread bathroom faucets in finishes that match our cabinet hardware. In stock in Bristol, CT. (124) |
 | /bath/bathroom-sinks | Bathroom Sinks (14) | Vessel, undermount and integrated bathroom sinks that fit our vanity tops. In stock in Bristol, CT, with faucets and drains to match. (133) |

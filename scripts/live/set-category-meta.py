@@ -46,11 +46,11 @@ META: dict[str, tuple[str, str]] = {
     ),
     '/appliances/fridges-freezers': (
         'Refrigerators & Freezers',
-        'French door, side-by-side, top and bottom freezer and counter-depth refrigerators in stock in Bristol, CT. Pick up in two days or arrange local delivery.',
+        'French door, side-by-side, top and bottom freezer and counter-depth refrigerators in stock in Bristol, CT. Pick up in two days.',
     ),
     '/appliances/ranges-cooktops': (
         'Ranges & Cooktops',
-        'Gas, electric and induction ranges and cooktops in 24 and 30 inch widths, in stock in Bristol, CT. Pick up in two days or arrange local delivery.',
+        'Gas, electric and induction ranges and cooktops in 24 and 30 inch widths, in stock in Bristol, CT. Pick up in two days.',
     ),
     '/appliances/dishwashers': (
         'Dishwashers',
@@ -58,27 +58,27 @@ META: dict[str, tuple[str, str]] = {
     ),
     '/appliances/microwaves': (
         'Microwaves',
-        'Countertop, over-the-range and built-in microwaves in stock in Bristol, CT. Match your range, then pick up in two days or arrange local delivery.',
+        'Countertop, over-the-range and built-in microwaves in stock in Bristol, CT. Match your range, then pick up in two days.',
     ),
     '/appliances/wall-ovens': (
         'Wall Ovens',
-        'Single and double wall ovens in 24 and 30 inch widths, in stock in Bristol, CT. Bake at eye level; pick up in two days or arrange local delivery.',
+        'Single and double wall ovens in 24 and 30 inch widths, in stock in Bristol, CT. Bake at eye level; pick up in two days.',
     ),
     '/appliances/range-hoods': (
         'Range Hoods',
-        'Under-cabinet, wall-mount and insert range hoods matched to your cooktop width, in stock in Bristol, CT. Pick up in two days or arrange local delivery.',
+        'Under-cabinet, wall-mount and insert range hoods matched to your cooktop width, in stock in Bristol, CT. Pick up in two days.',
     ),
     '/appliances/washers-dryers': (
         'Washers & Dryers',
-        'Front-load, top-load and stackable washers, dryers and laundry centers in stock in Bristol, CT. Pick up in two days or arrange local delivery.',
+        'Front-load, top-load and stackable washers, dryers and laundry centers in stock in Bristol, CT. Pick up in two days.',
     ),
     '/appliances/garbage-disposals': (
         'Garbage Disposals',
-        'Garbage disposals from 1/2 to 1 horsepower, sized to your sink and household, in stock in Bristol, CT. Pick up in two days or arrange local delivery.',
+        'Garbage disposals from 1/2 to 1 horsepower, sized to your sink and household, in stock in Bristol, CT. Pick up in two days.',
     ),
     '/appliances/air-conditioning': (
         'Air Conditioners',
-        'Window and portable air conditioners sized by room, in stock in Bristol, CT. Pick up in two days or arrange local delivery.',
+        'Window and portable air conditioners sized by room, in stock in Bristol, CT. Pick up in two days.',
     ),
     '/appliances/accessories': (
         'Appliance Accessories',
