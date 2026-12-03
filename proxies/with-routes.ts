@@ -8,6 +8,11 @@ import { revalidate } from '~/client/revalidate-target';
 import { prefixes } from '~/i18n/locales';
 import { getVisitIdCookie, getVisitorIdCookie } from '~/lib/analytics/bigcommerce';
 import { sendProductViewedEvent } from '~/lib/analytics/bigcommerce/data-events';
+import {
+  COLLECTION_ROUTE_HEADER,
+  type CollectionProgramRoute,
+  parseCollectionProgramPath,
+} from '~/lib/cabinets/collection-url';
 import { kvKey, STORE_STATUS_KEY } from '~/lib/kv/keys';
 
 import { kv } from '../lib/kv';
@@ -339,7 +344,15 @@ export const withRoutes: ProxyFactory = () => {
         return NextResponse.rewrite(codeUrl);
       }
 
-      const { route, status } = await getRouteInfo(req, event, customerAccessToken);
+      // /cabinets/assembled-cabinets/<slug> and /cabinets/rta-cabinets/<slug>: the collection's
+      // own BigCommerce category path with the program as a parameter, resolved like any
+      // category URL. The page learns it came this way from a request header.
+      const programRoute = parseCollectionProgramPath(
+        clearLocaleFromPath(req.nextUrl.pathname, locale),
+      );
+      const routeReq = programRoute ? collectionRouteRequest(req, programRoute) : req;
+
+      const { route, status } = await getRouteInfo(routeReq, event, customerAccessToken);
 
       if (status === 'MAINTENANCE') {
         // 503 status code not working - https://github.com/vercel/next.js/issues/50155
@@ -457,7 +470,7 @@ export const withRoutes: ProxyFactory = () => {
         }
 
         default: {
-          const { pathname } = new URL(req.url);
+          const { pathname } = new URL(routeReq.url);
 
           const cleanPathName = clearLocaleFromPath(pathname, locale);
 
@@ -465,14 +478,36 @@ export const withRoutes: ProxyFactory = () => {
         }
       }
 
-      const rewriteUrl = new URL(url, req.url);
+      const rewriteUrl = new URL(url, routeReq.url);
 
-      rewriteUrl.search = req.nextUrl.search;
+      rewriteUrl.search = routeReq.nextUrl.search;
 
-      return NextResponse.rewrite(rewriteUrl);
+      if (!programRoute) return NextResponse.rewrite(rewriteUrl);
+
+      const headers = new Headers(req.headers);
+
+      headers.set(COLLECTION_ROUTE_HEADER, 'program');
+
+      return NextResponse.rewrite(rewriteUrl, { request: { headers } });
       // @ts-expect-error auth() overload expects middleware return type, but we return NextResponse directly for the proxy
     })(request, event);
 };
+
+// The same request, pointed at the collection's category path with ?program= set, so the route
+// lookup, its cache key and the page all see the program the path named.
+function collectionRouteRequest(req: NextRequest, programRoute: CollectionProgramRoute) {
+  const url = req.nextUrl.clone();
+  const localePrefix = url.pathname.slice(
+    0,
+    url.pathname.length -
+      (url.pathname.replace(/\/+$/, '').length - url.pathname.indexOf('/cabinets/')),
+  );
+
+  url.pathname = `${localePrefix.replace(/\/$/, '')}${programRoute.categoryPath}`;
+  url.searchParams.set('program', programRoute.program);
+
+  return new NextRequest(url, { headers: req.headers });
+}
 
 async function recordProductVisit(request: Request, productId: number) {
   const visitId = await getVisitIdCookie();

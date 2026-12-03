@@ -1,12 +1,13 @@
 import { cache } from 'react';
 
-import { CabinetLine } from '@/vibes/soul/sections/cabinet-lines';
 import { CabinetFaqData } from '@/vibes/soul/sections/cabinet-faq';
+import { CabinetLine } from '@/vibes/soul/sections/cabinet-lines';
 import { client } from '~/client';
 import { graphql } from '~/client/graphql';
 import { revalidate } from '~/client/revalidate-target';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
 
+import { collectionProgramPath } from './collection-url';
 import { doorHasOwnMargin } from './door-photo';
 import { isPerFinish } from './finish-mode';
 import {
@@ -307,6 +308,7 @@ export function filterCabinetLines(lines: CabinetLine[], slug: string | null): C
 
 function parseJson<T>(value: string | undefined): T | undefined {
   if (value == null || value === '') return undefined;
+
   try {
     return JSON.parse(value) as T;
   } catch {
@@ -450,7 +452,7 @@ export const getCabinetLines = cache(async (program: CabinetProgram): Promise<Ca
 
       // Carry the program in the URL so the collection detail page scopes its grid + header to
       // the same program (Assembled / RTA) the visitor came from.
-      const href = `${child.path}?program=${program}`;
+      const href = collectionProgramPath(child.path, program);
 
       // spec.info.product_line_id -> master-list name ("Star", "Prism", …) for the line filter.
       const specRaw = cat?.spec.edges?.find((e) => e.node.key === 'info')?.node.value;
@@ -564,9 +566,7 @@ export const getCabinetLines = cache(async (program: CabinetProgram): Promise<Ca
   // Inactive collections (null above) are gone everywhere. A collection with no price for this
   // program isn't sold in it (e.g. Rochelle is Assembled only), so it stays off that program's
   // listing rather than showing a card with no price.
-  return lines.filter(
-    (line): line is CabinetLine => line != null && line.price != null && line.price !== '',
-  );
+  return lines.filter((line): line is CabinetLine => line?.price != null && line.price !== '');
 });
 
 // Program-wide FAQ shown on the /cabinets/* listing listing pages (one FAQ per program, not per

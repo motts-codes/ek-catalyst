@@ -190,7 +190,7 @@ export function buildEstimatorVisuals(
         // The collections are read for the Assembled listing; the RTA programs open the same
         // page scoped to RTA.
         visuals.collectionHrefs[programKey(line.id, program, door)] = /\bRTA\b/.test(program ?? '')
-          ? collection.href.replace(/program=assembled/, 'program=rta')
+          ? collection.href.replace('/assembled-cabinets/', '/rta-cabinets/')
           : collection.href;
 
         const doorPhoto = photosOf(collection).door;

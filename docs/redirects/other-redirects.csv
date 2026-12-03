@@ -1,16 +1,16 @@
 old_url,new_url,note
 /avon-quarter-cut-door-sample-assembled,/avon-qds-quarter-cut-door-sample,Old Avon QDS URL (404 on live too); the current Avon quarter door sample
-/brunswick-qds-quarter-cut-door-sample,/cabinets/brunswick,Product 61817 is visible on live but not on the Catalyst channel; assign it and this row goes away
-/rochelle-qds-quarter-cut-door-sample,/cabinets/rochelle,Product 61816 is visible on live but not on the Catalyst channel; assign it and this row goes away
+/brunswick-qds-quarter-cut-door-sample,/cabinets/assembled-cabinets/brunswick,Product 61817 is visible on live but not on the Catalyst channel; assign it and this row goes away
+/rochelle-qds-quarter-cut-door-sample,/cabinets/assembled-cabinets/rochelle,Product 61816 is visible on live but not on the Catalyst channel; assign it and this row goes away
 /em-eden-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/eden-ds-door-sample,Euro Max Eden: the current door sample (the QDS product is not on the channel)
 /em-madison-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/madison-ds-door-sample,Euro Max Madison: the current door sample
 /em-manhattan-hg-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/euro-max-manhattan-ds-door-sample-13-1-4-x-14-7-8,Euro Max Manhattan HG: the current door sample
 /em-manhattan-pm-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/euro-max-manhattan-ds-door-sample-13-1-4-x-14-7-8-zpyk,Euro Max Manhattan PM: the current door sample
-/em-tribeca-a-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/cabinets/euro-max-tribeca-a,Tribeca A sample is hidden; the collection page offers the sample
-/em-tribeca-b-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/cabinets/euro-max-tribeca-b,Tribeca B sample is hidden; the collection page offers the sample
-/em-tribeca-c-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/cabinets/euro-max-tribeca-c,Tribeca C sample is hidden; the collection page offers the sample
-/euro-max-tribeca-shaker-qds-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/cabinets/euro-max-tribeca-shaker,Sample hidden; collection page (collection itself is inactive)
-/euro-value-tribeca-shaker-qds-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/cabinets/euro-value-tribeca-shaker,Sample hidden; collection page (collection itself is inactive)
+/em-tribeca-a-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/cabinets/assembled-cabinets/euro-max-tribeca-a,Tribeca A sample is hidden; the collection page offers the sample
+/em-tribeca-b-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/cabinets/assembled-cabinets/euro-max-tribeca-b,Tribeca B sample is hidden; the collection page offers the sample
+/em-tribeca-c-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/cabinets/assembled-cabinets/euro-max-tribeca-c,Tribeca C sample is hidden; the collection page offers the sample
+/euro-max-tribeca-shaker-qds-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/cabinets/assembled-cabinets/euro-max-tribeca-shaker,Sample hidden; collection page (collection itself is inactive)
+/euro-value-tribeca-shaker-qds-quarter-cut-door-sample-approx-6-1-2-x-6-1-2,/cabinets/assembled-cabinets/euro-value-tribeca-shaker,Sample hidden; collection page (collection itself is inactive)
 /ge,/ge-appliances,Old GE brand URL; the brand is GE Appliances on both stores
 /shop-all,/cabinets,"Old Stencil ""shop all"" page"
 /bath/drains-accessories,/bath,Drains & Accessories is hidden on the Catalyst tree (all 54 products hidden)

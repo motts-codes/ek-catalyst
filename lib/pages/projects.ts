@@ -46,7 +46,7 @@ export const PROJECTS: Project[] = [
       {
         name: 'Avon kitchen cabinets',
         meta: 'White · RTA · 10×10 from $[X]',
-        href: '/cabinets/avon?program=rta',
+        href: '/cabinets/rta-cabinets/avon',
       },
       { name: 'Brushed nickel pulls', meta: '$[X] each', href: '#' },
       { name: 'Quartz countertop: [color]', meta: 'From $59.99/sq ft', href: '#' },

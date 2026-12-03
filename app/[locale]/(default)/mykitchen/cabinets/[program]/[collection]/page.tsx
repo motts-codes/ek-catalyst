@@ -12,6 +12,7 @@ import {
   type CabinetProgram,
   resolveCabinetCollectionBySlug,
 } from '~/lib/cabinets/cabinet-lines-data';
+import { collectionProgramPath } from '~/lib/cabinets/collection-url';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { codePageMeta } from '~/lib/seo/social';
 
@@ -64,8 +65,8 @@ export default async function CabinetEducationPage(props: Props) {
   // sale-closing content (FAQ / specs / assembly) lives on the shopping side, not here.
   const header = await getCabinetCollectionHeader(ref.entityId, prog);
 
-  // Shopping route for this collection + program (the BigCommerce category URL).
-  const shopHref = `${ref.path.replace(/\/$/, '')}?program=${prog}`;
+  // Shopping route for this collection + program (its program path).
+  const shopHref = collectionProgramPath(ref.path, prog);
   const programLabel = prog === 'assembled' ? 'Assembled' : 'RTA';
 
   // Teaser: a few products from the collection, reusing the product card + transformer.

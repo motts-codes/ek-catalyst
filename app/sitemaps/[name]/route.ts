@@ -5,8 +5,10 @@
 
 import { getChannelIdFromLocale } from '~/channels.config';
 import { defaultLocale } from '~/i18n/locales';
+import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { getSiteBaseUrl } from '~/lib/seo/canonical';
 import {
+  expandCollectionUrls,
   fetchStoreSitemap,
   parseChildSitemapName,
   rehostSitemap,
@@ -39,6 +41,28 @@ export const GET = async (_request: Request, { params }: { params: Promise<{ nam
   const channelId =
     getChannelIdFromLocale(defaultLocale) ?? process.env.BIGCOMMERCE_CHANNEL_ID ?? '';
   const storeXml = await fetchStoreSitemap(channelId, child.type, child.page);
+  const rehosted = rehostSitemap(storeXml, baseUrl);
 
-  return xmlResponse(rehostSitemap(storeXml, baseUrl));
+  if (child.type !== 'categories') return xmlResponse(rehosted);
+
+  return xmlResponse(expandCollectionUrls(rehosted, baseUrl, await collectionPrograms()));
 };
+
+// slug -> the programs each cabinet collection is sold in, from the two program listings.
+async function collectionPrograms(): Promise<Map<string, Array<'assembled' | 'rta'>>> {
+  const map = new Map<string, Array<'assembled' | 'rta'>>();
+  const slugOf = (href: string) => href.split('/').filter(Boolean).pop() ?? '';
+  const [assembled, rta] = await Promise.all([
+    getCabinetLines('assembled'),
+    getCabinetLines('rta'),
+  ]);
+
+  assembled.forEach((line) => map.set(slugOf(line.href), ['assembled']));
+  rta.forEach((line) => {
+    const slug = slugOf(line.href);
+
+    map.set(slug, [...(map.get(slug) ?? []), 'rta']);
+  });
+
+  return map;
+}

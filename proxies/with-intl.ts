@@ -28,11 +28,22 @@ export const withIntl: ProxyFactory = (next) => {
     // Continue the proxy chain
     const response = await next(request, event);
 
-    // Copy headers from intlResponse to response, excluding 'x-middleware-rewrite'
+    // Copy headers from intlResponse to response, excluding 'x-middleware-rewrite'. The list of
+    // request headers to override is merged, not replaced: an inner proxy (with-routes) may have
+    // added request headers of its own, which Next only applies if they are named in that list.
     intlResponse.headers.forEach((v, k) => {
-      if (k !== 'x-middleware-rewrite') {
-        response?.headers.set(k, v);
+      if (k === 'x-middleware-rewrite') return;
+
+      if (k === 'x-middleware-override-headers') {
+        const existing = response?.headers.get(k);
+        const merged = new Set([...(existing ? existing.split(',') : []), ...v.split(',')]);
+
+        response?.headers.set(k, [...merged].join(','));
+
+        return;
       }
+
+      response?.headers.set(k, v);
     });
 
     return response;

@@ -19,6 +19,7 @@ import { pricesTransformer } from '~/data-transformers/prices-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { productInfoFeaturesTransformer } from '~/data-transformers/product-info-features-transformer';
 import { productOptionsTransformer } from '~/data-transformers/product-options-transformer';
+import { collectionProgramPath, programListingPath } from '~/lib/cabinets/collection-url';
 import { EK_PHONE } from '~/lib/contact/phone';
 import {
   COUNTERTOP_PHONE,
@@ -186,8 +187,8 @@ function withCabinetProgramCrumb(
 
   return [
     ...crumbs.slice(0, -1),
-    { label: PROGRAMS[program], href: `/cabinets/${program}-cabinets` },
-    { label: last.label, href: `${last.href}?program=${program}` },
+    { label: PROGRAMS[program], href: programListingPath(program) },
+    { label: last.label, href: collectionProgramPath(last.href, program) },
   ];
 }
 

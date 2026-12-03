@@ -52,3 +52,11 @@ honours them, no code). Options:
    review rows are decided (guard: redirects are per site, so the Stencil site is untouched).
 
 Manual (URL) targets are used throughout because the cabinet destinations carry `?program=`.
+
+## 3 Dec 2026: collection destinations are program paths
+
+Cabinet collections now live at `/cabinets/assembled-cabinets/<slug>` and
+`/cabinets/rta-cabinets/<slug>` (docs/COLLECTION-URLS.md). Every `?program=` destination in the
+CSVs was rewritten to the matching path (130 rows), so the old `/cabinets/assembled/avon/` goes
+straight to `/cabinets/assembled-cabinets/avon`. The Google Sheet copy still shows the old form
+until it is refreshed.

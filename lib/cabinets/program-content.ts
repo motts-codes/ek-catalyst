@@ -190,7 +190,7 @@ export const ASSEMBLED_WHY_BLOCK: Extract<ContentBlock, { type: 'why' }> = {
 };
 
 // Collection links for the RTA copy (carrying the program so the collection opens on RTA).
-const rta = (slug: string) => `/cabinets/${slug}?program=rta`;
+const rta = (slug: string) => `/cabinets/rta-cabinets/${slug}`;
 
 export const CABINET_PROGRAM_CONTENT: Record<'assembled' | 'rta', CabinetProgramContent | null> = {
   assembled: {

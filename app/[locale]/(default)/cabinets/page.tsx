@@ -116,11 +116,7 @@ export default async function CabinetsHub({ params }: Props) {
       />
       <WebPageSchema
         description={metadata.description ?? undefined}
-        // The canonical collection URL, not the ?program= view the cards open.
-        items={lines.map((line) => ({
-          name: line.name,
-          path: line.href.split('?')[0] ?? line.href,
-        }))}
+        items={lines.map((line) => ({ name: line.name, path: line.href }))}
         name="Kitchen Cabinets"
         path="/cabinets"
         type="CollectionPage"

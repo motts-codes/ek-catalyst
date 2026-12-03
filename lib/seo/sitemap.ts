@@ -1,3 +1,4 @@
+import { collectionProgramPath } from '~/lib/cabinets/collection-url';
 import { PAGE_META } from '~/lib/seo/page-meta';
 import { backendUserAgent } from '~/user-agent';
 
@@ -119,4 +120,31 @@ export function sitemapIndex(baseUrl: string, childNames: string[]): string {
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</sitemapindex>\n`;
+}
+
+// Cabinet collections live at one URL per program (/cabinets/rta-cabinets/avon), and their bare
+// category path redirects, so BigCommerce's category entry for a collection is replaced by the
+// program URLs the collection sells in; a collection sold in neither (inactive) is dropped.
+export function expandCollectionUrls(
+  xml: string,
+  baseUrl: string,
+  programsBySlug: ReadonlyMap<string, ReadonlyArray<'assembled' | 'rta'>>,
+): string {
+  return xml.replace(
+    /<url>\s*<loc>([^<]*\/cabinets\/([a-z0-9-]+))\/?<\/loc>\s*<\/url>/g,
+    (_match, _loc: string, slug: string) => {
+      const programs = programsBySlug.get(slug);
+
+      // Every child of /cabinets on the Catalyst tree is a collection; one the listings do not
+      // carry (inactive or unpriced) has no page worth listing.
+      if (programs == null) return '';
+
+      return programs
+        .map(
+          (program) =>
+            `<url><loc>${baseUrl}${canonicalPath(collectionProgramPath(`/cabinets/${slug}`, program))}</loc></url>`,
+        )
+        .join('');
+    },
+  );
 }

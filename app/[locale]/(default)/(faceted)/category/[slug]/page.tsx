@@ -1,5 +1,6 @@
 import { removeEdgesAndNodes } from '@bigcommerce/catalyst-client';
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import { createLoader, SearchParams } from 'nuqs/server';
@@ -27,7 +28,7 @@ import { JsonLd } from '~/components/seo/json-ld';
 import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { facetsTransformer } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
-import { redirect } from '~/i18n/routing';
+import { permanentRedirect, redirect } from '~/i18n/routing';
 import {
   cabinetFinishContext,
   cabinetProgramContext,
@@ -41,6 +42,12 @@ import {
   getRecommendedTypeOrder,
   isCabinetCollection,
 } from '~/lib/cabinets/cabinet-collection';
+import {
+  COLLECTION_ROUTE_HEADER,
+  collectionHref,
+  collectionProgramPath,
+  programListingPath,
+} from '~/lib/cabinets/collection-url';
 import {
   type CabinetGridFilters,
   cabinetSizeOptions,
@@ -153,9 +160,42 @@ function getGridTitle(
     : `${category.name} cabinets`;
 }
 
-// The same collection in the other program ("Switch to RTA").
-function getSwitchHref(path: string, program: Program) {
-  return `${path}?program=${program === 'rta' ? 'assembled' : 'rta'}`;
+// Where a request for a category belongs, and the URL the listing lives at. A collection lives
+// at its program path; the bare category path and the old ?program= form redirect there (308);
+// a program the collection does not sell redirects to the one it does; a program path on a
+// non-collection is nothing. Redirects and the 404 are thrown from here (Next's helpers throw).
+function resolveListingPath(args: {
+  isCabinet: boolean;
+  viaProgramPath: boolean;
+  program: Program | undefined;
+  programParam: string | string[] | undefined;
+  categoryPath: string;
+  searchParams: Record<string, string | string[] | undefined>;
+  locale: string;
+}): string {
+  const { isCabinet, viaProgramPath, program, programParam, categoryPath } = args;
+
+  if (!isCabinet) {
+    if (viaProgramPath) notFound();
+
+    return categoryPath;
+  }
+
+  if (!program) return categoryPath;
+
+  if (!viaProgramPath || programParam !== program) {
+    permanentRedirect({
+      href: collectionHref(categoryPath, program, args.searchParams),
+      locale: args.locale,
+    });
+  }
+
+  return collectionProgramPath(categoryPath, program);
+}
+
+// The same collection in the other program ("Switch to RTA"): its own program path.
+function getSwitchHref(categoryPath: string, program: Program) {
+  return collectionProgramPath(categoryPath, program === 'rta' ? 'assembled' : 'rta');
 }
 
 // "Filter by type" on collection pages uses the products' "Product Type" custom field, which is a
@@ -475,7 +515,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const { pageTitle, metaDescription, metaKeywords } = category.seo;
 
   const breadcrumbs = removeEdgesAndNodes(category.breadcrumbs);
-  const categoryPath = breadcrumbs[breadcrumbs.length - 1]?.path;
+  const bcPath = breadcrumbs[breadcrumbs.length - 1]?.path;
+  // A collection's canonical is its program path; a non-collection's its category path.
+  const isCabinet = await isCabinetCollection(categoryId);
+  const { program: cabinetProgram } = await cabinetProgramContext(isCabinet, categoryId, program);
+  const categoryPath =
+    bcPath && isCabinet && cabinetProgram ? collectionProgramPath(bcPath, cabinetProgram) : bcPath;
 
   return {
     // No BigCommerce page title: use the keyword h1 (seo.h1 metafield) so five "Accessories"
@@ -504,9 +549,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 function programCrumbs(program: Program | undefined) {
   if (program == null) return [];
 
-  return [
-    { label: program === 'rta' ? 'RTA' : 'Assembled', href: `/cabinets/${program}-cabinets` },
-  ];
+  return [{ label: program === 'rta' ? 'RTA' : 'Assembled', href: programListingPath(program) }];
 }
 
 // Countertops are quoted, not carted: their cards send shoppers to the quote page (with the
@@ -579,6 +622,21 @@ export default async function Category(props: Props) {
   // Makeswift-editable category header.
   const headerKind = categoryHeaderKind(isCabinet, category.path);
 
+  // A collection lives at its program path (/cabinets/rta-cabinets/avon); every link the page
+  // builds on itself (filters, finish, switch, schema ids) uses the path it lives at.
+  const listingPath = resolveListingPath({
+    isCabinet,
+    viaProgramPath: (await headers()).get(COLLECTION_ROUTE_HEADER) === 'program',
+    program: cabinetProgram,
+    programParam,
+    categoryPath: category.path,
+    searchParams: searchParamsForLinks,
+    locale,
+  });
+  // The program is in the path now, so links the page builds on itself must not repeat it as
+  // ?program= (the proxy adds that parameter for the page's own use only).
+  const { program: _programParam, ...linkParams } = searchParamsForLinks;
+
   // The samples page filters by kind in place (?kind=); its kind children redirect here so their
   // URLs keep working, and the grid searches the listed children (never the door-and-drawer one).
   const childRedirect = samplesChildRedirect(category.path);
@@ -602,7 +660,8 @@ export default async function Category(props: Props) {
     { label: 'Home', href: '/' },
     ...categoryCrumbs.slice(0, -1),
     ...programCrumbs(cabinetProgram),
-    ...categoryCrumbs.slice(-1),
+    // The current page's crumb names the URL the listing lives at.
+    ...categoryCrumbs.slice(-1).map((crumb) => ({ ...crumb, href: listingPath })),
   ];
 
   const showRating = Boolean(settings?.reviews.enabled && settings.display.showProductRating);
@@ -893,7 +952,7 @@ export default async function Category(props: Props) {
           <WebPageSchema
             items={products.map((product) => ({ name: product.title, path: product.href }))}
             name={category.name}
-            path={category.path}
+            path={listingPath}
             type="CollectionPage"
           />
         )}
@@ -916,9 +975,7 @@ export default async function Category(props: Props) {
           <CabinetCollectionHeader
             assemblyVideosHref={assemblyAnchor(cabinetAssembly.length)}
             data={cabinetHeader}
-            finishHrefFor={(finishSlug) =>
-              getFinishHref(category.path, searchParamsForLinks, finishSlug)
-            }
+            finishHrefFor={(finishSlug) => getFinishHref(listingPath, linkParams, finishSlug)}
             howBuilt={cabinetContent?.howBuilt}
             offers={cabinetOffers}
             orderSampleAction={productCardAddToCartAction}
@@ -935,26 +992,26 @@ export default async function Category(props: Props) {
                 content={cabinetContent}
                 name={category.name}
                 offers={offers}
-                path={category.path}
+                path={listingPath}
               />
             )}
           </Stream>
           <CabinetTypeFilter
             className="pb-5"
             hrefFor={(value) =>
-              toggleFilterHref(category.path, searchParamsForLinks, CABINET_TYPE_PARAM, value)
+              toggleFilterHref(listingPath, linkParams, CABINET_TYPE_PARAM, value)
             }
             selected={gridFilters.types}
           />
           <CabinetSizeFilter
             className="pb-8 @4xl:pb-10"
             hrefFor={(dimension, value) =>
-              toggleFilterHref(category.path, searchParamsForLinks, SIZE_PARAM[dimension], value)
+              toggleFilterHref(listingPath, linkParams, SIZE_PARAM[dimension], value)
             }
             options={streamableSizeOptions}
             resetHref={
               hasGridFilters(gridFilters)
-                ? toggleFilterHref(category.path, searchParamsForLinks, null)
+                ? toggleFilterHref(listingPath, linkParams, null)
                 : undefined
             }
             selected={gridFilters}
