@@ -159,6 +159,14 @@ function CardHeart({
  * }
  * ```
  */
+// Lines reserved for the title: three keeps brand, price and CTA aligned across a row; a
+// quote-only card (countertops) has no brand or price under the name, so two is enough.
+const titleMinHeight = (quoteOnly: boolean) => (quoteOnly ? 'min-h-[2lh]' : 'min-h-[3lh]');
+
+// The price row keeps its gap above only when there is a price (or finish dot) to show.
+const priceRowClassName = (price: unknown, colorOption: unknown) =>
+  clsx('flex items-start justify-between gap-2', (price != null || colorOption != null) && 'mt-3');
+
 export function ProductCard({
   product: {
     id,
@@ -303,8 +311,11 @@ export function ProductCard({
               <span
                 className={clsx(
                   // Reserve a full 3 lines (min-h) even for short titles so the brand, price and
-                  // CTA below align across cards in a row.
-                  'line-clamp-3 min-h-[3lh] font-semibold',
+                  // CTA below align across cards in a row. Quote-only cards (countertops) have no
+                  // brand or price under the name, so two lines is enough and the button sits
+                  // closer (Arun, 3 Dec 2026).
+                  'line-clamp-3 font-semibold',
+                  titleMinHeight(quoteOnly),
                   {
                     light: 'text-[var(--product-card-light-title,hsl(var(--foreground)))]',
                     dark: 'text-[var(--product-card-dark-title,hsl(var(--background)))]',
@@ -344,7 +355,7 @@ export function ProductCard({
                   (a bare dot; lifted above the full-card link so it can be clicked). A range
                   price may wrap; the dot keeps its size and stays on the first line. A plain gap
                   separates it from the title block (the hairline that sat here went, 3 Dec 2026). */}
-              <div className="mt-3 flex items-start justify-between gap-2">
+              <div className={priceRowClassName(price, colorOption)}>
                 <CardPrice colorScheme={colorScheme} price={price} unit={priceUnit} />
                 {colorOption != null && (
                   <span className="relative z-10 mt-1.5 shrink-0 @[16rem]:mt-2">
