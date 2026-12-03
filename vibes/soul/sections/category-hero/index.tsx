@@ -246,7 +246,12 @@ export function CategoryHero({
           >
             {eyebrowSlot}
             {eyebrowSlot == null && Boolean(eyebrow) && (
-              <EyebrowTag className="mb-5 inline-flex w-fit items-center rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-foreground">
+              <EyebrowTag
+                className={clsx(
+                  'mb-5 inline-flex w-fit items-center rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-foreground',
+                  eyebrowIsHeading && 'ek-eyebrow-heading',
+                )}
+              >
                 {eyebrow}
               </EyebrowTag>
             )}

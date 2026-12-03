@@ -171,6 +171,14 @@ h6,
   font-weight: 500 !important;
 }
 
+/* The other exception: a hero eyebrow pill that is the page's h1 (the Assembled / RTA listings).
+   It keeps the body face and semibold weight it had as a <p>, so the heading tag changes nothing
+   visually. */
+.ek-eyebrow-heading {
+  font-family: var(--font-family-body) !important;
+  font-weight: 600 !important;
+}
+
 :root {
   --primary: 356 89% 57%;
   --accent: 96 100% 88%;
