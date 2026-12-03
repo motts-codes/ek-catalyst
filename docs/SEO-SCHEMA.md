@@ -55,3 +55,23 @@ curl -sL https://<host>/<path> | python3 scripts/ldjson-summary.py /<path>
 ```
 
 or paste the URL into Google's Rich Results Test / the Schema Markup Validator.
+
+## Sitemap, canonicals and share tags (3 Dec 2026)
+
+- **Sitemap**: `/sitemap.xml` is an index of this site's own children: `/sitemaps/pages.xml`
+  (the code pages, from `lib/seo/page-meta.ts` plus `EXTRA_CODE_PAGES` in `lib/seo/sitemap.ts`)
+  and `/sitemaps/<type>-<n>.xml`, which are BigCommerce's product / category / brand / news
+  sitemaps for the channel with every URL re-hosted on the site's base URL. BigCommerce keeps the
+  catalogue lists current; nothing here enumerates products. Children are cached for an hour.
+  A new code page that is not in `PAGE_META` must be added to `EXTRA_CODE_PAGES`.
+- **Canonicals**: `pageMeta()` and `codePageMeta()` add a canonical relative to the layout's
+  `metadataBase` (the preview host on previews, the channel URL in production).
+- **Share tags**: `lib/seo/social.ts` → `socialMeta()` gives a page og:type, og:site_name,
+  og:url, og:image and a `summary_large_image` Twitter card. og:title / og:description are not
+  set there: Next fills them from the page's title and description. The default image is
+  `public/images/og-default.jpg` (1200x630, home hero crop); products use their photo at
+  1200x1200, blog posts their thumbnail at 1200x630 as `article`.
+- **Blog images**: `rewriteWysiwygContentUrls` also rewrites absolute `expresskitchens.com`
+  asset URLs to the CDN; `/product_images/*` redirects (308) to the CDN as a safety net.
+- **Product availability**: `schemaAvailability()` in the product schema follows inventory
+  (OutOfStock / BackOrder / PreOrder / InStock), the same source as the PDP badge.
