@@ -416,12 +416,21 @@ interface Props {
 }
 
 // A cabinet collection is one page for both programs (/cabinets/avon?program=rta|assembled); the
-// canonical stays the bare path, but the tab title names the program being shown.
-function programTitlePrefix(program: string | string[] | undefined): string {
-  if (program === 'rta') return 'RTA ';
-  if (program === 'assembled') return 'Assembled ';
+// canonical stays the bare path, but the tab title names the program being shown: the title's
+// ", RTA & Assembled" tail (set in BigCommerce) becomes ", RTA" or ", Assembled".
+const PROGRAM_TITLE_LABEL: Record<string, string | undefined> = {
+  rta: 'RTA',
+  assembled: 'Assembled',
+};
 
-  return '';
+function programTitle(title: string, program: string | string[] | undefined): string {
+  const label = typeof program === 'string' ? PROGRAM_TITLE_LABEL[program] : undefined;
+
+  if (!label) return title;
+
+  return /, (RTA & Assembled|Assembled|RTA)(,|$)/.test(title)
+    ? title.replace(/, (RTA & Assembled|Assembled|RTA)(?=,|$)/, `, ${label}`)
+    : `${label} ${title}`;
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -446,12 +455,13 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     // No BigCommerce page title: use the keyword h1 (seo.h1 metafield) so five "Accessories"
     // categories do not share one title; the bare category name is the last resort.
-    title:
-      programTitlePrefix(program) +
-      (makeswiftMetadata?.title ||
+    title: programTitle(
+      makeswiftMetadata?.title ||
         pageTitle ||
         parseSeoH1(category.seoContent.edges) ||
-        category.name),
+        category.name,
+      program,
+    ),
     ...((makeswiftMetadata?.description || metaDescription) && {
       description: makeswiftMetadata?.description || metaDescription,
     }),

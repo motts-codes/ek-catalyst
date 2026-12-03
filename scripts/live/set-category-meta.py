@@ -324,9 +324,16 @@ def collection_meta(fact: dict) -> tuple[str, str]:
 
     if len(colors) == 1:
         color = colors[0]
-        color_in_name = all(w.lower() in name.lower() for w in color.split())
-        base = f'{name} {"" if color_in_name else color + " "}{fam}'
-        title = f'{base} Kitchen Cabinets' if len(base) <= 35 else f'{base} Cabinets'
+        color_in_name = any(w.lower() in name.lower().split() for w in color.split())
+        fam_in_name = name.lower().endswith(fam.lower().split()[-1])
+        # Title: colour without its "Painted" prefix, nothing repeated from the name, the programs
+        # always; the colour goes if that is the only way to stay near 58 characters.
+        color_t = re.sub(r'^Painted ', '', color)
+        base = name + ('' if color_in_name else f' {color_t}') + ('' if fam_in_name else f' {fam}')
+        tail = ', RTA & Assembled' if both else ', Assembled'
+        title = f'{base} Kitchen Cabinets{tail}' if len(base) <= 24 else f'{base} Cabinets{tail}'
+        if len(title) > 58 and not color_in_name:
+            title = f"{name}{'' if fam_in_name else ' ' + fam} Cabinets{tail}"
         ships = (f'Assembled ships in {wa} weeks, RTA in {wr}.' if both
                  else f'Fully assembled, ships in {wa} weeks.')
         where = '' if color_in_name else f' in {color}'
@@ -335,14 +342,19 @@ def collection_meta(fact: dict) -> tuple[str, str]:
         if len(desc) > 160:
             desc = desc.replace(', built in Connecticut', '')
     elif line == 'Prism':
-        title = f'{name} {fam} Cabinets, {len(colors)} Colors'
+        title = f'{name} {fam} Cabinets, Assembled'
+        if len(title) <= 46:
+            title += f', {len(colors)} Colors'
         desc = (f'{name}: the {fam.lower()} door, fully assembled and painted in {len(colors)} colors '
                 f'in our Connecticut factory. Ships in {wa} weeks. Order a door sample first.')
     else:
         fin = finish_phrase(fact)
         short_fin = {'textured woodgrain and linen': 'textured', 'perfect matte': 'matte'}.get(fin, fin)
         in_title = f'{short_fin.title()} ' if short_fin and short_fin != 'textured' else ''
-        title = f'{name} {in_title}{"" if in_title else fam + " "}Cabinets, {len(colors)} Colors'
+        fam_in_name = name.lower().endswith(fam.lower())
+        title = f"{name} {in_title}{'' if in_title or fam_in_name else fam + ' '}Cabinets, Assembled"
+        if len(title) <= 46:
+            title += f', {len(colors)} Colors'
         desc = (f'{name}: frameless {fam.lower()} cabinets in {len(colors)} '
                 f'{short_fin + " " if short_fin else ""}finishes, {box}. Fully assembled, ships in '
                 f'{wa} weeks. Order a door sample first.')
@@ -382,6 +394,7 @@ def main() -> None:
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--force', action='store_true', help='overwrite titles/descriptions already set')
     ap.add_argument('--only', help='one storefront path')
+    ap.add_argument('--under', help='only paths starting with this prefix (e.g. /cabinets/)')
     ap.add_argument('--markdown', help='write the review table to this file and exit')
     a = ap.parse_args()
 
@@ -405,6 +418,8 @@ def main() -> None:
     batch: list[dict] = []
     for path, (title, desc) in sorted(meta.items()):
         if a.only and path != a.only:
+            continue
+        if a.under and not path.startswith(a.under):
             continue
         node = by_url.get(path)
         if not node:
