@@ -423,6 +423,73 @@ OVERRIDES: dict[str, tuple[str, str | None]] = {
 }
 
 
+# ---------------------------------------------------------------------------------------------
+# Per-program copy for collections (one URL per program since 3 Dec 2026): seo.description_<p>
+# metafields. Titles are left to the page's program prefix unless the SEO team sets
+# seo.title_<p>; this generator fills descriptions only.
+def program_description(fact: dict, program: str) -> str | None:
+    if program not in fact.get('programs', []):
+        return None
+    name, line, fam = fact['name'], fact['line'], family_of(fact)
+    colors = [c for c in fact.get('colors', []) if c]
+    construction = (fact.get('construction') or 'framed').lower()
+    box = BOX.get(line, 'a plywood box').split(' ', 1)[1]
+    wk = weeks(fact, program)
+    ship = (f'Fully assembled in our Connecticut factory, ships in {wk} weeks.' if program == 'assembled'
+            else f'Ready to assemble (RTA): ships flat in {wk} weeks, same doors and finish as assembled, for less.')
+    if len(colors) == 1:
+        color = colors[0]
+        color_in_name = all(w.lower() in name.lower() for w in color.split())
+        where = '' if color_in_name else f' in {color}'
+        desc = f'{name} {fam.lower()} cabinets{where}: {construction}, {box}. {ship} Order a door sample first.'
+    elif line == 'Prism':
+        desc = f'{name}: the {fam.lower()} door, painted in {len(colors)} colors. {ship} Order a door sample first.'
+    else:
+        fin = finish_phrase(fact)
+        short = {'textured woodgrain and linen': 'textured', 'perfect matte': 'matte'}.get(fin, fin)
+        desc = f'{name}: frameless {fam.lower()} cabinets in {len(colors)} {short + " " if short else ""}finishes, {box}. {ship} Order a door sample first.'
+    if len(desc) > 160:
+        desc = desc.replace(' in our Connecticut factory', '').replace(', same doors and finish as assembled, for less', '')
+    return desc
+
+
+def upsert_metafield(g, category_id: int, key: str, value: str, existing: dict) -> str:
+    """Create or update seo.<key> on a category; returns 'create' | 'update' | 'same'."""
+    cur = existing.get(key)
+    body = {'namespace': 'seo', 'key': key, 'value': value,
+            'permission_set': 'write_and_sf_access',
+            'description': 'Per-program page copy for the collection (SEO team)'}
+    if cur is None:
+        g.write('POST', f'/v3/catalog/categories/{category_id}/metafields', body)
+        return 'create'
+    if cur['value'] == value:
+        return 'same'
+    g.write('PUT', f'/v3/catalog/categories/{category_id}/metafields/{cur["id"]}',
+            {'value': value})
+    return 'update'
+
+
+def run_program_meta(g, by_url: dict, only: str | None) -> None:
+    counts = {'create': 0, 'update': 0, 'same': 0, 'skip': 0}
+    for fact in load_facts():
+        path = '/' + fact['url'].strip('/')
+        if only and path != only:
+            continue
+        node = by_url.get(path)
+        if not node:
+            counts['skip'] += 1
+            continue
+        existing = {m['key']: m for m in g.get_all(f"/v3/catalog/categories/{node['id']}/metafields")
+                    if m['namespace'] == 'seo'}
+        for program in ('assembled', 'rta'):
+            desc = program_description(fact, program)
+            if not desc:
+                continue
+            print(f"{path} [{program}] ({len(desc)}) {desc}")
+            counts[upsert_metafield(g, node['id'], f'description_{program}', desc, existing)] += 1
+    print(counts)
+
+
 def load_facts() -> list[dict]:
     with open(os.path.join(HERE, 'data', 'collections-facts.json')) as f:
         return json.load(f)
@@ -460,6 +527,8 @@ def main() -> None:
     ap.add_argument('--only', help='one storefront path')
     ap.add_argument('--under', help='only paths starting with this prefix (e.g. /cabinets/)')
     ap.add_argument('--overrides', action='store_true', help='only the paths in OVERRIDES')
+    ap.add_argument('--program-meta', action='store_true',
+                    help='write seo.description_assembled / seo.description_rta on the collections')
     ap.add_argument('--markdown', help='write the review table to this file and exit')
     a = ap.parse_args()
 
@@ -478,6 +547,10 @@ def main() -> None:
             walk(n.get('children', []))
 
     walk(g.get('/v3/catalog/trees/3/categories')['data'])
+
+    if a.program_meta:
+        run_program_meta(g, by_url, a.only)
+        return
 
     counts = {'set': 0, 'kept': 0, 'missing': 0}
     batch: list[dict] = []

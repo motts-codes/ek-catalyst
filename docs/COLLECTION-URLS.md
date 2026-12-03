@@ -22,8 +22,14 @@ sample) was already on that category.
   one it does (Prism, Euro Value, Rochelle, Brunswick are assembled-only); a program path on a
   non-collection is a 404. Every link the page builds on itself (filters, finish, switch, schema
   ids, the current breadcrumb) uses the program path, and the canonical / og:url name it.
-- Titles get the program prefix ("RTA Avon White Shaker Kitchen Cabinets"); the description is
-  the category's. Independent per-program copy would be two optional metafields, not a tree change.
+- Meta per program: the collection category can carry `seo.title_assembled`, `seo.title_rta`,
+  `seo.description_assembled` and `seo.description_rta` metafields; the page uses them first.
+  Without a per-program title it prefixes the program to the category's title ("RTA Avon White
+  Shaker Kitchen Cabinets"); without a per-program description it uses the category's.
+  `scripts/live/set-category-meta.py --program-meta` seeded the descriptions on 3 Dec 2026
+  (53: one per program each collection sells in); titles are left to the prefix until the SEO
+  team wants their own. Edit via the script or the API (category metafields have no control
+  panel UI); the cabinet-admin editor is the place to add a field if EK wants self-service.
 - Breadcrumb: Home > Cabinets > Assembled Cabinets (the listing page) > Avon.
 - Sitemap: `expandCollectionUrls` replaces BigCommerce's one category entry per collection with
   the program URLs the listings carry; inactive / unpriced collections are left out.

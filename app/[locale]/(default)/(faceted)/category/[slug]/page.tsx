@@ -59,7 +59,7 @@ import {
   RECOMMENDED_SORT,
 } from '~/lib/cabinets/type-filter-fallback';
 import { pickFaq } from '~/lib/category/category-faq';
-import { parseSeoContent, parseSeoH1 } from '~/lib/category/category-seo';
+import { parseSeoByProgram, parseSeoContent, parseSeoH1 } from '~/lib/category/category-seo';
 import { isCountertopPath, QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
@@ -522,19 +522,21 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const categoryPath =
     bcPath && isCabinet && cabinetProgram ? collectionProgramPath(bcPath, cabinetProgram) : bcPath;
 
+  // A collection may carry its own title and description per program (seo.title_rta,
+  // seo.description_assembled...); otherwise the category's copy serves both programs, with the
+  // program prefixed to the title.
+  const byProgram =
+    isCabinet && cabinetProgram ? parseSeoByProgram(category.seoContent.edges, cabinetProgram) : {};
+  const description = makeswiftMetadata?.description || byProgram.description || metaDescription;
+
   return {
     // No BigCommerce page title: use the keyword h1 (seo.h1 metafield) so five "Accessories"
     // categories do not share one title; the bare category name is the last resort.
-    title: programTitle(
+    title:
       makeswiftMetadata?.title ||
-        pageTitle ||
-        parseSeoH1(category.seoContent.edges) ||
-        category.name,
-      program,
-    ),
-    ...((makeswiftMetadata?.description || metaDescription) && {
-      description: makeswiftMetadata?.description || metaDescription,
-    }),
+      byProgram.title ||
+      programTitle(pageTitle || parseSeoH1(category.seoContent.edges) || category.name, program),
+    ...(description && { description }),
     ...(metaKeywords && { keywords: metaKeywords.split(',') }),
     ...(categoryPath && {
       alternates: await getMetadataAlternates({ path: categoryPath, locale }),

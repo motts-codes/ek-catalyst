@@ -100,3 +100,11 @@ Written 3 Dec 2026 for the Catalyst-tree categories, which had none. The storefr
 | /windows/replacement/rep-vinyl-windows | REP Vinyl Replacement Windows (29) | REP vinyl replacement windows sized to your existing opening, with Low-E glass and a half screen. One price for any size; ready in Bristol, CT in two days. (155) |
 | /windows/replacement/slider-windows | Slider Windows (14) | Vinyl slider windows with energy-saving Low-E glass that glide open, no cranks or hinges to break. One price for any size; ready in Bristol, CT in two days. (156) |
 | /windows/sliding-patio-door | Vinyl Sliding Patio Doors (25) | Crystal 1600 Series white vinyl sliding patio doors with Low-E argon glass and a half screen, in two widths. In stock in Bristol, CT, ready in two days. (152) |
+
+## Collections: title and description per program (3 Dec 2026)
+
+Each collection has two URLs (assembled / RTA). The category's title and description serve both,
+with the program prefixed to the title, unless the collection carries `seo.title_<program>` /
+`seo.description_<program>` metafields, which win. Program descriptions were seeded by
+`set-category-meta.py --program-meta` (assembled: "Fully assembled in our Connecticut factory,
+ships in N weeks"; RTA: "ships flat in N weeks, same doors and finish as assembled, for less").

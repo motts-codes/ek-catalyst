@@ -61,3 +61,24 @@ export function parseSeoContent(edges: MetafieldEdge[] | null | undefined): SeoC
     return null;
   }
 }
+
+export interface SeoByProgram {
+  title?: string;
+  description?: string;
+}
+
+// Per-program title and description for a cabinet collection: the `seo.title_<program>` and
+// `seo.description_<program>` metafields (plain text), which the SEO team owns. Either may be
+// absent; the page then falls back to the category's own title (with the program prefixed) and
+// description.
+export function parseSeoByProgram(
+  edges: MetafieldEdge[] | null | undefined,
+  program: 'assembled' | 'rta',
+): SeoByProgram {
+  const read = (key: string) => edges?.find((edge) => edge.node.key === key)?.node.value.trim();
+
+  return {
+    title: read(`title_${program}`) || undefined,
+    description: read(`description_${program}`) || undefined,
+  };
+}
