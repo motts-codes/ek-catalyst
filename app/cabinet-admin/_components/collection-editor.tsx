@@ -15,6 +15,8 @@ import { saveCollectionAction } from '../actions';
 import { FaqEditor, Field, Group } from './faq-editor';
 import { validatePrice, validateProductId, validateUrl } from './validators';
 
+const PROGRAM_LABEL = { assembled: 'Assembled', rta: 'RTA' } as const;
+
 interface CollectionData {
   id: number;
   name: string;
@@ -356,6 +358,29 @@ export function CollectionEditor({
             />
           </Group>
         ))}
+
+        <Group title="SEO: page title and meta description, per program">
+          <p className="text-xs text-neutral-500">
+            Each collection has two pages, /cabinets/assembled-cabinets/… and
+            /cabinets/rta-cabinets/…. Leave a title empty to use the category's title with
+            &ldquo;Assembled&rdquo; or &ldquo;RTA&rdquo; in front; leave a description empty to use
+            the category's. The site adds &ldquo;- Express Kitchens&rdquo; after every title.
+          </p>
+          {(['assembled', 'rta'] as const).map((prog) => (
+            <div className="grid gap-3 md:grid-cols-2" key={prog}>
+              <Field
+                label={`${PROGRAM_LABEL[prog]} title (${data.seo.title[prog].length}/60)`}
+                onChange={(v) => setData((d) => set(d, ['seo', 'title', prog], v))}
+                value={data.seo.title[prog]}
+              />
+              <Field
+                label={`${PROGRAM_LABEL[prog]} description (${data.seo.description[prog].length}/160)`}
+                onChange={(v) => setData((d) => set(d, ['seo', 'description', prog], v))}
+                value={data.seo.description[prog]}
+              />
+            </div>
+          ))}
+        </Group>
 
         <Group title="Shop-now URLs (reference)">
           <Field

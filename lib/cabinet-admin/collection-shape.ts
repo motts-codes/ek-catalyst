@@ -89,6 +89,14 @@ export interface CollectionMetafields {
   // homeowner lead). Empty → the gallery's first / last image by convention.
   doorImage: string;
   kitchenImage: string;
+  // seo.title_<program> / seo.description_<program> — the page title and meta description of
+  // the collection's two URLs (/cabinets/assembled-cabinets/<slug>, /cabinets/rta-cabinets/<slug>).
+  // Empty title → the category's title with the program prefixed; empty description → the
+  // category's. Plain text.
+  seo: {
+    title: { rta: string; assembled: string };
+    description: { rta: string; assembled: string };
+  };
 }
 
 const IMAGE_SLOTS = 5;
@@ -122,6 +130,7 @@ export function emptyCollectionMetafields(): CollectionMetafields {
     images: Array.from({ length: IMAGE_SLOTS }, () => ''),
     doorImage: '',
     kitchenImage: '',
+    seo: { title: { rta: '', assembled: '' }, description: { rta: '', assembled: '' } },
   };
 }
 
@@ -264,6 +273,16 @@ export async function readCollectionMetafields(categoryId: number): Promise<Coll
     images,
     doorImage,
     kitchenImage,
+    seo: {
+      title: {
+        rta: findRaw(mfs, 'seo', 'title_rta'),
+        assembled: findRaw(mfs, 'seo', 'title_assembled'),
+      },
+      description: {
+        rta: findRaw(mfs, 'seo', 'description_rta'),
+        assembled: findRaw(mfs, 'seo', 'description_assembled'),
+      },
+    },
   };
 }
 
@@ -458,6 +477,31 @@ export async function writeCollectionMetafields(
     'media',
     'kitchen_image',
     data.kitchenImage.trim(),
+  );
+
+  // Per-program page title / meta description (plain text; an empty value removes the field, so
+  // the storefront falls back to the category's own copy).
+  await upsertMetafield(
+    'categories',
+    categoryId,
+    'seo',
+    'title_assembled',
+    data.seo.title.assembled.trim(),
+  );
+  await upsertMetafield('categories', categoryId, 'seo', 'title_rta', data.seo.title.rta.trim());
+  await upsertMetafield(
+    'categories',
+    categoryId,
+    'seo',
+    'description_assembled',
+    data.seo.description.assembled.trim(),
+  );
+  await upsertMetafield(
+    'categories',
+    categoryId,
+    'seo',
+    'description_rta',
+    data.seo.description.rta.trim(),
   );
 }
 
