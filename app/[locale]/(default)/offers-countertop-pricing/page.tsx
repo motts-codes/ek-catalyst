@@ -3,12 +3,13 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { OfferPage } from '@/vibes/soul/sections/offer-page';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
+import { codePageMeta } from '~/lib/seo/social';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = codePageMeta('/offers-countertop-pricing', {
   title: 'Granite from $49.99, Quartz from $59.99',
   description:
     'Buy $3,000 or more in cabinets and get granite from $49.99 and quartz from $59.99 a square foot. Until Dec 31, 2026.',
-};
+});
 
 // Offer page for the countertop pricing with $3,000 in cabinets (until Dec 31, 2026).
 export default async function CountertopPricingOffer({

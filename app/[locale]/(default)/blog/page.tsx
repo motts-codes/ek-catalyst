@@ -10,6 +10,7 @@ import { defaultPageInfo, pageInfoTransformer } from '~/data-transformers/page-i
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
 import { pageMeta } from '~/lib/seo/page-meta';
+import { socialMeta } from '~/lib/seo/social';
 
 import { getBlog, getBlogPosts } from './page-data';
 
@@ -39,7 +40,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: makeswiftMetadata?.title ? { absolute: makeswiftMetadata.title } : seo.title,
     description: makeswiftMetadata?.description || seo.description,
-    ...(blog?.path && { alternates: await getMetadataAlternates({ path: blog.path, locale }) }),
+    ...(blog?.path && {
+      alternates: await getMetadataAlternates({ path: blog.path, locale }),
+      ...socialMeta({ path: blog.path }),
+    }),
   };
 }
 

@@ -9,6 +9,7 @@ import { rewriteWysiwygContentUrls } from '~/data-transformers/html-content-tran
 import { prepareBlogPostHtml } from '~/lib/blog/post-html';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
+import { socialMeta } from '~/lib/seo/social';
 
 import { getBlogPageData } from './page-data';
 
@@ -44,6 +45,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ...(metaKeywords && { keywords: metaKeywords.split(',') }),
     ...(blogPost.path && {
       alternates: await getMetadataAlternates({ path: blogPost.path, locale }),
+      ...socialMeta({
+        path: blogPost.path,
+        type: 'article',
+        image: blogPost.thumbnailImage
+          ? {
+              url: blogPost.thumbnailImage.url.replace('{:size}', '1200x630'),
+              alt: blogPost.thumbnailImage.altText,
+            }
+          : undefined,
+      }),
     }),
   };
 }

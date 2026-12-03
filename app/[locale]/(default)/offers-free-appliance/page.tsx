@@ -3,12 +3,13 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { OfferPage } from '@/vibes/soul/sections/offer-page';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
+import { codePageMeta } from '~/lib/seo/social';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = codePageMeta('/offers-free-appliance', {
   title: 'Free Appliance with Every Kitchen',
   description:
     'Get up to $1,100 in appliance credit with your kitchen, plus up to 4 bonus gifts. Frigidaire, GE, Whirlpool, Samsung, LG and more. Until Dec 31, 2026.',
-};
+});
 
 // Offer page for the appliance credit (until Dec 31, 2026). Appliances are sold in stock only
 // and delivered within EK's Connecticut zones.

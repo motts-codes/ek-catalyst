@@ -15,12 +15,13 @@ import {
   QUOTE_PAGE_HREF,
 } from '~/lib/countertops/quote-form';
 import { submitQuoteLead } from '~/lib/forms/submit-lead';
+import { codePageMeta } from '~/lib/seo/social';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = codePageMeta('/countertops/get-a-quote', {
   title: 'Countertop Quote: Granite and Quartz',
   description:
     'Tell us the rough size, material and cut-outs and we price your countertop within one business day. Granite from $49.99 and quartz from $59.99 per square foot.',
-};
+});
 
 // The one countertop quote page. Product cards and product pages in the countertop categories
 // send shoppers here with ?product=<name>, so the quote names the stone they were looking at.

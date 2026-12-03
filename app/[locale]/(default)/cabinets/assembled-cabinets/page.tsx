@@ -28,17 +28,18 @@ import {
   parseLineFilters,
 } from '~/lib/cabinets/cabinet-lines-filter';
 import { CABINET_PROGRAM_CONTENT } from '~/lib/cabinets/program-content';
+import { codePageMeta } from '~/lib/seo/social';
 
 interface Props {
   params: Promise<{ locale: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = codePageMeta('/cabinets/assembled-cabinets', {
   title: 'Assembled Kitchen Cabinets',
   description:
     'Assembled kitchen cabinets built in Connecticut, shipped ready to install in about three weeks. Shaker, modern and traditional doors, framed or frameless, one-year warranty.',
-};
+});
 
 // Assembled cabinet lines landing page. A card per cabinet line/finish (Avon, Dover, …), driven by
 // the child categories' BigCommerce metafields (pricing_10x10 / fulfillment / sample) for the

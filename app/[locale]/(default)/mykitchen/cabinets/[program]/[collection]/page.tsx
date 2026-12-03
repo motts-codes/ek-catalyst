@@ -8,15 +8,15 @@ import { CabinetCollectionHeader } from '@/vibes/soul/sections/cabinet-collectio
 import { ProductList } from '@/vibes/soul/sections/product-list';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { getCabinetCollectionHeader } from '~/lib/cabinets/cabinet-collection';
-
-import { productCardAddToCartAction } from '../../../../(faceted)/product-card-add-to-cart';
 import {
   type CabinetProgram,
   resolveCabinetCollectionBySlug,
 } from '~/lib/cabinets/cabinet-lines-data';
 import { getPreferredCurrencyCode } from '~/lib/currency';
+import { codePageMeta } from '~/lib/seo/social';
 
 import { fetchFacetedSearch } from '../../../../(faceted)/fetch-faceted-search';
+import { productCardAddToCartAction } from '../../../../(faceted)/product-card-add-to-cart';
 
 interface Props {
   params: Promise<{ locale: string; program: string; collection: string }>;
@@ -42,10 +42,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
   const label = prog === 'assembled' ? 'Assembled' : 'RTA';
 
-  return {
+  return codePageMeta(`/mykitchen/cabinets/${program}/${collection}`, {
     title: `${ref.name} ${label} Cabinets`,
     description: `${ref.name} ${prog === 'assembled' ? 'assembled' : 'RTA'} cabinets from Express Kitchens: door style, construction and finishes, 10×10 price and lead time, and real kitchens to browse before you order.`,
-  };
+  });
 }
 
 export default async function CabinetEducationPage(props: Props) {

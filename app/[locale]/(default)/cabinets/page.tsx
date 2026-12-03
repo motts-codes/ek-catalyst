@@ -30,16 +30,17 @@ import {
   SHOWROOMS,
 } from '~/lib/home/home-content';
 import { Slot } from '~/lib/makeswift/slot';
+import { codePageMeta } from '~/lib/seo/social';
 
 interface Props {
   params: Promise<{ locale: string }>;
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = codePageMeta('/cabinets', {
   title: 'Kitchen Cabinets',
   description:
     'Kitchen cabinets in shaker, modern and traditional styles. Framed or frameless, assembled or ready to assemble, from 50,000+ in stock. RTA ships in 2 weeks, assembled in 3.',
-};
+});
 
 // The Cabinets hub: the education page between the home page and the two program listings. Not a
 // listing — it explains styles, lines and the RTA / assembled decision, then hands off to

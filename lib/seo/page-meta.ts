@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+import { canonicalPath, socialMeta } from './social';
+
 /**
  * The SEO team's title and description for every code-defined page, keyed by URL path. Source:
  * the "Meta tags for new pages" tab of EK's "Final version - Meta tags" sheet (28 Nov 2026).
@@ -402,5 +404,12 @@ export const isPageMetaPath = (path: string): path is PageMetaPath => path in PA
 export function pageMeta(path: PageMetaPath, extra: Metadata = {}): Metadata {
   const { title, description } = PAGE_META[path];
 
-  return { title: { absolute: title }, description, ...extra };
+  return {
+    title: { absolute: title },
+    description,
+    // Canonical and share tags relative to the layout's metadataBase (see lib/seo/social.ts).
+    alternates: { canonical: canonicalPath(path) },
+    ...socialMeta({ path }),
+    ...extra,
+  };
 }

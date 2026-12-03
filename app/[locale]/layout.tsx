@@ -28,6 +28,7 @@ import { routing } from '~/i18n/routing';
 import { BRAND_NAME } from '~/lib/brand';
 import { SiteTheme } from '~/lib/makeswift/components/site-theme';
 import { MakeswiftProvider } from '~/lib/makeswift/provider';
+import { DEFAULT_SHARE_IMAGE } from '~/lib/seo/social';
 import { getToastNotification } from '~/lib/server-toast';
 
 import '~/lib/makeswift/components';
@@ -107,6 +108,15 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: metaDescription,
     keywords: metaKeywords ? metaKeywords.split(',') : null,
+    // Share tags for every page; pages with a picture of their own (products, blog posts) replace
+    // the image through lib/seo/social.ts. og:title / og:description come from each page's title.
+    openGraph: {
+      type: 'website',
+      siteName: BRAND_NAME,
+      locale: 'en_US',
+      images: [DEFAULT_SHARE_IMAGE],
+    },
+    twitter: { card: 'summary_large_image' },
     other: {
       platform: 'bigcommerce.catalyst',
       build_sha: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA ?? '',

@@ -12,12 +12,13 @@ import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs
 import { CODE_PAGE_HERO_IMAGES } from '~/lib/category/category-content';
 import { ZIP_MESSAGE, ZIP_PATTERN } from '~/lib/forms/fields';
 import { submitQuoteLead } from '~/lib/forms/submit-lead';
+import { codePageMeta } from '~/lib/seo/social';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = codePageMeta('/siding', {
   title: 'Vinyl Siding in Connecticut',
   description:
     'Vinyl clapboard, Dutch lap, board and batten and shake, new at Express Kitchens. Quoted by the square; tell us the elevation and we price it.',
-};
+});
 
 const FIELDS: Array<Field | Field[]> = [
   [

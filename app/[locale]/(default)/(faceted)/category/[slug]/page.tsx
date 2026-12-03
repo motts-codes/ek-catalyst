@@ -65,6 +65,7 @@ import {
   selectedSampleKind,
 } from '~/lib/samples/samples-page';
 import { absoluteUrl, getMetadataAlternates, getSiteBaseUrl } from '~/lib/seo/canonical';
+import { socialMeta } from '~/lib/seo/social';
 import { cardWishlistAction } from '~/lib/wishlist/card-wishlist-action';
 import { getSavedItems } from '~/lib/wishlist/saved-items';
 
@@ -447,6 +448,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     ...(metaKeywords && { keywords: metaKeywords.split(',') }),
     ...(categoryPath && {
       alternates: await getMetadataAlternates({ path: categoryPath, locale }),
+      ...socialMeta({ path: categoryPath }),
     }),
   };
 }

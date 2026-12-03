@@ -46,6 +46,7 @@ import { Slot } from '~/lib/makeswift/slot';
 import { SHOWROOMS as SHOWROOM_DETAILS } from '~/lib/pages/showrooms';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
 import { PAGE_META } from '~/lib/seo/page-meta';
+import { socialMeta } from '~/lib/seo/social';
 
 import { fetchFacetedSearch } from './(faceted)/fetch-faceted-search';
 import { productCardAddToCartAction } from './(faceted)/product-card-add-to-cart';
@@ -74,6 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? metadata?.description
         : PAGE_META['/'].description,
     alternates: await getMetadataAlternates({ path: '/', locale }),
+    ...socialMeta({ path: '/' }),
   };
 }
 

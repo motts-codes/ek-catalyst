@@ -35,6 +35,7 @@ import { ProductDetail } from '~/lib/makeswift/components/product-detail';
 import { splitDescriptionSpecs } from '~/lib/products/description-specs';
 import { getRecaptchaSiteKey } from '~/lib/recaptcha';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
+import { socialMeta } from '~/lib/seo/social';
 import { cardWishlistAction } from '~/lib/wishlist/card-wishlist-action';
 import { getSavedItems } from '~/lib/wishlist/saved-items';
 
@@ -90,7 +91,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `${product.plainTextDescription.replaceAll(/\s+/g, ' ').trim().slice(0, 150)}...`,
     ...(metaKeywords && { keywords: metaKeywords.split(',') }),
     alternates: await getMetadataAlternates({ path: product.path, locale }),
-    ...(url && { openGraph: { images: [{ url, alt }] } }),
+    // The product photo at a real size (the raw URL carries a {:size} placeholder).
+    ...socialMeta({
+      path: product.path,
+      image: url
+        ? { url: url.replace('{:size}', '1200x1200'), alt: alt || product.name }
+        : undefined,
+    }),
   };
 }
 

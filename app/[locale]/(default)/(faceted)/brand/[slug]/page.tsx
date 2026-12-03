@@ -14,6 +14,7 @@ import { productCardTransformer } from '~/data-transformers/product-card-transfo
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
+import { socialMeta } from '~/lib/seo/social';
 import { cardWishlistAction } from '~/lib/wishlist/card-wishlist-action';
 import { getSavedItems } from '~/lib/wishlist/saved-items';
 
@@ -97,7 +98,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       description: makeswiftMetadata?.description || metaDescription,
     }),
     ...(metaKeywords && { keywords: metaKeywords.split(',') }),
-    ...(brand.path && { alternates: await getMetadataAlternates({ path: brand.path, locale }) }),
+    ...(brand.path && {
+      alternates: await getMetadataAlternates({ path: brand.path, locale }),
+      ...socialMeta({ path: brand.path }),
+    }),
   };
 }
 

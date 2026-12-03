@@ -11,12 +11,13 @@ import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { CODE_PAGE_HERO_IMAGES } from '~/lib/category/category-content';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
+import { codePageMeta } from '~/lib/seo/social';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = codePageMeta('/doors', {
   title: 'Interior Doors',
   description:
     'Interior doors in stock in Bristol: slab or prehung, hollow, solid or fire-rated core, primed and paint-ready. Standard sizes ready to collect or ship.',
-};
+});
 
 export default async function Doors({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
