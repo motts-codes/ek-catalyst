@@ -250,7 +250,7 @@ export default async function Brand(props: Props) {
       {/* The brand's logo, centred at the top of the page; the listing (breadcrumb, name,
           products) follows. Per Arun, 3 Dec 2026, after the old site's brand pages. */}
       {logo && (
-        <div className="flex justify-center px-6 pt-8 @xl:pt-10">
+        <div className="flex justify-center px-6 pb-10 pt-8 @xl:pb-14 @xl:pt-10">
           <span className="relative block h-16 w-48 @xl:h-20 @xl:w-64">
             <Image
               alt={logo.alt}
