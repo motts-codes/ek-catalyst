@@ -820,6 +820,22 @@ const HERO_IMAGES: Record<string, { src: string; alt: string }> = {
     'A new-construction window',
   ),
   '/windows/replacement': heroImage('sub-windows-replacement', 'A replacement window'),
+  '/windows/replacement/double-hung-windows': heroImage(
+    'sub-double-hung-windows',
+    'Two white double-hung windows in a sage living room, looking onto a garden',
+  ),
+  '/windows/replacement/slider-windows': heroImage(
+    'sub-slider-windows',
+    'A white slider window over a kitchen sink with sage green cabinets',
+  ),
+  '/windows/replacement/hopper-windows': heroImage(
+    'sub-hopper-windows',
+    'A frosted hopper window tilted open above a bathtub',
+  ),
+  '/windows/replacement/rep-vinyl-windows': heroImage(
+    'sub-rep-vinyl-windows',
+    'White vinyl replacement windows either side of a sliding patio door in a bright empty room',
+  ),
   '/windows/sliding-patio-door': heroImage(
     'sub-windows-sliding-patio-door',
     'A white sliding patio door opening from a dining room onto a deck',
