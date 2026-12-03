@@ -759,6 +759,14 @@ const HERO_IMAGES: Record<string, { src: string; alt: string }> = {
   // The parent has no photo of its own yet; the handles shot stands in until one arrives.
   '/cabinet-hardware': heroImage('sub-handles', 'Brass handles on a navy shaker door'),
   '/cabinet-hardware/handles-knobs': heroImage('sub-handles', 'Cabinet handles'),
+  '/cabinet-hardware/handles-knobs/knobs': heroImage(
+    'sub-knobs',
+    'Round brushed-nickel knobs on white shaker cabinet doors and drawers',
+  ),
+  '/cabinet-hardware/handles-knobs/pulls': heroImage(
+    'sub-pulls',
+    'Brushed-brass bar pulls on white shaker drawers',
+  ),
   '/cabinet-hardware/tiles': heroImage(
     'sub-backsplash-tiles',
     'A beige stone mosaic backsplash under white shaker cabinets with brass pulls',
