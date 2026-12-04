@@ -281,7 +281,14 @@ function MobileMenuItem({ item, onNavigate }: { item: Link; onNavigate: () => vo
           // so a long category reads as sections rather than one run of links.
           // Unlabelled continuation groups (Appliances' second tile row) are a desktop grid
           // device: no space before them here, or the list shows an empty gap.
-          <li className={clsx(g > 0 && group.label && 'mt-3')} key={g}>
+          <li
+            className={clsx(
+              g > 0 &&
+                group.label &&
+                'mt-3 border-t border-[var(--nav-mobile-divider,hsl(var(--contrast-100)))] pt-3',
+            )}
+            key={g}
+          >
             {/* No heading when it would only repeat the row above (Bath > BATH, Appliances >
                 APPLIANCES) or when the category has a single group. */}
             {group.label != null &&
@@ -320,14 +327,11 @@ function GroupHeading({
   onNavigate: () => void;
 }) {
   const className =
-    'block px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--nav-mobile-group-text,hsl(var(--foreground)))]';
+    // Brand red so the groups (Cabinets, Cabinet Hardware, Countertops) read at a glance (Arun, 4 Dec 2026).
+    'block px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--button-primary-background,#d90716)]';
 
   return href ? (
-    <Link
-      className={clsx(className, 'hover:text-[var(--button-primary-background,#d90716)]')}
-      href={href}
-      onClick={onNavigate}
-    >
+    <Link className={clsx(className, 'hover:text-foreground')} href={href} onClick={onNavigate}>
       {label}
     </Link>
   ) : (
