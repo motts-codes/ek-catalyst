@@ -1,9 +1,7 @@
 import { clsx } from 'clsx';
-import { Settings2 } from 'lucide-react';
 import { type ReactNode, Suspense } from 'react';
 
 import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
-import { Button } from '@/vibes/soul/primitives/button';
 import { CursorPagination, CursorPaginationInfo } from '@/vibes/soul/primitives/cursor-pagination';
 import {
   NumberedPagination,
@@ -19,6 +17,7 @@ import * as SidePanel from '@/vibes/soul/primitives/side-panel';
 import { Breadcrumb, Breadcrumbs, BreadcrumbsSkeleton } from '@/vibes/soul/sections/breadcrumbs';
 import { ProductList } from '@/vibes/soul/sections/product-list';
 import { ActiveTerm } from '@/vibes/soul/sections/products-list-section/active-term';
+import { FiltersDrawerButton } from '@/vibes/soul/sections/products-list-section/filters-button';
 import { Filter, FiltersPanel } from '@/vibes/soul/sections/products-list-section/filters-panel';
 import {
   FiltersAside,
@@ -267,16 +266,7 @@ export function ProductsListSection({
                       <WhenFilters filters={filters}>
                         <div className="block @3xl:hidden max-sm:order-2 max-sm:justify-self-end">
                           <SidePanel.Root>
-                            <SidePanel.Trigger asChild>
-                              <Button
-                                className="!h-8 text-xs [&>span]:!min-h-0"
-                                size="x-small"
-                                variant="secondary"
-                              >
-                                {filterLabel}
-                                <Settings2 size={15} />
-                              </Button>
-                            </SidePanel.Trigger>
+                            <FiltersDrawerButton filters={filters} label={filterLabel} />
                             <Stream value={streamableFiltersPanelTitle}>
                               {(filtersPanelTitle) => (
                                 <SidePanel.Content title={filtersPanelTitle}>

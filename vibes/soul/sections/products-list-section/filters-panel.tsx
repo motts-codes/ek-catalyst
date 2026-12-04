@@ -179,6 +179,15 @@ function useOpenSections(): [Record<string, boolean>, (key: string, open: boolea
 }
 
 // Whether a filter has a value applied (such a section opens so the applied filter shows).
+// How many facets carry a value (link groups never do): the phone Filters button turns red with
+// this number so an applied filter is not forgotten.
+export function countActiveFilters(
+  filters: Filter[],
+  params: Record<string, string | string[] | null | undefined>,
+): number {
+  return filters.filter((filter) => hasValue(filter, params)).length;
+}
+
 function hasValue(filter: Filter, params: Record<string, string | string[] | null | undefined>) {
   switch (filter.type) {
     case 'toggle-group':

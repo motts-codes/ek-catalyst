@@ -34,6 +34,8 @@ interface Props {
   /** Phones: the same filters in a slide-in drawer behind a "Filters" button beside the heading
    *  (the category pages' pattern); the sidebar toggle is desktop-only then. */
   drawer?: ReactNode;
+  /** Filters applied in the drawer's panel; above zero the button turns brand red with the count. */
+  drawerActiveCount?: number;
   className?: string;
 }
 
@@ -52,6 +54,7 @@ export function CabinetLineFilter({
   descriptions,
   panelToggle,
   drawer,
+  drawerActiveCount = 0,
   className,
 }: Props) {
   if (options.length < 2) return null;
@@ -74,9 +77,12 @@ export function CabinetLineFilter({
                   <Button
                     className="!h-8 text-xs [&>span]:!min-h-0"
                     size="x-small"
-                    variant="secondary"
+                    variant={drawerActiveCount > 0 ? 'primary' : 'secondary'}
                   >
                     Filters
+                    {drawerActiveCount > 0 && (
+                      <span className="-ml-0.5 tabular-nums">· {drawerActiveCount}</span>
+                    )}
                     <Settings2 size={15} />
                   </Button>
                 </SidePanel.Trigger>

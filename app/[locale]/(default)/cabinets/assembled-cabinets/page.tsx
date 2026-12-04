@@ -19,6 +19,7 @@ import {
 } from '~/lib/cabinets/cabinet-lines-data';
 import {
   applyLineFilters,
+  countPanelFilters,
   hasPanelFilters,
   lineFilterGroups,
   lineFilterHref,
@@ -131,6 +132,7 @@ export default async function AssembledCabinets({ params, searchParams }: Props)
           className="pt-8 @4xl:pt-10"
           descriptions={CABINET_LINE_COPY.assembled}
           drawer={filterPanel}
+          drawerActiveCount={countPanelFilters(filters)}
           hrefFor={(slug) => lineTabHref('/cabinets/assembled-cabinets', query, slug)}
           options={cabinetLineOptions(lines)}
           panelToggle={{

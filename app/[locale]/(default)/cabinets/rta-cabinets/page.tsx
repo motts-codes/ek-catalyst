@@ -19,6 +19,7 @@ import {
 } from '~/lib/cabinets/cabinet-lines-data';
 import {
   applyLineFilters,
+  countPanelFilters,
   hasPanelFilters,
   lineFilterGroups,
   lineFilterHref,
@@ -124,6 +125,7 @@ export default async function RtaCabinets({ params, searchParams }: Props) {
           className="pt-8 @4xl:pt-10"
           descriptions={CABINET_LINE_COPY.rta}
           drawer={filterPanel}
+          drawerActiveCount={countPanelFilters(filters)}
           hrefFor={(slug) => lineTabHref('/cabinets/rta-cabinets', query, slug)}
           options={cabinetLineOptions(lines)}
           panelToggle={{
