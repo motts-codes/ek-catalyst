@@ -311,7 +311,7 @@ export function ProductDetail<F extends Field>({
                                       ))}
                                     </div>
                                   )}
-                                  <h1 className="mb-0 pb-0 font-[family-name:var(--product-detail-title-font-family,var(--font-family-heading))] text-lg font-semibold leading-tight @xl:text-2xl @4xl:text-[1.65rem] max-sm:text-[27px]">
+                                  <h1 className="mb-0 pb-0 font-[family-name:var(--product-detail-title-font-family,var(--font-family-heading))] text-lg font-semibold leading-tight @xl:text-2xl @4xl:text-[1.65rem] max-sm:text-[22px]">
                                     {product.title}
                                   </h1>
                                   {/* Always rendered and height-reserved (min-h-[1lh]) even when

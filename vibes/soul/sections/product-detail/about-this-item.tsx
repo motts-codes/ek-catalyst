@@ -30,7 +30,7 @@ export function AboutThisItem({ children }: { children: ReactNode }) {
           Always in the server HTML (hidden when collapsed, not unmounted) so crawlers index the
           description copy as page text; before 1 Dec 2026 a closed accordion sent none of it. */}
       <div
-        className="prose prose-sm mt-2 max-w-none [&>div>*:first-child]:mt-0 [&>div>*:last-child]:mb-0 [&_li]:before:mr-2 [&_li]:before:content-['–'] [&_table]:my-0 [&_table]:text-sm [&_table]:leading-6 [&_tbody]:border-0 [&_td]:p-0 [&_td]:align-top [&_th]:p-0 [&_tr]:border-0 [&_ul>li]:pl-0 [&_ul]:list-none [&_ul]:pl-0"
+        className="prose prose-sm mt-2 max-w-none [&>div>*:first-child]:mt-0 [&>div>*:last-child]:mb-0 [&_li]:before:mr-2 [&_li]:before:content-['–'] max-sm:[&_li]:text-foreground max-sm:[&_li]:marker:text-foreground [&_table]:my-0 [&_table]:text-sm [&_table]:leading-6 [&_tbody]:border-0 [&_td]:p-0 [&_td]:align-top [&_th]:p-0 [&_tr]:border-0 [&_ul>li]:pl-0 [&_ul]:list-none [&_ul]:pl-0"
         hidden={!open}
         id="about-this-item"
       >
