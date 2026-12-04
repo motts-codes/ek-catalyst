@@ -13,28 +13,37 @@ interface Props {
   banner?: React.ComponentPropsWithoutRef<typeof Banner>;
 }
 
+// The rendered height of an element, kept current by a ResizeObserver (0 until it mounts).
+function useMeasuredHeight(element: HTMLElement | null) {
+  const [height, setHeight] = useState(0);
+
+  useEffect(() => {
+    if (!element) return;
+
+    const resizeObserver = new ResizeObserver((entries: ResizeObserverEntry[]) => {
+      // eslint-disable-next-line no-restricted-syntax
+      for (const entry of entries) {
+        setHeight(entry.contentRect.height);
+      }
+    });
+
+    resizeObserver.observe(element);
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, [element]);
+
+  return height;
+}
+
 export const HeaderSection = forwardRef<React.ComponentRef<'div'>, Props>(
   ({ navigation, banner }, ref) => {
     const [bannerElement, setBannerElement] = useState<HTMLElement | null>(null);
-    const [bannerHeight, setBannerHeight] = useState(0);
+    const [utilityElement, setUtilityElement] = useState<HTMLElement | null>(null);
     const [isFloating, setIsFloating] = useState(false);
-
-    useEffect(() => {
-      if (!bannerElement) return;
-
-      const resizeObserver = new ResizeObserver((entries: ResizeObserverEntry[]) => {
-        // eslint-disable-next-line no-restricted-syntax
-        for (const entry of entries) {
-          setBannerHeight(entry.contentRect.height);
-        }
-      });
-
-      resizeObserver.observe(bannerElement);
-
-      return () => {
-        resizeObserver.disconnect();
-      };
-    }, [bannerElement]);
+    const bannerHeight = useMeasuredHeight(bannerElement);
+    const utilityHeight = useMeasuredHeight(utilityElement);
 
     // The Homeowner/Pro switch lives in the utility strip (per the wireframe), not the nav row —
     // pull it out of the navigation props so the Navigation primitive doesn't render it too.
@@ -47,15 +56,22 @@ export const HeaderSection = forwardRef<React.ComponentRef<'div'>, Props>(
       <div className="@container" ref={ref}>
         {banner && <Banner ref={setBannerElement} {...banner} />}
         {/* Thin utility strip — sits above the sticky nav and scrolls away with the page. */}
-        <UtilityBar
-          audienceToggle={audienceToggle}
-          deliveryZip={deliveryZip}
-          mode={navigation.audienceMode}
-        />
+        <div ref={setUtilityElement}>
+          <UtilityBar
+            audienceToggle={audienceToggle}
+            deliveryZip={deliveryZip}
+            mode={navigation.audienceMode}
+          />
+        </div>
         <Headroom
           onUnfix={() => setIsFloating(false)}
           onUnpin={() => setIsFloating(true)}
-          pinStart={bannerHeight}
+          // Headroom drops the nav back into the page flow (fixed → static, no animation) once
+          // scrollY <= pinStart. With pinStart at the bottom edge of what sits above the nav, the
+          // static position is exactly where the pinned nav already is, so the hand-off is
+          // invisible and the utility strip then scrolls in above it. Left at the banner height,
+          // the nav jumped down by the strip's height on reaching the top.
+          pinStart={bannerHeight + utilityHeight}
           // Headroom's wrapper is a stacking context at z-index 1, which let positioned page
           // content (the hero's slide dots) show through the open mega menu. Lift the whole header.
           style={{ zIndex: 40 }}
