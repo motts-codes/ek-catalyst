@@ -71,7 +71,9 @@ export function BlogPostCard({ blogPost, variant = 'default', className }: Props
             <span
               className={clsx(
                 groupSlideFill,
-                'inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-white after:rounded-full after:bg-[var(--button-primary-background,#d90716)]',
+                // The site's outline button: black border, black text, filling black with white
+                // text as the card is hovered.
+                'inline-flex items-center gap-2 rounded-full border border-foreground bg-white px-4 py-2.5 text-sm font-semibold text-foreground transition-colors duration-300 after:rounded-full after:bg-foreground group-hover:text-white',
               )}
             >
               Read more
