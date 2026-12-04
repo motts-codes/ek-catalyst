@@ -431,7 +431,7 @@ export function ProductDetail<F extends Field>({
                                         // text-2xl at every size: the digits render at 1.5em (36px), which
                                         // already leads the 24-26px title; @xl:text-3xl made them 45px
                                         // (Arun, 4 Dec 2026).
-                                        className="mb-2 mt-5 text-2xl max-sm:mb-2 max-sm:mt-2"
+                                        className="mb-0 mt-5 text-2xl max-sm:mt-2"
                                         price={price ?? ''}
                                         showSavings
                                       />
@@ -460,7 +460,9 @@ export function ProductDetail<F extends Field>({
                               )}
                               {/* ~20px above the divider (price) and ~20px below it to the first option
                                   group, matching the gap between option groups. */}
-                              <hr className="mb-4 mt-3 w-full border-t border-[hsl(var(--product-detail-divider))] max-sm:mb-2 max-sm:mt-2" />
+                              {/* The digits' text box carries ~7px of unused descent, so the rule sits closer to the price
+                                  than to the About label in box terms; on the page the two gaps then read the same. */}
+                              <hr className="mb-4 mt-2 w-full border-t border-[hsl(var(--product-detail-divider))] max-sm:mb-2 max-sm:mt-1" />
                               {/* Mobile gallery moved to the top of the grid (image-first layout);
                                   it no longer renders here between price and summary. */}
                               <div className="group/product-summary">
