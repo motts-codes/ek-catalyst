@@ -224,24 +224,6 @@ function pagedTitle(
   return parseSeoH1(category.seoContent.edges) || category.name;
 }
 
-// The listing's page 1 with the same filters, sort and search term.
-function firstPageHref(
-  path: string,
-  searchParams: Record<string, string | string[] | undefined>,
-): string {
-  const params = new URLSearchParams();
-
-  Object.entries(searchParams).forEach(([key, raw]) => {
-    if (key === PAGE_PARAM || key === 'after' || key === 'before' || raw == null) return;
-
-    listParam(raw).forEach((item) => params.append(key, item));
-  });
-
-  const query = params.toString();
-
-  return `${path}${query ? `?${query}` : ''}`;
-}
-
 // "Filter by type" on collection pages uses the products' "Product Type" custom field, which is a
 // search facet (attr_Product Type) — the same mechanism as the Program facet, so it filters before
 // pagination. See docs/CABINET-FACETS.md.
@@ -1075,7 +1057,6 @@ export default async function Category(props: Props) {
       </Stream>
       {pagedView ? (
         <PagedListingHeader
-          firstPageHref={firstPageHref(listingPath, linkParams)}
           page={currentPage}
           title={pagedTitle(isCabinet, category, headerKind, selectedProgram, sampleKind)}
         />
