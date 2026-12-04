@@ -23,7 +23,7 @@ function Content({ title, children }: Props) {
         >
           <div className="flex items-center justify-between gap-2 bg-background px-6 pb-4 pt-4 @md:px-8 @md:pt-7">
             <Dialog.Title asChild>
-              <div className="text-2xl font-medium @lg:text-3xl">{title}</div>
+              <div className="text-xl font-medium">{title}</div>
             </Dialog.Title>
             <Dialog.Close asChild>
               {/* The same plain X as the mobile menu's close button (Arun, 4 Dec 2026). */}

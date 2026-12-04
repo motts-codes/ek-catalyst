@@ -111,7 +111,10 @@ function FilterSection({
         <button
           aria-controls={`filter-${id}`}
           aria-expanded={open}
-          className="flex w-full items-center justify-between gap-3 py-0.5 text-left font-body text-xs font-bold uppercase text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-2"
+          className={clsx(
+            'flex w-full items-center justify-between gap-3 py-0.5 text-left font-body font-bold uppercase text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-2',
+            roomy ? 'text-[11px]' : 'text-xs',
+          )}
           onClick={onToggle}
           type="button"
         >
@@ -296,8 +299,8 @@ export function FiltersPanelInner({
               subcategories listed indented beneath. */}
           <h3
             className={clsx(
-              'font-body text-xs font-bold uppercase text-foreground',
-              drawer ? 'mb-3' : 'mb-2',
+              'font-body font-bold uppercase text-foreground',
+              drawer ? 'mb-3 text-[11px]' : 'mb-2 text-xs',
             )}
           >
             {linkGroup.label}
@@ -306,7 +309,10 @@ export function FiltersPanelInner({
             {linkGroup.links.map((link, linkIndex) => (
               <li key={linkIndex.toString()}>
                 <Link
-                  className="inline-flex items-center gap-2 font-body text-xs font-medium text-contrast-500 transition-colors duration-300 ease-out hover:text-foreground"
+                  className={clsx(
+                    'inline-flex items-center gap-2 font-body font-medium text-contrast-500 transition-colors duration-300 ease-out hover:text-foreground',
+                    drawer ? 'text-[11px]' : 'text-xs',
+                  )}
                   href={link.href}
                 >
                   {link.swatch && <LinkSwatch swatch={link.swatch} />}
@@ -348,9 +354,11 @@ export function FiltersPanelInner({
                         <Checkbox
                           checked={checked}
                           className={clsx(
-                            'text-xs [&_label]:!text-xs [&_label]:!font-normal',
-                            // Drawer rows: a taller hit area, label wraps instead of overflowing.
-                            drawer && 'min-h-7 [&_label]:leading-snug',
+                            '[&_label]:!font-normal',
+                            // Drawer rows: smaller label, a taller hit area, wraps instead of overflowing.
+                            drawer
+                              ? 'min-h-7 text-[11px] [&_label]:!text-[11px] [&_label]:leading-snug'
+                              : 'text-xs [&_label]:!text-xs',
                           )}
                           disabled={option.disabled}
                           key={option.value}
