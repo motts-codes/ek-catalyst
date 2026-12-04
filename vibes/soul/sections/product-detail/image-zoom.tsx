@@ -3,7 +3,13 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { clsx } from 'clsx';
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
-import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
+import {
+  type PointerEvent as ReactPointerEvent,
+  type TouchEvent as ReactTouchEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { Image } from '~/components/image';
 
@@ -20,6 +26,8 @@ import { Image } from '~/components/image';
 const LOUPE = 200;
 const LOUPE_SCALE = 2.5;
 const ZOOM_WIDTH = 1600;
+// A touch that travels this far sideways (and more sideways than up) is a swipe to the next photo.
+const SWIPE = 48;
 
 const zoomSrc = (src: string) => src.replace('{:size}', `${ZOOM_WIDTH}w`);
 
@@ -215,7 +223,40 @@ export function ImageLightbox({
 }) {
   const [zoomed, setZoomed] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
+  const swipedRef = useRef(false);
   const image = images[index];
+  const step = (delta: number) => {
+    const next = index + delta;
+
+    if (next >= 0 && next < images.length) onIndexChange(next);
+  };
+
+  // Touch: a sideways swipe on the fitted photo moves to the previous / next one (zoomed, the
+  // same gesture pans, so it is left to the scroller). A swipe must not also toggle the zoom.
+  const onTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+
+    swipedRef.current = false;
+    touchRef.current = touch && !zoomed ? { x: touch.clientX, y: touch.clientY } : null;
+  };
+  const onTouchEnd = (event: ReactTouchEvent<HTMLDivElement>) => {
+    const start = touchRef.current;
+    const touch = event.changedTouches[0];
+
+    touchRef.current = null;
+
+    if (!start || !touch) return;
+
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+
+    if (Math.abs(dx) < SWIPE || Math.abs(dx) < Math.abs(dy)) return;
+
+    swipedRef.current = true;
+    step(dx < 0 ? 1 : -1);
+  };
 
   // Desktop (a real pointer): the zoomed photo pans with the mouse, as on nike.com; touch pans by
   // dragging (the stage scrolls).
@@ -270,6 +311,13 @@ export function ImageLightbox({
         <Dialog.Content
           aria-describedby={undefined}
           className="fixed inset-0 z-[120] flex flex-col focus:outline-none"
+          // Radix would focus the close button, which draws its focus ring the moment the viewer
+          // opens; focus the (outline-free) stage instead. Tab still reaches the buttons.
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            contentRef.current?.focus();
+          }}
+          ref={contentRef}
         >
           <Dialog.Title className="sr-only">{image.alt || 'Product image'}</Dialog.Title>
           <div className="flex items-center justify-between px-4 py-3">
@@ -316,6 +364,8 @@ export function ImageLightbox({
                 zoomed ? 'cursor-zoom-out' : 'cursor-zoom-in',
               )}
               onPointerMove={panWithMouse}
+              onTouchEnd={onTouchEnd}
+              onTouchStart={onTouchStart}
               ref={scrollerRef}
             >
               <button
@@ -325,7 +375,9 @@ export function ImageLightbox({
                   'block focus:outline-none',
                   zoomed ? 'h-[200%] w-[200%]' : 'h-full w-full',
                 )}
-                onClick={() => setZoomed((value) => !value)}
+                onClick={() => {
+                  if (!swipedRef.current) setZoomed((value) => !value);
+                }}
                 type="button"
               >
                 <span className="relative block h-full w-full">
