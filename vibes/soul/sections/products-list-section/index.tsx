@@ -36,6 +36,20 @@ import {
 // fields in the channel's filter list) otherwise showed an empty sidebar and a grid narrowed to
 // make room for it (Arun, 2 Dec 2026). While the list is still loading the children render as
 // before, so pages that do have filters never shift.
+// The toolbar's vertical padding: tight when only the compact controls sit in it, and on phones
+// when the count stands in for the heading.
+function toolbarPadding(hideHeader: boolean, phoneCountHeader: boolean) {
+  return clsx(
+    hideHeader ? 'justify-between pb-4 pt-2' : 'justify-between pb-8 pt-6',
+    phoneCountHeader && 'max-sm:pb-4 max-sm:pt-2',
+  );
+}
+
+// "N products" renders in place of the heading, or beside it for phones only.
+function showsCount(hideHeader: boolean, phoneCountHeader: boolean, countLabel: unknown) {
+  return (hideHeader || phoneCountHeader) && countLabel != null;
+}
+
 function WhenFilters({
   filters,
   children,
@@ -83,6 +97,10 @@ interface Props {
   resetFiltersLabel?: Streamable<string>;
   /** No sidebar, no filters toggle: for listings that carry their own filters above the grid. */
   hideFilters?: boolean;
+  /** With hideFilters: still offer the phone drawer (its own filter groups), no desktop sidebar. */
+  phoneFilters?: boolean;
+  /** Phones show the "N products" count where the heading would be (the hideHeader look). */
+  phoneCountHeader?: boolean;
   /** Drop the search box from the toolbar (pages with their own narrowing control, e.g. samples). */
   hideSearch?: boolean;
   showRating?: boolean;
@@ -132,6 +150,8 @@ export function ProductsListSection({
   filtersPanelTitle: streamableFiltersPanelTitle = 'Filters',
   resetFiltersLabel,
   hideFilters = false,
+  phoneFilters = false,
+  phoneCountHeader = false,
   hideSearch = false,
   rangeFilterApplyLabel,
   sortLabel: streamableSortLabel,
@@ -177,10 +197,10 @@ export function ProductsListSection({
                 'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-2 max-sm:gap-y-3',
                 // With the big heading hidden, the row holds only the compact sort control, so it
                 // needs far less vertical padding above the grid.
-                hideHeader ? 'justify-between pb-4 pt-2' : 'justify-between pb-8 pt-6',
+                toolbarPadding(hideHeader, phoneCountHeader),
               )}
             >
-              {hideHeader && countLabel != null && (
+              {showsCount(hideHeader, phoneCountHeader, countLabel) && (
                 <Suspense
                   fallback={
                     <span className="inline-flex h-5 w-[9ch] animate-pulse rounded-lg bg-contrast-100" />
@@ -188,7 +208,10 @@ export function ProductsListSection({
                 >
                   <p
                     aria-live="polite"
-                    className="flex items-center gap-1.5 text-sm font-bold text-foreground max-sm:order-1"
+                    className={clsx(
+                      'flex items-center gap-1.5 text-sm font-bold text-foreground max-sm:order-1',
+                      !hideHeader && 'sm:hidden',
+                    )}
                   >
                     {countLabel}
                     {/* "18 products | fingerprint ×" when a term narrows the grid. */}
@@ -200,6 +223,7 @@ export function ProductsListSection({
                 <Heading
                   className={clsx(
                     'flex items-center gap-2 font-heading max-sm:order-1',
+                    phoneCountHeader && 'max-sm:hidden',
                     headingLevel === 2
                       ? 'text-lg font-bold leading-tight @xl:text-xl'
                       : // Brand and search pages: a listing title, not a hero (48px read as too big
@@ -262,7 +286,7 @@ export function ProductsListSection({
                         </div>
                       )}
                     </Stream>
-                    {!hideFilters && (
+                    {(!hideFilters || phoneFilters) && (
                       <WhenFilters filters={filters}>
                         <div className="block @3xl:hidden max-sm:order-2 max-sm:justify-self-end">
                           <SidePanel.Root>
@@ -284,12 +308,14 @@ export function ProductsListSection({
                           </SidePanel.Root>
                         </div>
                         {/* Desktop: show / hide the sidebar, last in the group. */}
-                        <div className="hidden @3xl:block">
-                          <FiltersToggle
-                            hideLabel={hideFiltersLabel}
-                            showLabel={showFiltersLabel}
-                          />
-                        </div>
+                        {!hideFilters && (
+                          <div className="hidden @3xl:block">
+                            <FiltersToggle
+                              hideLabel={hideFiltersLabel}
+                              showLabel={showFiltersLabel}
+                            />
+                          </div>
+                        )}
                       </WhenFilters>
                     )}
                   </div>

@@ -12,7 +12,11 @@ import { ASSEMBLY_VIDEOS_ID, CabinetAssembly } from '@/vibes/soul/sections/cabin
 import { CabinetCollectionHeader } from '@/vibes/soul/sections/cabinet-collection-header';
 import { CabinetFaq } from '@/vibes/soul/sections/cabinet-faq';
 import { CollectionFinishScope } from '@/vibes/soul/sections/cabinet-finish/context';
-import { CabinetSizeFilter, type SizeDimension } from '@/vibes/soul/sections/cabinet-size-filter';
+import {
+  CabinetSizeFilter,
+  type SizeDimension,
+  type SizeFilterOptions,
+} from '@/vibes/soul/sections/cabinet-size-filter';
 import { CabinetSpecs } from '@/vibes/soul/sections/cabinet-specs';
 import {
   CABINET_TYPES,
@@ -22,6 +26,7 @@ import {
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { ProductsListSection } from '@/vibes/soul/sections/products-list-section';
 import { getFilterParsers } from '@/vibes/soul/sections/products-list-section/filter-parsers';
+import type { Filter } from '@/vibes/soul/sections/products-list-section/filters-panel';
 import { SeoContentSection } from '@/vibes/soul/sections/seo-content';
 import { getSessionCustomerAccessToken } from '~/auth';
 import { JsonLd } from '~/components/seo/json-ld';
@@ -270,6 +275,55 @@ const GRID_FILTER_PARAMS = [
   SIZE_PARAM.height,
   SIZE_PARAM.depth,
 ];
+
+// The collection page's grid filters (type, width, height, depth) as the phone drawer's groups:
+// the same toggle links the chip rows use, with the applied values marked (Arun, 4 Dec 2026).
+function cabinetDrawerFilters(
+  sizes: SizeFilterOptions | null,
+  selected: CabinetGridFilters,
+  hrefFor: (key: string | null, value?: string) => string,
+): Filter[] {
+  const clearAll = hasGridFilters(selected) ? hrefFor(null) : undefined;
+  const group = (
+    label: string,
+    key: string,
+    chips: ReadonlyArray<{ value: string; label: string }>,
+    picked: string[],
+  ): Filter[] =>
+    chips.length > 0
+      ? [
+          {
+            type: 'link-group',
+            label,
+            look: 'pills',
+            phoneOnly: true,
+            resetHref: clearAll,
+            links: chips.map((chip) => ({
+              label: chip.label,
+              href: hrefFor(key, chip.value),
+              active: picked.includes(chip.value),
+            })),
+          },
+        ]
+      : [];
+
+  return [
+    ...group('Type', CABINET_TYPE_PARAM, CABINET_TYPES, selected.types),
+    ...group('Width', SIZE_PARAM.width, sizes?.widths ?? [], selected.widths),
+    ...group('Height', SIZE_PARAM.height, sizes?.heights ?? [], selected.heights),
+    ...group('Depth', SIZE_PARAM.depth, sizes?.depths ?? [], selected.depths),
+  ];
+}
+
+// Collection pages hand the list their grid filters for the phone drawer; every other category
+// hands it the facets.
+function listFilters(
+  isCollection: boolean,
+  cabinet: Streamable<Filter[]>,
+  facets: Streamable<Filter[]>,
+): Streamable<Filter[]> {
+  return isCollection ? cabinet : facets;
+}
 
 // The collection URL with one grid-filter value toggled (or, with no key, every grid filter
 // cleared), keeping program and finish and starting from page one.
@@ -843,6 +897,13 @@ export default async function Category(props: Props) {
     );
   });
 
+  // Collection pages: the phone drawer carries the grid filters instead of the facets.
+  const streamableCabinetDrawerFilters = Streamable.from(async () =>
+    cabinetDrawerFilters(await streamableSizeOptions, gridFilters, (key, value) =>
+      toggleFilterHref(listingPath, linkParams, key, value),
+    ),
+  );
+
   const streamableFilters = Streamable.from(async () => {
     const searchParams = await props.searchParams;
 
@@ -1002,14 +1063,14 @@ export default async function Category(props: Props) {
             )}
           </Stream>
           <CabinetTypeFilter
-            className="pb-5"
+            className="pb-5 max-sm:hidden"
             hrefFor={(value) =>
               toggleFilterHref(listingPath, linkParams, CABINET_TYPE_PARAM, value)
             }
             selected={gridFilters.types}
           />
           <CabinetSizeFilter
-            className="pb-8 @4xl:pb-10"
+            className="pb-8 @4xl:pb-10 max-sm:hidden"
             hrefFor={(dimension, value) =>
               toggleFilterHref(listingPath, linkParams, SIZE_PARAM[dimension], value)
             }
@@ -1039,7 +1100,7 @@ export default async function Category(props: Props) {
             emptyTerm ? `No products match “${emptyTerm}” here.` : t('Category.Empty.title')
           }
           filterLabel={t('FacetedSearch.filters')}
-          filters={streamableFilters}
+          filters={listFilters(isCabinet, streamableCabinetDrawerFilters, streamableFilters)}
           filtersPanelTitle={t('FacetedSearch.filters')}
           headingLevel={2}
           hideFilters={isCabinet}
@@ -1048,6 +1109,8 @@ export default async function Category(props: Props) {
           maxCompareLimitMessage={t('Compare.maxCompareLimit')}
           maxItems={MAX_COMPARE_LIMIT}
           pagination={streamablePagination}
+          phoneCountHeader={isCabinet}
+          phoneFilters={isCabinet}
           products={streamableProducts}
           quoteHref={quoteHrefFor(category.path)}
           rangeFilterApplyLabel={t('FacetedSearch.Range.apply')}

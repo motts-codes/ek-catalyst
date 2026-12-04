@@ -37,9 +37,13 @@ export interface LinkGroupFilter {
   phoneOnly?: boolean;
   /** Short values (widths) as a single wrapping row of pills instead of a list. */
   look?: 'pills';
+  /** "Clear" beside the heading: the listing with this group's values removed. */
+  resetHref?: string;
   links: Array<{
     label: string;
     href: string;
+    /** The value is applied (toggle links): drawn as a filled pill / bold text. */
+    active?: boolean;
     /** A small square beside the label: a photo, or a flat colour (the finish groups). */
     swatch?: { image?: string; color?: string };
   }>;
@@ -197,6 +201,9 @@ function hasValue(filter: Filter, params: Record<string, string | string[] | nul
     case 'range':
       return params[filter.minParamName] != null || params[filter.maxParamName] != null;
 
+    case 'link-group':
+      return filter.links.some((link) => link.active === true);
+
     default:
       return false;
   }
@@ -311,14 +318,24 @@ export function FiltersPanelInner({
         <div className={clsx(drawer && 'border-b border-contrast-100 pb-5')} key={index.toString()}>
           {/* Main category name as a bold heading (matches the filter section titles), with its
               subcategories listed indented beneath. */}
-          <h3
-            className={clsx(
-              'font-body font-bold uppercase text-foreground',
-              drawer ? 'mb-3 text-[11px]' : 'mb-2 text-xs',
+          <div className={clsx('flex items-baseline justify-between', drawer ? 'mb-3' : 'mb-2')}>
+            <h3
+              className={clsx(
+                'font-body font-bold uppercase text-foreground',
+                drawer ? 'text-[11px]' : 'text-xs',
+              )}
+            >
+              {linkGroup.label}
+            </h3>
+            {linkGroup.resetHref != null && linkGroup.links.some((link) => link.active) && (
+              <Link
+                className="text-[11px] text-contrast-500 underline underline-offset-4 hover:text-foreground"
+                href={linkGroup.resetHref}
+              >
+                Clear
+              </Link>
             )}
-          >
-            {linkGroup.label}
-          </h3>
+          </div>
           <ul
             className={clsx(
               linkGroup.look === 'pills' && 'flex flex-wrap gap-2 pl-1',
@@ -331,9 +348,14 @@ export function FiltersPanelInner({
                 <Link
                   className={clsx(
                     'inline-flex items-center gap-2 font-body font-medium transition-colors duration-300 ease-out',
-                    linkGroup.look === 'pills'
-                      ? 'min-h-7 rounded-full border border-contrast-200 px-3 text-foreground hover:border-foreground'
-                      : 'text-contrast-500 hover:text-foreground',
+                    linkGroup.look === 'pills' &&
+                      (link.active
+                        ? 'min-h-7 rounded-full border border-transparent bg-[var(--button-primary-background,#d90716)] px-3 text-white'
+                        : 'min-h-7 rounded-full border border-contrast-200 px-3 text-foreground hover:border-foreground'),
+                    linkGroup.look !== 'pills' &&
+                      (link.active
+                        ? 'font-semibold text-foreground'
+                        : 'text-contrast-500 hover:text-foreground'),
                     drawer ? 'text-[11px]' : 'text-xs',
                   )}
                   href={link.href}
