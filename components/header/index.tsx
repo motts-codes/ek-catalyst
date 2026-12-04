@@ -18,7 +18,6 @@ import { ESTIMATOR_HREF } from '~/lib/home/home-content';
 import { SiteHeader as HeaderSection } from '~/lib/makeswift/components/site-header';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
 import { AUDIENCE_CTA, getMenu } from '~/lib/navigation/menu-config';
-import { switchAudienceMode } from '~/lib/navigation/switch-audience-action';
 
 import { search } from './_actions/search';
 import { switchCurrency } from './_actions/switch-currency';
@@ -184,15 +183,9 @@ export const Header = async () => {
           <DeliveryZip mapboxToken={process.env.NEXT_PUBLIC_MAPBOX_TOKEN} value={deliveryZip} />
         ),
         ctaButton: (
-          // Audience-aware label (Free Design Consult / Free Design & Quote): brand blue (#2162a1)
-          // base, BLACK on hover. The tertiary variant animates its hover via an ::after overlay,
-          // so the hover color is set on after:bg (not the base bg).
-          <ButtonLink
-            className="border-[#2162a1] bg-[#2162a1] text-white after:!bg-black hover:!text-white [&_span]:!text-white"
-            href={AUDIENCE_CTA[audienceMode].href}
-            size="x-small"
-            variant="tertiary"
-          >
+          // Audience-aware label (Free Design Consult / Free Design & Quote): the site's primary
+          // button — EK red with the dark-red slide-in hover, the same as every other red button.
+          <ButtonLink href={AUDIENCE_CTA[audienceMode].href} size="x-small" variant="primary">
             {AUDIENCE_CTA[audienceMode].label}
           </ButtonLink>
         ),
