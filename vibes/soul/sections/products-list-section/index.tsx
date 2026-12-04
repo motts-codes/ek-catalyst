@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { Sliders } from 'lucide-react';
+import { Settings2 } from 'lucide-react';
 import { type ReactNode, Suspense } from 'react';
 
 import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
@@ -274,7 +274,7 @@ export function ProductsListSection({
                                 variant="secondary"
                               >
                                 {filterLabel}
-                                <Sliders size={15} />
+                                <Settings2 size={15} />
                               </Button>
                             </SidePanel.Trigger>
                             <Stream value={streamableFiltersPanelTitle}>

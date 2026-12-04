@@ -1,7 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { SlidersHorizontal } from 'lucide-react';
+import { Settings2 } from 'lucide-react';
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 
 import { Button } from '@/vibes/soul/primitives/button';
@@ -59,7 +59,7 @@ export function FiltersToggle({ showLabel, hideLabel }: { showLabel: string; hid
       variant="secondary"
     >
       {visible ? hideLabel : showLabel}
-      <SlidersHorizontal aria-hidden size={15} />
+      <Settings2 aria-hidden size={15} />
     </Button>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { SlidersHorizontal } from 'lucide-react';
+import { Settings2 } from 'lucide-react';
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 
 import { Link } from '~/components/link';
@@ -37,7 +37,7 @@ export function ListingFiltersToggle({ href, className }: { href: string; classN
       onClick={() => setVisible(!visible)}
       scroll={false}
     >
-      <SlidersHorizontal size={13} strokeWidth={2} />
+      <Settings2 size={13} strokeWidth={2} />
       {visible ? 'Hide filters' : 'Show all filters'}
     </Link>
   );
