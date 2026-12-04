@@ -290,7 +290,6 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
     lede: 'Tops, sinks, faucets and side splashes, sized to our vanities so everything fits.',
     imageLabel: 'A bathroom vanity with a quartz top, undermount sink and brushed-nickel faucet',
     points: STOCKED_POINTS,
-    fine: 'Lead times to be confirmed.',
     subcategories: [
       {
         name: 'Vanity Tops',
@@ -324,7 +323,6 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
     lede: 'Kitchen sinks sized to our sink cabinets, faucets to match, and the accessories that finish the job.',
     imageLabel: 'A stainless double-bowl sink with a pull-down faucet, in a white shaker kitchen',
     points: STOCKED_POINTS,
-    fine: 'Lead times to be confirmed.',
     subcategories: [
       {
         name: 'Kitchen Sinks',
@@ -376,7 +374,6 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
       { icon: 'zap', label: 'Ships next business day' },
       { icon: 'pickup', label: 'Free pickup, any order' },
     ],
-    fine: 'Lead times to be confirmed.',
     subcategories: [
       {
         name: 'Handles & Knobs',
