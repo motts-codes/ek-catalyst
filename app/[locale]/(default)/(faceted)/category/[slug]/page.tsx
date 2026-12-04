@@ -344,6 +344,13 @@ function gridClearHref(
   return isCollection && hasGridFilters(selected) ? hrefFor(null) : undefined;
 }
 
+// The grid's own heading ("Northampton RTA cabinets 414") repeats the hero / collection header on
+// every category and collection page, so those show the plain "414 products" count instead; only
+// the samples pages keep the heading (Arun, 4 Dec 2026).
+function hidesGridHeading(kind: CategoryHeaderKind, isCollection: boolean): boolean {
+  return kind === 'generic' || isCollection;
+}
+
 // Collection pages hand the list their grid filters for the phone drawer; every other category
 // hands it the facets.
 function listFilters(
@@ -1148,12 +1155,11 @@ export default async function Category(props: Props) {
           filtersPanelTitle={t('FacetedSearch.filters')}
           headingLevel={2}
           hideFilters={isCabinet}
-          hideHeader={headerKind === 'generic'}
+          hideHeader={hidesGridHeading(headerKind, isCabinet)}
           hideSearch={headerKind === 'samples'}
           maxCompareLimitMessage={t('Compare.maxCompareLimit')}
           maxItems={MAX_COMPARE_LIMIT}
           pagination={streamablePagination}
-          phoneCountHeader={isCabinet}
           phoneFilters={isCabinet}
           products={streamableProducts}
           quoteHref={quoteHrefFor(category.path)}
