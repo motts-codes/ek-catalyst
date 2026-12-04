@@ -337,14 +337,18 @@ export function CategoryPoints({ points, fine, action, className }: PointsProps)
   return (
     <section className={clsx('@container', className)}>
       <div className={containerClassName}>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-contrast-100 py-5 max-sm:gap-y-1.5 max-sm:py-3">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-contrast-100 py-5 max-sm:gap-x-5 max-sm:gap-y-1 max-sm:py-2.5">
           {points.map((point) => {
             const Icon = POINT_ICONS[point.icon];
 
             return (
-              <div className="flex items-center gap-2.5 text-sm font-semibold" key={point.label}>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f9fafd] text-[var(--button-primary-background,#d90716)] ring-1 ring-contrast-100">
-                  <Icon size={17} strokeWidth={1.75} />
+              // Phones: bare icon, 13px text, no circle, so the row stays compact (Arun, 4 Dec 2026).
+              <div
+                className="flex items-center gap-2.5 text-sm font-semibold max-sm:gap-1.5 max-sm:text-[13px]"
+                key={point.label}
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f9fafd] text-[var(--button-primary-background,#d90716)] ring-1 ring-contrast-100 max-sm:h-auto max-sm:w-auto max-sm:bg-transparent max-sm:ring-0">
+                  <Icon className="max-sm:size-4" size={17} strokeWidth={1.75} />
                 </span>
                 {point.label}
               </div>
