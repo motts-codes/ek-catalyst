@@ -158,7 +158,7 @@ function HeroPromises({
   return (
     <div
       className={clsx(
-        'mt-12 gap-x-8 gap-y-4 text-xs font-medium text-white @xl:mt-14',
+        'mt-12 gap-x-8 gap-y-4 text-xs font-medium text-white @xl:mt-14 max-sm:mt-6 max-sm:gap-y-2',
         row ? 'flex flex-wrap items-start' : 'grid @md:grid-cols-[auto_auto_1fr] @md:items-start',
       )}
     >
@@ -222,12 +222,12 @@ export function CategoryHero({
             className={clsx(
               'flex flex-col justify-center text-white @4xl:px-14',
               compact
-                ? 'bg-foreground px-6 py-6 @xl:px-10 @xl:py-7'
+                ? 'bg-foreground px-6 py-6 @xl:px-10 @xl:py-7 max-sm:py-4'
                 : clsx(
                     // Tall: the spare room goes above the promises, not under them.
                     tall
                       ? 'px-6 pb-8 pt-12 @xl:px-10 @xl:pb-10 @xl:pt-16'
-                      : 'px-6 py-9 @xl:px-10 @xl:py-12',
+                      : 'px-6 py-9 @xl:px-10 @xl:py-12 max-sm:py-5',
                     // Brand red (#d90716): white text sits at 5.3:1. The lighter #F20819 was tried and
                     // misses 4.5:1 for the description line.
                     {
@@ -337,7 +337,7 @@ export function CategoryPoints({ points, fine, action, className }: PointsProps)
   return (
     <section className={clsx('@container', className)}>
       <div className={containerClassName}>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-contrast-100 py-5">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-contrast-100 py-5 max-sm:gap-y-1.5 max-sm:py-3">
           {points.map((point) => {
             const Icon = POINT_ICONS[point.icon];
 
