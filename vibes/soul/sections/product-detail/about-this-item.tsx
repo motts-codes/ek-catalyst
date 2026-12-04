@@ -11,7 +11,8 @@ export function AboutThisItem({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(true);
 
   return (
-    <div className="mt-6 max-sm:mt-1.5">
+    // No top margin of its own: the gap under the divider matches the price-to-divider gap (20px desktop).
+    <div className="max-sm:mt-4">
       <button
         aria-controls="about-this-item"
         aria-expanded={open}

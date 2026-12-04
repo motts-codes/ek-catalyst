@@ -431,7 +431,7 @@ export function ProductDetail<F extends Field>({
                                         // text-2xl at every size: the digits render at 1.5em (36px), which
                                         // already leads the 24-26px title; @xl:text-3xl made them 45px
                                         // (Arun, 4 Dec 2026).
-                                        className="mb-2 mt-5 text-2xl max-sm:mb-1 max-sm:mt-2"
+                                        className="mb-2 mt-5 text-2xl max-sm:mb-2 max-sm:mt-2"
                                         price={price ?? ''}
                                         showSavings
                                       />
