@@ -79,6 +79,8 @@ export interface TermFilterGroup {
   label: string;
   // Type and width are phone-drawer only; desktop keeps the hero tiles and chips for them.
   phoneOnly?: boolean;
+  // Widths read as a single row of pills rather than a two-column list.
+  look?: 'pills';
   links: TermFilterLink[];
 }
 
@@ -115,11 +117,8 @@ export function applianceTermFilters(path: string): TermFilterGroup[] {
       type: 'link-group',
       label: 'Type',
       phoneOnly: true,
-      links: entry.kinds.map((kind) => ({
-        label: kind.label,
-        href: termHref(key, kind.term),
-        swatch: kind.image ? { image: kind.image } : undefined,
-      })),
+      // Text only: the type photos are too small to read at swatch size (Arun, 4 Dec 2026).
+      links: entry.kinds.map((kind) => ({ label: kind.label, href: termHref(key, kind.term) })),
     });
   }
 
@@ -140,6 +139,7 @@ export function applianceTermFilters(path: string): TermFilterGroup[] {
     groups.push({
       type: 'link-group',
       phoneOnly: true,
+      look: 'pills',
       label: chipTitle(key)
         .replace('Shop by ', '')
         .replace(/^\w/, (c) => c.toUpperCase()),

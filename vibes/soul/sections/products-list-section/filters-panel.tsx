@@ -35,6 +35,8 @@ export interface LinkGroupFilter {
   label: string;
   /** Only in the phone drawer; the desktop sidebar leaves it to the hero's tile rows. */
   phoneOnly?: boolean;
+  /** Short values (widths) as a single wrapping row of pills instead of a list. */
+  look?: 'pills';
   links: Array<{
     label: string;
     href: string;
@@ -308,12 +310,21 @@ export function FiltersPanelInner({
           >
             {linkGroup.label}
           </h3>
-          <ul className={drawer ? 'grid grid-cols-2 gap-x-3 gap-y-3 pl-1' : 'space-y-1 pl-3'}>
+          <ul
+            className={clsx(
+              linkGroup.look === 'pills' && 'flex flex-wrap gap-2 pl-1',
+              linkGroup.look !== 'pills' &&
+                (drawer ? 'grid grid-cols-2 gap-x-3 gap-y-3 pl-1' : 'space-y-1 pl-3'),
+            )}
+          >
             {linkGroup.links.map((link, linkIndex) => (
               <li key={linkIndex.toString()}>
                 <Link
                   className={clsx(
-                    'inline-flex items-center gap-2 font-body font-medium text-contrast-500 transition-colors duration-300 ease-out hover:text-foreground',
+                    'inline-flex items-center gap-2 font-body font-medium transition-colors duration-300 ease-out',
+                    linkGroup.look === 'pills'
+                      ? 'min-h-7 rounded-full border border-contrast-200 px-3 text-foreground hover:border-foreground'
+                      : 'text-contrast-500 hover:text-foreground',
                     drawer ? 'text-[11px]' : 'text-xs',
                   )}
                   href={link.href}
