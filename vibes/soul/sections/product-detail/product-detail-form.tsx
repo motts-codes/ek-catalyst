@@ -411,7 +411,8 @@ export function ProductDetailForm<F extends Field>({
               The right padding keeps the title, rule and description copy off the purchase panel. */}
             <div className="space-y-3 @5xl:pr-8">
               <HeaderBox>{header}</HeaderBox>
-              <div className="space-y-5">
+              {/* Air under the last option group (the finish swatches) before "About this item". */}
+              <div className={optionsClassName(fields.length)}>
                 {(() => {
                   // Windows-style products expose a "Width (in.)" and "Height (in.)" option. When
                   // both are present, render them side-by-side as `Width [ ] × Height [ ]` instead
@@ -777,6 +778,12 @@ function QuoteOnlyPanel({
 }
 
 // The header / description slots, rendered only when given (keeps the form's own branching down).
+// The option groups' wrapper: with any options present, air under the last one (the finish
+// swatches) before "About this item".
+function optionsClassName(optionCount: number) {
+  return clsx('space-y-5', optionCount > 0 && 'pb-3 max-sm:pb-4');
+}
+
 function HeaderBox({ children }: { children?: ReactNode }) {
   return children != null ? <div>{children}</div> : null;
 }
