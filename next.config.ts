@@ -65,6 +65,13 @@ export default async (): Promise<NextConfig> => {
 
   let nextConfig: NextConfig = {
     reactStrictMode: true,
+    // Dev only: lets a phone on the LAN load the dev server's client assets (HMR, chunks); without
+    // it Next blocks them as cross-origin and nothing hydrates. Set DEV_LAN_ORIGINS to the Mac's
+    // address(es), comma-separated (e.g. 192.168.1.6). Ignored by production builds.
+    allowedDevOrigins: (process.env.DEV_LAN_ORIGINS ?? '')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
     // No `X-Powered-By: Next.js` on responses (framework disclosure, EK security audit 26 Nov 2026).
     poweredByHeader: false,
     experimental: {
