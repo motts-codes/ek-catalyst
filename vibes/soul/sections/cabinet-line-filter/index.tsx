@@ -90,8 +90,10 @@ export function CabinetLineFilter({
               </SidePanel.Root>
             </div>
           )}
-          {/* Phones: the tabs take their own full row under the heading + Filters button. */}
-          <div className="min-w-0 max-sm:order-3 max-sm:basis-full sm:contents">
+          {/* Phones: the tabs take their own full row under the heading + Filters button, tighter,
+              with a white fade at the right edge so the row reads as scrollable (Euro Max was
+              hiding off-screen with no hint). */}
+          <div className="min-w-0 max-sm:relative max-sm:order-3 max-sm:basis-full max-sm:after:pointer-events-none max-sm:after:absolute max-sm:after:inset-y-0 max-sm:after:right-0 max-sm:after:w-12 max-sm:after:bg-gradient-to-l max-sm:after:from-white max-sm:after:to-transparent sm:contents">
             <LineTabs
               selected={selected}
               tabs={tabs.map((tab) => ({ ...tab, href: hrefFor(tab.slug) }))}

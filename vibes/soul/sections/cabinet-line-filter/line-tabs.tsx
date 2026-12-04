@@ -45,7 +45,7 @@ export function LineTabs({ tabs, selected }: { tabs: LineTab[]; selected: string
 
   return (
     // The row scrolls sideways on phones rather than wrapping.
-    <ul className="relative flex min-w-0 gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <ul className="relative flex min-w-0 gap-6 overflow-x-auto [scrollbar-width:none] max-sm:gap-4 max-sm:pr-10 [&::-webkit-scrollbar]:hidden">
       {tabs.map((tab) => {
         const key = tab.slug ?? 'all';
         const isActive = tab.slug === active;
