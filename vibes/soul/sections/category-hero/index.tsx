@@ -158,12 +158,21 @@ function HeroPromises({
   return (
     <div
       className={clsx(
-        'mt-12 gap-x-8 gap-y-4 text-xs font-medium text-white @xl:mt-14 max-sm:mt-6 max-sm:gap-y-2',
+        'mt-12 gap-x-8 gap-y-4 text-xs font-medium text-white @xl:mt-14 max-sm:mt-5 max-sm:gap-y-2',
         row ? 'flex flex-wrap items-start' : 'grid @md:grid-cols-[auto_auto_1fr] @md:items-start',
+        // Phones: the columns collapse into one wrapping run of points (Arun, 4 Dec 2026).
+        'max-sm:flex max-sm:flex-wrap max-sm:items-start max-sm:gap-x-5',
       )}
     >
       {columns.map((column, index) => (
-        <ul className={clsx('flex gap-2.5', row ? 'flex-wrap gap-x-6' : 'flex-col')} key={index}>
+        <ul
+          className={clsx(
+            'flex gap-2.5',
+            row ? 'flex-wrap gap-x-6' : 'flex-col',
+            'max-sm:contents',
+          )}
+          key={index}
+        >
           {column.map((point) => {
             const Icon = POINT_ICONS[point.icon];
 
@@ -178,7 +187,7 @@ function HeroPromises({
       ))}
       {action != null && (
         <a
-          className="inline-flex items-center gap-1 self-start font-semibold text-white underline decoration-white/50 underline-offset-4 transition-colors hover:decoration-white @md:self-end @md:justify-self-end"
+          className="inline-flex items-center gap-1 self-start font-semibold text-white underline decoration-white/50 underline-offset-4 transition-colors hover:decoration-white @md:self-end @md:justify-self-end max-sm:basis-full"
           href={action.href}
         >
           {action.label}
@@ -225,8 +234,9 @@ export function CategoryHero({
                 ? 'bg-foreground px-6 py-6 @xl:px-10 @xl:py-7 max-sm:py-4'
                 : clsx(
                     // Tall: the spare room goes above the promises, not under them.
+                    // Phones: no spare room to spend, so the tall band pads like the short one.
                     tall
-                      ? 'px-6 pb-8 pt-12 @xl:px-10 @xl:pb-10 @xl:pt-16'
+                      ? 'px-6 pb-8 pt-12 @xl:px-10 @xl:pb-10 @xl:pt-16 max-sm:pb-5 max-sm:pt-5'
                       : 'px-6 py-9 @xl:px-10 @xl:py-12 max-sm:py-5',
                     // Brand red (#d90716): white text sits at 5.3:1. The lighter #F20819 was tried and
                     // misses 4.5:1 for the description line.
