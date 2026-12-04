@@ -165,7 +165,10 @@ const titleMinHeight = (quoteOnly: boolean) => (quoteOnly ? 'min-h-[2lh]' : 'min
 
 // The price row keeps its gap above only when there is a price (or finish dot) to show.
 const priceRowClassName = (price: unknown, colorOption: unknown) =>
-  clsx('flex items-start justify-between gap-2', (price != null || colorOption != null) && 'mt-3');
+  clsx(
+    'flex items-start justify-between gap-2',
+    (price != null || colorOption != null) && 'mt-3 max-sm:mt-1.5',
+  );
 
 export function ProductCard({
   product: {
@@ -218,9 +221,8 @@ export function ProductCard({
         // and the copy straight on the page below it. On hover the whole card turns white, lifts
         // and picks up the category tiles' soft shadow, so it reads as one object.
         'group flex h-full min-w-0 max-w-md flex-col rounded-2xl font-[family-name:var(--card-font-family,var(--font-family-body))] transition-[transform,box-shadow,background-color] duration-300 ease-out @container hover:-translate-y-1 hover:bg-white hover:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.3)]',
-        // Phones: two cards edge to edge with a thin outline each (the Nike two-up); the outline
-        // and white face replace the photo panel's own ring there.
-        'max-sm:max-w-none max-sm:rounded-none max-sm:bg-white max-sm:ring-1 max-sm:ring-black/[0.08]',
+        // Phones: the grid runs edge to edge (the Nike two-up), so a card fills its column.
+        'max-sm:max-w-none',
         className,
       )}
     >
@@ -228,7 +230,8 @@ export function ProductCard({
         <div className="relative flex flex-1 flex-col">
           <div
             className={clsx(
-              'relative overflow-hidden rounded-2xl max-sm:rounded-none',
+              // Phones: a smaller radius on the photo panel, the only outlined part of the card.
+              'relative overflow-hidden rounded-2xl max-sm:rounded-lg',
               {
                 '5:6': 'aspect-[5/6]',
                 '3:4': 'aspect-[3/4]',
@@ -239,7 +242,7 @@ export function ProductCard({
               // a white panel on a near-white band had none). The card itself stays chrome-free.
               {
                 light:
-                  'bg-white ring-1 ring-inset ring-black/[0.08] transition-[box-shadow] duration-300 group-hover:ring-transparent max-sm:ring-0',
+                  'bg-white ring-1 ring-inset ring-black/[0.08] transition-[box-shadow] duration-300 group-hover:ring-transparent',
                 dark: 'bg-[var(--product-card-dark-background,hsl(var(--contrast-500)))]',
               }[colorScheme],
             )}
@@ -308,7 +311,8 @@ export function ProductCard({
 
           <CardHeart action={wishlistAction} belowSaleBlurb={onSale} id={id} wishlist={wishlist} />
 
-          <div className="flex flex-1 flex-col items-start gap-x-4 gap-y-3 px-4 pb-3 pt-3 @xs:pt-4">
+          {/* Phones: tighter vertical rhythm inside the card (Arun, 4 Dec 2026). */}
+          <div className="flex flex-1 flex-col items-start gap-x-4 gap-y-3 px-4 pb-3 pt-3 @xs:pt-4 max-sm:gap-y-2 max-sm:pb-2 max-sm:pt-2">
             <div className="flex w-full flex-1 flex-col text-sm @[16rem]:text-base">
               <SkuPill sku={sku} />
               <span
@@ -317,7 +321,7 @@ export function ProductCard({
                   // CTA below align across cards in a row. Quote-only cards (countertops) have no
                   // brand or price under the name, so two lines is enough and the button sits
                   // closer (Arun, 3 Dec 2026).
-                  'line-clamp-3 font-semibold',
+                  'line-clamp-3 font-semibold max-sm:leading-snug',
                   titleMinHeight(quoteOnly),
                   {
                     light: 'text-[var(--product-card-light-title,hsl(var(--foreground)))]',
@@ -389,7 +393,7 @@ export function ProductCard({
               {href !== '#' && (
                 // CTA wrapper: mt-auto pins it to the card bottom so buttons align across a row;
                 // pt-2 guarantees a little space above the button even on the tallest card.
-                <div className="relative z-10 mt-auto pt-3">
+                <div className="relative z-10 mt-auto pt-3 max-sm:pt-2">
                   <CardCta
                     addToCartAction={addToCartAction}
                     href={href}
@@ -428,7 +432,7 @@ export function ProductCard({
           // tighter corner, the label in the brand-line grey (4.7:1 on white), a quiet grey outline
           // instead of the form red, and a little air above so it reads as the secondary option
           // under the CTA. It still fills red when checked.
-          <div className="mx-4 mt-auto shrink-0 pb-3 pt-1 [--checkbox-light-label:hsl(var(--contrast-400))] [--checkbox-light-unchecked-border-hover:#4a4a4a] [--checkbox-light-unchecked-border:#8a8a8a] [&_button]:!size-4 [&_button]:!rounded-[3px] [&_label]:!text-xs [&_svg]:!size-2.5">
+          <div className="mx-4 mt-auto shrink-0 pb-3 pt-1 [--checkbox-light-label:hsl(var(--contrast-400))] [--checkbox-light-unchecked-border-hover:#4a4a4a] [--checkbox-light-unchecked-border:#8a8a8a] max-sm:pb-2 max-sm:pt-0.5 [&_button]:!size-4 [&_button]:!rounded-[3px] [&_label]:!text-xs [&_svg]:!size-2.5">
             <Compare
               colorScheme={colorScheme}
               label={compareLabel}
