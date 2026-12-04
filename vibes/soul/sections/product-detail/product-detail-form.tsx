@@ -66,13 +66,14 @@ const trustIcon = (Icon: LucideIcon) => <Icon aria-hidden size={15} strokeWidth=
 const TRUST_ITEMS: Array<{ label: string; href?: string; icon: ReactNode }> = [
   { label: 'Shipping policy', href: '/shipping-policy', icon: trustIcon(Truck) },
   { label: 'Secure Transaction', href: '/secure-shopping', icon: trustIcon(ShieldCheck) },
-  { label: 'Installation, Not Included', icon: trustIcon(Drill) },
   {
     label: 'Price Match Guarantee',
     href: '/price-match-guarantee',
     icon: trustIcon(Award),
   },
   { label: 'Returns Policy', href: '/returns-policy', icon: trustIcon(RotateCcw) },
+  // Last on purpose: the one row that is a caveat, not a promise (Arun, 4 Dec 2026).
+  { label: 'Installation, Not Included', icon: trustIcon(Drill) },
 ];
 
 type Action<S, P> = (state: Awaited<S>, payload: P) => S | Promise<S>;
@@ -650,7 +651,7 @@ export function ProductDetailForm<F extends Field>({
               link to its policy page (installation has none, so it's plain text). The first row's label comes from
               the "Shipping" custom field or category default (deliveryMessage) when set. Only the TEXT is link-colored
               (#2162a1, darker on hover); the icon keeps its own color (SVGs to be supplied). */}
-              <ul className="flex flex-col gap-2 rounded-xl border border-contrast-100 p-4 max-sm:gap-3 max-sm:rounded-lg [&_svg]:size-[15px] max-sm:[&_svg]:size-5">
+              <ul className="flex flex-col gap-2 rounded-xl border border-contrast-100 p-4 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-3 max-sm:rounded-lg max-sm:p-3 [&_svg]:size-[15px] max-sm:[&_svg]:size-[18px]">
                 {TRUST_ITEMS.map((item, idx) => {
                   const isDeliveryRow = idx === 0;
 
@@ -675,12 +676,12 @@ export function ProductDetailForm<F extends Field>({
                   return (
                     <li key={item.label}>
                       {item.href != null ? (
-                        <Link className="flex items-center gap-3" href={item.href}>
+                        <Link className="flex items-center gap-3 max-sm:gap-2" href={item.href}>
                           {icon}
                           {/* Same animated red-underline hover as breadcrumbs / "Write a review". */}
                           <span
                             className={clsx(
-                              'text-xs font-normal text-[#2162a1] max-sm:text-sm',
+                              'text-xs font-normal text-[#2162a1]',
                               animatedUnderlineClassName,
                             )}
                           >
@@ -688,11 +689,9 @@ export function ProductDetailForm<F extends Field>({
                           </span>
                         </Link>
                       ) : (
-                        <span className="flex items-center gap-3">
+                        <span className="flex items-center gap-3 max-sm:gap-2">
                           {icon}
-                          <span className="text-xs font-normal text-contrast-500 max-sm:text-sm">
-                            {label}
-                          </span>
+                          <span className="text-xs font-normal text-contrast-500">{label}</span>
                         </span>
                       )}
                     </li>
