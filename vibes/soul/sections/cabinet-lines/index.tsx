@@ -402,10 +402,12 @@ export function Finance({
       {Boolean(label) && <span className="whitespace-nowrap max-sm:hidden">{label}</span>}
       {/* Baseline-aligned with the label; only the dollar sign sits up at the top. */}
       <span aria-label={`$${amount ?? ''}${suffix}`} className="inline-flex items-baseline">
-        <span className="self-start leading-none" style={{ fontSize: symbol }}>
+        {/* Raised small dollar sign on desktop; on phones it runs inline at the amount's size. */}
+        <span className="self-start leading-none max-sm:hidden" style={{ fontSize: symbol }}>
           $
         </span>
         <span className="leading-none" style={{ fontSize: whole }}>
+          <span className="sm:hidden">$</span>
           {amount}
           {suffix}
         </span>
