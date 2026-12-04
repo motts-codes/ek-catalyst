@@ -403,7 +403,7 @@ export function ProductDetailForm<F extends Field>({
         <RequiredMarks show={false}>
           <input name="id" type="hidden" value={productId} />
           <EditLineField id={editLineItemId} />
-          <div className="grid grid-cols-1 gap-6 pb-8 @5xl:grid-cols-[minmax(0,44fr)_minmax(0,21fr)] @5xl:items-start">
+          <div className="grid grid-cols-1 gap-6 pb-8 @5xl:grid-cols-[minmax(0,44fr)_minmax(0,21fr)] @5xl:items-start max-sm:gap-4 max-sm:pb-0">
             {/* LEFT (70%): product header (title/price/etc.) + variant option groups.
               The header keeps its own internal margins, so it's wrapped in a single element
               (not spread into the space-y-6 flow, which would add 24px between every header row).
@@ -564,7 +564,9 @@ export function ProductDetailForm<F extends Field>({
             {/* RIGHT (30%): purchase panel (quantity + buttons), the fulfillment box, and a small
               trust/service block (pickup / price match / returns). */}
             <div className="space-y-4 @5xl:sticky @5xl:top-4">
-              <div className="space-y-4 rounded-xl border border-contrast-100 bg-[#f5f5f5] p-4">
+              {/* Phones: the panel keeps only the stock line; quantity and the buttons live in the
+                  sticky bar (Arun, 4 Dec 2026). */}
+              <div className="space-y-4 rounded-xl border border-contrast-100 bg-[#f5f5f5] p-4 max-sm:space-y-0 max-sm:rounded-lg max-sm:px-3 max-sm:py-2.5">
                 {hasUnselectedRequiredOption ? (
                   <p className="text-sm font-semibold text-foreground">
                     Select {unselectedLabel} for availability
@@ -585,8 +587,9 @@ export function ProductDetailForm<F extends Field>({
                     </p>
                   )
                 )}
-                {/* No quantity when the order is placed by phone (the input stays mounted, hidden). */}
-                <div className={clsx({ hidden: callToOrder })}>
+                {/* No quantity when the order is placed by phone (the input stays mounted, hidden);
+                    on phones the sticky bar's stepper drives this same value. */}
+                <div className={clsx('max-sm:hidden', { hidden: callToOrder })}>
                   <Label className="mb-2" id="quantity-label" required>
                     {quantityLabel}
                   </Label>
@@ -647,7 +650,7 @@ export function ProductDetailForm<F extends Field>({
               link to its policy page (installation has none, so it's plain text). The first row's label comes from
               the "Shipping" custom field or category default (deliveryMessage) when set. Only the TEXT is link-colored
               (#2162a1, darker on hover); the icon keeps its own color (SVGs to be supplied). */}
-              <ul className="flex flex-col gap-2 rounded-xl border border-contrast-100 p-4 [&_svg]:size-[15px]">
+              <ul className="flex flex-col gap-2 rounded-xl border border-contrast-100 p-4 max-sm:gap-3 max-sm:rounded-lg [&_svg]:size-[15px] max-sm:[&_svg]:size-5">
                 {TRUST_ITEMS.map((item, idx) => {
                   const isDeliveryRow = idx === 0;
 
@@ -677,7 +680,7 @@ export function ProductDetailForm<F extends Field>({
                           {/* Same animated red-underline hover as breadcrumbs / "Write a review". */}
                           <span
                             className={clsx(
-                              'text-xs font-normal text-[#2162a1]',
+                              'text-xs font-normal text-[#2162a1] max-sm:text-sm',
                               animatedUnderlineClassName,
                             )}
                           >
@@ -687,7 +690,9 @@ export function ProductDetailForm<F extends Field>({
                       ) : (
                         <span className="flex items-center gap-3">
                           {icon}
-                          <span className="text-xs font-normal text-contrast-500">{label}</span>
+                          <span className="text-xs font-normal text-contrast-500 max-sm:text-sm">
+                            {label}
+                          </span>
                         </span>
                       )}
                     </li>
@@ -778,7 +783,7 @@ function HeaderBox({ children }: { children?: ReactNode }) {
 }
 
 function DescriptionBox({ children }: { children?: ReactNode }) {
-  return children != null ? <div className="pt-2">{children}</div> : null;
+  return children != null ? <div className="pt-2 max-sm:pt-0">{children}</div> : null;
 }
 
 // The purchase panel's buttons: Add to cart + Buy now, or one green "Call to order" link when the

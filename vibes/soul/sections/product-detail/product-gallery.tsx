@@ -275,7 +275,9 @@ export function ProductGallery({
   }, [emblaThumbsApi, addThumbsScrollListener, onSlideChanges]);
 
   return (
-    <div className={clsx('sticky top-4 mt-6 flex flex-col gap-6', className)}>
+    <div
+      className={clsx('sticky top-4 mt-6 flex flex-col gap-6 max-sm:mt-2 max-sm:gap-2', className)}
+    >
       <div aria-live="polite" className="sr-only" role="status">
         {loadingStatus}
       </div>

@@ -22,7 +22,7 @@ export function AboutThisItem({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="mt-6">
+    <div className="mt-6 max-sm:mt-1.5">
       <button
         aria-controls="about-this-item"
         aria-expanded={open}
