@@ -362,7 +362,7 @@ function listFilters(
 }
 
 // The collection URL with one grid-filter value toggled (or, with no key, every grid filter
-// cleared), keeping program and finish and starting from page one.
+// cleared), keeping program and finish and starting from page one, anchored to the grid.
 function toggleFilterHref(
   path: string,
   searchParams: Record<string, string | string[] | undefined>,
@@ -388,7 +388,8 @@ function toggleFilterHref(
 
   const query = params.toString();
 
-  return query ? `${path}?${query}` : path;
+  // "#products": a filter applied from page 2 lands on the (page 1) grid, not the hero.
+  return `${query ? `${path}?${query}` : path}#products`;
 }
 
 // Multi-finish collections (Prism): ?finish=<slug> selects a finish. Header pricing/photos follow it

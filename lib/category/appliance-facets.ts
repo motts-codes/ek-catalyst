@@ -46,7 +46,10 @@ export interface ApplianceFacets {
   brands: BrandTile[];
 }
 
-const termHref = (path: string, term: string) => `${path}?term=${encodeURIComponent(term)}`;
+// Anchored to the grid so a type / finish / width pick from the drawer (or page 2) lands on the
+// results rather than the hero.
+const termHref = (path: string, term: string) =>
+  `${path}?term=${encodeURIComponent(term)}#products`;
 
 // Disposals' second chip row is horsepower, not width.
 const chipTitle = (path: string) =>
