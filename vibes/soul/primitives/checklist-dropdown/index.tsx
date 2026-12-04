@@ -70,7 +70,8 @@ export function ChecklistDropdown({
       <Popover.Portal>
         <Popover.Content
           align="start"
-          className="z-50 max-h-80 w-56 overflow-y-auto rounded-2xl bg-white p-2 shadow-xl ring-1 ring-contrast-100 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+          // z-[110]: above the phone filter drawer (z-[100]), which otherwise hid the list.
+          className="z-[110] max-h-80 w-[max(14rem,var(--radix-popover-trigger-width))] overflow-y-auto rounded-2xl bg-white p-2 shadow-xl ring-1 ring-contrast-100 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
           sideOffset={6}
         >
           <ul aria-label={label} className="flex flex-col">
