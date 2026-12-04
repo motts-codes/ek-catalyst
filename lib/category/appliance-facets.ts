@@ -52,6 +52,39 @@ const termHref = (path: string, term: string) => `${path}?term=${encodeURICompon
 const chipTitle = (path: string) =>
   path.endsWith('/garbage-disposals') ? 'Shop by horsepower' : 'Shop by width';
 
+// The finish row as a sidebar filter group. Appliance finish is a search term, not a BigCommerce
+// facet (the products carry no "Product Finish" field), so the links are the same ?term= searches
+// the hero tiles use; the group sits in the filter drawer so phones, where the tile row is hidden,
+// still offer it (Arun, 4 Dec 2026).
+// The department page's own finish row (category-content.ts builds its tiles from this list).
+export const APPLIANCE_DEPARTMENT_FINISHES: Array<{ label: string; term: string; file: string }> = [
+  { label: 'Stainless Steel', term: 'stainless steel', file: 'stainless-steel' },
+  {
+    label: 'Fingerprint Resistant',
+    term: 'fingerprint resistant',
+    file: 'fingerprint-resistant-stainless',
+  },
+  { label: 'White', term: 'white', file: 'white' },
+  { label: 'Black', term: 'black', file: 'black' },
+];
+
+export function applianceFinishFilter(
+  path: string,
+): { type: 'link-group'; label: string; links: Array<{ label: string; href: string }> } | null {
+  // BigCommerce category paths end in a slash ("/appliances/"); the keys here do not.
+  const key = `/${path.replace(/^\/+|\/+$/g, '')}`;
+  const finishes =
+    key === '/appliances' ? APPLIANCE_DEPARTMENT_FINISHES : (CATEGORIES[key]?.finishes ?? []);
+
+  if (finishes.length === 0) return null;
+
+  return {
+    type: 'link-group',
+    label: 'Finish',
+    links: finishes.map((finish) => ({ label: finish.label, href: termHref(key, finish.term) })),
+  };
+}
+
 export function applianceFacetsFor(path: string): ApplianceFacets | null {
   const entry = CATEGORIES[path];
 

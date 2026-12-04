@@ -83,6 +83,9 @@ export function MSCategoryHeader({
 
           return (
             <Tiles
+              // Phones: the finish row lives in the filter drawer instead (Arun, 4 Dec 2026), so the
+              // products start one swipe row below the hero.
+              className={group.look === 'swatch' ? 'max-sm:hidden' : undefined}
               items={group.items}
               key={group.title}
               stacked={hasSubcategories || index > 0}
@@ -103,6 +106,8 @@ export function MSCategoryHeader({
       {showTiles && defaults.brands != null && defaults.brands.length > 0 && (
         <BrandTiles
           brands={defaults.brands}
+          // Phones: the Brand facet in the filter drawer covers this row.
+          className="max-sm:hidden"
           stacked={hasSubcategories || hasTileGroups || hasChipGroups}
         />
       )}
