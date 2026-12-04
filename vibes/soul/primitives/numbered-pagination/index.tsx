@@ -46,6 +46,9 @@ export function NumberedPagination(props: Props) {
 const LINK_CLASS =
   'flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-medium ring-primary transition-colors duration-200 focus-visible:outline-0 focus-visible:ring-2 @md:h-10 @md:min-w-10 @md:px-3';
 
+// The arrows are true circles: the icon's padding made them wider than tall (Arun, 4 Dec 2026).
+const ARROW_CLASS = 'w-9 !px-0 @md:w-10';
+
 function pageWindow(current: number, total: number): Array<number | 'gap'> {
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
 
@@ -125,7 +128,7 @@ function NumberedPaginationResolved({
               ) : (
                 <Link
                   aria-label={`Page ${item}`}
-                  className={clsx(LINK_CLASS, 'text-foreground hover:bg-contrast-100')}
+                  className={clsx(LINK_CLASS, 'text-foreground hover:bg-[#fdf3f5]')}
                   href={hrefFor(item)}
                 >
                   {item}
@@ -165,7 +168,7 @@ function ArrowLink({
       <span
         aria-disabled
         aria-label={label}
-        className={clsx(LINK_CLASS, 'border border-contrast-100 text-contrast-300')}
+        className={clsx(LINK_CLASS, ARROW_CLASS, 'border border-contrast-100 text-contrast-300')}
         role="link"
       >
         {children}
@@ -178,7 +181,8 @@ function ArrowLink({
       aria-label={label}
       className={clsx(
         LINK_CLASS,
-        'border border-contrast-100 text-foreground hover:border-contrast-200 hover:bg-contrast-100',
+        ARROW_CLASS,
+        'border border-contrast-100 text-foreground hover:border-[#fcb6bb] hover:bg-[#fdf3f5]',
       )}
       href={href}
     >
