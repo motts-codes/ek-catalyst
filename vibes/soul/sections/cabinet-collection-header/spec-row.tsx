@@ -277,18 +277,19 @@ export function HelpRow({
 }) {
   const pill = clsx(
     slideFill,
-    'inline-flex min-h-7 items-center gap-1.5 rounded-full bg-[#F6EBD6]/50 px-3 text-xs font-medium after:rounded-full after:bg-[#F6EBD6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-2',
+    'inline-flex min-h-7 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#F6EBD6]/50 px-3 text-xs font-medium after:rounded-full max-sm:px-2.5 max-sm:text-[11px] after:bg-[#F6EBD6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-2',
   );
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-contrast-100 py-3 text-sm text-contrast-500">
       <p className="m-0 font-medium text-foreground">Need help?</p>
-      <div className="flex flex-wrap items-center gap-3">
+      {/* Phones: no "or", tighter gap, so both pills share one line (Arun, 4 Dec 2026). */}
+      <div className="flex flex-wrap items-center gap-3 max-sm:gap-2">
         <Link className={clsx(pill, 'text-foreground')} href={consultHref}>
           <CalendarCheck size={13} strokeWidth={1.75} />
           Book a free design consult
         </Link>
-        <span className="text-xs">or</span>
+        <span className="text-xs max-sm:hidden">or</span>
         <a className={clsx(pill, 'text-foreground')} href={`tel:+1${phone.replace(/\D/g, '')}`}>
           <Phone size={13} strokeWidth={1.75} />
           Call {phone}

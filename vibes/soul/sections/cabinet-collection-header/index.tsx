@@ -274,14 +274,17 @@ function Finishes({
 // background): price | 10×10 badge | three fact rows (kitchen, finance, lead time). The fixed-list
 // disclaimer sits under the strip.
 function PriceCard({ data }: { data: CabinetCollectionHeaderData }) {
-  const row = 'flex items-center gap-2 px-4 py-2.5 text-[13px] font-normal leading-snug';
+  // Phones: 12px rows beside the price (one point down), tighter padding.
+  const row =
+    'flex items-center gap-2 px-4 py-2.5 text-[13px] font-normal leading-snug max-sm:px-3 max-sm:py-2 max-sm:text-xs';
   const icon = 'shrink-0 text-[var(--button-primary-background,#d90716)]';
 
   return (
     <div>
-      <div className="grid grid-cols-1 rounded-xl border border-[#fcb6bb] bg-white text-[#404040] @md:grid-cols-[auto_1fr] min-[1100px]:grid-cols-[auto_auto_1fr]">
+      {/* Phones: price on the left, the three fact rows on the right, digits at 0.8x (Arun, 4 Dec 2026). */}
+      <div className="grid grid-cols-1 rounded-xl border border-[#fcb6bb] bg-white text-[#404040] @md:grid-cols-[auto_1fr] max-sm:grid-cols-[auto_1fr] max-sm:rounded-lg min-[1100px]:grid-cols-[auto_auto_1fr]">
         {/* Deal price with the was-price beneath it. */}
-        <div className="flex items-center px-6 py-4 @md:px-8 @md:pr-10">
+        <div className="flex items-center px-6 py-4 @md:px-8 @md:pr-10 max-sm:px-3 max-sm:py-3 max-sm:[--amount-scale:0.8]">
           <span className="flex flex-col items-start gap-1.5">
             <span className="font-heading font-bold leading-none text-[var(--button-primary-background,#d90716)]">
               <Amount
@@ -316,7 +319,7 @@ function PriceCard({ data }: { data: CabinetCollectionHeaderData }) {
           />
         </div>
         {/* Three fact rows with full-width hairlines between them. */}
-        <div className="flex flex-col justify-center divide-y divide-[#fcb6bb] border-t border-[#fcb6bb] @md:border-l @md:border-t-0">
+        <div className="flex flex-col justify-center divide-y divide-[#fcb6bb] border-t border-[#fcb6bb] @md:border-l @md:border-t-0 max-sm:border-l max-sm:border-t-0">
           <div className={row}>
             <PencilRuler aria-hidden className={icon} size={16} strokeWidth={1.5} />
             <span>{data.name} 10×10 kitchen</span>
