@@ -3,7 +3,7 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { PageHero } from '@/vibes/soul/sections/page-kit';
-import { PhotoGallery, ProjectGrid } from '@/vibes/soul/sections/page-kit/media';
+import { PhotoGallery } from '@/vibes/soul/sections/page-kit/media';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import { PROJECTS } from '~/lib/pages/projects';
@@ -49,7 +49,6 @@ export default async function Inspiration({ params }: { params: Promise<{ locale
         tint
         title="The gallery"
       />
-      <ProjectGrid projects={residential.slice(0, 3)} title="Featured projects" />
       <ClosingBand
         primary={{ label: 'Free design consult', href: FREE_DESIGN_HREF }}
         showrooms={SHOWROOMS}
