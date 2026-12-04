@@ -185,14 +185,16 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
         {/* Name on the left; on a per-finish (Prism) collection the finishes sit on the right as a
             row of dots with the count beneath. The row keeps one height on every card so the price
             strips line up across a row. */}
-        <div className="flex min-h-[2.25rem] items-start justify-between gap-3 max-sm:min-h-0">
+        {/* Phones (narrow two-up cards): the finish dots + count drop under the name instead of
+            fighting it for the width (Arun, 4 Dec 2026). */}
+        <div className="flex min-h-[2.25rem] items-start justify-between gap-3 max-sm:min-h-0 max-sm:flex-col max-sm:gap-1">
           <h2 className="font-heading text-[23px] font-bold uppercase leading-tight max-sm:text-[15px]">
             <Link className="transition-colors hover:text-contrast-500" href={line.href}>
               <LineName name={line.name} />
             </Link>
           </h2>
           {line.finishSwatches != null && line.finishSwatches.length > 1 && (
-            <div className="flex shrink-0 flex-col items-end gap-1 pt-0.5">
+            <div className="flex shrink-0 flex-col items-end gap-1 pt-0.5 max-sm:flex-row max-sm:items-center max-sm:gap-2 max-sm:pt-0">
               {/* At most eight dots (the Euro Value lines run to 52 colours); the count below
                   carries the real number. */}
               <span aria-hidden className="flex items-center -space-x-1">
@@ -205,8 +207,10 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
                   />
                 ))}
               </span>
-              <span className="text-[11px] font-semibold tracking-wide text-[#6b6b6b]">
-                Choose from {line.finishSwatches.length} colors
+              <span className="whitespace-nowrap text-[11px] font-semibold tracking-wide text-[#6b6b6b]">
+                {/* Phones: just "9 colors" beside the dots. */}
+                <span className="max-sm:hidden">Choose from </span>
+                {line.finishSwatches.length} colors
               </span>
             </div>
           )}
