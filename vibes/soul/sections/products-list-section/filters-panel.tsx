@@ -25,6 +25,7 @@ import { Stream, Streamable, useStreamable } from '@/vibes/soul/lib/streamable';
 import { Button } from '@/vibes/soul/primitives/button';
 import { CursorPaginationInfo } from '@/vibes/soul/primitives/cursor-pagination';
 import { Rating } from '@/vibes/soul/primitives/rating';
+import { Image } from '~/components/image';
 import { Link } from '~/components/link';
 
 import { getFilterParsers } from './filter-parsers';
@@ -32,7 +33,12 @@ import { getFilterParsers } from './filter-parsers';
 export interface LinkGroupFilter {
   type: 'link-group';
   label: string;
-  links: Array<{ label: string; href: string }>;
+  links: Array<{
+    label: string;
+    href: string;
+    /** A small square beside the label: a photo, or a flat colour (the finish groups). */
+    swatch?: { image?: string; color?: string };
+  }>;
 }
 
 export interface ToggleGroupFilter {
@@ -190,6 +196,21 @@ function getParamCountLabel(params: Record<string, string | null | string[]>, ke
   return '';
 }
 
+// The square beside a finish link: the swatch photo cropped square, or a flat colour panel.
+function LinkSwatch({ swatch }: { swatch: { image?: string; color?: string } }) {
+  const frame = 'size-4 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-contrast-200';
+
+  if (swatch.image) {
+    return (
+      <span className={clsx(frame, 'relative')}>
+        <Image alt="" className="object-cover" fill sizes="16px" src={swatch.image} />
+      </span>
+    );
+  }
+
+  return <span className={frame} style={{ backgroundColor: swatch.color ?? '#d9d9d9' }} />;
+}
+
 export function FiltersPanel({
   className,
   filters: streamableFilters,
@@ -266,9 +287,10 @@ export function FiltersPanelInner({
             {linkGroup.links.map((link, linkIndex) => (
               <li key={linkIndex.toString()}>
                 <Link
-                  className="font-body text-xs font-medium text-contrast-500 transition-colors duration-300 ease-out hover:text-foreground"
+                  className="inline-flex items-center gap-2 font-body text-xs font-medium text-contrast-500 transition-colors duration-300 ease-out hover:text-foreground"
                   href={link.href}
                 >
+                  {link.swatch && <LinkSwatch swatch={link.swatch} />}
                   {link.label}
                 </Link>
               </li>

@@ -75,7 +75,12 @@ export function MSCategoryHeader({
         />
       )}
       {showTiles && (
-        <SubcategoryTiles items={defaults.subcategories} title={subTitle || defaults.subTitle} />
+        <SubcategoryTiles
+          // Phones: the subcategories are the first group in the filter drawer.
+          className="max-sm:hidden"
+          items={defaults.subcategories}
+          title={subTitle || defaults.subTitle}
+        />
       )}
       {showTiles &&
         defaults.tileGroups?.map((group, index) => {

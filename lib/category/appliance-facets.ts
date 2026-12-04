@@ -68,20 +68,36 @@ export const APPLIANCE_DEPARTMENT_FINISHES: Array<{ label: string; term: string;
   { label: 'Black', term: 'black', file: 'black' },
 ];
 
+export interface FinishFilterLink {
+  label: string;
+  href: string;
+  swatch?: { image?: string; color?: string };
+}
+
 export function applianceFinishFilter(
   path: string,
-): { type: 'link-group'; label: string; links: Array<{ label: string; href: string }> } | null {
+): { type: 'link-group'; label: string; links: FinishFilterLink[] } | null {
   // BigCommerce category paths end in a slash ("/appliances/"); the keys here do not.
   const key = `/${path.replace(/^\/+|\/+$/g, '')}`;
-  const finishes =
-    key === '/appliances' ? APPLIANCE_DEPARTMENT_FINISHES : (CATEGORIES[key]?.finishes ?? []);
+  const finishes: Array<{ label: string; term: string; image?: string; swatch?: string }> =
+    key === '/appliances'
+      ? APPLIANCE_DEPARTMENT_FINISHES.map((finish) => ({
+          ...finish,
+          image: `/images/category/tiles/finishes/${finish.file}.webp`,
+        }))
+      : (CATEGORIES[key]?.finishes ?? []);
 
   if (finishes.length === 0) return null;
 
   return {
     type: 'link-group',
     label: 'Finish',
-    links: finishes.map((finish) => ({ label: finish.label, href: termHref(key, finish.term) })),
+    links: finishes.map((finish) => ({
+      label: finish.label,
+      href: termHref(key, finish.term),
+      // The small square beside the link: the swatch photo, or the finish's flat colour.
+      swatch: { image: finish.image, color: finish.image ? undefined : finish.swatch },
+    })),
   };
 }
 

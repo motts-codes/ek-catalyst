@@ -173,6 +173,9 @@ export function ProductsListSection({
             <div
               className={clsx(
                 'flex flex-wrap items-center gap-4 text-foreground',
+                // Phones: two rows, count + Filters then search + sort (Arun, 4 Dec 2026). The
+                // nested flex wrappers become `contents` so the five controls lay out on this grid.
+                'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-2 max-sm:gap-y-3',
                 // With the big heading hidden, the row holds only the compact sort control, so it
                 // needs far less vertical padding above the grid.
                 hideHeader ? 'justify-between pb-4 pt-2' : 'justify-between pb-8 pt-6',
@@ -186,7 +189,7 @@ export function ProductsListSection({
                 >
                   <p
                     aria-live="polite"
-                    className="flex items-center gap-1.5 text-sm font-bold text-foreground"
+                    className="flex items-center gap-1.5 text-sm font-bold text-foreground max-sm:order-1"
                   >
                     {countLabel}
                     {/* "18 products | fingerprint ×" when a term narrows the grid. */}
@@ -197,7 +200,7 @@ export function ProductsListSection({
               {!hideHeader && (
                 <Heading
                   className={clsx(
-                    'flex items-center gap-2 font-heading',
+                    'flex items-center gap-2 font-heading max-sm:order-1',
                     headingLevel === 2
                       ? 'text-lg font-bold leading-tight @xl:text-xl'
                       : // Brand and search pages: a listing title, not a hero (48px read as too big
@@ -224,7 +227,7 @@ export function ProductsListSection({
               )}
               <div
                 className={clsx(
-                  'flex items-center gap-2',
+                  'flex items-center gap-2 max-sm:contents',
                   // Search, sort and the filters toggle sit together at the right end of the row.
                   hideHeader && 'ml-auto justify-end',
                   hideHeader && countLabel == null && 'w-full',
@@ -232,10 +235,14 @@ export function ProductsListSection({
                   '[&>div:first-child]:min-w-0 [&>div:first-child]:flex-1 @md:[&>div:first-child]:flex-none',
                 )}
               >
-                <div className="flex flex-wrap items-center justify-end gap-2 @md:flex-nowrap">
-                  {!hideSearch && <ListSearch placeholder={searchPlaceholder} />}
+                <div className="flex flex-wrap items-center justify-end gap-2 @md:flex-nowrap max-sm:contents">
+                  {!hideSearch && (
+                    <div className="min-w-0 max-sm:order-3 sm:contents">
+                      <ListSearch placeholder={searchPlaceholder} />
+                    </div>
+                  )}
                   {/* Sort + (phone) Filters stay together on one line when the search wraps. */}
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 max-sm:contents">
                     <Stream
                       fallback={<SortingSkeleton />}
                       value={Streamable.all([
@@ -245,18 +252,20 @@ export function ProductsListSection({
                       ])}
                     >
                       {([label, options, placeholder]) => (
-                        <Sorting
-                          defaultValue={sortDefaultValue}
-                          label={label}
-                          options={options}
-                          paramName={sortParamName}
-                          placeholder={placeholder}
-                        />
+                        <div className="max-sm:order-4 sm:contents">
+                          <Sorting
+                            defaultValue={sortDefaultValue}
+                            label={label}
+                            options={options}
+                            paramName={sortParamName}
+                            placeholder={placeholder}
+                          />
+                        </div>
                       )}
                     </Stream>
                     {!hideFilters && (
                       <WhenFilters filters={filters}>
-                        <div className="block @3xl:hidden">
+                        <div className="block @3xl:hidden max-sm:order-2 max-sm:justify-self-end">
                           <SidePanel.Root>
                             <SidePanel.Trigger asChild>
                               <Button

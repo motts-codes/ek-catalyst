@@ -5,8 +5,6 @@ import { clsx } from 'clsx';
 import { X } from 'lucide-react';
 import React from 'react';
 
-import { Button } from '../button';
-
 interface Props {
   title: React.ReactNode;
   children: React.ReactNode;
@@ -15,7 +13,8 @@ interface Props {
 function Content({ title, children }: Props) {
   return (
     <Dialog.Portal>
-      <Dialog.Overlay className="fixed inset-0 z-30 bg-foreground/50 @container">
+      {/* z-[100] like the mobile menu: the sticky header sits at z-40 and painted over the panel. */}
+      <Dialog.Overlay className="fixed inset-0 z-[100] bg-foreground/50 @container">
         <Dialog.Content
           className={clsx(
             'fixed inset-y-0 right-0 flex w-96 max-w-full flex-col bg-background transition duration-500 [animation-timing-function:cubic-bezier(0.25,1,0,1)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right',
@@ -27,9 +26,14 @@ function Content({ title, children }: Props) {
               <div className="text-2xl font-medium @lg:text-3xl">{title}</div>
             </Dialog.Title>
             <Dialog.Close asChild>
-              <Button className="translate-x-3" shape="circle" size="small" variant="tertiary">
-                <X size={20} strokeWidth={1} />
-              </Button>
+              {/* The same plain X as the mobile menu's close button (Arun, 4 Dec 2026). */}
+              <button
+                aria-label="Close"
+                className="relative -mr-1.5 rounded-lg p-1.5 text-foreground ring-[var(--nav-focus,hsl(var(--primary)))] transition-[color,transform] duration-200 hover:text-[var(--button-primary-background,#d90716)] focus-visible:outline-0 focus-visible:ring-2 motion-safe:hover:scale-110"
+                type="button"
+              >
+                <X size={22} strokeWidth={1.5} />
+              </button>
             </Dialog.Close>
           </div>
 
