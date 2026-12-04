@@ -88,10 +88,9 @@ export default async function Siding({ params }: { params: Promise<{ locale: str
         title="Vinyl Siding"
       />
       <CategoryPoints
-        fine="Lead times to be confirmed."
         points={[
           { icon: 'clock', label: 'Quote back within 24 hours' },
-          { icon: 'stock', label: 'Stock colors ready in [X] days' },
+          { icon: 'stock', label: 'Stock colors kept on hand' },
           { icon: 'returns', label: 'Free elevation review' },
         ]}
       />
