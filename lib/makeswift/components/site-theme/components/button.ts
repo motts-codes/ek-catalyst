@@ -35,7 +35,7 @@ export const button = Group({
     // authoritative values are ALSO set with !important in globals.css. Keep both in sync.
     primary: colorGroup('Primary', {
       background: '#D90716',
-      backgroundHover: '#B80613',
+      backgroundHover: '#96050F',
       foreground: '#FFFFFF',
       border: '#D90716',
     }),
