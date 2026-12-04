@@ -34,8 +34,15 @@ export function CabinetFilterPanel({ groups, resetHref, className }: Props) {
 
   return (
     <div className={clsx('text-sm', className)}>
-      <div className="flex items-center justify-between pb-3">
-        <h2 className="font-heading text-base font-bold">Filters</h2>
+      {/* Phones only ever see this panel inside the drawer, which has its own "Filters" title, so
+          the heading goes and, with nothing to clear, the whole row. */}
+      <div
+        className={clsx(
+          'flex items-center justify-between pb-3',
+          resetHref == null && 'max-sm:hidden',
+        )}
+      >
+        <h2 className="font-heading text-base font-bold max-sm:hidden">Filters</h2>
         {resetHref != null && (
           <Link
             className="inline-flex items-center gap-1 text-xs text-contrast-500 underline decoration-contrast-300 underline-offset-4 transition-colors hover:text-foreground hover:decoration-[var(--button-primary-background,#d90716)]"

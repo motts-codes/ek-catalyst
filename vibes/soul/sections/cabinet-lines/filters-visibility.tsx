@@ -52,6 +52,8 @@ export function ListingFiltersAside({ children }: { children: ReactNode }) {
     <aside
       className={clsx(
         'shrink-0 overflow-hidden transition-[width,opacity,margin,transform,max-height] duration-300 ease-smooth motion-reduce:transition-none',
+        // Phones get the same filters in the "Shop by line" row's drawer instead.
+        'max-sm:hidden',
         '@3xl:sticky @3xl:top-4 @3xl:max-h-[calc(100vh-2rem)]',
         visible
           ? 'max-h-[200rem] translate-x-0 opacity-100 @3xl:w-52 @3xl:overflow-y-auto @4xl:w-60'

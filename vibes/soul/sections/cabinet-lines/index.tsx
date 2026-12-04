@@ -178,13 +178,14 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col p-6">
+      {/* Phones: half the side padding (Arun, 4 Dec 2026). */}
+      <div className="flex flex-1 flex-col p-6 max-sm:px-3">
         {/* Collection in black, the finish (any words after the first) in brand red, all caps. */}
         {/* Name on the left; on a per-finish (Prism) collection the finishes sit on the right as a
             row of dots with the count beneath. The row keeps one height on every card so the price
             strips line up across a row. */}
         <div className="flex min-h-[2.25rem] items-start justify-between gap-3">
-          <h2 className="font-heading text-[23px] font-bold uppercase leading-tight">
+          <h2 className="font-heading text-[23px] font-bold uppercase leading-tight max-sm:text-lg">
             <Link className="transition-colors hover:text-contrast-500" href={line.href}>
               <LineName name={line.name} />
             </Link>
@@ -247,7 +248,8 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
                   )}
                 </div>
               )}
-              <div className="flex flex-col justify-center gap-1.5 border-t border-[#fcb6bb] px-[13px] py-2.5 @[26rem]:border-l @[26rem]:border-t-0 @[26rem]:px-4">
+              {/* Phones: finance and ship side by side with a rule between them. */}
+              <div className="flex flex-col justify-center gap-1.5 border-t border-[#fcb6bb] px-[13px] py-2.5 @[26rem]:border-l @[26rem]:border-t-0 @[26rem]:px-4 max-sm:flex-row max-sm:items-center max-sm:gap-0 max-sm:[&>*+*]:ml-3 max-sm:[&>*+*]:border-l max-sm:[&>*+*]:border-[#fcb6bb] max-sm:[&>*+*]:pl-3">
                 {line.emiText != null && line.emiText !== '' && (
                   <div className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium leading-none">
                     <WalletMinimal

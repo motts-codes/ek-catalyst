@@ -187,7 +187,7 @@ function HeroPromises({
       ))}
       {action != null && (
         <a
-          className="inline-flex items-center gap-1 self-start font-semibold text-white underline decoration-white/50 underline-offset-4 transition-colors hover:decoration-white @md:self-end @md:justify-self-end max-sm:basis-full"
+          className="inline-flex items-center gap-1 self-start font-semibold text-white underline decoration-white/50 underline-offset-4 transition-colors hover:decoration-white @md:self-end @md:justify-self-end max-sm:basis-full max-sm:justify-end"
           href={action.href}
         >
           {action.label}
