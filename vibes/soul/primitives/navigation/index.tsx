@@ -255,6 +255,8 @@ function MobileMenuItem({
 }) {
   const subLinks = item.groups?.flatMap((group) => group.links) ?? [];
   const hasSubLinks = subLinks.length > 0;
+  // A landing page of its own, not just the first sub-link's URL reused (Inspiration -> Best Sellers).
+  const hasLanding = item.href !== '' && !subLinks.some((link) => link.href === item.href);
 
   const rowClassName =
     'flex w-full items-center justify-between gap-2 rounded-lg bg-[var(--nav-mobile-link-background,transparent)] px-3 py-2 text-left font-[family-name:var(--nav-mobile-link-font-family,var(--font-family-body))] text-base font-semibold text-[var(--nav-mobile-link-text,hsl(var(--foreground)))] ring-[var(--nav-focus,hsl(var(--primary)))] transition-colors hover:bg-[var(--nav-mobile-link-background-hover,#fdf3f5)] hover:text-[var(--nav-mobile-link-text-hover,hsl(var(--foreground)))] focus-visible:outline-0 focus-visible:ring-2 @4xl:py-4';
@@ -277,6 +279,20 @@ function MobileMenuItem({
               {item.label}
             </Link>
           )}
+        </li>
+      )}
+      {/* "All Kitchen" etc.: the category's own landing page, first in the expanded list (the row
+          above only toggles). Skipped when the category has no page of its own. */}
+      {hasSubLinks && open && hasLanding && (
+        <li>
+          <Link
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 pl-6 text-sm font-semibold text-foreground transition-colors hover:bg-[var(--nav-mobile-sub-link-background-hover,#fdf3f5)] focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--nav-focus,hsl(var(--primary)))]"
+            href={item.href}
+            onClick={onNavigate}
+          >
+            All {item.label}
+            <ArrowRight size={14} strokeWidth={2} />
+          </Link>
         </li>
       )}
       {hasSubLinks &&
