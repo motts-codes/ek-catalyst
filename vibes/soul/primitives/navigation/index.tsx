@@ -284,9 +284,9 @@ function MobileMenuItem({
       {/* "All Kitchen" etc.: the category's own landing page, first in the expanded list (the row
           above only toggles). Skipped when the category has no page of its own. */}
       {hasSubLinks && open && hasLanding && (
-        <li>
+        <li className="mb-2 mt-1">
           <Link
-            className="flex items-center gap-1.5 rounded-lg px-3 py-2 pl-6 text-sm font-semibold text-foreground transition-colors hover:bg-[var(--nav-mobile-sub-link-background-hover,#fdf3f5)] focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--nav-focus,hsl(var(--primary)))]"
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-[var(--nav-mobile-sub-link-background-hover,#fdf3f5)] focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--nav-focus,hsl(var(--primary)))]"
             href={item.href}
             onClick={onNavigate}
           >
