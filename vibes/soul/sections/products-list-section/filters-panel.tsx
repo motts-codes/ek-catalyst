@@ -79,6 +79,8 @@ interface Props {
   resetFiltersLabel?: Streamable<string>;
   paginationInfo?: Streamable<CursorPaginationInfo>;
   rangeFilterApplyLabel?: Streamable<string>;
+  /** Every section starts open (the phone drawer: nothing else competes for the space). */
+  openAll?: boolean;
 }
 
 type InnerProps = Props & { filters: Filter[] };
@@ -216,6 +218,7 @@ export function FiltersPanel({
   filters: streamableFilters,
   resetFiltersLabel,
   rangeFilterApplyLabel,
+  openAll,
 }: Props) {
   return (
     <Stream fallback={<FiltersSkeleton />} value={streamableFilters}>
@@ -223,6 +226,7 @@ export function FiltersPanel({
         <FiltersPanelInner
           className={className}
           filters={filters}
+          openAll={openAll}
           rangeFilterApplyLabel={rangeFilterApplyLabel}
           resetFiltersLabel={resetFiltersLabel}
         />
@@ -237,6 +241,7 @@ export function FiltersPanelInner({
   resetFiltersLabel: streamableResetFiltersLabel,
   rangeFilterApplyLabel: streamableRangeFilterApplyLabel,
   paginationInfo: streamablePaginationInfo,
+  openAll = false,
 }: InnerProps) {
   const resetFiltersLabel = useStreamable(streamableResetFiltersLabel) ?? 'Reset filters';
   const rangeFilterApplyLabel = useStreamable(streamableRangeFilterApplyLabel);
@@ -304,7 +309,8 @@ export function FiltersPanelInner({
         {accordionItems.map((accordionItem, index) => {
           const { key, filter } = accordionItem;
           const open =
-            chosenOpen[key] ?? (index < OPEN_BY_DEFAULT || hasValue(filter, optimisticParams));
+            chosenOpen[key] ??
+            (openAll || index < OPEN_BY_DEFAULT || hasValue(filter, optimisticParams));
           const onToggle = () => chooseOpen(key, !open);
           const id = key.replace(/[^a-z0-9]+/g, '-');
 

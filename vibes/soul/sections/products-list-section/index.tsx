@@ -282,6 +282,8 @@ export function ProductsListSection({
                                 <SidePanel.Content title={filtersPanelTitle}>
                                   <FiltersPanel
                                     filters={filters}
+                                    // Phones: every group open by default (Arun, 4 Dec 2026).
+                                    openAll
                                     paginationInfo={paginationInfo}
                                     rangeFilterApplyLabel={rangeFilterApplyLabel}
                                     resetFiltersLabel={resetFiltersLabel}
