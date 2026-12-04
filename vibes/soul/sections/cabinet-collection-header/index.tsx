@@ -367,7 +367,8 @@ export function CabinetCollectionHeader({
 
   return (
     <div className={clsx('bg-white @container', className)}>
-      <div className="mx-auto max-w-screen-2xl px-6 pb-10 pt-4 @xl:px-9 @4xl:px-14 @4xl:pb-14">
+      {/* Phones: half the side padding so the gallery and copy use the screen (Arun, 4 Dec 2026). */}
+      <div className="mx-auto max-w-screen-2xl px-6 pb-10 pt-4 @xl:px-9 @4xl:px-14 @4xl:pb-14 max-sm:px-3">
         <div className="grid grid-cols-1 gap-8 @3xl:grid-cols-2 @3xl:items-start @3xl:gap-x-14 @4xl:gap-x-20">
           {/* Left: gallery. Sticky (below the pinned header) once the columns sit side by side, so
               the photos stay in view while the longer right column — specifications, offers —
