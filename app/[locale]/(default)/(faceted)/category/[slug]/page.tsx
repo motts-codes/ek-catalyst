@@ -58,7 +58,7 @@ import {
   isFallbackCursor,
   RECOMMENDED_SORT,
 } from '~/lib/cabinets/type-filter-fallback';
-import { applianceFinishFilter } from '~/lib/category/appliance-facets';
+import { applianceTermFilters } from '~/lib/category/appliance-facets';
 import { pickFaq } from '~/lib/category/category-faq';
 import { parseSeoByProgram, parseSeoContent, parseSeoH1 } from '~/lib/category/category-seo';
 import { isCountertopPath, QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form';
@@ -891,11 +891,9 @@ export default async function Category(props: Props) {
             },
           ];
 
-    // Appliance pages: the finish search terms as a group after the subcategories, since finish is
-    // not a facet BigCommerce returns for them.
-    const finishGroup = applianceFinishFilter(category.path);
-
-    return [...subCategoriesFilters, ...(finishGroup ? [finishGroup] : []), ...filters];
+    // Appliance pages: type / finish / width search terms as groups after the subcategories,
+    // since BigCommerce returns no facets for them.
+    return [...subCategoriesFilters, ...applianceTermFilters(category.path), ...filters];
   });
 
   const streamableCompareProducts = Streamable.from(async () => {

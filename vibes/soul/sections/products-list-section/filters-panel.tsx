@@ -33,6 +33,8 @@ import { getFilterParsers } from './filter-parsers';
 export interface LinkGroupFilter {
   type: 'link-group';
   label: string;
+  /** Only in the phone drawer; the desktop sidebar leaves it to the hero's tile rows. */
+  phoneOnly?: boolean;
   links: Array<{
     label: string;
     href: string;
@@ -284,7 +286,8 @@ export function FiltersPanelInner({
   if (filters.length === 0) return null;
 
   const linkGroupFilters = filters.filter(
-    (filter): filter is LinkGroupFilter => filter.type === 'link-group',
+    (filter): filter is LinkGroupFilter =>
+      filter.type === 'link-group' && (drawer || !filter.phoneOnly),
   );
 
   return (

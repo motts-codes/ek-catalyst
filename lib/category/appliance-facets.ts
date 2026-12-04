@@ -68,37 +68,86 @@ export const APPLIANCE_DEPARTMENT_FINISHES: Array<{ label: string; term: string;
   { label: 'Black', term: 'black', file: 'black' },
 ];
 
-export interface FinishFilterLink {
+export interface TermFilterLink {
   label: string;
   href: string;
   swatch?: { image?: string; color?: string };
 }
 
-export function applianceFinishFilter(
-  path: string,
-): { type: 'link-group'; label: string; links: FinishFilterLink[] } | null {
+export interface TermFilterGroup {
+  type: 'link-group';
+  label: string;
+  // Type and width are phone-drawer only; desktop keeps the hero tiles and chips for them.
+  phoneOnly?: boolean;
+  links: TermFilterLink[];
+}
+
+// The hero's "shop by" rows as sidebar groups: Type, Finish and Width (horsepower for disposals).
+// Appliance type, finish and width are search terms, not BigCommerce facets (the products carry
+// none of these fields), so the links are the same ?term= searches the hero tiles use. Phones hide
+// the tile rows and shop from the drawer (Arun, 4 Dec 2026).
+export function applianceTermFilters(path: string): TermFilterGroup[] {
   // BigCommerce category paths end in a slash ("/appliances/"); the keys here do not.
   const key = `/${path.replace(/^\/+|\/+$/g, '')}`;
-  const finishes: Array<{ label: string; term: string; image?: string; swatch?: string }> =
-    key === '/appliances'
-      ? APPLIANCE_DEPARTMENT_FINISHES.map((finish) => ({
-          ...finish,
-          image: `/images/category/tiles/finishes/${finish.file}.webp`,
-        }))
-      : (CATEGORIES[key]?.finishes ?? []);
 
-  if (finishes.length === 0) return null;
+  if (key === '/appliances') {
+    return [
+      {
+        type: 'link-group',
+        label: 'Finish',
+        links: APPLIANCE_DEPARTMENT_FINISHES.map((finish) => ({
+          label: finish.label,
+          href: termHref(key, finish.term),
+          swatch: { image: `/images/category/tiles/finishes/${finish.file}.webp` },
+        })),
+      },
+    ];
+  }
 
-  return {
-    type: 'link-group',
-    label: 'Finish',
-    links: finishes.map((finish) => ({
-      label: finish.label,
-      href: termHref(key, finish.term),
-      // The small square beside the link: the swatch photo, or the finish's flat colour.
-      swatch: { image: finish.image, color: finish.image ? undefined : finish.swatch },
-    })),
-  };
+  const entry = CATEGORIES[key];
+
+  if (!entry) return [];
+
+  const groups: TermFilterGroup[] = [];
+
+  if (entry.kinds.length > 0) {
+    groups.push({
+      type: 'link-group',
+      label: 'Type',
+      phoneOnly: true,
+      links: entry.kinds.map((kind) => ({
+        label: kind.label,
+        href: termHref(key, kind.term),
+        swatch: kind.image ? { image: kind.image } : undefined,
+      })),
+    });
+  }
+
+  if (entry.finishes.length > 0) {
+    groups.push({
+      type: 'link-group',
+      label: 'Finish',
+      links: entry.finishes.map((finish) => ({
+        label: finish.label,
+        href: termHref(key, finish.term),
+        // The small square beside the link: the swatch photo, or the finish's flat colour.
+        swatch: { image: finish.image, color: finish.image ? undefined : finish.swatch },
+      })),
+    });
+  }
+
+  if (entry.widths.length > 0) {
+    groups.push({
+      type: 'link-group',
+      phoneOnly: true,
+      label: chipTitle(key)
+        .replace('Shop by ', '')
+        .replace(/^\w/, (c) => c.toUpperCase()),
+      links: entry.widths.map((chip) => ({ label: chip.label, href: termHref(key, chip.term) })),
+    });
+  }
+
+  return groups;
 }
 
 export function applianceFacetsFor(path: string): ApplianceFacets | null {
