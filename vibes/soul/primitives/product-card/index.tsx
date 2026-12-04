@@ -218,6 +218,9 @@ export function ProductCard({
         // and the copy straight on the page below it. On hover the whole card turns white, lifts
         // and picks up the category tiles' soft shadow, so it reads as one object.
         'group flex h-full min-w-0 max-w-md flex-col rounded-2xl font-[family-name:var(--card-font-family,var(--font-family-body))] transition-[transform,box-shadow,background-color] duration-300 ease-out @container hover:-translate-y-1 hover:bg-white hover:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.3)]',
+        // Phones: two cards edge to edge with a thin outline each (the Nike two-up); the outline
+        // and white face replace the photo panel's own ring there.
+        'max-sm:max-w-none max-sm:rounded-none max-sm:bg-white max-sm:ring-1 max-sm:ring-black/[0.08]',
         className,
       )}
     >
@@ -225,7 +228,7 @@ export function ProductCard({
         <div className="relative flex flex-1 flex-col">
           <div
             className={clsx(
-              'relative overflow-hidden rounded-2xl',
+              'relative overflow-hidden rounded-2xl max-sm:rounded-none',
               {
                 '5:6': 'aspect-[5/6]',
                 '3:4': 'aspect-[3/4]',
@@ -236,7 +239,7 @@ export function ProductCard({
               // a white panel on a near-white band had none). The card itself stays chrome-free.
               {
                 light:
-                  'bg-white ring-1 ring-inset ring-black/[0.08] transition-[box-shadow] duration-300 group-hover:ring-transparent',
+                  'bg-white ring-1 ring-inset ring-black/[0.08] transition-[box-shadow] duration-300 group-hover:ring-transparent max-sm:ring-0',
                 dark: 'bg-[var(--product-card-dark-background,hsl(var(--contrast-500)))]',
               }[colorScheme],
             )}
@@ -247,7 +250,7 @@ export function ProductCard({
                 className={clsx(
                   // Contain (show the whole product, not cropped) and scale DOWN on hover.
                   // One transition for the hover scale and the photo crossfades (variant swap, hover photo).
-                  'h-full w-full scale-100 select-none object-contain p-4 transition-[transform,opacity] duration-500 ease-out group-hover:scale-95',
+                  'h-full w-full scale-100 select-none object-contain p-4 transition-[transform,opacity] duration-500 ease-out group-hover:scale-95 max-sm:p-2',
                   {
                     light: 'bg-[var(--product-card-light-background,hsl(var(--contrast-100))]',
                     dark: 'bg-[var(--product-card-dark-background,hsl(var(--contrast-500))]',

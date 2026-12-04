@@ -314,26 +314,30 @@ export function ProductsListSection({
             )}
 
             <div className="min-w-0 flex-1 group-has-[[data-pending]]/products-list-section:animate-pulse">
-              <ProductList
-                addToCartAction={addToCartAction}
-                compareHref={compareHref}
-                compareLabel={compareLabel}
-                compareParamName={compareParamName}
-                compareProducts={compareProducts}
-                density={density}
-                emptyStateSubtitle={emptyStateSubtitle}
-                emptyStateTitle={emptyStateTitle}
-                maxCompareLimitMessage={maxCompareLimitMessage}
-                maxItems={maxItems}
-                placeholderCount={placeholderCount}
-                products={products}
-                quoteHref={quoteHref}
-                removeLabel={removeLabel}
-                savedItems={savedItems}
-                showCompare={showCompare}
-                showRating={showRating}
-                wishlistAction={wishlistAction}
-              />
+              {/* Phones: the grid runs edge to edge (the Nike-style two-up, Arun 4 Dec 2026); the
+                  section's side padding stays for the heading, search and filters above it. */}
+              <div className="max-sm:-mx-6">
+                <ProductList
+                  addToCartAction={addToCartAction}
+                  compareHref={compareHref}
+                  compareLabel={compareLabel}
+                  compareParamName={compareParamName}
+                  compareProducts={compareProducts}
+                  density={density}
+                  emptyStateSubtitle={emptyStateSubtitle}
+                  emptyStateTitle={emptyStateTitle}
+                  maxCompareLimitMessage={maxCompareLimitMessage}
+                  maxItems={maxItems}
+                  placeholderCount={placeholderCount}
+                  products={products}
+                  quoteHref={quoteHref}
+                  removeLabel={removeLabel}
+                  savedItems={savedItems}
+                  showCompare={showCompare}
+                  showRating={showRating}
+                  wishlistAction={wishlistAction}
+                />
+              </div>
 
               {pagination ? (
                 <NumberedPagination info={pagination} />
