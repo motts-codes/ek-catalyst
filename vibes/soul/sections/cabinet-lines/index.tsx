@@ -119,7 +119,7 @@ export function CabinetLines({
             // The grid sizes its columns by its own width, so they adapt as the sidebar slides.
             <div className="min-w-0 flex-1 @container">
               {/* Phones: the product grid's two-up, edge to edge (trial, Arun 4 Dec 2026). */}
-              <div className="grid grid-cols-1 gap-6 @xl:grid-cols-2 @4xl:grid-cols-3 max-sm:-mx-1.5 max-sm:grid-cols-2 max-sm:gap-x-2.5 max-sm:gap-y-4">
+              <div className="grid grid-cols-1 gap-6 @xl:grid-cols-2 @4xl:grid-cols-3 max-sm:-mx-1.5 max-sm:grid-cols-2 max-sm:gap-x-2 max-sm:gap-y-4">
                 {lines.map((line) => (
                   <CabinetLineCard key={line.entityId} line={line} />
                 ))}
@@ -225,9 +225,9 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
             </p>
             {/* Two cells: the price (and was-price) on the left; on the right the finance line and
                 the ship line, stacked and left-aligned. Stacks top/bottom on narrow screens. */}
-            <div className="mt-1.5 grid grid-cols-1 rounded-xl border border-[#fcb6bb] bg-[#fdf8f8] text-[#404040] @[26rem]:grid-cols-[1fr_auto] max-sm:mt-1 max-sm:rounded-lg max-sm:[--amount-scale:0.8]">
+            <div className="mt-1.5 grid grid-cols-1 rounded-xl border border-[#fcb6bb] bg-[#fdf8f8] text-[#404040] @[26rem]:grid-cols-[1fr_auto] max-sm:mt-1 max-sm:rounded-lg max-sm:[--amount-cents-scale:0.85] max-sm:[--amount-scale:0.75]">
               {line.price != null && line.price !== '' && (
-                <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 px-[13px] py-3 max-sm:px-2 max-sm:py-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 px-[13px] py-3 max-sm:px-1.5 max-sm:py-2">
                   <span className="font-heading font-bold leading-none text-[var(--button-primary-background,#d90716)]">
                     <Amount
                       cents={17}
@@ -250,7 +250,7 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
                 </div>
               )}
               {/* Phones (two-up cards): stacked and compact; labels may wrap. */}
-              <div className="flex flex-col justify-center gap-1.5 border-t border-[#fcb6bb] px-[13px] py-2.5 @[26rem]:border-l @[26rem]:border-t-0 @[26rem]:px-4 max-sm:gap-1 max-sm:px-2 max-sm:py-2">
+              <div className="flex flex-col justify-center gap-1.5 border-t border-[#fcb6bb] px-[13px] py-2.5 @[26rem]:border-l @[26rem]:border-t-0 @[26rem]:px-4 max-sm:gap-1 max-sm:px-1.5 max-sm:py-2">
                 {line.emiText != null && line.emiText !== '' && (
                   <div className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium leading-none max-sm:whitespace-normal max-sm:leading-snug">
                     <WalletMinimal
@@ -325,8 +325,10 @@ export function Amount({
 
   const [, sym, dollars, cent, suffix] = match;
   const piece = clsx('leading-none', strike && 'line-through');
-  // A wrapper may set --amount-scale (the phone price box uses 0.8); 1 otherwise.
-  const scaled = (px: number) => `calc(${px}px * var(--amount-scale, 1))`;
+  // A wrapper may set --amount-scale (the phone price box uses 0.75) and, for the raised cents,
+  // --amount-cents-scale on top of it; both default to 1.
+  const scaled = (px: number, extra = '') => `calc(${px}px * var(--amount-scale, 1)${extra})`;
+  const centsScaled = (px: number) => scaled(px, ' * var(--amount-cents-scale, 1)');
 
   return (
     <span aria-label={formatted} className="inline-flex items-start">
@@ -339,7 +341,7 @@ export function Amount({
         {dollars}
       </span>
       {Boolean(cent) && (
-        <span className={piece} style={{ fontSize: scaled(cents) }}>
+        <span className={piece} style={{ fontSize: centsScaled(cents) }}>
           {cent}
         </span>
       )}
