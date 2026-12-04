@@ -140,7 +140,7 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
           image (Avon/Dover currently don't). */}
       <Link
         aria-label={line.name}
-        className="relative block aspect-[16/11] overflow-hidden bg-contrast-100"
+        className="relative block aspect-[16/11] overflow-hidden bg-contrast-100 max-sm:aspect-[4/3]"
         href={line.href}
       >
         {line.image ? (
