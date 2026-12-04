@@ -651,7 +651,7 @@ export function ProductDetailForm<F extends Field>({
               link to its policy page (installation has none, so it's plain text). The first row's label comes from
               the "Shipping" custom field or category default (deliveryMessage) when set. Only the TEXT is link-colored
               (#2162a1, darker on hover); the icon keeps its own color (SVGs to be supplied). */}
-              <ul className="flex flex-col gap-2 rounded-xl border border-contrast-100 p-4 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-3 max-sm:rounded-lg max-sm:p-3 max-sm:[&>li:last-child:nth-child(odd)]:col-span-2 [&_svg]:size-[15px] max-sm:[&_svg]:size-[18px]">
+              <ul className="flex flex-col gap-2 rounded-xl border border-contrast-100 p-4 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-3 max-sm:rounded-lg max-sm:border-[#fcb6bb] max-sm:p-3 max-sm:[&>li:last-child:nth-child(odd)]:col-span-2 [&_svg]:size-[15px] max-sm:[&_svg]:size-[18px]">
                 {TRUST_ITEMS.map((item, idx) => {
                   const isDeliveryRow = idx === 0;
 
