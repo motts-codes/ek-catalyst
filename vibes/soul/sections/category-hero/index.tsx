@@ -242,7 +242,8 @@ export function CategoryHero({
             {eyebrowSlot == null && Boolean(eyebrow) && (
               <EyebrowTag
                 className={clsx(
-                  'mb-5 inline-flex w-fit items-center rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-foreground',
+                  // Phones: a smaller pill and less space under it (Arun, 4 Dec 2026).
+                  'mb-5 inline-flex w-fit items-center rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-foreground max-sm:mb-3 max-sm:px-2 max-sm:py-0.5 max-sm:text-[9px]',
                   eyebrowIsHeading && 'ek-eyebrow-heading',
                 )}
               >
@@ -258,7 +259,7 @@ export function CategoryHero({
               {title}
             </TitleTag>
             {Boolean(description) && (
-              <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-white @xl:text-base">
+              <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-white @xl:text-base max-sm:mt-2">
                 {description}
               </p>
             )}
