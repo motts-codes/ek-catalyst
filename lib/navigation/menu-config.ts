@@ -286,7 +286,7 @@ const menu: MenuItem[] = [
     group: 'shop',
     groups: [
       // Replacement windows are the volume line, so the three types lead; new construction and
-      // accessories sit beside them as "Other Windows" (client, 15 Nov 2026).
+      // accessories sit beside them as "All Windows" (client, 15 Nov 2026; renamed from "Other Windows" 4 Dec 2026).
       {
         label: 'Replacement Windows',
         href: '/windows/replacement',
@@ -314,7 +314,7 @@ const menu: MenuItem[] = [
         ],
       },
       {
-        label: 'Other Windows',
+        label: 'All Windows',
         href: '/windows',
         links: [
           {
