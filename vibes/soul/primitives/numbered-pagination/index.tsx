@@ -85,8 +85,9 @@ function NumberedPaginationResolved({
 
   if (totalPages <= 1 || totalItems === 0) return null;
 
-  // "#products" lands the next page on the grid rather than the top of the page (the hero is
-  // page-1 reading; from page 2 the listing is shopping only).
+  // The bottom pager lands the next page on the grid ("#products") rather than the top of the
+  // page; the compact pager in the paged heading strip keeps the viewport where it is instead, so
+  // pages can be flicked through quickly (Arun, 4 Dec 2026).
   // Page 1 with no other params serialises to "", which would keep the current query; "?" clears it.
   const hrefFor = (target: number) =>
     `${
@@ -95,7 +96,8 @@ function NumberedPaginationResolved({
         before: null,
         after: null,
       }) || '?'
-    }#products`;
+    }${compact ? '' : '#products'}`;
+  const keepScroll = compact;
 
   return (
     <nav
@@ -104,7 +106,12 @@ function NumberedPaginationResolved({
     >
       <ul className="flex flex-wrap items-center justify-center gap-px @md:gap-1.5">
         <li>
-          <ArrowLink disabled={page <= 1} href={hrefFor(page - 1)} label={previousLabel}>
+          <ArrowLink
+            disabled={page <= 1}
+            href={hrefFor(page - 1)}
+            keepScroll={keepScroll}
+            label={previousLabel}
+          >
             <ChevronLeft aria-hidden size={20} strokeWidth={1.5} />
           </ArrowLink>
         </li>
@@ -133,6 +140,7 @@ function NumberedPaginationResolved({
                     'border border-transparent text-foreground hover:border-[var(--button-primary-background,#d90716)] hover:bg-[#fdf3f5]',
                   )}
                   href={hrefFor(item)}
+                  scroll={!keepScroll}
                 >
                   {item}
                 </Link>
@@ -141,7 +149,12 @@ function NumberedPaginationResolved({
           ),
         )}
         <li>
-          <ArrowLink disabled={page >= totalPages} href={hrefFor(page + 1)} label={nextLabel}>
+          <ArrowLink
+            disabled={page >= totalPages}
+            href={hrefFor(page + 1)}
+            keepScroll={keepScroll}
+            label={nextLabel}
+          >
             <ChevronRight aria-hidden size={20} strokeWidth={1.5} />
           </ArrowLink>
         </li>
@@ -159,11 +172,13 @@ function ArrowLink({
   href,
   label,
   disabled,
+  keepScroll = false,
   children,
 }: {
   href: string;
   label: string;
   disabled: boolean;
+  keepScroll?: boolean;
   children: ReactNode;
 }) {
   if (disabled) {
@@ -188,6 +203,7 @@ function ArrowLink({
         'border border-contrast-100 text-foreground hover:border-[var(--button-primary-background,#d90716)] hover:bg-[#fdf3f5]',
       )}
       href={href}
+      scroll={!keepScroll}
     >
       {children}
     </Link>
