@@ -221,8 +221,10 @@ export function ProductCard({
         // and the copy straight on the page below it. On hover the whole card turns white, lifts
         // and picks up the category tiles' soft shadow, so it reads as one object.
         'group flex h-full min-w-0 max-w-md flex-col rounded-2xl font-[family-name:var(--card-font-family,var(--font-family-body))] transition-[transform,box-shadow,background-color] duration-300 ease-out @container hover:-translate-y-1 hover:bg-white hover:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.3)]',
-        // Phones: the grid runs edge to edge (the Nike two-up), so a card fills its column.
-        'max-sm:max-w-none',
+        // Phones: the grid runs edge to edge (the Nike two-up), so a card fills its column, and
+        // the card's own corners match the photo panel's 8px so the hover/pressed white does not
+        // bulge out at the bottom (Arun, 4 Dec 2026).
+        'max-sm:max-w-none max-sm:rounded-lg',
         className,
       )}
     >
@@ -414,7 +416,7 @@ export function ProductCard({
             <CardLink
               aria-label={title}
               className={clsx(
-                'absolute inset-0 rounded-b-lg rounded-t-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--product-card-focus,hsl(var(--primary)))] focus-visible:ring-offset-4',
+                'absolute inset-0 rounded-b-lg rounded-t-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--product-card-focus,hsl(var(--primary)))] focus-visible:ring-offset-4 max-sm:rounded-t-lg',
                 {
                   light: 'ring-offset-[var(--product-card-light-offset,hsl(var(--background)))]',
                   dark: 'ring-offset-[var(--product-card-dark-offset,hsl(var(--foreground)))]',
