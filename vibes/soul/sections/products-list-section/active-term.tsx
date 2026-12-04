@@ -27,7 +27,8 @@ export function ActiveTerm() {
   };
 
   return (
-    <span className="inline-flex items-center gap-1.5 text-sm font-normal text-foreground">
+    // Phones: the term already shows in the search box below the count (Arun, 4 Dec 2026).
+    <span className="inline-flex items-center gap-1.5 text-sm font-normal text-foreground max-sm:hidden">
       <span aria-hidden className="text-contrast-300">
         |
       </span>
