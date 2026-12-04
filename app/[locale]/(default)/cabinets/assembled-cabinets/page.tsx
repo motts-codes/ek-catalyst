@@ -129,7 +129,7 @@ export default async function AssembledCabinets({ params, searchParams }: Props)
       />
       <ListingFiltersProvider open={showPanel}>
         <CabinetLineFilter
-          className="pt-8 @4xl:pt-10"
+          className="pt-8 @4xl:pt-10 max-sm:pt-4"
           descriptions={CABINET_LINE_COPY.assembled}
           drawer={filterPanel}
           drawerActiveCount={countPanelFilters(filters)}

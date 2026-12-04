@@ -122,7 +122,7 @@ export default async function RtaCabinets({ params, searchParams }: Props) {
       />
       <ListingFiltersProvider open={showPanel}>
         <CabinetLineFilter
-          className="pt-8 @4xl:pt-10"
+          className="pt-8 @4xl:pt-10 max-sm:pt-4"
           descriptions={CABINET_LINE_COPY.rta}
           drawer={filterPanel}
           drawerActiveCount={countPanelFilters(filters)}
