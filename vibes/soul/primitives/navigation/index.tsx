@@ -169,6 +169,8 @@ interface Props<S extends SearchResult> {
   audienceToggle?: ReactNode;
   /** Persistent CTA button (e.g. "Free Design Help"), rendered in the top-right cluster. */
   ctaButton?: ReactNode;
+  /** Phone menu only: a second button beside the CTA at the bottom (Price My Kitchen). */
+  mobileSecondaryCta?: ReactNode;
   /** Current audience mode — used by the header (e.g. utility bar tint in Pro mode). */
   audienceMode?: 'homeowner' | 'pro';
   /** "Deliver to 06010" control; the header moves it into the utility strip. */
@@ -245,7 +247,7 @@ function MobileMenuItem({ item, onNavigate }: { item: Link; onNavigate: () => vo
   const [open, setOpen] = useState(false);
 
   const rowClassName =
-    'flex w-full items-center justify-between gap-2 rounded-lg bg-[var(--nav-mobile-link-background,transparent)] px-3 py-2 text-left font-[family-name:var(--nav-mobile-link-font-family,var(--font-family-body))] text-[15px] font-semibold text-[var(--nav-mobile-link-text,hsl(var(--foreground)))] ring-[var(--nav-focus,hsl(var(--primary)))] transition-colors hover:bg-[var(--nav-mobile-link-background-hover,hsl(var(--contrast-100)))] hover:text-[var(--nav-mobile-link-text-hover,hsl(var(--foreground)))] focus-visible:outline-0 focus-visible:ring-2 @4xl:py-4';
+    'flex w-full items-center justify-between gap-2 rounded-lg bg-[var(--nav-mobile-link-background,transparent)] px-3 py-2 text-left font-[family-name:var(--nav-mobile-link-font-family,var(--font-family-body))] text-sm font-semibold text-[var(--nav-mobile-link-text,hsl(var(--foreground)))] ring-[var(--nav-focus,hsl(var(--primary)))] transition-colors hover:bg-[var(--nav-mobile-link-background-hover,hsl(var(--contrast-100)))] hover:text-[var(--nav-mobile-link-text-hover,hsl(var(--foreground)))] focus-visible:outline-0 focus-visible:ring-2 @4xl:py-4';
 
   return (
     <ul className="flex flex-col p-2 @4xl:gap-2 @4xl:p-5">
@@ -277,7 +279,9 @@ function MobileMenuItem({ item, onNavigate }: { item: Link; onNavigate: () => vo
         (item.groups ?? []).map((group, g) => (
           // Each group (Cabinets, Countertops…) keeps its heading on mobile, with space before it,
           // so a long category reads as sections rather than one run of links.
-          <li className={clsx(g > 0 && 'mt-3')} key={g}>
+          // Unlabelled continuation groups (Appliances' second tile row) are a desktop grid
+          // device: no space before them here, or the list shows an empty gap.
+          <li className={clsx(g > 0 && group.label && 'mt-3')} key={g}>
             {group.label != null && group.label !== '' && (
               <GroupHeading href={group.href} label={group.label} onNavigate={onNavigate} />
             )}
@@ -285,7 +289,7 @@ function MobileMenuItem({ item, onNavigate }: { item: Link; onNavigate: () => vo
               {group.links.map((link, j) => (
                 <li key={j}>
                   <Link
-                    className="block rounded-lg bg-[var(--nav-mobile-sub-link-background,transparent)] px-3 py-2 pl-6 font-[family-name:var(--nav-mobile-sub-link-font-family,var(--font-family-body))] text-[13px] font-medium text-[var(--nav-mobile-sub-link-text,hsl(var(--contrast-500)))] ring-[var(--nav-focus,hsl(var(--primary)))] transition-colors hover:bg-[var(--nav-mobile-sub-link-background-hover,hsl(var(--contrast-100)))] hover:text-[var(--nav-mobile-sub-link-text-hover,hsl(var(--foreground)))] focus-visible:outline-0 focus-visible:ring-2 @4xl:py-4"
+                    className="block rounded-lg bg-[var(--nav-mobile-sub-link-background,transparent)] px-3 py-2 pl-6 font-[family-name:var(--nav-mobile-sub-link-font-family,var(--font-family-body))] text-xs font-medium text-[var(--nav-mobile-sub-link-text,hsl(var(--contrast-500)))] ring-[var(--nav-focus,hsl(var(--primary)))] transition-colors hover:bg-[var(--nav-mobile-sub-link-background-hover,hsl(var(--contrast-100)))] hover:text-[var(--nav-mobile-sub-link-text-hover,hsl(var(--foreground)))] focus-visible:outline-0 focus-visible:ring-2 @4xl:py-4"
                     href={link.href}
                     onClick={onNavigate}
                   >
@@ -550,6 +554,7 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
     giftCertificatesEnabled: streamableGiftCertificatesEnabled,
     audienceToggle,
     ctaButton,
+    mobileSecondaryCta,
     // Consumed by HeaderSection (utility-bar tint); accepted here so it's a valid navigation prop
     // and not spread onto the DOM.
     audienceMode: _audienceMode,
@@ -1069,10 +1074,17 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
                 )}
               </div>
 
-              {/* Bottom: the CTA, full width, 1.25× its usual height (x-small is 32px → 40px). */}
+              {/* Bottom: the CTA (and, when given, a second button beside it), each 1.25× its
+                  usual height (x-small is 32px → 40px). */}
               {ctaButton != null && (
-                <div className="border-t border-[var(--nav-mobile-divider,hsl(var(--contrast-100)))] p-4 [&_a]:flex [&_a]:!min-h-10 [&_a]:w-full [&_a]:justify-center [&_a]:!text-sm">
+                <div
+                  className={clsx(
+                    'grid gap-2 border-t border-[var(--nav-mobile-divider,hsl(var(--contrast-100)))] p-4 [&_a]:flex [&_a]:!min-h-10 [&_a]:w-full [&_a]:justify-center [&_a]:!px-3 [&_a]:!text-[13px]',
+                    mobileSecondaryCta != null && 'grid-cols-2',
+                  )}
+                >
                   {ctaButton}
+                  {mobileSecondaryCta}
                 </div>
               )}
             </div>,
