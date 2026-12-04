@@ -337,7 +337,7 @@ export function CategoryPoints({ points, fine, action, className }: PointsProps)
   return (
     <section className={clsx('@container', className)}>
       <div className={containerClassName}>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-contrast-100 py-5 max-sm:gap-x-5 max-sm:gap-y-1 max-sm:py-2.5">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-contrast-100 py-5 max-sm:gap-x-5 max-sm:gap-y-2.5 max-sm:pb-3.5 max-sm:pt-5">
           {points.map((point) => {
             const Icon = POINT_ICONS[point.icon];
 
