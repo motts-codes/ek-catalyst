@@ -706,7 +706,7 @@ export function ProductDetailForm<F extends Field>({
             bottom so the CTAs are always reachable while scrolling. Hidden on desktop (@2xl), where
             the in-flow buttons in the purchase panel are shown instead. Inside the <form> so both
             buttons submit correctly. */}
-          <div className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-2 border-t border-contrast-100 bg-white p-3 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] @2xl:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-2 border-t border-contrast-100 bg-white p-3 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] @2xl:hidden max-sm:gap-1.5 max-sm:px-2">
             {/* Compact quantity stepper. No `name` — it's display-only and drives quantityControl; the
               actual form value is carried by the (CSS-hidden but still-mounted) desktop input above,
               so we don't submit a duplicate quantity field. Black icons like the main stepper. */}
@@ -801,8 +801,9 @@ function PurchaseButtons({
   buyNowRef: RefObject<boolean>;
   sideBySide?: boolean;
 }) {
+  // Phones: smaller type and padding so "Add to cart" stays on one line on an iPhone SE.
   const cell = sideBySide
-    ? 'flex-1 [&_a]:h-full [&_a]:w-full [&_button]:h-full [&_button]:w-full'
+    ? 'flex-1 [&_a]:h-full [&_a]:w-full [&_button]:h-full [&_button]:w-full [&_button]:whitespace-nowrap max-sm:[&_button>span]:!min-w-0 max-sm:[&_button>span]:!px-2 max-sm:[&_button>span]:!py-2 max-sm:[&_button]:!min-h-11 max-sm:[&_button]:!text-sm'
     : undefined;
 
   if (callToOrderHref != null) {

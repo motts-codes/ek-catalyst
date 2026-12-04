@@ -67,8 +67,9 @@ export function ProductInformation({ features, specs = [], specifications, class
   const hasRight = specifications.length > 0;
 
   return (
-    <SectionLayout className={className} containerSize="2xl">
-      <h2 className="mb-6 font-[family-name:var(--font-family-heading)] text-2xl font-semibold leading-tight text-[var(--secondary-heading-color)] @xl:text-3xl">
+    // Phones: less air above the heading (the rule above this section is hidden there too).
+    <SectionLayout className={clsx('max-sm:[&>div]:pt-3', className)} containerSize="2xl">
+      <h2 className="mb-6 font-[family-name:var(--font-family-heading)] text-2xl font-semibold leading-tight text-[var(--secondary-heading-color)] @xl:text-3xl max-sm:mb-4">
         Product Information
       </h2>
 

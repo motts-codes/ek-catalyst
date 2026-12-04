@@ -1,25 +1,14 @@
 'use client';
 
-import { ReactNode, useEffect, useState } from 'react';
-
-// Desktop breakpoint (px) matching the PDP's @2xl container switch. At/above this the accordion
-// defaults to OPEN; below it (mobile) it defaults to CLOSED so the add-to-cart stays in the first
-// fold. It stays a real toggle at every size (accordion feel on desktop too).
-const DESKTOP_MIN = 672;
+import { ReactNode, useState } from 'react';
 
 /**
- * "About this item" — a client-side accordion. Real open/close toggle at all sizes, but the initial
- * open state is responsive: open on desktop, closed on mobile. Heading matches the option labels
- * (FINISH / CAPACITY) with a "+"/"−" indicator right after the text.
+ * "About this item" — a client-side accordion, open by default at every size (phones keep Add to
+ * cart in the sticky bar, so the copy no longer pushes it out of the first fold; Arun, 4 Dec 2026).
+ * Heading matches the option labels (FINISH / CAPACITY) with a "+"/"−" indicator after the text.
  */
 export function AboutThisItem({ children }: { children: ReactNode }) {
-  // Start closed on the server (SSR has no viewport); a layout effect sets the real default before
-  // paint so desktop doesn't flash closed.
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    setOpen(window.matchMedia(`(min-width: ${DESKTOP_MIN}px)`).matches);
-  }, []);
+  const [open, setOpen] = useState(true);
 
   return (
     <div className="mt-6 max-sm:mt-1.5">
