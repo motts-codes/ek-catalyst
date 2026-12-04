@@ -14,6 +14,8 @@ export interface Breadcrumb {
 export interface BreadcrumbsProps {
   breadcrumbs: Streamable<Breadcrumb[]>;
   className?: string;
+  /** The last crumb is a link too (page 2+ of a listing: it leads back to page 1). */
+  linkCurrent?: boolean;
 }
 
 // eslint-disable-next-line valid-jsdoc
@@ -31,7 +33,11 @@ export interface BreadcrumbsProps {
  * }
  * ```
  */
-export function Breadcrumbs({ breadcrumbs: streamableBreadcrumbs, className }: BreadcrumbsProps) {
+export function Breadcrumbs({
+  breadcrumbs: streamableBreadcrumbs,
+  className,
+  linkCurrent = false,
+}: BreadcrumbsProps) {
   return (
     <Stream fallback={<BreadcrumbsSkeleton className={className} />} value={streamableBreadcrumbs}>
       {(breadcrumbs) => {
@@ -43,7 +49,24 @@ export function Breadcrumbs({ breadcrumbs: streamableBreadcrumbs, className }: B
           <nav aria-label="breadcrumb" className={clsx(className)}>
             <ol className="flex flex-wrap items-center gap-x-1.5 text-xs text-contrast-500">
               {breadcrumbs.map(({ label, href }, index) => {
-                if (index < breadcrumbs.length - 1) {
+                const last = index === breadcrumbs.length - 1;
+
+                if (last && linkCurrent) {
+                  return (
+                    <li
+                      className="inline-flex items-center font-[family-name:var(--breadcrumbs-font-family,var(--font-family-body))]"
+                      key={index}
+                    >
+                      <Link className="group/underline focus:outline-none" href={href}>
+                        <AnimatedUnderline className="text-[var(--breadcrumbs-primary-text,hsl(var(--contrast-500)))] [background:linear-gradient(0deg,var(--breadcrumbs-hover,hsl(var(--primary))),var(--breadcrumbs-hover,hsl(var(--primary))))_no-repeat_left_bottom_/_0_1px]">
+                          {label}
+                        </AnimatedUnderline>
+                      </Link>
+                    </li>
+                  );
+                }
+
+                if (!last) {
                   return (
                     <li className="inline-flex items-center gap-x-1.5" key={index}>
                       <Link className="group/underline focus:outline-none" href={href}>

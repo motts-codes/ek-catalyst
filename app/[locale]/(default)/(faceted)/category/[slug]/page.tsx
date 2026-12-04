@@ -1051,7 +1051,7 @@ export default async function Category(props: Props) {
 
   const content = (
     <>
-      <CategoryBreadcrumbs breadcrumbs={breadcrumbs} />
+      <CategoryBreadcrumbs breadcrumbs={breadcrumbs} linkCurrent={pagedView} />
       {/* CollectionPage + the page of products as an ItemList, in the order the grid shows them. */}
       <Stream fallback={null} value={streamableProducts}>
         {(products) => (
