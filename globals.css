@@ -256,7 +256,7 @@ h6,
      defaults in lib/makeswift/components/site-theme/components/button.ts — keep both in sync.
      Primary = Add to Cart, Tertiary = Buy Now. */
   --button-primary-background: #d90716 !important;
-  --button-primary-background-hover: #b80613 !important;
+  --button-primary-background-hover: #96050f !important;
   --button-primary-foreground: #ffffff !important;
   --button-primary-text: #ffffff !important;
   --button-primary-border: #d90716 !important;
