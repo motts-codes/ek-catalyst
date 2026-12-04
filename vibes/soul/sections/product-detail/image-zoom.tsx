@@ -14,7 +14,8 @@ import { Image } from '~/components/image';
 //  • Touch: tapping the photo opens the full-screen view; tapping the big photo toggles 2x,
 //    which then pans by scrolling. Arrows / swipe-free prev-next move between the photos.
 //
-// The zoom source is the BigCommerce image at 1600px (the gallery itself serves ~700px).
+// The zoom source is the BigCommerce image at 1600px (the gallery itself serves ~700px). A plain
+// URL (the cabinet collection gallery's full-size files) is magnified as it is.
 
 const LOUPE = 200;
 const LOUPE_SCALE = 2.5;
@@ -22,16 +23,28 @@ const ZOOM_WIDTH = 1600;
 
 const zoomSrc = (src: string) => src.replace('{:size}', `${ZOOM_WIDTH}w`);
 
-// The box the contained photo actually paints inside its frame (object-contain letterboxes).
+// The box the contained photo actually paints inside its frame (object-contain letterboxes), in
+// frame coordinates. The image's own padding (door samples sit inset) is not part of the photo.
 function containedRect(img: HTMLImageElement, frame: DOMRect) {
+  const style = getComputedStyle(img);
+  const pad = {
+    left: parseFloat(style.paddingLeft) || 0,
+    right: parseFloat(style.paddingRight) || 0,
+    top: parseFloat(style.paddingTop) || 0,
+    bottom: parseFloat(style.paddingBottom) || 0,
+  };
+  const boxW = frame.width - pad.left - pad.right;
+  const boxH = frame.height - pad.top - pad.bottom;
   const natural = img.naturalWidth / img.naturalHeight || 1;
-  const frameRatio = frame.width / frame.height;
-  const width = natural >= frameRatio ? frame.width : frame.height * natural;
-  const height = natural >= frameRatio ? frame.width / natural : frame.height;
+  const boxRatio = boxW / boxH;
+  const cover = style.objectFit === 'cover';
+  const fitsWidth = cover ? natural <= boxRatio : natural >= boxRatio;
+  const width = fitsWidth ? boxW : boxH * natural;
+  const height = fitsWidth ? boxW / natural : boxH;
 
   return {
-    left: (frame.width - width) / 2,
-    top: (frame.height - height) / 2,
+    left: pad.left + (boxW - width) / 2,
+    top: pad.top + (boxH - height) / 2,
     width,
     height,
   };
@@ -53,6 +66,9 @@ export function ZoomableSlide({
   priority,
   onOpen,
   zoomLabel = 'Zoom image',
+  imageClassName = 'bg-[var(--product-gallery-image-background,hsl(var(--contrast-100)))]',
+  sizes = '(min-width: 42rem) 50vw, 100vw',
+  unoptimized,
 }: {
   src: string;
   alt: string;
@@ -60,6 +76,11 @@ export function ZoomableSlide({
   priority: boolean;
   onOpen: () => void;
   zoomLabel?: string;
+  /** Extra classes on the photo itself (background, padding for inset door samples). */
+  imageClassName?: string;
+  sizes?: string;
+  /** Plain full-size files (no `{:size}` token): skip Next's optimizer, as the page already does. */
+  unoptimized?: boolean;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [loupe, setLoupe] = useState<LoupeState | null>(null);
@@ -130,15 +151,13 @@ export function ZoomableSlide({
     >
       <Image
         alt={alt}
-        className={clsx(
-          'bg-[var(--product-gallery-image-background,hsl(var(--contrast-100)))]',
-          { contain: 'object-contain', cover: 'object-cover' }[fit],
-        )}
+        className={clsx(imageClassName, { contain: 'object-contain', cover: 'object-cover' }[fit])}
         fetchPriority={priority ? 'high' : undefined}
         fill
         preload={priority}
-        sizes="(min-width: 42rem) 50vw, 100vw"
+        sizes={sizes}
         src={src}
+        unoptimized={unoptimized}
       />
       {/* Keyboard / screen-reader route into the viewer; sighted mouse users click the photo. */}
       <button
@@ -182,6 +201,7 @@ export function ImageLightbox({
   closeLabel = 'Close',
   previousLabel = 'Previous image',
   nextLabel = 'Next image',
+  unoptimized,
 }: {
   images: Array<{ src: string; alt: string }>;
   index: number;
@@ -191,6 +211,7 @@ export function ImageLightbox({
   closeLabel?: string;
   previousLabel?: string;
   nextLabel?: string;
+  unoptimized?: boolean;
 }) {
   const [zoomed, setZoomed] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -314,6 +335,7 @@ export function ImageLightbox({
                     fill
                     sizes="100vw"
                     src={image.src}
+                    unoptimized={unoptimized}
                   />
                 </span>
               </button>
