@@ -128,7 +128,10 @@ function NumberedPaginationResolved({
               ) : (
                 <Link
                   aria-label={`Page ${item}`}
-                  className={clsx(LINK_CLASS, 'text-foreground hover:bg-[#fdf3f5]')}
+                  className={clsx(
+                    LINK_CLASS,
+                    'border border-transparent text-foreground hover:border-[var(--button-primary-background,#d90716)] hover:bg-[#fdf3f5]',
+                  )}
                   href={hrefFor(item)}
                 >
                   {item}
@@ -182,7 +185,7 @@ function ArrowLink({
       className={clsx(
         LINK_CLASS,
         ARROW_CLASS,
-        'border border-contrast-100 text-foreground hover:border-[#fcb6bb] hover:bg-[#fdf3f5]',
+        'border border-contrast-100 text-foreground hover:border-[var(--button-primary-background,#d90716)] hover:bg-[#fdf3f5]',
       )}
       href={href}
     >
