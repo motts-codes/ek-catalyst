@@ -237,8 +237,8 @@ function ProjectManagerCard({ pm, bookHref }: { pm: ProjectManager; bookHref: st
           {pm.role}
         </p>
         <ButtonLink
-          // The house swipe: red, filling black from the left on hover, as on the closing band.
-          className="mt-5 w-full [--button-primary-background-hover:black] [--button-primary-text:white] focus-visible:ring-white focus-visible:ring-offset-[#151515] [&>span]:inline-flex [&>span]:items-center [&>span]:gap-2.5"
+          // The house swipe: red, filling dark red from the left on hover like every red button.
+          className="mt-5 w-full [--button-primary-text:white] focus-visible:ring-white focus-visible:ring-offset-[#151515] [&>span]:inline-flex [&>span]:items-center [&>span]:gap-2.5"
           href={bookWithHref}
           shape="pill"
           size="medium"
