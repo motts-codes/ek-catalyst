@@ -283,7 +283,6 @@ function cabinetDrawerFilters(
   selected: CabinetGridFilters,
   hrefFor: (key: string | null, value?: string) => string,
 ): Filter[] {
-  const clearAll = hasGridFilters(selected) ? hrefFor(null) : undefined;
   const group = (
     label: string,
     key: string,
@@ -297,7 +296,8 @@ function cabinetDrawerFilters(
             label,
             look: 'pills',
             phoneOnly: true,
-            resetHref: clearAll,
+            // "Clear" beside the heading drops this group's values only.
+            resetHref: picked.length > 0 ? hrefFor(key) : undefined,
             links: chips.map((chip) => ({
               label: chip.label,
               href: hrefFor(key, chip.value),
@@ -313,6 +313,15 @@ function cabinetDrawerFilters(
     ...group('Height', SIZE_PARAM.height, sizes?.heights ?? [], selected.heights),
     ...group('Depth', SIZE_PARAM.depth, sizes?.depths ?? [], selected.depths),
   ];
+}
+
+// "Clear all filters" for the drawer: the collection with every grid filter removed, when any is on.
+function gridClearHref(
+  isCollection: boolean,
+  selected: CabinetGridFilters,
+  hrefFor: (key: string | null) => string,
+): string | undefined {
+  return isCollection && hasGridFilters(selected) ? hrefFor(null) : undefined;
 }
 
 // Collection pages hand the list their grid filters for the phone drawer; every other category
@@ -1115,6 +1124,9 @@ export default async function Category(props: Props) {
           quoteHref={quoteHrefFor(category.path)}
           rangeFilterApplyLabel={t('FacetedSearch.Range.apply')}
           removeLabel={t('Compare.remove')}
+          resetFiltersHref={gridClearHref(isCabinet, gridFilters, (key) =>
+            toggleFilterHref(listingPath, linkParams, key),
+          )}
           resetFiltersLabel={t('FacetedSearch.resetFilters')}
           savedItems={Streamable.from(async () =>
             getSavedItems(await getSessionCustomerAccessToken()),

@@ -101,6 +101,8 @@ interface Props {
   phoneFilters?: boolean;
   /** Phones show the "N products" count where the heading would be (the hideHeader look). */
   phoneCountHeader?: boolean;
+  /** Link-based filters: the listing with all of them cleared ("Clear all filters" in the panel). */
+  resetFiltersHref?: string;
   /** Drop the search box from the toolbar (pages with their own narrowing control, e.g. samples). */
   hideSearch?: boolean;
   showRating?: boolean;
@@ -152,6 +154,7 @@ export function ProductsListSection({
   hideFilters = false,
   phoneFilters = false,
   phoneCountHeader = false,
+  resetFiltersHref,
   hideSearch = false,
   rangeFilterApplyLabel,
   sortLabel: streamableSortLabel,
@@ -301,6 +304,7 @@ export function ProductsListSection({
                                     paginationInfo={paginationInfo}
                                     rangeFilterApplyLabel={rangeFilterApplyLabel}
                                     resetFiltersLabel={resetFiltersLabel}
+                                    resetHref={resetFiltersHref}
                                   />
                                 </SidePanel.Content>
                               )}
@@ -335,6 +339,7 @@ export function ProductsListSection({
                     paginationInfo={paginationInfo}
                     rangeFilterApplyLabel={rangeFilterApplyLabel}
                     resetFiltersLabel={resetFiltersLabel}
+                    resetHref={resetFiltersHref}
                   />
                 </FiltersAside>
               </WhenFilters>

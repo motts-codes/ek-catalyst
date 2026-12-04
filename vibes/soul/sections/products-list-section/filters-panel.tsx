@@ -85,6 +85,9 @@ interface Props {
   className?: string;
   filters: Streamable<Filter[]>;
   resetFiltersLabel?: Streamable<string>;
+  /** Link-based filters (collection pages): the listing with every value cleared. Shown as
+   *  "Clear all filters" once two or more values are applied. */
+  resetHref?: string;
   paginationInfo?: Streamable<CursorPaginationInfo>;
   rangeFilterApplyLabel?: Streamable<string>;
   /**
@@ -247,6 +250,7 @@ export function FiltersPanel({
   resetFiltersLabel,
   rangeFilterApplyLabel,
   drawer,
+  resetHref,
 }: Props) {
   return (
     <Stream fallback={<FiltersSkeleton />} value={streamableFilters}>
@@ -257,6 +261,7 @@ export function FiltersPanel({
           filters={filters}
           rangeFilterApplyLabel={rangeFilterApplyLabel}
           resetFiltersLabel={resetFiltersLabel}
+          resetHref={resetHref}
         />
       )}
     </Stream>
@@ -270,6 +275,7 @@ export function FiltersPanelInner({
   rangeFilterApplyLabel: streamableRangeFilterApplyLabel,
   paginationInfo: streamablePaginationInfo,
   drawer = false,
+  resetHref,
 }: InnerProps) {
   const resetFiltersLabel = useStreamable(streamableResetFiltersLabel) ?? 'Reset filters';
   const rangeFilterApplyLabel = useStreamable(streamableRangeFilterApplyLabel);
@@ -307,12 +313,27 @@ export function FiltersPanelInner({
     (filter): filter is LinkGroupFilter =>
       filter.type === 'link-group' && (drawer || !filter.phoneOnly),
   );
+  const activeLinks = linkGroupFilters.reduce(
+    (sum, group) => sum + group.links.filter((link) => link.active).length,
+    0,
+  );
 
   return (
     <div
       className={clsx(drawer ? 'space-y-5' : 'space-y-3', className)}
       data-pending={isPending ? true : null}
     >
+      {/* Two or more values on across the link groups: one link clears them all. */}
+      {resetHref != null && activeLinks >= 2 && (
+        <div className="flex justify-end">
+          <Link
+            className="text-[11px] font-medium text-contrast-500 underline underline-offset-4 hover:text-foreground"
+            href={resetHref}
+          >
+            Clear all filters
+          </Link>
+        </div>
+      )}
       {linkGroupFilters.map((linkGroup, index) => (
         // Drawer: each link group is its own section with the facets' divider under it.
         <div className={clsx(drawer && 'border-b border-contrast-100 pb-5')} key={index.toString()}>
@@ -536,26 +557,29 @@ export function FiltersPanelInner({
         })}
       </div>
 
-      <Button
-        className="!mt-6"
-        onClick={() => {
-          startTransition(async () => {
-            const nextParams = {
-              ...Object.fromEntries(Object.entries(optimisticParams).map(([key]) => [key, null])),
-              [startCursorParamName]: optimisticParams[startCursorParamName],
-              [endCursorParamName]: optimisticParams[endCursorParamName],
-              page: null,
-            };
+      {/* The facet reset: nothing to reset when the panel holds link groups only. */}
+      {accordionItems.length > 0 && (
+        <Button
+          className="!mt-6"
+          onClick={() => {
+            startTransition(async () => {
+              const nextParams = {
+                ...Object.fromEntries(Object.entries(optimisticParams).map(([key]) => [key, null])),
+                [startCursorParamName]: optimisticParams[startCursorParamName],
+                [endCursorParamName]: optimisticParams[endCursorParamName],
+                page: null,
+              };
 
-            setOptimisticParams(nextParams);
-            await setParams(nextParams);
-          });
-        }}
-        size="x-small"
-        variant="secondary"
-      >
-        {resetFiltersLabel}
-      </Button>
+              setOptimisticParams(nextParams);
+              await setParams(nextParams);
+            });
+          }}
+          size="x-small"
+          variant="secondary"
+        >
+          {resetFiltersLabel}
+        </Button>
+      )}
     </div>
   );
 }
