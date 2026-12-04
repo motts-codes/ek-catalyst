@@ -9,6 +9,8 @@ import { startTransition, useCallback, useEffect, useRef, useState } from 'react
 import * as Skeleton from '@/vibes/soul/primitives/skeleton';
 import { Image } from '~/components/image';
 
+import { ImageLightbox, ZoomableSlide } from './image-zoom';
+
 export type ProductGalleryLoadMoreAction = (
   productId: number,
   cursor: string,
@@ -78,6 +80,14 @@ export function ProductGallery({
   const scrollListenerRef = useRef<() => void>(() => undefined);
   const listenForScrollRef = useRef(true);
   const hasMoreToLoadRef = useRef(hasMoreToLoad);
+
+  // The full-screen viewer (hover loupe + click on a slide, see image-zoom.tsx).
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState(0);
+  const openViewer = useCallback((index: number) => {
+    setViewerIndex(index);
+    setViewerOpen(true);
+  }, []);
 
   const [emblaRef, emblaApi] = useEmblaCarousel();
   const [emblaThumbsRef, emblaThumbsApi] = useEmblaCarousel({
@@ -304,25 +314,24 @@ export function ProductGallery({
               )}
               key={idx}
             >
-              <Image
+              <ZoomableSlide
                 alt={image.alt}
-                className={clsx(
-                  'bg-[var(--product-gallery-image-background,hsl(var(--contrast-100)))]',
-                  {
-                    contain: 'object-contain',
-                    cover: 'object-cover',
-                  }[fit],
-                )}
-                fetchPriority={idx === 0 ? 'high' : undefined}
-                fill
-                preload={idx === 0}
-                sizes="(min-width: 42rem) 50vw, 100vw"
+                fit={fit}
+                onOpen={() => openViewer(idx)}
+                priority={idx === 0}
                 src={image.src}
               />
             </div>
           ))}
         </div>
       </div>
+      <ImageLightbox
+        images={images}
+        index={viewerIndex}
+        onIndexChange={setViewerIndex}
+        onOpenChange={setViewerOpen}
+        open={viewerOpen}
+      />
 
       <div className="flex max-w-full shrink-0 flex-col gap-2">
         <div className="overflow-hidden" ref={emblaThumbsRef}>
