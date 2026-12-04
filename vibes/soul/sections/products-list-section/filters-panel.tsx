@@ -79,8 +79,11 @@ interface Props {
   resetFiltersLabel?: Streamable<string>;
   paginationInfo?: Streamable<CursorPaginationInfo>;
   rangeFilterApplyLabel?: Streamable<string>;
-  /** Every section starts open (the phone drawer: nothing else competes for the space). */
-  openAll?: boolean;
+  /**
+   * Phone drawer mode: every section starts open, link and checkbox lists run in two columns,
+   * and rows get more air so they are easy to tap (Arun, 4 Dec 2026).
+   */
+  drawer?: boolean;
 }
 
 type InnerProps = Props & { filters: Filter[] };
@@ -93,15 +96,17 @@ function FilterSection({
   open,
   onToggle,
   children,
+  roomy = false,
 }: {
   id: string;
   title: string;
   open: boolean;
   onToggle: () => void;
   children: React.ReactNode;
+  roomy?: boolean;
 }) {
   return (
-    <div className="border-b border-contrast-100 pb-3 last:border-b-0">
+    <div className={clsx('border-b border-contrast-100 last:border-b-0', roomy ? 'pb-5' : 'pb-3')}>
       <h3 className="font-body text-xs font-bold uppercase text-foreground">
         <button
           aria-controls={`filter-${id}`}
@@ -218,15 +223,15 @@ export function FiltersPanel({
   filters: streamableFilters,
   resetFiltersLabel,
   rangeFilterApplyLabel,
-  openAll,
+  drawer,
 }: Props) {
   return (
     <Stream fallback={<FiltersSkeleton />} value={streamableFilters}>
       {(filters) => (
         <FiltersPanelInner
           className={className}
+          drawer={drawer}
           filters={filters}
-          openAll={openAll}
           rangeFilterApplyLabel={rangeFilterApplyLabel}
           resetFiltersLabel={resetFiltersLabel}
         />
@@ -241,7 +246,7 @@ export function FiltersPanelInner({
   resetFiltersLabel: streamableResetFiltersLabel,
   rangeFilterApplyLabel: streamableRangeFilterApplyLabel,
   paginationInfo: streamablePaginationInfo,
-  openAll = false,
+  drawer = false,
 }: InnerProps) {
   const resetFiltersLabel = useStreamable(streamableResetFiltersLabel) ?? 'Reset filters';
   const rangeFilterApplyLabel = useStreamable(streamableRangeFilterApplyLabel);
@@ -280,15 +285,24 @@ export function FiltersPanelInner({
   );
 
   return (
-    <div className={clsx('space-y-3', className)} data-pending={isPending ? true : null}>
+    <div
+      className={clsx(drawer ? 'space-y-5' : 'space-y-3', className)}
+      data-pending={isPending ? true : null}
+    >
       {linkGroupFilters.map((linkGroup, index) => (
-        <div key={index.toString()}>
+        // Drawer: each link group is its own section with the facets' divider under it.
+        <div className={clsx(drawer && 'border-b border-contrast-100 pb-5')} key={index.toString()}>
           {/* Main category name as a bold heading (matches the filter section titles), with its
               subcategories listed indented beneath. */}
-          <h3 className="mb-2 font-body text-xs font-bold uppercase text-foreground">
+          <h3
+            className={clsx(
+              'font-body text-xs font-bold uppercase text-foreground',
+              drawer ? 'mb-3' : 'mb-2',
+            )}
+          >
             {linkGroup.label}
           </h3>
-          <ul className="space-y-1 pl-3">
+          <ul className={drawer ? 'grid grid-cols-2 gap-x-3 gap-y-3 pl-1' : 'space-y-1 pl-3'}>
             {linkGroup.links.map((link, linkIndex) => (
               <li key={linkIndex.toString()}>
                 <Link
@@ -305,12 +319,12 @@ export function FiltersPanelInner({
       ))}
       {/* Filter sections as accordion rows: the first few open, the rest collapsed, any with a
           value applied open; the visitor's toggles win for the session. */}
-      <div className="space-y-3">
+      <div className={drawer ? 'space-y-5' : 'space-y-3'}>
         {accordionItems.map((accordionItem, index) => {
           const { key, filter } = accordionItem;
           const open =
             chosenOpen[key] ??
-            (openAll || index < OPEN_BY_DEFAULT || hasValue(filter, optimisticParams));
+            (drawer || index < OPEN_BY_DEFAULT || hasValue(filter, optimisticParams));
           const onToggle = () => chooseOpen(key, !open);
           const id = key.replace(/[^a-z0-9]+/g, '-');
 
@@ -322,9 +336,10 @@ export function FiltersPanelInner({
                   key={key}
                   onToggle={onToggle}
                   open={open}
+                  roomy={drawer}
                   title={`${filter.label}${getParamCountLabel(optimisticParams, filter.paramName)}`}
                 >
-                  <div className="space-y-2">
+                  <div className={drawer ? 'grid grid-cols-2 gap-x-3 gap-y-3' : 'space-y-2'}>
                     {filter.options.map((option) => {
                       const selectedValues = optimisticParams[filter.paramName] ?? [];
                       const checked = selectedValues.includes(option.value);
@@ -332,7 +347,11 @@ export function FiltersPanelInner({
                       return (
                         <Checkbox
                           checked={checked}
-                          className="text-xs [&_label]:!text-xs [&_label]:!font-normal"
+                          className={clsx(
+                            'text-xs [&_label]:!text-xs [&_label]:!font-normal',
+                            // Drawer rows: a taller hit area, label wraps instead of overflowing.
+                            drawer && 'min-h-7 [&_label]:leading-snug',
+                          )}
                           disabled={option.disabled}
                           key={option.value}
                           label={option.label}
@@ -370,6 +389,7 @@ export function FiltersPanelInner({
                   key={key}
                   onToggle={onToggle}
                   open={open}
+                  roomy={drawer}
                   title={filter.label}
                 >
                   {/* Compact price range: Min/Max + apply circle in one row, with narrower inputs
@@ -420,6 +440,7 @@ export function FiltersPanelInner({
                   key={key}
                   onToggle={onToggle}
                   open={open}
+                  roomy={drawer}
                   title={filter.label}
                 >
                   <div className="space-y-3">

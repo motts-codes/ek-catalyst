@@ -280,10 +280,10 @@ export function ProductsListSection({
                             <Stream value={streamableFiltersPanelTitle}>
                               {(filtersPanelTitle) => (
                                 <SidePanel.Content title={filtersPanelTitle}>
+                                  {/* Phones: all groups open, two-column lists, roomier rows. */}
                                   <FiltersPanel
+                                    drawer
                                     filters={filters}
-                                    // Phones: every group open by default (Arun, 4 Dec 2026).
-                                    openAll
                                     paginationInfo={paginationInfo}
                                     rangeFilterApplyLabel={rangeFilterApplyLabel}
                                     resetFiltersLabel={resetFiltersLabel}
