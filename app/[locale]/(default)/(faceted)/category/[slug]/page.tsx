@@ -1057,7 +1057,7 @@ export default async function Category(props: Props) {
       </Stream>
       {pagedView ? (
         <PagedListingHeader
-          page={currentPage}
+          pagination={streamablePagination}
           title={pagedTitle(isCabinet, category, headerKind, selectedProgram, sampleKind)}
         />
       ) : (

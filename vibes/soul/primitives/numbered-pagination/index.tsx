@@ -26,6 +26,8 @@ interface Props {
   previousLabel?: string;
   nextLabel?: string;
   itemsLabel?: string;
+  /** Just the page links, no "Showing a–b" line or outer padding: the paged header strip. */
+  compact?: boolean;
 }
 
 // Numbered pages with previous/next arrows and a "Showing a–b of n" line. Page links keep the
@@ -68,6 +70,7 @@ function NumberedPaginationResolved({
   previousLabel = 'Previous page',
   nextLabel = 'Next page',
   itemsLabel = 'products',
+  compact = false,
 }: Props) {
   const { page, totalPages, from, to, totalItems, pageParamName = 'page' } = useStreamable(info);
   const searchParams = useSearchParams();
@@ -92,7 +95,10 @@ function NumberedPaginationResolved({
     }#products`;
 
   return (
-    <nav aria-label={label} className="flex flex-col items-center gap-4 py-10">
+    <nav
+      aria-label={label}
+      className={compact ? 'flex items-center' : 'flex flex-col items-center gap-4 py-10'}
+    >
       <ul className="flex flex-wrap items-center justify-center gap-px @md:gap-1.5">
         <li>
           <ArrowLink disabled={page <= 1} href={hrefFor(page - 1)} label={previousLabel}>
@@ -134,9 +140,11 @@ function NumberedPaginationResolved({
           </ArrowLink>
         </li>
       </ul>
-      <p className="text-sm text-contrast-500">
-        Showing {from}–{to} of {totalItems} {itemsLabel}
-      </p>
+      {!compact && (
+        <p className="text-sm text-contrast-500">
+          Showing {from}–{to} of {totalItems} {itemsLabel}
+        </p>
+      )}
     </nav>
   );
 }
