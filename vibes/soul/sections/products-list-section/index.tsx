@@ -315,8 +315,8 @@ export function ProductsListSection({
 
             <div className="min-w-0 flex-1 group-has-[[data-pending]]/products-list-section:animate-pulse">
               {/* Phones: the grid runs edge to edge (the Nike-style two-up, Arun 4 Dec 2026); the
-                  section's side padding stays for the heading, search and filters above it. */}
-              <div className="max-sm:-mx-6">
+                  section's 12px phone gutter (globals.css) stays for the heading, search and filters. */}
+              <div className="max-sm:-mx-3">
                 <ProductList
                   addToCartAction={addToCartAction}
                   compareHref={compareHref}
