@@ -79,12 +79,17 @@ function NumberedPaginationResolved({
 
   if (totalPages <= 1 || totalItems === 0) return null;
 
+  // "#products" lands the next page on the grid rather than the top of the page (the hero is
+  // page-1 reading; from page 2 the listing is shopping only).
+  // Page 1 with no other params serialises to "", which would keep the current query; "?" clears it.
   const hrefFor = (target: number) =>
-    serialize(searchParams, {
-      [pageParamName]: target <= 1 ? null : String(target),
-      before: null,
-      after: null,
-    });
+    `${
+      serialize(searchParams, {
+        [pageParamName]: target <= 1 ? null : String(target),
+        before: null,
+        after: null,
+      }) || '?'
+    }#products`;
 
   return (
     <nav aria-label={label} className="flex flex-col items-center gap-4 py-10">

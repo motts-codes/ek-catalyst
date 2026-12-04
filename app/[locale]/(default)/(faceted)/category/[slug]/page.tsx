@@ -102,6 +102,7 @@ import {
   CategoryTopHeader,
 } from './_components/category-top-header';
 import { CategoryViewed } from './_components/category-viewed';
+import { PagedListingHeader } from './_components/paged-listing-header';
 import { getCategoryPageData } from './page-data';
 
 // The category a listing searches: the page's own category, or, on the samples page, the kind
@@ -202,6 +203,43 @@ function resolveListingPath(args: {
 // The same collection in the other program ("Switch to RTA"): its own program path.
 function getSwitchHref(categoryPath: string, program: Program) {
   return collectionProgramPath(categoryPath, program === 'rta' ? 'assembled' : 'rta');
+}
+
+// The other program's URL for the header's switch, or nothing when this collection sells one.
+function switchHrefFor(switchable: boolean, categoryPath: string, program: Program) {
+  return switchable ? getSwitchHref(categoryPath, program) : undefined;
+}
+
+// Page 2 onwards: the heading is the collection's grid title ("Avon Painted White assembled
+// cabinets") or the category's keyword h1.
+function pagedTitle(
+  isCollection: boolean,
+  category: { name: string; path: string; seoContent: { edges: Parameters<typeof parseSeoH1>[0] } },
+  kind: CategoryHeaderKind,
+  program: Program | null,
+  sampleKind: ReturnType<typeof selectedSampleKind>,
+): string {
+  if (isCollection) return getGridTitle(category, kind, program, sampleKind);
+
+  return parseSeoH1(category.seoContent.edges) || category.name;
+}
+
+// The listing's page 1 with the same filters, sort and search term.
+function firstPageHref(
+  path: string,
+  searchParams: Record<string, string | string[] | undefined>,
+): string {
+  const params = new URLSearchParams();
+
+  Object.entries(searchParams).forEach(([key, raw]) => {
+    if (key === PAGE_PARAM || key === 'after' || key === 'before' || raw == null) return;
+
+    listParam(raw).forEach((item) => params.append(key, item));
+  });
+
+  const query = params.toString();
+
+  return `${path}${query ? `?${query}` : ''}`;
 }
 
 // "Filter by type" on collection pages uses the products' "Product Type" custom field, which is a
@@ -702,6 +740,9 @@ export default async function Category(props: Props) {
   // The program is in the path now, so links the page builds on itself must not repeat it as
   // ?program= (the proxy adds that parameter for the page's own use only).
   const { program: _programParam, ...linkParams } = searchParamsForLinks;
+  // Page 2 onwards is shopping only: no hero, tiles, collection header or long-form content.
+  const currentPage = pageNumber(searchParamsForLinks[PAGE_PARAM]);
+  const pagedView = currentPage > 1;
 
   // The samples page filters by kind in place (?kind=); its kind children redirect here so their
   // URLs keep working, and the grid searches the listed children (never the door-and-drawer one).
@@ -1032,45 +1073,58 @@ export default async function Category(props: Props) {
           />
         )}
       </Stream>
-      <CategoryTopHeader
-        category={{ ...category, h1: parseSeoH1(category.seoContent.edges) }}
-        categoryId={categoryId}
-        kind={headerKind}
-        sampleKind={sampleKind}
-        seoIntro={seoContent?.blocks.find((block) => block.type === 'p')?.text}
-        subcategories={categoryTree[0]?.children}
-        term={emptyTerm}
-      />
-      <Slot
-        label={`${category.name} top content`}
-        snapshotId={`category-${categoryId}-top-content`}
-      />
-      {cabinetHeader != null && cabinetProgram != null && (
+      {pagedView ? (
+        <PagedListingHeader
+          firstPageHref={firstPageHref(listingPath, linkParams)}
+          page={currentPage}
+          title={pagedTitle(isCabinet, category, headerKind, selectedProgram, sampleKind)}
+        />
+      ) : (
         <>
-          <CabinetCollectionHeader
-            assemblyVideosHref={assemblyAnchor(cabinetAssembly.length)}
-            data={cabinetHeader}
-            finishHrefFor={(finishSlug) => getFinishHref(listingPath, linkParams, finishSlug)}
-            howBuilt={cabinetContent?.howBuilt}
-            offers={cabinetOffers}
-            orderSampleAction={productCardAddToCartAction}
-            program={cabinetProgram}
-            specRows={cabinetContent?.specRows}
-            specifications={cabinetContent?.specifications}
-            switchHref={
-              programSwitchable ? getSwitchHref(category.path, cabinetProgram) : undefined
-            }
+          <CategoryTopHeader
+            category={{ ...category, h1: parseSeoH1(category.seoContent.edges) }}
+            categoryId={categoryId}
+            kind={headerKind}
+            sampleKind={sampleKind}
+            seoIntro={seoContent?.blocks.find((block) => block.type === 'p')?.text}
+            subcategories={categoryTree[0]?.children}
+            term={emptyTerm}
           />
-          <Stream fallback={null} value={streamableCollectionOffers}>
-            {(offers) => (
-              <CollectionSchema
-                content={cabinetContent}
-                name={category.name}
-                offers={offers}
-                path={listingPath}
+          <Slot
+            label={`${category.name} top content`}
+            snapshotId={`category-${categoryId}-top-content`}
+          />
+          {cabinetHeader != null && cabinetProgram != null && (
+            <>
+              <CabinetCollectionHeader
+                assemblyVideosHref={assemblyAnchor(cabinetAssembly.length)}
+                data={cabinetHeader}
+                finishHrefFor={(finishSlug) => getFinishHref(listingPath, linkParams, finishSlug)}
+                howBuilt={cabinetContent?.howBuilt}
+                offers={cabinetOffers}
+                orderSampleAction={productCardAddToCartAction}
+                program={cabinetProgram}
+                specRows={cabinetContent?.specRows}
+                specifications={cabinetContent?.specifications}
+                switchHref={switchHrefFor(programSwitchable, category.path, cabinetProgram)}
               />
-            )}
-          </Stream>
+              <Stream fallback={null} value={streamableCollectionOffers}>
+                {(offers) => (
+                  <CollectionSchema
+                    content={cabinetContent}
+                    name={category.name}
+                    offers={offers}
+                    path={listingPath}
+                  />
+                )}
+              </Stream>
+            </>
+          )}
+        </>
+      )}
+      {/* The type tiles and size dropdowns are filters, so they stay on every page. */}
+      {isCabinet && (
+        <>
           <CabinetTypeFilter
             className="pb-5 max-sm:hidden"
             hrefFor={(value) =>
@@ -1093,7 +1147,7 @@ export default async function Category(props: Props) {
           />
         </>
       )}
-      <div className="scroll-mt-24" id="products">
+      <div>
         <ProductsListSection
           // The breadcrumb and the category header sit above; only collection pages keep a grid
           // heading ("Avon assembled cabinets" + count). Elsewhere the sort control moves left.
@@ -1154,17 +1208,16 @@ export default async function Category(props: Props) {
         />
       </div>
       <CountertopQuoteBand path={category.path} />
-      <Slot
-        label={`${category.name} bottom content`}
-        snapshotId={`category-${categoryId}-bottom-content`}
+      <BelowGridContent
+        cabinetAssembly={cabinetAssembly}
+        categoryId={categoryId}
+        categoryName={category.name}
+        disclaimer={cabinetContent?.disclaimer}
+        faq={faq}
+        isCollection={isCabinet}
+        paged={pagedView}
+        seoContent={seoContent}
       />
-      {cabinetAssembly.length > 0 && <CabinetAssembly videos={cabinetAssembly} />}
-      {faq && <CabinetFaq data={faq} />}
-      <SeoContentSection content={seoContent} kicker={`About ${category.name.toLowerCase()}`} />
-      {Boolean(cabinetContent?.disclaimer) && (
-        <CabinetSpecs disclaimer={cabinetContent?.disclaimer} />
-      )}
-      <CollectionConsult name={category.name} show={isCabinet} />
       <Stream value={streamableFacetedSearch}>
         {(search) => (
           <CategoryViewed
@@ -1183,4 +1236,42 @@ export default async function Category(props: Props) {
 // The "View assembly videos" link in the collection header, only when the page has videos.
 function assemblyAnchor(videoCount: number): string | undefined {
   return videoCount > 0 ? `#${ASSEMBLY_VIDEOS_ID}` : undefined;
+}
+
+// Everything under the grid that is reading rather than shopping: page 1 only (page 2 onwards
+// is a continuation of the grid).
+function BelowGridContent({
+  paged,
+  categoryId,
+  categoryName,
+  cabinetAssembly,
+  faq,
+  seoContent,
+  disclaimer,
+  isCollection,
+}: {
+  paged: boolean;
+  categoryId: number;
+  categoryName: string;
+  cabinetAssembly: Parameters<typeof CabinetAssembly>[0]['videos'];
+  faq: Parameters<typeof CabinetFaq>[0]['data'] | null;
+  seoContent: Parameters<typeof SeoContentSection>[0]['content'];
+  disclaimer: string | null | undefined;
+  isCollection: boolean;
+}) {
+  if (paged) return null;
+
+  return (
+    <>
+      <Slot
+        label={`${categoryName} bottom content`}
+        snapshotId={`category-${categoryId}-bottom-content`}
+      />
+      {cabinetAssembly.length > 0 && <CabinetAssembly videos={cabinetAssembly} />}
+      {faq && <CabinetFaq data={faq} />}
+      <SeoContentSection content={seoContent} kicker={`About ${categoryName.toLowerCase()}`} />
+      {Boolean(disclaimer) && <CabinetSpecs disclaimer={disclaimer ?? undefined} />}
+      <CollectionConsult name={categoryName} show={isCollection} />
+    </>
+  );
 }

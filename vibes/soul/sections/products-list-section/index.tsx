@@ -176,7 +176,11 @@ export function ProductsListSection({
 
   return (
     <FiltersVisibilityProvider>
-      <div className="group/products-list-section bg-[#f9fafd] @container">
+      {/* `products`: pagination links land here (scroll-mt clears the sticky header). */}
+      <div
+        className="group/products-list-section scroll-mt-24 bg-[#f9fafd] @container"
+        id="products"
+      >
         <div className="mx-auto max-w-screen-2xl px-6 pb-10 pt-[15px] @xl:px-9 @xl:pb-14 @4xl:px-14 @4xl:pb-12">
           <div>
             <Stream fallback={<BreadcrumbsSkeleton />} value={streamableBreadcrumbs}>
