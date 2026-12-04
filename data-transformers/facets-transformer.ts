@@ -43,13 +43,11 @@ export const facetsTransformer = async ({
           );
           const isSelected = filters.categoryEntityIds?.includes(category.entityId) === true;
           const disabled = refinedCategory == null && !isSelected;
-          const productCountLabel = disabled ? '' : ` (${category.productCount})`;
-          const label = facet.displayProductCount
-            ? `${category.name}${productCountLabel}`
-            : category.name;
 
           return {
-            label,
+            label: category.name,
+            // The count sits beside the label at the row's end (the panel renders it), not in it.
+            count: facet.displayProductCount && !disabled ? category.productCount : undefined,
             value: category.entityId.toString(),
             disabled,
           };
@@ -73,13 +71,11 @@ export const facetsTransformer = async ({
           );
           const isSelected = filters.brandEntityIds?.includes(brand.entityId) === true;
           const disabled = refinedBrand == null && !isSelected;
-          const productCountLabel = disabled ? '' : ` (${brand.productCount})`;
-          const label = facet.displayProductCount
-            ? `${brand.name}${productCountLabel}`
-            : brand.name;
 
           return {
-            label,
+            label: brand.name,
+            // The count sits beside the label at the row's end (the panel renders it), not in it.
+            count: facet.displayProductCount && !disabled ? brand.productCount : undefined,
             value: brand.entityId.toString(),
             disabled,
           };
@@ -106,13 +102,11 @@ export const facetsTransformer = async ({
             true;
 
           const disabled = refinedAttribute == null && !isSelected;
-          const productCountLabel = disabled ? '' : ` (${attribute.productCount})`;
-          const label = facet.displayProductCount
-            ? `${attribute.value}${productCountLabel}`
-            : attribute.value;
 
           return {
-            label,
+            label: attribute.value,
+            // The count sits beside the label at the row's end (the panel renders it), not in it.
+            count: facet.displayProductCount && !disabled ? attribute.productCount : undefined,
             value: attribute.value,
             disabled,
           };

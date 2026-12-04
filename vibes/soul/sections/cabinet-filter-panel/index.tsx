@@ -56,9 +56,7 @@ export function CabinetFilterPanel({ groups, resetHref, className }: Props) {
       </div>
       {groups.map((group) => (
         <section className="border-t border-contrast-100 py-4" key={group.key}>
-          <h3 className="mb-2 font-[family-name:var(--font-family-heading)] text-sm font-medium">
-            {group.label}
-          </h3>
+          <h3 className="mb-2 font-heading text-sm font-bold text-foreground">{group.label}</h3>
           {/* A long group (the colours) is a dropdown checklist instead of a list of rows. */}
           {group.options.length > 8 ? (
             <ChecklistDropdown
@@ -68,14 +66,14 @@ export function CabinetFilterPanel({ groups, resetHref, className }: Props) {
               summary="count"
             />
           ) : (
-            <ul className="flex flex-col gap-0.5">
+            // Phones (the drawer): two columns, as the category pages' drawer lists run.
+            <ul className="flex flex-col gap-0.5 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-1">
               {group.options.map((option) => (
                 <li key={option.value}>
                   <Link
                     aria-checked={option.active}
                     className={clsx(
-                      'flex items-center gap-2 rounded-md py-1 pr-1 text-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)]',
-                      option.active ? 'text-foreground' : 'text-contrast-500',
+                      'group flex items-center gap-2 rounded-md py-1 pr-1 text-xs text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)]',
                       option.count === 0 && !option.active && 'opacity-50',
                     )}
                     href={option.href}
@@ -88,7 +86,7 @@ export function CabinetFilterPanel({ groups, resetHref, className }: Props) {
                         'flex size-4 shrink-0 items-center justify-center rounded border',
                         option.active
                           ? 'border-[var(--button-primary-background,#d90716)] bg-[var(--button-primary-background,#d90716)] text-white'
-                          : 'border-contrast-300 bg-white',
+                          : 'border-contrast-300 bg-white transition-colors group-hover:border-contrast-400',
                       )}
                     >
                       {option.active && <Check size={12} strokeWidth={3} />}
@@ -96,7 +94,7 @@ export function CabinetFilterPanel({ groups, resetHref, className }: Props) {
                     <span className={clsx('flex-1', option.active && 'font-semibold')}>
                       {option.value}
                     </span>
-                    <span className="text-xs text-contrast-400">{option.count}</span>
+                    <span className="tabular-nums text-contrast-400">{option.count}</span>
                   </Link>
                 </li>
               ))}

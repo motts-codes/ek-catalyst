@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import { Settings2 } from 'lucide-react';
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 
-import { Link } from '~/components/link';
+import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 
 const ASIDE_ID = 'listing-filters';
 
@@ -28,18 +28,24 @@ export function ListingFiltersProvider({ open, children }: { open: boolean; chil
 export function ListingFiltersToggle({ href, className }: { href: string; className?: string }) {
   const { visible, setVisible } = useContext(Visibility);
 
+  // The same black pill as the category pages' toolbar toggle (FiltersToggle), so the two kinds
+  // of listing match (Arun, 4 Dec 2026).
   return (
-    <Link
+    <ButtonLink
       aria-controls={ASIDE_ID}
       aria-expanded={visible}
-      className={className}
+      className={clsx('!h-8 whitespace-nowrap text-xs', className)}
       href={href}
       onClick={() => setVisible(!visible)}
       scroll={false}
+      size="x-small"
+      variant="secondary"
     >
-      <Settings2 size={13} strokeWidth={2} />
-      {visible ? 'Hide filters' : 'Show all filters'}
-    </Link>
+      <span className="inline-flex items-center gap-2">
+        {visible ? 'Hide filters' : 'Show all filters'}
+        <Settings2 aria-hidden size={15} />
+      </span>
+    </ButtonLink>
   );
 }
 

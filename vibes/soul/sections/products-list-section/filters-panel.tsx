@@ -53,7 +53,7 @@ export interface ToggleGroupFilter {
   type: 'toggle-group';
   paramName: string;
   label: string;
-  options: Array<{ label: string; value: string; disabled?: boolean }>;
+  options: Array<{ label: string; value: string; disabled?: boolean; count?: number }>;
 }
 
 export interface RatingFilter {
@@ -99,6 +99,37 @@ interface Props {
 
 type InnerProps = Props & { filters: Filter[] };
 
+// One look for every filter panel (these facets and the cabinet listings' panel; Arun, 4 Dec
+// 2026): sentence-case bold headings in the heading face, 12px rows, a 16px box that is grey
+// until ticked and brand red with a white tick when on, the count in grey at the row's end.
+const HEADING_CLASS = 'font-heading text-sm font-bold text-foreground';
+const FACET_CHECKBOX_CLASS =
+  'text-xs [--checkbox-light-checked-background:var(--button-primary-background,#d90716)] [--checkbox-light-checked-border-hover:var(--button-primary-background,#d90716)] [--checkbox-light-checked-border:var(--button-primary-background,#d90716)] [--checkbox-light-label:hsl(var(--foreground))] [--checkbox-light-unchecked-border-hover:hsl(var(--contrast-400))] [--checkbox-light-unchecked-border:hsl(var(--contrast-300))] [&>button]:!size-4 [&>button]:!rounded [&>button_svg]:!size-3 [&_label]:flex [&_label]:flex-1 [&_label]:items-center [&_label]:gap-2 [&_label]:!text-xs [&_label]:!font-normal [&_label]:leading-snug';
+
+// Facet names arrive from BigCommerce in Title Case ("Product Finish"); the headings read in
+// sentence case ("Product finish") like the cabinet listings' panel. Only plain capitalised words
+// after the first are lowered, so brand names and acronyms keep their case.
+function sentenceCase(title: string) {
+  return title
+    .split(' ')
+    .map((word, i) =>
+      i > 0 ? word.replace(/^[A-Z][a-z]+(?=$|\()/, (letters) => letters.toLowerCase()) : word,
+    )
+    .join(' ');
+}
+
+// A facet row's label: the name, and the count (when the facet shows one) pushed to the end.
+function optionLabel(option: { label: string; count?: number }) {
+  if (option.count == null) return option.label;
+
+  return (
+    <>
+      <span className="flex-1">{option.label}</span>
+      <span className="tabular-nums text-contrast-400">{option.count}</span>
+    </>
+  );
+}
+
 // A filter section as an accordion row: the bold title (unchanged size) is the toggle, with a
 // chevron at the right that turns when open; the options sit below while open.
 function FilterSection({
@@ -118,18 +149,15 @@ function FilterSection({
 }) {
   return (
     <div className={clsx('border-b border-contrast-100 last:border-b-0', roomy ? 'pb-5' : 'pb-3')}>
-      <h3 className="font-body text-xs font-bold uppercase text-foreground">
+      <h3 className={HEADING_CLASS}>
         <button
           aria-controls={`filter-${id}`}
           aria-expanded={open}
-          className={clsx(
-            'flex w-full items-center justify-between gap-3 py-0.5 text-left font-body font-bold uppercase text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-2',
-            roomy ? 'text-[11px]' : 'text-xs',
-          )}
+          className="flex w-full items-center justify-between gap-3 py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-2"
           onClick={onToggle}
           type="button"
         >
-          <span>{title}</span>
+          <span>{sentenceCase(title)}</span>
           <ChevronDown
             aria-hidden
             className={clsx(
@@ -224,7 +252,7 @@ const MARKETING_FLAG_LABELS: Record<string, true> = {
 function getParamCountLabel(params: Record<string, string | null | string[]>, key: string) {
   const value = params[key];
 
-  if (Array.isArray(value) && value.length > 0) return `(${value.length})`;
+  if (Array.isArray(value) && value.length > 0) return ` (${value.length})`;
 
   return '';
 }
@@ -340,14 +368,7 @@ export function FiltersPanelInner({
           {/* Main category name as a bold heading (matches the filter section titles), with its
               subcategories listed indented beneath. */}
           <div className={clsx('flex items-baseline justify-between', drawer ? 'mb-3' : 'mb-2')}>
-            <h3
-              className={clsx(
-                'font-body font-bold uppercase text-foreground',
-                drawer ? 'text-[11px]' : 'text-xs',
-              )}
-            >
-              {linkGroup.label}
-            </h3>
+            <h3 className={HEADING_CLASS}>{sentenceCase(linkGroup.label)}</h3>
             {linkGroup.resetHref != null && linkGroup.links.some((link) => link.active) && (
               <Link
                 className="text-[11px] text-contrast-500 underline underline-offset-4 hover:text-foreground"
@@ -377,7 +398,7 @@ export function FiltersPanelInner({
                       (link.active
                         ? 'font-semibold text-foreground'
                         : 'text-contrast-500 hover:text-foreground'),
-                    drawer ? 'text-[11px]' : 'text-xs',
+                    'text-xs',
                   )}
                   href={link.href}
                 >
@@ -419,16 +440,11 @@ export function FiltersPanelInner({
                       return (
                         <Checkbox
                           checked={checked}
-                          className={clsx(
-                            '[&_label]:!font-normal',
-                            // Drawer rows: smaller label, a taller hit area, wraps instead of overflowing.
-                            drawer
-                              ? 'min-h-7 text-[11px] [&_label]:!text-[11px] [&_label]:leading-snug'
-                              : 'text-xs [&_label]:!text-xs',
-                          )}
+                          // Drawer rows: a taller hit area.
+                          className={clsx(FACET_CHECKBOX_CLASS, drawer && 'min-h-7')}
                           disabled={option.disabled}
                           key={option.value}
-                          label={option.label}
+                          label={optionLabel(option)}
                           onCheckedChange={(isChecked) =>
                             startTransition(async () => {
                               const next = new Set(selectedValues);
@@ -523,6 +539,7 @@ export function FiltersPanelInner({
                         checked={
                           optimisticParams[filter.paramName]?.includes(rating.toString()) ?? false
                         }
+                        className={FACET_CHECKBOX_CLASS}
                         disabled={filter.disabled}
                         key={rating}
                         label={<Rating rating={rating} showRating={false} />}

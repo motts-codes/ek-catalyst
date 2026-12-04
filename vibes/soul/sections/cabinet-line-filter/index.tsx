@@ -112,10 +112,7 @@ export function CabinetLineFilter({
           )}
           {panelToggle != null && (
             <ListingFiltersToggle
-              className={clsx(
-                'ml-auto inline-flex items-center gap-1.5 whitespace-nowrap pb-3 pt-2 text-xs text-contrast-500 underline decoration-contrast-300 underline-offset-4 transition-colors hover:text-foreground hover:decoration-[var(--button-primary-background,#d90716)]',
-                drawer != null && 'max-sm:hidden',
-              )}
+              className={clsx('mb-2 ml-auto', drawer != null && 'max-sm:hidden')}
               href={panelToggle.href}
             />
           )}
