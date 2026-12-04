@@ -985,7 +985,16 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
               id="ek-mobile-menu"
               role="dialog"
             >
-              <div className="flex items-center justify-end border-b border-[var(--nav-mobile-divider,hsl(var(--contrast-100)))] px-4 py-3">
+              <div className="flex items-center justify-between border-b border-[var(--nav-mobile-divider,hsl(var(--contrast-100)))] px-4 py-3">
+                {/* The EK mark alone (no wordmark) on the left; tapping it goes home. */}
+                <Link
+                  aria-label={logoLabel}
+                  className="ml-1 flex items-center rounded-lg focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--nav-focus,hsl(var(--primary)))]"
+                  href={logoHref}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <Image alt="" height={28} src="/images/brand/ek-mark.svg" width={28} />
+                </Link>
                 <button
                   aria-label="Close menu"
                   className={navButtonClassName}
