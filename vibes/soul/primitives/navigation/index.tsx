@@ -282,9 +282,14 @@ function MobileMenuItem({ item, onNavigate }: { item: Link; onNavigate: () => vo
           // Unlabelled continuation groups (Appliances' second tile row) are a desktop grid
           // device: no space before them here, or the list shows an empty gap.
           <li className={clsx(g > 0 && group.label && 'mt-3')} key={g}>
-            {group.label != null && group.label !== '' && (
-              <GroupHeading href={group.href} label={group.label} onNavigate={onNavigate} />
-            )}
+            {/* No heading when it would only repeat the row above (Bath > BATH, Appliances >
+                APPLIANCES) or when the category has a single group. */}
+            {group.label != null &&
+              group.label !== '' &&
+              group.label !== item.label &&
+              (item.groups?.length ?? 0) > 1 && (
+                <GroupHeading href={group.href} label={group.label} onNavigate={onNavigate} />
+              )}
             <ul>
               {group.links.map((link, j) => (
                 <li key={j}>
@@ -986,7 +991,9 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
             <div
               aria-label={mobileMenuTriggerLabel}
               aria-modal="true"
-              className="fixed inset-0 z-[100] flex flex-col bg-[var(--nav-mobile-background,hsl(var(--background)))] @container"
+              // The hover / pressed tint is pinned to the light red here: the Makeswift site theme
+              // snapshot still carries the old grey for these two variables (Arun, 4 Dec 2026).
+              className="fixed inset-0 z-[100] flex flex-col bg-[var(--nav-mobile-background,hsl(var(--background)))] @container [--nav-mobile-link-background-hover:#fdf3f5] [--nav-mobile-sub-link-background-hover:#fdf3f5]"
               id="ek-mobile-menu"
               role="dialog"
             >
