@@ -241,10 +241,20 @@ MobileMenuButton.displayName = 'MobileMenuButton';
  * by default and the row becomes a toggle (chevron) that expands them on click — the full tree
  * is too long to show all at once. Categories without subcategories render as a plain link.
  */
-function MobileMenuItem({ item, onNavigate }: { item: Link; onNavigate: () => void }) {
+function MobileMenuItem({
+  item,
+  open,
+  onToggle,
+  onNavigate,
+}: {
+  item: Link;
+  // One category open at a time: the parent owns which (Arun, 4 Dec 2026).
+  open: boolean;
+  onToggle: () => void;
+  onNavigate: () => void;
+}) {
   const subLinks = item.groups?.flatMap((group) => group.links) ?? [];
   const hasSubLinks = subLinks.length > 0;
-  const [open, setOpen] = useState(false);
 
   const rowClassName =
     'flex w-full items-center justify-between gap-2 rounded-lg bg-[var(--nav-mobile-link-background,transparent)] px-3 py-2 text-left font-[family-name:var(--nav-mobile-link-font-family,var(--font-family-body))] text-base font-semibold text-[var(--nav-mobile-link-text,hsl(var(--foreground)))] ring-[var(--nav-focus,hsl(var(--primary)))] transition-colors hover:bg-[var(--nav-mobile-link-background-hover,#fdf3f5)] hover:text-[var(--nav-mobile-link-text-hover,hsl(var(--foreground)))] focus-visible:outline-0 focus-visible:ring-2 @4xl:py-4';
@@ -254,12 +264,7 @@ function MobileMenuItem({ item, onNavigate }: { item: Link; onNavigate: () => vo
       {item.label !== '' && (
         <li>
           {hasSubLinks ? (
-            <button
-              aria-expanded={open}
-              className={rowClassName}
-              onClick={() => setOpen((prev) => !prev)}
-              type="button"
-            >
+            <button aria-expanded={open} className={rowClassName} onClick={onToggle} type="button">
               <span>{item.label}</span>
               <ChevronDown
                 className={clsx('shrink-0 transition-transform duration-200', open && 'rotate-180')}
@@ -572,6 +577,8 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
   ref: Ref<HTMLDivElement>,
 ) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // Which top-level category is expanded in the phone menu (accordion: opening one closes the rest).
+  const [openMobileItem, setOpenMobileItem] = useState<number | null>(null);
   const { isSearchOpen, setIsSearchOpen } = useSearch();
 
   // The mega menu is controlled so a click on a top-level link (which navigates) closes it and
@@ -1047,6 +1054,8 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
                         item={item}
                         key={i}
                         onNavigate={() => setIsMobileMenuOpen(false)}
+                        onToggle={() => setOpenMobileItem((prev) => (prev === i ? null : i))}
+                        open={openMobileItem === i}
                       />
                     ))
                   }
