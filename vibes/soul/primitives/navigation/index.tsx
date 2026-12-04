@@ -263,7 +263,7 @@ function MobileMenuItem({ item, onNavigate }: { item: Link; onNavigate: () => vo
               <span>{item.label}</span>
               <ChevronDown
                 className={clsx('shrink-0 transition-transform duration-200', open && 'rotate-180')}
-                size={18}
+                size={16}
                 strokeWidth={1.5}
               />
             </button>
@@ -998,7 +998,7 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
                   href={logoHref}
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  <Image alt="" height={28} src="/images/brand/ek-mark.svg" width={28} />
+                  <Image alt="" height={24} src="/images/brand/ek-mark.svg" width={24} />
                 </Link>
                 <button
                   aria-label="Close menu"
@@ -1006,7 +1006,7 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
                   onClick={() => setIsMobileMenuOpen(false)}
                   type="button"
                 >
-                  <X size={22} strokeWidth={1.5} />
+                  <X size={20} strokeWidth={1.5} />
                 </button>
               </div>
 
