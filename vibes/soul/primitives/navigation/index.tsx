@@ -1074,6 +1074,9 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
         <div
           className={clsx(
             'flex items-center justify-start self-stretch',
+            // Phone card: pl-2 on the card left the logo tighter to the edge than the icons on
+            // the right (Arun, 4 Dec 2026); 8px more here evens it out.
+            'pl-2 @[700px]:pl-0',
             linksPosition === 'center' ? 'flex-1' : 'flex-1 @[700px]:flex-none',
           )}
         >
