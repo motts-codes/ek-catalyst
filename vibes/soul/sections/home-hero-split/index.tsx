@@ -70,7 +70,8 @@ const CTA_COLOR: Record<HeroCtaColor, string> = {
   // black); black fills to white with black text; white fills to black with white text.
   red: 'border-[var(--button-primary-background,#d90716)] bg-[var(--button-primary-background,#d90716)] text-white after:bg-[var(--button-primary-background-hover,#96050f)] hover:border-[var(--button-primary-background-hover,#96050f)]',
   black: 'border-foreground bg-foreground text-white after:bg-white hover:text-foreground',
-  white: 'border-white bg-white text-foreground after:bg-foreground hover:text-white',
+  white:
+    'border-white bg-white text-foreground after:bg-foreground hover:border-foreground hover:text-white',
 };
 
 interface Props {
