@@ -131,13 +131,17 @@ export function ProgramSplit({
               </p>
 
               {/* Open content, bottom-left. On phones it sits in normal flow (the panel grows to
-                  fit it, with room for the photo above); from @3xl it's pinned to the bottom. */}
+                  fit it, with room for the photo above); from @3xl it's pinned to the bottom.
+                  The copy wraps differently at every width, so while the panel is still
+                  resizing (500ms) the button would visibly hop up and down. Hide that: fade the
+                  block out fast as the panel starts to close, and fade it in only over the last
+                  stretch of the opening animation, once the width has nearly settled. */}
               <div
                 className={clsx(
-                  'relative p-6 pt-40 transition-[opacity,transform] duration-500 ease-smooth @xl:p-8 @xl:pt-44 @3xl:absolute @3xl:inset-x-0 @3xl:bottom-0 @3xl:pt-0',
+                  'relative p-6 pt-40 transition-[opacity,transform] ease-smooth @xl:p-8 @xl:pt-44 @3xl:absolute @3xl:inset-x-0 @3xl:bottom-0 @3xl:pt-0',
                   open
-                    ? 'translate-y-0 opacity-100'
-                    : 'opacity-100 @3xl:translate-y-3 @3xl:opacity-0',
+                    ? 'translate-y-0 opacity-100 duration-200 @3xl:delay-300'
+                    : 'opacity-100 duration-100 @3xl:translate-y-3 @3xl:opacity-0',
                 )}
               >
                 <h3 className="font-heading text-2xl font-bold leading-tight [text-shadow:0_1px_2px_rgb(0_0_0/0.4)] @xl:text-3xl">
