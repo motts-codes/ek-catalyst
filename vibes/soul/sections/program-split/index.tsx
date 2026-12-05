@@ -31,6 +31,20 @@ interface Props {
 // (or keyboard focus, or a tap on touch) opens the other and the first slides narrower. On phones
 // both stack, open. The copy sits on a bottom
 // scrim so it reads on any photo; the top of the photo stays clean.
+// Staggered fade-up for one piece of the open panel's copy (from @3xl only; on phones everything
+// is always visible). Step 0 starts once the panel width has mostly settled, each later step a
+// beat after. Closing is instant-ish so nothing is seen re-wrapping as the panel narrows.
+const STAGGER_DELAY = ['@3xl:delay-150', '@3xl:delay-200', '@3xl:delay-300'];
+
+function stagger(open: boolean, step: number) {
+  return clsx(
+    'transition-[opacity,transform] ease-smooth',
+    open
+      ? ['translate-y-0 opacity-100 duration-300', STAGGER_DELAY[step]]
+      : 'opacity-100 duration-100 @3xl:translate-y-2 @3xl:opacity-0',
+  );
+}
+
 export function ProgramSplit({
   kicker = 'Make the right call for your timeline',
   title = 'Assembled or RTA?',
@@ -133,29 +147,29 @@ export function ProgramSplit({
               {/* Open content, bottom-left. On phones it sits in normal flow (the panel grows to
                   fit it, with room for the photo above); from @3xl it's pinned to the bottom.
                   The copy wraps differently at every width, so while the panel is still
-                  resizing (500ms) the button would visibly hop up and down. Hide that: fade the
-                  block out fast as the panel starts to close, and fade it in only over the last
-                  stretch of the opening animation, once the width has nearly settled. */}
+                  resizing (500ms) the button would visibly hop up and down. Hide that: the whole
+                  block fades out fast as a panel starts to close, and on open the pieces fade
+                  up in sequence (title, points, buttons) once the width has mostly settled. */}
               <div
                 className={clsx(
-                  'relative p-6 pt-40 transition-[opacity,transform] ease-smooth @xl:p-8 @xl:pt-44 @3xl:absolute @3xl:inset-x-0 @3xl:bottom-0 @3xl:pt-0',
-                  open
-                    ? 'translate-y-0 opacity-100 duration-200 @3xl:delay-300'
-                    : 'opacity-100 duration-100 @3xl:translate-y-3 @3xl:opacity-0',
+                  'relative p-6 pt-40 transition-opacity ease-smooth @xl:p-8 @xl:pt-44 @3xl:absolute @3xl:inset-x-0 @3xl:bottom-0 @3xl:pt-0',
+                  open ? 'opacity-100 duration-0' : 'opacity-100 duration-100 @3xl:opacity-0',
                 )}
               >
-                <h3 className="font-heading text-2xl font-bold leading-tight [text-shadow:0_1px_2px_rgb(0_0_0/0.4)] @xl:text-3xl">
-                  {card.title}
-                </h3>
-                {Boolean(card.description) && (
-                  <p className="mt-2 max-w-md text-sm leading-relaxed text-white @xl:text-base">
-                    {card.description}
-                  </p>
-                )}
+                <div className={stagger(open, 0)}>
+                  <h3 className="font-heading text-2xl font-bold leading-tight [text-shadow:0_1px_2px_rgb(0_0_0/0.4)] @xl:text-3xl">
+                    {card.title}
+                  </h3>
+                  {Boolean(card.description) && (
+                    <p className="mt-2 max-w-md text-sm leading-relaxed text-white @xl:text-base">
+                      {card.description}
+                    </p>
+                  )}
+                </div>
                 {/* The proof points on the left and the button on the right, bottoms level. */}
                 <div className="mt-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
                   {card.points.length > 0 && (
-                    <ul className="max-w-lg space-y-1.5 text-sm">
+                    <ul className={clsx(stagger(open, 1), 'max-w-lg space-y-1.5 text-sm')}>
                       {card.points.map((point) => (
                         <li className="flex items-start gap-2" key={point}>
                           <Check
@@ -169,7 +183,7 @@ export function ProgramSplit({
                       ))}
                     </ul>
                   )}
-                  <div className="flex flex-wrap gap-2.5">
+                  <div className={clsx(stagger(open, 2), 'flex flex-wrap gap-2.5')}>
                     <ButtonLink href={card.href} shape="pill" size="small" variant="primary">
                       {card.ctaLabel}
                     </ButtonLink>
