@@ -35,7 +35,7 @@ and Midnight are the premium tier. Re-run it when EK adds or renames cabinet pro
 
 - Storefront GraphQL `products(entityIds, first: 50)` with `prices(includeTax: false)`, in batches of
   50, three in flight, each batch cached by Next's data cache for **3600 s** under the tag
-  `estimator-prices`. Hidden products (`is_visible: false`, which the Storefront API omits) are
+  `estimator-prices` (`ESTIMATOR_PRICE_REVALIDATE_SECONDS` overrides the hour, minimum 60). Hidden products (`is_visible: false`, which the Storefront API omits) are
   priced through the management API (`live-prices-rest.ts`) with the same cache settings.
 - Two sums per set: `regular` = Σ qty × basePrice, `current` = Σ qty × price (the sale price when
   one is active). The strike-through everywhere is `regular` when `current` is lower.
