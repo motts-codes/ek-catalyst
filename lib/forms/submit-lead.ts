@@ -41,13 +41,19 @@ async function deliverLead(
   labels: OptionLabels = {},
 ) {
   const payload = buildLeadPayload(form, value, tracking, new Date(), labels);
-  const channels: Array<Promise<{ channel: string; ok: boolean; error?: string }>> = [];
+  const channels: Array<
+    Promise<{ channel: string; ok: boolean; detail?: string; error?: string }>
+  > = [];
 
-  if (leadWebhookUrls().length > 0) {
+  if (leadWebhookUrls(form).length > 0) {
     channels.push(
-      postLeadWebhooks(payload).then((hits) => ({
+      postLeadWebhooks(payload, form).then((hits) => ({
         channel: 'webhook',
         ok: hits.some((r) => r.ok),
+        // Host + status per target, for the delivery log (never the full URL: it is the secret).
+        detail: hits
+          .map((r) => `${new URL(r.url).hostname} ${r.status ?? r.error ?? '?'}`)
+          .join(', '),
         error: hits
           .filter((r) => !r.ok)
           .map((r) => `${r.url.slice(0, 60)}… ${r.error ?? `HTTP ${r.status ?? '?'}`}`)
@@ -75,6 +81,14 @@ async function deliverLead(
 
   const results = await Promise.all(channels);
   const failed = results.filter((r) => !r.ok);
+
+  // One line per lead so delivery can be checked in the logs. Grep for "[lead:delivered]".
+  // eslint-disable-next-line no-console
+  console.info(
+    `[lead:delivered] ${form} ${results
+      .map((r) => `${r.channel}: ${r.ok ? 'ok' : 'FAILED'}${r.detail ? ` (${r.detail})` : ''}`)
+      .join(' | ')}`,
+  );
 
   if (failed.length > 0) {
     // The visitor still gets the confirmation page (they did nothing wrong); the lead is kept in
@@ -166,6 +180,14 @@ export async function submitReferralLead<F extends Field>(...a: LeadArgs<F>) {
 
 export async function submitIndustryLead<F extends Field>(...a: LeadArgs<F>) {
   return submitLead({ form: 'industry', confirmPath: '/quote/confirmed' }, a[0], a[1], a[2]);
+}
+
+export async function submitSidingQuoteLead<F extends Field>(...a: LeadArgs<F>) {
+  return submitLead({ form: 'siding-quote', confirmPath: '/quote/confirmed' }, ...a);
+}
+
+export async function submitMultifamilyLead<F extends Field>(...a: LeadArgs<F>) {
+  return submitLead({ form: 'multifamily', confirmPath: '/quote/confirmed' }, ...a);
 }
 
 export async function submitBookingLead<F extends Field>(...a: LeadArgs<F>) {

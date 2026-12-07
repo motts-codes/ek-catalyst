@@ -5,8 +5,13 @@ import 'server-only';
 // flat JSON payload to a Pabbly workflow, and Pabbly mapped the keys onto board columns. Doing
 // the same from the server keeps the URLs private and keeps the field mapping in Pabbly.
 //
-// Env: LEAD_WEBHOOK_URLS, comma-separated. Every URL gets the same payload; one failing does
-// not stop the others.
+// Env:
+//   LEAD_WEBHOOK_URLS  comma-separated; every form posts here (e.g. the Google Sheet logger).
+//   LEAD_WEBHOOK_MAP   JSON {"<form>":"<url>"}: one Pabbly workflow per form, keyed by the form
+//                      id the server action passes (contact, free-design, booking, quote,
+//                      siding-quote, industry, multifamily, support, return-authorization).
+// A form posts the same payload to the shared URLs plus its own; one failing does not stop the
+// others.
 
 export interface WebhookResult {
   url: string;
@@ -15,15 +20,42 @@ export interface WebhookResult {
   error?: string;
 }
 
-export function leadWebhookUrls(): string[] {
-  return (process.env.LEAD_WEBHOOK_URLS ?? '')
+export function leadWebhookMap(): Record<string, string> {
+  const raw = process.env.LEAD_WEBHOOK_MAP;
+
+  if (!raw) return {};
+
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    const out: Record<string, string> = {};
+
+    if (parsed != null && typeof parsed === 'object') {
+      Object.entries(parsed).forEach(([form, url]) => {
+        if (typeof url === 'string' && url.startsWith('https://')) out[form] = url;
+      });
+    }
+
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function leadWebhookUrls(form?: string): string[] {
+  const shared = (process.env.LEAD_WEBHOOK_URLS ?? '')
     .split(',')
     .map((u) => u.trim())
     .filter((u) => u.startsWith('https://'));
+  const own = form ? leadWebhookMap()[form] : undefined;
+
+  return [...new Set(own ? [own, ...shared] : shared)];
 }
 
-export async function postLeadWebhooks(payload: Record<string, string>): Promise<WebhookResult[]> {
-  const urls = leadWebhookUrls();
+export async function postLeadWebhooks(
+  payload: Record<string, string>,
+  form?: string,
+): Promise<WebhookResult[]> {
+  const urls = leadWebhookUrls(form);
 
   const results = await Promise.allSettled(urls.map((url) => postOne(url, payload)));
 

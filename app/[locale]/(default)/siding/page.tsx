@@ -11,7 +11,7 @@ import { LeadFormCard } from '@/vibes/soul/sections/lead-form-card';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { CODE_PAGE_HERO_IMAGES } from '~/lib/category/category-content';
 import { ZIP_MESSAGE, ZIP_PATTERN } from '~/lib/forms/fields';
-import { submitQuoteLead } from '~/lib/forms/submit-lead';
+import { submitSidingQuoteLead } from '~/lib/forms/submit-lead';
 import { codePageMeta } from '~/lib/seo/social';
 
 export const metadata: Metadata = codePageMeta('/siding', {
@@ -150,7 +150,7 @@ export default async function Siding({ params }: { params: Promise<{ locale: str
         title="Shop by color"
       />
       <LeadFormCard
-        action={submitQuoteLead}
+        action={submitSidingQuoteLead}
         description="A rough size is fine; we confirm quantities before anything ships."
         fields={FIELDS}
         id="quote"
