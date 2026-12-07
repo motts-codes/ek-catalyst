@@ -15,6 +15,7 @@ category_access is widened to include every tree-3 category the group can alread
     python3 scripts/live/mirror-group-discounts.py                 # dry run, both groups
     python3 scripts/live/mirror-group-discounts.py --group 41      # one group
     python3 scripts/live/mirror-group-discounts.py --apply         # PUT (needs a Customers-modify token)
+    python3 scripts/live/mirror-group-discounts.py --only 837 --apply   # one tree-3 category (a trial run)
 
 Tokens (.env.local): reads use BIGCOMMERCE_CUSTOMERS_READ_TOKEN; --apply needs
 BIGCOMMERCE_CUSTOMERS_WRITE_TOKEN (Customers: modify). Catalog reads use CATALYST_ACCESS_TOKEN via
@@ -113,7 +114,7 @@ def build_mapper(cats: dict[int, dict], redirects: dict[int, int]):
     return to_catalyst
 
 
-def plan_group(group: dict, cats: dict[int, dict], to_catalyst) -> dict:
+def plan_group(group: dict, cats: dict[int, dict], to_catalyst, only: set[int] | None = None) -> dict:
     rules = group["discount_rules"]
     existing = {(r["type"], r.get("category_id"), r.get("product_id")) for r in rules}
     additions, skipped, conflicts = [], [], []
@@ -147,6 +148,9 @@ def plan_group(group: dict, cats: dict[int, dict], to_catalyst) -> dict:
             continue
         planned[target] = {"type": "category", "method": r["method"], "amount": r["amount"], "category_id": str(target), "_from": label, "_how": how, "_to": f"{cats[target]['name']} ({target})"}
     additions = list(planned.values())
+    # --only: mirror just these tree-3 categories (a trial before the full run).
+    if only is not None:
+        additions = [a for a in additions if int(a["category_id"]) in only]
 
     access = group.get("category_access") or {}
     access_ids = set(int(x) for x in access.get("categories", [])) if access.get("type") == "specific" else None
@@ -155,7 +159,8 @@ def plan_group(group: dict, cats: dict[int, dict], to_catalyst) -> dict:
         for cid in sorted(access_ids):
             target, how = to_catalyst(cid)
             if target and target not in access_ids and how != "already tree 3":
-                access_add.append(target)
+                if only is None or target in only:
+                    access_add.append(target)
         access_add = sorted(set(access_add))
 
     merged_rules = rules + [{k: v for k, v in a.items() if not k.startswith("_")} for a in additions]
@@ -169,6 +174,9 @@ def main():
     args = sys.argv[1:]
     apply = "--apply" in args
     only = int(args[args.index("--group") + 1]) if "--group" in args else None
+    only_cats = (
+        {int(x) for x in args[args.index("--only") + 1].split(",")} if "--only" in args else None
+    )
     env = _load_env(os.path.join(ROOT, ".env.local"))
     g = Guard(apply=False)  # catalog reads only
     cats = load_categories(g)
@@ -179,7 +187,7 @@ def main():
         if only and gid != only:
             continue
         group = api(env, "BIGCOMMERCE_CUSTOMERS_READ_TOKEN", "GET", f"/v2/customer_groups/{gid}")
-        plan = plan_group(group, cats, to_catalyst)
+        plan = plan_group(group, cats, to_catalyst, only_cats)
         n_rules = len(group["discount_rules"])
         print(f"\n== {gname} ({gid}): {n_rules} rules now -> {len(plan['merged_rules'])} after; +{len(plan['additions'])} tree-3 rules, access +{len(plan['access_add'])} categories")
         for a in plan["additions"]:
