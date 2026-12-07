@@ -63,11 +63,11 @@ export const FOOTER_SECTIONS: Section[] = [
       { label: 'Commercial', href: '/industry/commercial' },
       { label: 'Multifamily', href: '/industry/multifamily' },
       {
-        label: 'Factory outlet ↗',
+        label: 'Factory outlet',
         href: 'https://expresskitchensfactoryoutlet.com/',
         target: '_blank',
       },
-      { label: 'Wholesale ↗', href: 'https://kunalkitchens.com/', target: '_blank' },
+      { label: 'Wholesale', href: 'https://kunalkitchens.com/', target: '_blank' },
     ],
   },
   {
@@ -81,7 +81,7 @@ export const FOOTER_SECTIONS: Section[] = [
       { label: 'Warranty', href: '/warranty' },
       { label: 'Price match', href: '/price-match-guarantee' },
       {
-        label: 'Find an installer ↗',
+        label: 'Find an installer',
         href: 'https://www.contractors.com/g/contractor-search/?category=Additions+and+Remodels&subcategory=Remodel%20-%20Multiple%20Rooms',
         target: '_blank',
       },

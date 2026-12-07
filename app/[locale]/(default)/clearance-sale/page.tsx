@@ -85,7 +85,7 @@ export default async function Clearance({ params }: { params: Promise<{ locale: 
         actions={[
           { label: 'Call 860-247-1000', href: 'tel:+18602471000', primary: true },
           {
-            label: 'Visit the factory outlet ↗',
+            label: 'Visit the factory outlet',
             href: 'https://expresskitchensfactoryoutlet.com/',
           },
         ]}

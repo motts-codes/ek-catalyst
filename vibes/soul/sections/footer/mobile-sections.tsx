@@ -12,7 +12,7 @@ interface Item {
 }
 
 // Phone layout for the footer's link columns: one full-width row per group, collapsed, with a
-// "+" at the right that turns into an "×" when the group is open. Several can be open at once.
+// "+" at the right that turns into an "×" when the group is open. Opening one closes the rest.
 export function FooterMobileSections({ items, className }: { items: Item[]; className?: string }) {
   // Radix animates the first paint of an open item; mounting without the animation classes
   // avoids a flash on hydration.
@@ -25,7 +25,8 @@ export function FooterMobileSections({ items, className }: { items: Item[]; clas
   return (
     <AccordionPrimitive.Root
       className={clsx('divide-y divide-contrast-200 border-y border-contrast-200', className)}
-      type="multiple"
+      collapsible
+      type="single"
     >
       {items.map((item, index) => (
         <AccordionPrimitive.Item key={index} value={String(index)}>
@@ -35,7 +36,7 @@ export function FooterMobileSections({ items, className }: { items: Item[]; clas
                 {item.title}
                 <Plus
                   aria-hidden
-                  className="shrink-0 text-contrast-500 transition-transform duration-300 ease-smooth group-data-[state=open]:rotate-45 motion-reduce:transition-none"
+                  className="shrink-0 text-contrast-500 transition-[transform,color] duration-300 ease-smooth group-data-[state=open]:rotate-45 group-data-[state=open]:text-[var(--button-primary-background,#d90716)] motion-reduce:transition-none"
                   size={22}
                   strokeWidth={1.5}
                 />

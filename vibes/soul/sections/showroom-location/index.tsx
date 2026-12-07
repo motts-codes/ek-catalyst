@@ -3,7 +3,7 @@
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 import { clsx } from 'clsx';
-import { Clock, ExternalLink, MapPin } from 'lucide-react';
+import { Clock, MapPin } from 'lucide-react';
 import type { Map as MapboxMap, Marker } from 'mapbox-gl';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -290,7 +290,6 @@ function ShowroomMap({ showroom, token }: { showroom: Showroom; token?: string }
           rel="noreferrer"
           target="_blank"
         >
-          <ExternalLink aria-hidden size={14} strokeWidth={2.25} />
           Open in Maps
         </a>
       </div>

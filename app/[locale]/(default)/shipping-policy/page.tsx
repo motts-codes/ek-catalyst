@@ -248,7 +248,7 @@ export default async function ShippingPolicy({ params }: { params: Promise<{ loc
                   rel="noopener"
                   target="_blank"
                 >
-                  Directions ↗
+                  Directions
                 </Link>
               )}
             </div>
