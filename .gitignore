@@ -82,3 +82,6 @@ scripts/live/product-catalog-cache.json
 
 # The Egger decor list is source, not output (scripts/live/import-egger-decors.py).
 !scripts/live/egger-decors.txt
+
+# Express Kitchens appointment API key (local only)
+api-key-appointment
