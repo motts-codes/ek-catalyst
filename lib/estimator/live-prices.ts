@@ -27,7 +27,13 @@ import { TEN_BY_TEN_ROWS, type TenByTenRow } from './ten-by-ten-prices';
 
 export const ESTIMATOR_PRICES_TAG = 'estimator-prices';
 
-const REVALIDATE_SECONDS = 3600;
+// How long catalog prices are cached before a background refresh, in seconds. Default one hour;
+// ESTIMATOR_PRICE_REVALIDATE_SECONDS in the environment overrides it (minimum 60, so a typo cannot
+// turn every page view into a full catalog read). "Recalculate now" in the admin bypasses it.
+const REVALIDATE_SECONDS = Math.max(
+  60,
+  Number(process.env.ESTIMATOR_PRICE_REVALIDATE_SECONDS) || 3600,
+);
 const BATCH = 50;
 // Low on purpose: a cold rebuild shares the Storefront API's rate limit with the pages being
 // rendered, and 429s there would hurt every visitor; the rebuild itself runs in the background.
