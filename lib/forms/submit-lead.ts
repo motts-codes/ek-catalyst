@@ -62,7 +62,7 @@ async function deliverLead(
           .join(', '),
         error: hits
           .filter((r) => !r.ok)
-          .map((r) => `${r.url.slice(0, 60)}… ${r.error ?? `HTTP ${r.status ?? '?'}`}`)
+          .map((r) => `${new URL(r.url).hostname} ${r.error ?? `HTTP ${r.status ?? '?'}`}`)
           .join('; '),
       })),
     );
