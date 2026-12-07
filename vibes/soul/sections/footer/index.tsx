@@ -10,6 +10,8 @@ import * as Skeleton from '@/vibes/soul/primitives/skeleton';
 import { ShowroomSelect } from '@/vibes/soul/sections/closing-band/showroom-select';
 import { Link } from '~/components/link';
 
+import { FooterMobileSections } from './mobile-sections';
+
 interface Image {
   src: string;
   alt: string;
@@ -204,119 +206,56 @@ export const Footer = ({
           </Stream>
         </div>
 
-        {/* Link columns + contact column */}
+        {/* Link columns + contact column. Phones get one collapsed row per group (tap to open);
+            from @2xl the groups are open columns. */}
         <Stream fallback={<FooterColumnsSkeleton />} value={streamableSections}>
           {(sections) => (
-            <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 @2xl:grid-cols-3 @5xl:grid-cols-7">
-              {sections.map(({ title, href, links }, i) => (
-                <div key={i}>
-                  {title != null && href != null && href !== '' && (
-                    <Link
-                      className="mb-2 block w-fit rounded-lg text-sm font-semibold text-[var(--footer-section-title,hsl(var(--foreground)))] ring-[var(--footer-focus,hsl(var(--primary)))] transition-colors duration-300 hover:text-[var(--footer-link-hover,var(--button-primary-background,#d90716))] focus-visible:outline-0 focus-visible:ring-2"
-                      href={href}
-                    >
-                      {title}
-                    </Link>
-                  )}
-                  {title != null && (href == null || href === '') && (
-                    <span className="mb-2 block text-sm font-semibold text-[var(--footer-section-title,hsl(var(--foreground)))]">
-                      {title}
-                    </span>
-                  )}
-                  <ul>
-                    {links.map((link, idx) => (
-                      <li key={idx}>
-                        {link.href != null && link.href !== '' ? (
-                          <Link
-                            className={footerLinkClassName}
-                            href={link.href}
-                            rel={link.target === '_blank' ? 'noopener noreferrer' : undefined}
-                            target={link.target}
-                          >
-                            {link.label}
-                          </Link>
-                        ) : (
-                          <span className="mb-1 mt-3 block text-xs font-semibold uppercase tracking-wide text-foreground">
-                            {link.label}
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+            <>
+              <div className="mt-8 @2xl:hidden">
+                <FooterMobileSections
+                  items={sections
+                    .filter((section) => section.title != null && section.title !== '')
+                    .map((section) => ({
+                      title: section.title ?? '',
+                      children: <SectionLinks links={section.links} />,
+                    }))}
+                />
+                {contactPanel && (
+                  <div className="mt-8 @container">
+                    <ContactColumn contactPanel={contactPanel} />
+                  </div>
+                )}
+              </div>
 
-              {contactPanel && (
-                // Full row at the 3-column stage (a third of the footer is narrower than the pill);
-                // the pill's own size steps up with this column's width, not the footer's.
-                <div className="col-span-2 @container @2xl:col-span-3 @5xl:col-span-2">
-                  {/* Phone pill, after the brand-guidelines mockup: a pale red pill with a red hairline,
-                      the phone in a pink disc flush to the left edge, the "Have a question?" line
-                      small above the number. On hover a red fill swipes in from the disc side, the
-                      disc goes dark red, the text reverses to white and the phone turns 25° and rings. */}
-                  <Link
-                    className="group relative isolate inline-flex h-[60px] max-w-full items-center gap-3 overflow-hidden rounded-full border-[0.5px] border-[#d90716]/50 bg-[#fdf3f5] pr-5 text-foreground ring-[var(--footer-focus,hsl(var(--primary)))] ring-offset-2 transition-colors duration-300 before:absolute before:inset-0 before:-z-10 before:-translate-x-full before:rounded-full before:bg-[var(--button-primary-background,#d90716)] before:transition-transform before:duration-500 before:ease-smooth before:content-[''] hover:border-[var(--button-primary-background,#d90716)] hover:text-white hover:before:translate-x-0 focus-visible:outline-0 focus-visible:ring-2 @[18rem]:h-[68px] @[21rem]:h-[72px]"
-                    href={contactPanel.phone.href}
-                  >
-                    <span className="flex aspect-square h-full shrink-0 items-center justify-center rounded-full bg-[#eea3a8] text-white transition-colors duration-300 group-hover:bg-[#9f3632]">
-                      <span className="flex transition-transform duration-300 ease-smooth group-hover:rotate-[25deg]">
-                        <Phone
-                          aria-hidden
-                          className="group-hover:hidden"
-                          size={31}
-                          strokeWidth={1.75}
-                        />
-                        <PhoneCall
-                          aria-hidden
-                          className="hidden group-hover:block group-hover:animate-phone-ring motion-reduce:group-hover:animate-none"
-                          size={31}
-                          strokeWidth={1.75}
-                        />
+              <div className="mt-10 hidden grid-cols-2 gap-x-6 gap-y-8 @2xl:grid @2xl:grid-cols-3 @5xl:grid-cols-7">
+                {sections.map(({ title, href, links }, i) => (
+                  <div key={i}>
+                    {title != null && href != null && href !== '' && (
+                      <Link
+                        className="mb-2 block w-fit rounded-lg text-sm font-semibold text-[var(--footer-section-title,hsl(var(--foreground)))] ring-[var(--footer-focus,hsl(var(--primary)))] transition-colors duration-300 hover:text-[var(--footer-link-hover,var(--button-primary-background,#d90716))] focus-visible:outline-0 focus-visible:ring-2"
+                        href={href}
+                      >
+                        {title}
+                      </Link>
+                    )}
+                    {title != null && (href == null || href === '') && (
+                      <span className="mb-2 block text-sm font-semibold text-[var(--footer-section-title,hsl(var(--foreground)))]">
+                        {title}
                       </span>
-                    </span>
-                    <span className="flex min-w-0 flex-col">
-                      <span className="whitespace-nowrap text-[10px] leading-none tracking-tight text-contrast-500 transition-colors group-hover:text-white @[21rem]:text-[11px]">
-                        {contactPanel.title}
-                      </span>
-                      <span className="mt-2 whitespace-nowrap font-heading text-[22px] font-bold leading-none tracking-tight @[18rem]:mt-2.5 @[18rem]:text-[26px] @[21rem]:text-[30px]">
-                        {contactPanel.phone.label}
-                      </span>
-                    </span>
-                  </Link>
-                  {contactPanel.hours && contactPanel.hours.length > 0 && (
-                    <div className="mt-5 text-sm text-contrast-500">
-                      {Boolean(contactPanel.hoursTitle) && (
-                        <span className="flex flex-wrap items-baseline gap-x-2">
-                          <span className="font-semibold text-foreground">
-                            {contactPanel.hoursTitle}
-                          </span>
-                          {Boolean(contactPanel.hoursNote) && (
-                            <span className="text-xs text-contrast-400">
-                              {contactPanel.hoursNote}
-                            </span>
-                          )}
-                        </span>
-                      )}
-                      {contactPanel.hours.map((line) => (
-                        <span className="mt-1 block whitespace-nowrap" key={line}>
-                          {line}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  {contactPanel.showrooms && contactPanel.showrooms.length > 0 && (
-                    <div className="mt-4">
-                      {Boolean(contactPanel.showroomsTitle) && (
-                        <span className="mb-2 block text-sm font-semibold text-foreground">
-                          {contactPanel.showroomsTitle}
-                        </span>
-                      )}
-                      <ShowroomSelect label="Select showroom" showrooms={contactPanel.showrooms} />
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+                    )}
+                    <SectionLinks links={links} />
+                  </div>
+                ))}
+
+                {contactPanel && (
+                  // Full row at the 3-column stage (a third of the footer is narrower than the pill);
+                  // the pill's own size steps up with this column's width, not the footer's.
+                  <div className="col-span-2 @container @2xl:col-span-3 @5xl:col-span-2">
+                    <ContactColumn contactPanel={contactPanel} />
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </Stream>
       </div>
@@ -371,6 +310,93 @@ function SocialMediaLinksSkeleton() {
         ))}
       </div>
     </Skeleton.Root>
+  );
+}
+
+function SectionLinks({ links }: { links: FooterLink[] }) {
+  return (
+    <ul>
+      {links.map((link, idx) => (
+        <li key={idx}>
+          {link.href != null && link.href !== '' ? (
+            <Link
+              className={footerLinkClassName}
+              href={link.href}
+              rel={link.target === '_blank' ? 'noopener noreferrer' : undefined}
+              target={link.target}
+            >
+              {link.label}
+            </Link>
+          ) : (
+            <span className="mb-1 mt-3 block text-xs font-semibold uppercase tracking-wide text-foreground">
+              {link.label}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ContactColumn({ contactPanel }: { contactPanel: ContactPanel }) {
+  return (
+    <>
+      {/* Phone pill, after the brand-guidelines mockup: a pale red pill with a red hairline,
+          the phone in a pink disc flush to the left edge, the "Have a question?" line
+          small above the number. On hover a red fill swipes in from the disc side, the
+          disc goes dark red, the text reverses to white and the phone turns 25° and rings. */}
+      <Link
+        className="group relative isolate inline-flex h-[60px] max-w-full items-center gap-3 overflow-hidden rounded-full border-[0.5px] border-[#d90716]/50 bg-[#fdf3f5] pr-5 text-foreground ring-[var(--footer-focus,hsl(var(--primary)))] ring-offset-2 transition-colors duration-300 before:absolute before:inset-0 before:-z-10 before:-translate-x-full before:rounded-full before:bg-[var(--button-primary-background,#d90716)] before:transition-transform before:duration-500 before:ease-smooth before:content-[''] hover:border-[var(--button-primary-background,#d90716)] hover:text-white hover:before:translate-x-0 focus-visible:outline-0 focus-visible:ring-2 @[18rem]:h-[68px] @[21rem]:h-[72px]"
+        href={contactPanel.phone.href}
+      >
+        <span className="flex aspect-square h-full shrink-0 items-center justify-center rounded-full bg-[#eea3a8] text-white transition-colors duration-300 group-hover:bg-[#9f3632]">
+          <span className="flex transition-transform duration-300 ease-smooth group-hover:rotate-[25deg]">
+            <Phone aria-hidden className="group-hover:hidden" size={31} strokeWidth={1.75} />
+            <PhoneCall
+              aria-hidden
+              className="hidden group-hover:block group-hover:animate-phone-ring motion-reduce:group-hover:animate-none"
+              size={31}
+              strokeWidth={1.75}
+            />
+          </span>
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="whitespace-nowrap text-[10px] leading-none tracking-tight text-contrast-500 transition-colors group-hover:text-white @[21rem]:text-[11px]">
+            {contactPanel.title}
+          </span>
+          <span className="mt-2 whitespace-nowrap font-heading text-[22px] font-bold leading-none tracking-tight @[18rem]:mt-2.5 @[18rem]:text-[26px] @[21rem]:text-[30px]">
+            {contactPanel.phone.label}
+          </span>
+        </span>
+      </Link>
+      {contactPanel.hours && contactPanel.hours.length > 0 && (
+        <div className="mt-5 text-sm text-contrast-500">
+          {Boolean(contactPanel.hoursTitle) && (
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <span className="font-semibold text-foreground">{contactPanel.hoursTitle}</span>
+              {Boolean(contactPanel.hoursNote) && (
+                <span className="text-xs text-contrast-400">{contactPanel.hoursNote}</span>
+              )}
+            </span>
+          )}
+          {contactPanel.hours.map((line) => (
+            <span className="mt-1 block whitespace-nowrap" key={line}>
+              {line}
+            </span>
+          ))}
+        </div>
+      )}
+      {contactPanel.showrooms && contactPanel.showrooms.length > 0 && (
+        <div className="mt-4">
+          {Boolean(contactPanel.showroomsTitle) && (
+            <span className="mb-2 block text-sm font-semibold text-foreground">
+              {contactPanel.showroomsTitle}
+            </span>
+          )}
+          <ShowroomSelect label="Select showroom" showrooms={contactPanel.showrooms} />
+        </div>
+      )}
+    </>
   );
 }
 
