@@ -5,9 +5,12 @@
 // price (13 cabinets, about 20 linear feet, cabinets only). Color never changes the
 // price within a door style and tier; shape never changes it at all.
 
-export const TEN_BY_TEN_APR = 11.99;
-export const TEN_BY_TEN_TERM_MONTHS = 180;
-export const TEN_BY_TEN_LINEAR_FEET = 20;
+// The APR, term and linear feet live in ten-by-ten-constants.ts (re-exported here for callers).
+export {
+  TEN_BY_TEN_APR,
+  TEN_BY_TEN_LINEAR_FEET,
+  TEN_BY_TEN_TERM_MONTHS,
+} from './ten-by-ten-constants';
 
 export interface TenByTenRow {
   program: string;

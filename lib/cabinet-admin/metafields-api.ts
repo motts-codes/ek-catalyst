@@ -94,14 +94,25 @@ export async function upsertMetafield(
  * by parent so it works on any store size: the live store has 300+ categories across its trees,
  * more than one page.
  */
-export async function listCabinetCollections(): Promise<Array<{ id: number; name: string }>> {
+export async function listCabinetCollections(): Promise<
+  Array<{ id: number; name: string; slug: string }>
+> {
   const data = await apiFetch(
     'GET',
     `/catalog/trees/categories?parent_id:in=${CABINETS_PARENT_CATEGORY_ID}&limit=250`,
   );
-  const cats = (data.data ?? []) as Array<{ category_id: number; name: string; parent_id: number }>;
+  const cats = (data.data ?? []) as Array<{
+    category_id: number;
+    name: string;
+    parent_id: number;
+    url?: { path?: string };
+  }>;
 
   return cats
     .filter((c) => c.parent_id === CABINETS_PARENT_CATEGORY_ID)
-    .map((c) => ({ id: c.category_id, name: c.name }));
+    .map((c) => ({
+      id: c.category_id,
+      name: c.name,
+      slug: (c.url?.path ?? '').split('/').filter(Boolean).pop() ?? '',
+    }));
 }

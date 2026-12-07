@@ -3,8 +3,7 @@ import type { CabinetPaletteColor } from '~/lib/cabinets/cabinet-collection';
 import { LINE_SAMPLE_COLLECTIONS } from '~/lib/cabinets/cabinets-hub-content';
 import { finishLabel } from '~/lib/cabinets/finish-label';
 
-import { type LineId, LINES } from './ten-by-ten';
-import { TEN_BY_TEN_ROWS } from './ten-by-ten-prices';
+import { doorsFor, type EstimatorRow, type LineId, LINES } from './ten-by-ten';
 
 /** A picture for the estimator, resolved from the live cabinet collections. */
 export interface Picture {
@@ -151,13 +150,18 @@ function lineKitchen(lines: CabinetLine[], lineId: LineId): Picture | undefined 
 }
 
 // Resolves the estimator's pictures from the cabinet collections (assembled + RTA, so a door
-// sold in only one program is still found) and, for every colour the workbook names, a hex from
+// sold in only one program is still found) and, for every colour the price rows name, a hex from
 // the cabinet colour master list when it has one. Pure: no fetching here.
 export function buildEstimatorVisuals(
   collections: CabinetLine[],
-  doorsByLine: Record<LineId, string[]>,
+  rows: EstimatorRow[],
   palette: CabinetPaletteColor[] = [],
 ): EstimatorVisuals {
+  const doorsByLine: Record<LineId, string[]> = {
+    star: doorsFor(rows, 'star'),
+    prism: doorsFor(rows, 'prism'),
+    euro: doorsFor(rows, 'euro'),
+  };
   const visuals: EstimatorVisuals = {
     lines: {},
     doors: {},
@@ -248,7 +252,7 @@ export function buildEstimatorVisuals(
 
   if (byKey.size > 0) {
     const names = new Set([
-      ...TEN_BY_TEN_ROWS.map((row) => row.color),
+      ...rows.map((row) => row.color),
       ...Object.values(visuals.programColors).flat(),
     ]);
 

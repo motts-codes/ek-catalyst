@@ -5,6 +5,7 @@ import { CabinetLine } from '@/vibes/soul/sections/cabinet-lines';
 import { client } from '~/client';
 import { graphql } from '~/client/graphql';
 import { revalidate } from '~/client/revalidate-target';
+import { fromPricesByCollection, getTenByTenTable } from '~/lib/estimator/live-prices';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
 
 import { collectionProgramPath } from './collection-url';
@@ -97,14 +98,6 @@ const CabinetLineMetafieldsQuery = graphql(`
       category(entityId: $entityId) {
         # Only the keys the collection cards read (keys: filters server-side); the admin panel
         # writes more into these namespaces (FAQ, overview, how it's built…) for the collection page.
-        pricing: metafields(namespace: "pricing_10x10", keys: ["pricing"]) {
-          edges {
-            node {
-              key
-              value
-            }
-          }
-        }
         fulfillment: metafields(namespace: "fulfillment", keys: ["delivery"]) {
           edges {
             node {
@@ -316,12 +309,6 @@ function parseJson<T>(value: string | undefined): T | undefined {
   }
 }
 
-interface ProgramPricing {
-  price?: string;
-  strike_price?: string;
-  emi_text?: string;
-}
-
 // Audience-aware card imagery. Gallery order is [door-sample, …, kitchen] (image 1 = door sample,
 // last image = kitchen). Homeowners get the aspirational kitchen as the cover with the door sample
 // revealed on hover; contractors get the door sample straight up with no hover flourish.
@@ -410,11 +397,16 @@ function cardSampleHref(
  */
 export const getCabinetLines = cache(async (program: CabinetProgram): Promise<CabinetLine[]> => {
   const audience = await getAudienceMode();
-  const { data } = await client.fetch({
-    document: CabinetLinesQuery,
-    variables: { rootEntityId: CABINETS_CATEGORY_ID },
-    fetchOptions: { next: { revalidate } },
-  });
+  const [{ data }, table] = await Promise.all([
+    client.fetch({
+      document: CabinetLinesQuery,
+      variables: { rootEntityId: CABINETS_CATEGORY_ID },
+      fetchOptions: { next: { revalidate } },
+    }),
+    getTenByTenTable(),
+  ]);
+  // The 10x10 "from" price per collection and program, summed live from the catalog.
+  const fromPrices = fromPricesByCollection(table);
 
   const root = data.site.categoryTree.find((c) => c.entityId === CABINETS_CATEGORY_ID);
   const children = root?.children ?? [];
@@ -441,9 +433,8 @@ export const getCabinetLines = cache(async (program: CabinetProgram): Promise<Ca
         return null;
       }
 
-      // pricing_10x10.pricing = { rta: {...}, assembled: {...} }
-      const pricingRaw = cat?.pricing.edges?.find((e) => e.node.key === 'pricing')?.node.value;
-      const pricing = parseJson<Record<string, ProgramPricing>>(pricingRaw)?.[program];
+      // The collection's lowest live 10x10 for this program (see lib/estimator/live-prices.ts).
+      const pricing = fromPrices.get(child.path.split('/').filter(Boolean).pop() ?? '')?.[program];
 
       // fulfillment.delivery = { rta: "2 Weeks", assembled: "3 Weeks" }
       const deliveryRaw = cat?.fulfillment.edges?.find((e) => e.node.key === 'delivery')?.node
@@ -555,17 +546,18 @@ export const getCabinetLines = cache(async (program: CabinetProgram): Promise<Ca
         hoverImage,
         photos: named,
         price: pricing?.price,
-        strikePrice: pricing?.strike_price,
-        emiText: pricing?.emi_text,
+        strikePrice: pricing?.strikePrice,
+        emiText: pricing?.emiText,
         deliveryTime: delivery,
         orderSampleHref: sampleUrl || href,
       };
     }),
   );
 
-  // Inactive collections (null above) are gone everywhere. A collection with no price for this
-  // program isn't sold in it (e.g. Rochelle is Assembled only), so it stays off that program's
-  // listing rather than showing a card with no price.
+  // Inactive collections (null above) are gone everywhere. A collection with no live 10x10 for
+  // this program isn't sold in it (its cabinets don't exist in that program, e.g. Prism is
+  // Assembled only), so it stays off that program's listing rather than showing a card with no
+  // price.
   return lines.filter((line): line is CabinetLine => line?.price != null && line.price !== '');
 });
 

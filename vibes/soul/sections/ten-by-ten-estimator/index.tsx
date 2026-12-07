@@ -17,6 +17,7 @@ import {
   dollarsAndCents,
   doorsFor,
   estimateFor,
+  type EstimatorRow,
   type Line,
   type LineId,
   LINES,
@@ -40,6 +41,8 @@ import { fireConfetti } from './confetti';
 interface Props {
   /** Where "Book a free design" goes. */
   designHref: string;
+  /** Every priced pick: the 10x10 summed from the live catalog (server, cached an hour). */
+  rows: EstimatorRow[];
   /** Kitchen per line, door sample per door style, swatch per color (from the live collections). */
   visuals: EstimatorVisuals;
   className?: string;
@@ -73,6 +76,8 @@ interface Wizard {
   colors: ColorOption[];
   colorMode: ColorMode;
   estimate: TenByTenEstimate | null;
+  /** The priced row behind the estimate (regular vs current price, live or workbook). */
+  row: EstimatorRow | null;
   /** The furthest step the picks so far allow. */
   reach: number;
   /** Whether the current step's pick is made, so Continue is live. */
@@ -127,6 +132,7 @@ function colorModeFor(
 // cabinet admin (no active collection → no pictures, no page → not offered).
 function doorsAvailable(
   visuals: EstimatorVisuals,
+  rows: EstimatorRow[],
   line: LineId | undefined,
   program: string | undefined,
 ): string[] {
@@ -134,13 +140,14 @@ function doorsAvailable(
 
   const active = visuals.activeDoors[line];
 
-  return doorsFor(line, program).filter((d) => active == null || active.includes(d));
+  return doorsFor(rows, line, program).filter((d) => active == null || active.includes(d));
 }
 
 // The colours to offer: a Euro door's current colours from its collection (the workbook lags
 // behind, e.g. the Tribeca lines' Egger decors), else the workbook's list.
 function colorsAvailable(
   visuals: EstimatorVisuals,
+  rows: EstimatorRow[],
   line: LineId | undefined,
   program: string | undefined,
   door: string | null,
@@ -151,7 +158,7 @@ function colorsAvailable(
 
   if (current) return current.map((name) => ({ name, tier: 'standard' as const }));
 
-  return colorsFor(line, program, door);
+  return colorsFor(rows, line, program, door);
 }
 
 function finishDoorFor(
@@ -167,7 +174,7 @@ function finishDoorFor(
   );
 }
 
-function useWizard(visuals: EstimatorVisuals): Wizard {
+function useWizard(visuals: EstimatorVisuals, rows: EstimatorRow[]): Wizard {
   const [step, setStep] = useState(1);
   const [shape, setShape] = useState<ShapeId>('l-shape');
   const [lineId, setLineId] = useState<LineId | null>(null);
@@ -177,11 +184,11 @@ function useWizard(visuals: EstimatorVisuals): Wizard {
 
   const line = LINES.find((l) => l.id === lineId);
   const lineReady = line !== undefined && (line.variants.length === 0 || program !== undefined);
-  const doors = doorsAvailable(visuals, line?.id, program);
-  const colors = colorsAvailable(visuals, line?.id, program, door);
+  const doors = doorsAvailable(visuals, rows, line?.id, program);
+  const colors = colorsAvailable(visuals, rows, line?.id, program, door);
   const colorMode = colorModeFor(colors, visuals, line?.id, program, door);
-  const row = line && door && color ? rowFor(line.id, program, door, color) : null;
-  const estimate = row ? estimateFor(row.price) : null;
+  const row = line && door && color ? rowFor(rows, line.id, program, door, color) : null;
+  const estimate = row ? estimateFor(row.current) : null;
 
   let reach = 2;
 
@@ -202,6 +209,7 @@ function useWizard(visuals: EstimatorVisuals): Wizard {
     colors,
     colorMode,
     estimate,
+    row,
     reach,
     canContinue,
     go: setStep,
@@ -222,7 +230,7 @@ function useWizard(visuals: EstimatorVisuals): Wizard {
       setColor(null);
     },
     pickDoor: (d) => {
-      const next = colorsAvailable(visuals, line?.id, program, d);
+      const next = colorsAvailable(visuals, rows, line?.id, program, d);
       const mode = colorModeFor(next, visuals, line?.id, program, d);
 
       setDoor(d);
@@ -243,8 +251,8 @@ function useWizard(visuals: EstimatorVisuals): Wizard {
 // The estimator as a multi-step form: one question on screen at a time (shape, line, door style,
 // color), each answered by picking a picture, then the price card. Continue moves on once the
 // pick is made; Back and the rail at the top go back.
-export function TenByTenEstimator({ designHref, visuals, className }: Props) {
-  const w = useWizard(visuals);
+export function TenByTenEstimator({ designHref, rows, visuals, className }: Props) {
+  const w = useWizard(visuals, rows);
   const top = useRef<HTMLDivElement>(null);
 
   // Keep the question in view when the step changes and the top has scrolled away.
@@ -1165,7 +1173,12 @@ function ResultStep({
               </PickRow>
             </dl>
             <div className="mt-6 border-t border-contrast-100 pt-6">
-              <Result designHref={designHref} estimate={w.estimate} lineHref={lineHref} />
+              <Result
+                designHref={designHref}
+                estimate={w.estimate}
+                lineHref={lineHref}
+                row={w.row}
+              />
             </div>
           </div>
         </div>
@@ -1237,21 +1250,40 @@ function PickRow({
 // note in a green band; then the one next step.
 function Result({
   estimate,
+  row,
   designHref,
   lineHref,
 }: {
   estimate: TenByTenEstimate;
+  row: EstimatorRow | null;
   designHref: string;
   lineHref?: string;
 }) {
   const shown = useCountUp(estimate.price);
+  // A sale on any of the 13 cabinets shows as the regular total struck through.
+  const sale = row != null && row.regular > row.current + 0.005 ? row : null;
 
   return (
     <div>
       <p className="text-xs font-medium text-contrast-500">Your 10×10 kitchen</p>
-      <p className={clsx('font-heading text-5xl font-bold tabular-nums', RED)}>{dollars(shown)}</p>
+      <p className="flex flex-wrap items-baseline gap-x-3">
+        <span className={clsx('font-heading text-5xl font-bold tabular-nums', RED)}>
+          {dollars(shown)}
+        </span>
+        {sale ? (
+          <span className="font-heading text-2xl font-semibold tabular-nums text-contrast-400 line-through">
+            {dollars(sale.regular)}
+          </span>
+        ) : null}
+      </p>
+      {sale ? (
+        <p className="mt-1 text-sm font-semibold text-[#1f4d2b]">
+          You save {dollars(sale.regular - sale.current)} at today&apos;s prices
+        </p>
+      ) : null}
       <p className="mt-1 text-xs text-contrast-500">
         Cabinets only · 13 cabinets · about {estimate.linearFeet} linear feet
+        {row != null && !row.live ? ' · catalog price pending' : ''}
       </p>
       <dl className="mt-4 grid grid-cols-2 gap-3">
         <div className="rounded-2xl bg-[#f9fafd] px-4 py-3">

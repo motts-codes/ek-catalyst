@@ -1,18 +1,33 @@
 import {
   TEN_BY_TEN_APR,
   TEN_BY_TEN_LINEAR_FEET,
-  TEN_BY_TEN_ROWS,
   TEN_BY_TEN_TERM_MONTHS,
-  type TenByTenRow,
-} from './ten-by-ten-prices';
+} from './ten-by-ten-constants';
+
+/**
+ * One priced pick, as the estimator receives it from the server (lib/estimator/live-prices.ts):
+ * the 10x10 summed from the live catalog, or EK's workbook figure where the catalog has no
+ * products for the pick (`live: false`).
+ */
+export interface EstimatorRow {
+  program: string;
+  door: string;
+  color: string;
+  tier: 'standard' | 'premium';
+  /** Sum of the 13 cabinets' regular prices, dollars. */
+  regular: number;
+  /** What a shopper pays today: sale prices where active. */
+  current: number;
+  live: boolean;
+}
 
 /**
  * The 10x10 kitchen estimator (v1, client brief of 25 Oct 2026). Everything is priced off a
  * standard 10x10: 13 cabinets, about 20 linear feet, cabinets only. The customer picks a shape,
  * a cabinet line, a door style and a color; shape and color never change the price (same cabinet
- * mix for every shape; color isn't a price driver within a style), the line and door do. The
- * price table is generated from EK's workbook by scripts/build-ten-by-ten-prices.py; the maths
- * here mirrors the workbook's "Estimator" tab.
+ * mix for every shape; color isn't a price driver within a style), the line and door do. Prices
+ * are summed from the live catalog on the server (live-prices.ts, bill of materials in
+ * ten-by-ten-bom.ts) and arrive here as rows; the maths mirrors the workbook's "Estimator" tab.
  */
 
 export type ShapeId = 'l-shape' | 'u-shape' | 'galley' | 'single-wall';
@@ -151,11 +166,11 @@ export function programsFor(line: LineId, program?: string): string[] {
 }
 
 // Door styles offered by a line (and, for Star / Euro, the chosen build or tier).
-export function doorsFor(line: LineId, program?: string): string[] {
+export function doorsFor(rows: EstimatorRow[], line: LineId, program?: string): string[] {
   const programs = programsFor(line, program);
   const doors = new Set<string>();
 
-  TEN_BY_TEN_ROWS.forEach((row) => {
+  rows.forEach((row) => {
     if (programs.includes(row.program)) doors.add(row.door);
   });
 
@@ -163,17 +178,24 @@ export function doorsFor(line: LineId, program?: string): string[] {
 }
 
 const CODED_COLOR = /\(|\bEB$/;
+const SINGLE_FINISH = 'Standard finish (single color)';
 
 // Colors offered for a door style (standard first, then premium for Prism).
-export function colorsFor(line: LineId, program: string | undefined, door: string): ColorOption[] {
+export function colorsFor(
+  rows: EstimatorRow[],
+  line: LineId,
+  program: string | undefined,
+  door: string,
+): ColorOption[] {
   const programs = programsFor(line, program);
   const seen = new Map<string, ColorOption>();
 
-  TEN_BY_TEN_ROWS.forEach((row) => {
+  rows.forEach((row) => {
     if (!programs.includes(row.program) || row.door !== door || seen.has(row.color)) return;
     // Workbook rows for a colour's edge-band or SKU variants ("CARTE BLANCHE HIGH GLOSS - 1S
     // (HG115-1S)", "…-SILVER EB") price the same door; they are not colours a shopper picks.
-    if (CODED_COLOR.test(row.color)) return;
+    // The single standard finish is kept so a one-finish door arrives with its colour chosen.
+    if (row.color !== SINGLE_FINISH && CODED_COLOR.test(row.color)) return;
 
     seen.set(row.color, {
       name: row.color,
@@ -190,15 +212,14 @@ export function colorsFor(line: LineId, program: string | undefined, door: strin
 
 // The priced row for a complete pick, or null while the pick is incomplete.
 export function rowFor(
+  rows: EstimatorRow[],
   line: LineId,
   program: string | undefined,
   door: string,
   color: string,
-): TenByTenRow | null {
+): EstimatorRow | null {
   const programs = programsFor(line, program);
-  const inDoor = TEN_BY_TEN_ROWS.filter(
-    (row) => programs.includes(row.program) && row.door === door,
-  );
+  const inDoor = rows.filter((row) => programs.includes(row.program) && row.door === door);
   const exact = inDoor.find((row) => row.color === color);
 
   // Outside Prism (where the colour sets the tier) every colour of a door prices the same, so a
@@ -233,16 +254,6 @@ export function estimateFor(price: number): TenByTenEstimate {
     months: n,
     linearFeet: TEN_BY_TEN_LINEAR_FEET,
   };
-}
-
-// The lowest 10x10 price in a line, for the "from" badge on the line cards.
-export function fromPriceFor(line: LineId): number {
-  const programs = programsFor(line);
-
-  return TEN_BY_TEN_ROWS.filter((row) => programs.includes(row.program)).reduce(
-    (min, row) => Math.min(min, row.price),
-    Number.POSITIVE_INFINITY,
-  );
 }
 
 // "$2,510" style, whole dollars.
@@ -317,4 +328,4 @@ export const TEN_BY_TEN_CABINETS: TenByTenCabinet[] = [
 ];
 
 export const TEN_BY_TEN_FINE_PRINT =
-  'Estimates are for cabinets only, based on a standard 13-cabinet 10×10 layout (about 20 linear feet). They do not include countertops, appliances, hardware, delivery or installation. Monthly payments are based on GreenSky financing at 11.99% APR for 180 months, subject to credit approval, and are available in showrooms only. Final pricing is confirmed after a free design consultation. Prices as of October 16, 2026.';
+  'Estimates are for cabinets only, based on a standard 13-cabinet 10×10 layout (about 20 linear feet). They do not include countertops, appliances, hardware, delivery or installation. Monthly payments are based on GreenSky financing at 11.99% APR for 180 months, subject to credit approval, and are available in showrooms only. Final pricing is confirmed after a free design consultation. Prices follow our current catalog and refresh through the day.';

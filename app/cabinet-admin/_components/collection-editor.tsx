@@ -17,10 +17,20 @@ import { validatePrice, validateProductId, validateUrl } from './validators';
 
 const PROGRAM_LABEL = { assembled: 'Assembled', rta: 'RTA' } as const;
 
+/** The collection's live 10×10 for one program, as the cards show it (lib/estimator/live-prices.ts). */
+interface LiveFromPrice {
+  price: string;
+  strikePrice?: string;
+  emiText: string;
+  live: boolean;
+}
+
 interface CollectionData {
   id: number;
   name: string;
   metafields: CollectionMetafields;
+  /** Summed live from the catalog; shown read-only in place of the old typed-in pricing. */
+  livePricing?: Partial<Record<'assembled' | 'rta', LiveFromPrice>>;
 }
 
 export function CollectionEditor({
@@ -46,11 +56,6 @@ export function CollectionEditor({
   // Save is blocked when any critical field is malformed. Derived from the STATE object so fields in
   // sub-components can't slip past (empty is always allowed — see validators).
   const hasErrors =
-    (['assembled', 'rta'] as const).some(
-      (p) =>
-        validatePrice(data.pricing[p].price) != null ||
-        validatePrice(data.pricing[p].strike_price) != null,
-    ) ||
     validateUrl(data.doorImage) != null ||
     validateUrl(data.kitchenImage) != null ||
     validateProductId(data.sample.product_id) != null ||
@@ -117,36 +122,59 @@ export function CollectionEditor({
         </Group>
 
         <Group title="10×10 Kitchen Pricing">
+          <p className="mb-3 text-xs text-gray-600">
+            Summed live from the 13 cabinets&apos; catalog prices (regular and sale), refreshed
+            hourly. Nothing to type here: change a cabinet price in BigCommerce, or use Recalculate
+            now on the{' '}
+            <Link className="underline" href="/cabinet-admin?tab=estimator">
+              10×10 prices tab
+            </Link>
+            .
+          </p>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {(['assembled', 'rta'] as const).map((prog) => (
-              <div
-                className={`rounded-lg border p-4 ${
-                  prog === 'assembled' ? 'border-green-100 bg-green-50' : 'border-red-100 bg-red-50'
-                }`}
-                key={prog}
-              >
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                  {prog}
-                </p>
-                <Field
-                  error={validatePrice(data.pricing[prog].price)}
-                  label="Price"
-                  onChange={(v) => setData((d) => set(d, ['pricing', prog, 'price'], v))}
-                  value={data.pricing[prog].price}
-                />
-                <Field
-                  error={validatePrice(data.pricing[prog].strike_price)}
-                  label="Strike price"
-                  onChange={(v) => setData((d) => set(d, ['pricing', prog, 'strike_price'], v))}
-                  value={data.pricing[prog].strike_price}
-                />
-                <Field
-                  label="EMI text"
-                  onChange={(v) => setData((d) => set(d, ['pricing', prog, 'emi_text'], v))}
-                  value={data.pricing[prog].emi_text}
-                />
-              </div>
-            ))}
+            {(['assembled', 'rta'] as const).map((prog) => {
+              const live = collection.livePricing?.[prog];
+
+              return (
+                <div
+                  className={`rounded-lg border p-4 ${
+                    prog === 'assembled'
+                      ? 'border-green-100 bg-green-50'
+                      : 'border-red-100 bg-red-50'
+                  }`}
+                  key={prog}
+                >
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    {PROGRAM_LABEL[prog]}
+                  </p>
+                  {live ? (
+                    <dl className="space-y-1 text-sm">
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-gray-500">From</dt>
+                        <dd className="font-semibold">${live.price}</dd>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-gray-500">Strike price</dt>
+                        <dd>{live.strikePrice ? `$${live.strikePrice}` : '—'}</dd>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-gray-500">Financing</dt>
+                        <dd>{live.emiText}</dd>
+                      </div>
+                      {!live.live && (
+                        <p className="pt-1 text-xs text-amber-800">
+                          Workbook figure: the catalog has no priced set for this program yet.
+                        </p>
+                      )}
+                    </dl>
+                  ) : (
+                    <p className="text-sm text-gray-600">
+                      Not sold in this program (no 13-cabinet set in the catalog).
+                    </p>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </Group>
 
