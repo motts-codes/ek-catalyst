@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 
 import {
   adminSignIn,
@@ -18,9 +18,11 @@ import {
   writeCollectionMetafields,
   writeProgramFaq,
 } from '~/lib/cabinet-admin/collection-shape';
+import { writeEstimatorStatus } from '~/lib/cabinet-admin/estimator-status-shape';
 import { writeGalleryConfig } from '~/lib/cabinet-admin/gallery-shape';
 import { type CabinetOffer, writeCabinetOffers } from '~/lib/cabinet-admin/offers-shape';
 import { type ProductContent, writeProductContent } from '~/lib/cabinet-admin/product-shape';
+import { ESTIMATOR_PRICES_TAG } from '~/lib/estimator/live-prices';
 import type { GalleryConfig } from '~/lib/inspiration/kitchen-gallery-config';
 
 export interface ActionResult {
@@ -179,5 +181,31 @@ export async function saveGalleryAction(config: GalleryConfig): Promise<ActionRe
     return { ok: true };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : 'Save failed.' };
+  }
+}
+
+// "Recalculate now" on the 10×10 prices tab: drop the cached catalog prices behind the 10×10
+// table (lib/estimator/live-prices.ts) so the next request sums them afresh, and re-render every
+// page that shows a 10×10 figure. Records who pressed it and when (estimator.status).
+export async function recalculateEstimatorAction(): Promise<ActionResult> {
+  const adminEmail = await getAdminEmail();
+
+  if (!adminEmail || !(await isAdminAuthenticated())) {
+    return { ok: false, error: 'Not authenticated.' };
+  }
+
+  try {
+    await writeEstimatorStatus({ recalculatedAt: new Date().toISOString(), by: adminEmail });
+    updateTag(ESTIMATOR_PRICES_TAG);
+    revalidatePath('/cabinet-admin');
+    revalidatePath('/mykitchen', 'layout');
+    revalidatePath('/cabinets', 'layout');
+    revalidatePath('/resources/ten-by-ten-kitchen');
+    revalidatePath('/');
+    revalidatePath('/pro');
+
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : 'Recalculation failed.' };
   }
 }

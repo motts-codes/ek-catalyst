@@ -295,13 +295,8 @@ export async function writeCollectionMetafields(
   categoryId: number,
   data: CollectionMetafields,
 ): Promise<void> {
-  await upsertMetafield(
-    'categories',
-    categoryId,
-    'pricing_10x10',
-    'pricing',
-    JSON.stringify({ rta: data.pricing.rta, assembled: data.pricing.assembled }),
-  );
+  // pricing_10x10 is no longer written: the 10×10 figures are summed live from the catalog
+  // (lib/estimator/live-prices.ts). The old value is left in place and ignored.
   await upsertMetafield('categories', categoryId, 'merch', 'info', JSON.stringify(data.merch));
   await upsertMetafield(
     'categories',

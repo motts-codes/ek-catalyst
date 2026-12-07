@@ -1,7 +1,7 @@
 import type { CabinetMapImage } from '@/vibes/soul/sections/cabinet-map';
 import type { PageAction } from '@/vibes/soul/sections/page-kit';
-import { dollars, LINES, rowFor } from '~/lib/estimator/ten-by-ten';
-import { TEN_BY_TEN_LINEAR_FEET, TEN_BY_TEN_ROWS } from '~/lib/estimator/ten-by-ten-prices';
+import { dollars, type EstimatorRow, LINES } from '~/lib/estimator/ten-by-ten';
+import { TEN_BY_TEN_LINEAR_FEET } from '~/lib/estimator/ten-by-ten-constants';
 import { ESTIMATOR_HREF, FREE_DESIGN_HREF } from '~/lib/home/home-content';
 
 // /resources/ten-by-ten-kitchen: Arun's copy of 25 Oct 2026. The cabinet list and every price
@@ -118,12 +118,18 @@ export const TEN_BY_TEN_COVERS = {
   },
 };
 
-// The worked example: an assembled Avon 10×10, its per-foot rate, and a 30-foot kitchen.
-const AVON = rowFor('star', 'Framed Star Assembled', 'Avon', 'Standard finish (single color)');
-const AVON_PRICE = AVON?.price ?? 0;
-const AVON_PER_FOOT = AVON_PRICE / TEN_BY_TEN_LINEAR_FEET;
 const EXAMPLE_FEET = 30;
 const roughly = (n: number) => dollars(Math.round(n / 100) * 100);
+
+// The worked example under the "How to use" steps: an assembled Avon 10×10 at today's price, its
+// per-foot rate, and a 30-foot kitchen. `rows` is the live price table (lib/estimator/live-prices.ts).
+export function tenByTenHowFootnote(rows: EstimatorRow[]): string {
+  const avon = rows.find((r) => r.program === 'Framed Star Assembled' && r.door === 'Avon');
+  const price = avon?.current ?? 0;
+  const perFoot = price / TEN_BY_TEN_LINEAR_FEET;
+
+  return `* An assembled Avon 10×10 is ${dollars(price)}, or about ${dollars(perFoot)} per foot. For a kitchen with ${EXAMPLE_FEET} feet of cabinets, that’s roughly ${roughly(perFoot * EXAMPLE_FEET)} in cabinets.`;
+}
 
 export const TEN_BY_TEN_HOW = {
   title: 'How to use a 10×10 price',
@@ -144,55 +150,49 @@ export const TEN_BY_TEN_HOW = {
       body: 'An island, a pantry or extra trim changes the total. A designer prices your exact layout for free.',
     },
   ],
-  footnote: `* An assembled Avon 10×10 is ${dollars(AVON_PRICE)}, or about ${dollars(AVON_PER_FOOT)} per foot. For a kitchen with ${EXAMPLE_FEET} feet of cabinets, that’s roughly ${roughly(AVON_PER_FOOT * EXAMPLE_FEET)} in cabinets.`,
   actions: [
     { label: 'Price my kitchen', href: ESTIMATOR_HREF, primary: true },
     { label: 'Book a free design consult', href: FREE_DESIGN_HREF, primary: false },
   ],
 } as const;
 
-// The lowest 10×10 price in a workbook program, as "$2,370"; "n/a" when the program isn't sold.
-function fromPrice(program: string): string {
-  const prices = TEN_BY_TEN_ROWS.filter((r) => r.program === program).map((r) => r.price);
+// The lowest 10×10 price in a program, as "$2,370"; "n/a" when the program isn't sold.
+function fromPrice(rows: EstimatorRow[], program: string): string {
+  const prices = rows.filter((r) => r.program === program).map((r) => r.current);
 
   return prices.length > 0 ? dollars(Math.min(...prices)) : 'n/a';
 }
 
-export const TEN_BY_TEN_LINES = {
-  title: 'The 10×10, priced across the lines',
-  description:
-    'These are the lowest 10×10 prices in each line. Every collection shows its own 10×10 price.',
-  columns: ['Line', 'Construction', 'RTA, from', 'Assembled, from'],
-  rows: [
-    [
-      '!Star',
-      'Framed, plywood box',
-      fromPrice('Framed Star RTA'),
-      fromPrice('Framed Star Assembled'),
+// The lines table, priced from the live table (today's prices, sale prices where active).
+export function tenByTenLines(rows: EstimatorRow[]) {
+  const from = (program: string) => fromPrice(rows, program);
+
+  return {
+    title: 'The 10×10, priced across the lines',
+    description:
+      'These are the lowest 10×10 prices in each line. Every collection shows its own 10×10 price.',
+    columns: ['Line', 'Construction', 'RTA, from', 'Assembled, from'],
+    rows: [
+      ['!Star', 'Framed, plywood box', from('Framed Star RTA'), from('Framed Star Assembled')],
+      ['!Prism', 'Framed, painted in 10 colors', from('Framed Prism RTA'), from('Framed Prism')],
+      [
+        '!Euro Max',
+        'Frameless, plywood box',
+        from('Frameless Euro Max RTA'),
+        from('Frameless Euro Max'),
+      ],
+      [
+        '!Euro Value',
+        'Frameless, engineered board box',
+        from('Frameless Euro Value RTA'),
+        from('Frameless Euro Value'),
+      ],
     ],
-    [
-      '!Prism',
-      'Framed, painted in 10 colors',
-      fromPrice('Framed Prism RTA'),
-      fromPrice('Framed Prism'),
-    ],
-    [
-      '!Euro Max',
-      'Frameless, plywood box',
-      fromPrice('Frameless Euro Max RTA'),
-      fromPrice('Frameless Euro Max'),
-    ],
-    [
-      '!Euro Value',
-      'Frameless, engineered board box',
-      fromPrice('Frameless Euro Value RTA'),
-      fromPrice('Frameless Euro Value'),
-    ],
-  ],
-  footnote: `Prices as of ${PRICES_AS_OF}, cabinets only.`,
-  /** Where each line's "Browse" goes, for anyone who wants the collections. */
-  lineHrefs: Object.fromEntries(LINES.map((l) => [l.label, l.href])),
-};
+    footnote: 'Today’s catalog prices, cabinets only.',
+    /** Where each line's "Browse" goes, for anyone who wants the collections. */
+    lineHrefs: Object.fromEntries(LINES.map((l) => [l.label, l.href])),
+  };
+}
 
 export const TEN_BY_TEN_FAQ = {
   headline: 'Questions about the 10×10',

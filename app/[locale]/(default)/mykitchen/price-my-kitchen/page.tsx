@@ -12,7 +12,8 @@ import { TenByTenEstimator } from '@/vibes/soul/sections/ten-by-ten-estimator';
 import { WhatsInside } from '@/vibes/soul/sections/ten-by-ten-estimator/whats-inside';
 import { getCabinetPalette } from '~/lib/cabinets/cabinet-collection';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
-import { doorsFor, TEN_BY_TEN_CABINETS } from '~/lib/estimator/ten-by-ten';
+import { estimatorRows, getTenByTenTable } from '~/lib/estimator/live-prices';
+import { TEN_BY_TEN_CABINETS } from '~/lib/estimator/ten-by-ten';
 import { buildEstimatorVisuals } from '~/lib/estimator/ten-by-ten-visuals';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import { pageMeta } from '~/lib/seo/page-meta';
@@ -39,8 +40,8 @@ const WHY_CARDS = [
 ];
 
 // The 10x10 estimator: a short intro on why kitchens are priced as a 10x10, the four picks, the
-// price. Copy is the client's one-page explainer (Oct 2026); prices come from EK's workbook via
-// scripts/build-ten-by-ten-prices.py.
+// price. Copy is the client's one-page explainer (Oct 2026); prices are summed from the live
+// catalog (lib/estimator/live-prices.ts, cached an hour) and streamed in with the pictures.
 export default async function PriceMyKitchen({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
 
@@ -49,24 +50,18 @@ export default async function PriceMyKitchen({ params }: { params: Promise<{ loc
   // The pictures the picks are made with: a kitchen per line, a door sample per door style and
   // a swatch per color, from the live cabinet collections (assembled + RTA) and the cabinet
   // colour master list (the Euro laminates' hexes).
-  const visuals = Streamable.from(async () => {
-    const [assembled, rta, palette] = await Promise.all([
+  const estimator = Streamable.from(async () => {
+    const [assembled, rta, palette, table] = await Promise.all([
       getCabinetLines('assembled'),
       getCabinetLines('rta'),
       getCabinetPalette(),
+      getTenByTenTable(),
     ]);
     const seen = new Set(assembled.map((l) => l.entityId));
     const collections = [...assembled, ...rta.filter((l) => !seen.has(l.entityId))];
+    const rows = estimatorRows(table);
 
-    return buildEstimatorVisuals(
-      collections,
-      {
-        star: doorsFor('star'),
-        prism: doorsFor('prism'),
-        euro: doorsFor('euro'),
-      },
-      palette,
-    );
+    return { rows, visuals: buildEstimatorVisuals(collections, rows, palette) };
   });
 
   return (
@@ -102,8 +97,10 @@ export default async function PriceMyKitchen({ params }: { params: Promise<{ loc
       />
 
       <HomeSection className="bg-[#fdf3f5] bg-[url('/images/estimator/noise.svg')] bg-repeat">
-        <Stream fallback={<EstimatorSkeleton />} value={visuals}>
-          {(v) => <TenByTenEstimator designHref={FREE_DESIGN_HREF} visuals={v} />}
+        <Stream fallback={<EstimatorSkeleton />} value={estimator}>
+          {({ rows, visuals }) => (
+            <TenByTenEstimator designHref={FREE_DESIGN_HREF} rows={rows} visuals={visuals} />
+          )}
         </Stream>
       </HomeSection>
 

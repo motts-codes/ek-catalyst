@@ -18,17 +18,19 @@ import { DeliveryLadder } from '@/vibes/soul/sections/delivery-ladder';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { PageHero } from '@/vibes/soul/sections/page-kit';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
+import { estimatorRows, getTenByTenTable } from '~/lib/estimator/live-prices';
 import {
   TEN_BY_TEN_CLOSING,
   TEN_BY_TEN_COVERS,
   TEN_BY_TEN_FAQ,
   TEN_BY_TEN_HERO,
   TEN_BY_TEN_HOW,
-  TEN_BY_TEN_LINES,
   TEN_BY_TEN_LIST,
   TEN_BY_TEN_MAP_IMAGES,
   TEN_BY_TEN_MAP_ITEMS,
   TEN_BY_TEN_PAGE_HREF,
+  tenByTenHowFootnote,
+  tenByTenLines,
 } from '~/lib/pages/ten-by-ten-kitchen';
 import { pageMeta } from '~/lib/seo/page-meta';
 
@@ -50,6 +52,10 @@ export default async function TenByTen({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
 
   setRequestLocale(locale);
+
+  // Today's prices for the worked example and the lines table (cached an hour, see live-prices.ts).
+  const rows = estimatorRows(await getTenByTenTable());
+  const lines = tenByTenLines(rows);
 
   return (
     <>
@@ -150,18 +156,18 @@ export default async function TenByTen({ params }: { params: Promise<{ locale: s
             ))}
           </div>
           <p className="mt-8 max-w-3xl text-xs leading-relaxed text-white">
-            {TEN_BY_TEN_HOW.footnote}
+            {tenByTenHowFootnote(rows)}
           </p>
         </div>
       </HomeSection>
 
       <DeliveryLadder
-        columns={TEN_BY_TEN_LINES.columns}
-        description={TEN_BY_TEN_LINES.description}
-        footnote={TEN_BY_TEN_LINES.footnote}
+        columns={lines.columns}
+        description={lines.description}
+        footnote={lines.footnote}
         look="minimal"
-        rows={TEN_BY_TEN_LINES.rows}
-        title={TEN_BY_TEN_LINES.title}
+        rows={lines.rows}
+        title={lines.title}
       />
 
       <CabinetFaq data={TEN_BY_TEN_FAQ} />

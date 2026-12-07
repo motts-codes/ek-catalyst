@@ -10,6 +10,7 @@ const TABS = [
   { key: 'program-faq', label: 'Cabinet Assembly', href: '/cabinet-admin?tab=program-faq' },
   { key: 'offers', label: 'Offers', href: '/cabinet-admin?tab=offers' },
   { key: 'gallery', label: 'Best sellers', href: '/cabinet-admin?tab=gallery' },
+  { key: 'estimator', label: '10×10 prices', href: '/cabinet-admin?tab=estimator' },
 ] as const;
 
 export type AdminTab = (typeof TABS)[number]['key'];

@@ -14,11 +14,13 @@ import { readProduct } from '~/lib/cabinet-admin/product-shape';
 import { parseProductStatus, type ProductStatusFilter } from '~/lib/cabinet-admin/product-status';
 import { getAdminProducts } from '~/lib/cabinet-admin/products-list';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
+import { fromPricesByCollection, getTenByTenTable } from '~/lib/estimator/live-prices';
 import { galleryKitchens, kitchenOptions } from '~/lib/inspiration/kitchen-gallery-data';
 
 import { AdminShell, type AdminTab } from './_components/admin-shell';
 import { AttributesEditor } from './_components/attributes-editor';
 import { CollectionsTable } from './_components/collections-table';
+import { EstimatorStatus } from './_components/estimator-status';
 import { GalleryEditor } from './_components/gallery-editor';
 import { LoginForm } from './_components/login-form';
 import { OffersEditor } from './_components/offers-editor';
@@ -59,6 +61,7 @@ export default async function CabinetAdminPage(props: Props) {
     'program-faq',
     'offers',
     'gallery',
+    'estimator',
   ];
   const tab: AdminTab = validTabs.includes(sp.tab as AdminTab)
     ? (sp.tab as AdminTab)
@@ -81,6 +84,7 @@ export default async function CabinetAdminPage(props: Props) {
       {tab === 'program-faq' && <ProgramFaqContent />}
       {tab === 'offers' && <OffersContent />}
       {tab === 'gallery' && <GalleryContent />}
+      {tab === 'estimator' && <EstimatorStatus />}
     </AdminShell>
   );
 }
@@ -137,16 +141,22 @@ async function CollectionsContent({ editId }: { editId?: number }) {
     const target = collections.find((c) => c.id === editId);
 
     if (target) {
-      const [metafields, attributes] = await Promise.all([
+      const [metafields, attributes, table] = await Promise.all([
         readCollectionMetafields(editId),
         readCabinetAttributes(),
+        getTenByTenTable(),
       ]);
       const { CollectionEditor } = await import('./_components/collection-editor');
 
       return (
         <CollectionEditor
           attributes={attributes}
-          collection={{ id: target.id, name: target.name, metafields }}
+          collection={{
+            id: target.id,
+            name: target.name,
+            metafields,
+            livePricing: fromPricesByCollection(table).get(target.slug) ?? {},
+          }}
         />
       );
     }

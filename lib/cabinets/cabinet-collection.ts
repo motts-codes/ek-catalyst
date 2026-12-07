@@ -13,6 +13,7 @@ import {
   finishFamily,
   finishLabels,
 } from '~/lib/cabinets/finish-label';
+import { fromPriceOf, getTenByTenTable, rowForCollection } from '~/lib/estimator/live-prices';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
 
 import { type CabinetProgram, CABINETS_CATEGORY_ID } from './cabinet-lines-data';
@@ -137,15 +138,8 @@ const CabinetCollectionQuery = graphql(`
     site {
       category(entityId: $entityId) {
         name
+        path
         description
-        pricing: metafields(namespace: "pricing_10x10") {
-          edges {
-            node {
-              key
-              value
-            }
-          }
-        }
         merch: metafields(namespace: "merch") {
           edges {
             node {
@@ -696,22 +690,20 @@ export interface CabinetCollectionPrograms {
   assembled: boolean;
 }
 
-// Which programs this collection is sold in: a program counts when it has a 10×10 price (the same
-// rule the listings use to hide a collection from a program). Prism and Euro Value lines are
-// Assembled only; Rochelle and Brunswick too.
+// Which programs this collection is sold in: a program counts when the catalog has the 13-cabinet
+// 10×10 set for it (lib/estimator/live-prices.ts; the same rule the listings use to hide a
+// collection from a program). Prism and Euro Value lines are Assembled only.
+const collectionSlug = (path: string) => path.split('/').filter(Boolean).pop() ?? '';
+
 export const getCabinetCollectionPrograms = cache(
   async (categoryId: number): Promise<CabinetCollectionPrograms> => {
-    const cat = await fetchCabinetCollection(categoryId);
-    const pricing = cat
-      ? parseJson<Record<string, ProgramPricing>>(
-          cat.pricing.edges?.find((e) => e.node.key === 'pricing')?.node.value,
-        )
-      : null;
-    const priced = (program: CabinetProgram) => {
-      const price = pricing?.[program]?.price;
-
-      return price != null && price !== '';
-    };
+    const [cat, table] = await Promise.all([
+      fetchCabinetCollection(categoryId),
+      getTenByTenTable(),
+    ]);
+    const slug = cat ? collectionSlug(cat.path) : '';
+    const priced = (program: CabinetProgram) =>
+      cat != null && rowForCollection(table, slug, program) != null;
 
     return { rta: priced('rta'), assembled: priced('assembled') };
   },
@@ -819,13 +811,16 @@ export const getCabinetCollectionHeader = cache(
       .filter((c): c is ColorOption => c != null);
 
     const finishEntry = byFinish[leadFinishName(finish, perFinish, colorOptions) ?? ''];
-    const finishPricing = finishEntry?.[program];
-    const pricing =
-      finishPricing?.price != null && finishPricing.price !== ''
-        ? finishPricing
-        : parseJson<Record<string, ProgramPricing>>(
-            cat.pricing.edges?.find((e) => e.node.key === 'pricing')?.node.value,
-          )?.[program];
+    // The 10×10 for this program, summed live from the catalog: the selected finish's own row
+    // where the collection prices per finish (Prism), else the lowest for the program.
+    const table = await getTenByTenTable();
+    const liveRow = rowForCollection(
+      table,
+      collectionSlug(cat.path),
+      program,
+      leadFinishName(finish, perFinish, colorOptions) ?? undefined,
+    );
+    const pricing = liveRow ? fromPriceOf(liveRow) : undefined;
     const merch = parseJson<MerchInfo>(
       cat.merch.edges?.find((e) => e.node.key === 'info')?.node.value,
     );
@@ -937,8 +932,8 @@ export const getCabinetCollectionHeader = cache(
       selectedFinish: finish ?? undefined,
       finishMode: perFinish ? 'navigate' : 'in-page',
       price: pricing?.price,
-      strikePrice: pricing?.strike_price,
-      emiText: pricing?.emi_text,
+      strikePrice: pricing?.strikePrice,
+      emiText: pricing?.emiText,
       deliveryTime: delivery,
       specSheetUrl: specSheets?.[program],
       // The "Order sample" link: the sample product on the collection (resolved on the channel,
