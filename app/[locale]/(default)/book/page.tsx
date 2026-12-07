@@ -20,7 +20,8 @@ const TIME_OPTIONS = ['9:00 AM', '10:30 AM', '12:00 PM', '1:30 PM', '3:00 PM', '
 
 // Showrooms with two Project Managers get a "who would you like to meet?" choice that appears
 // only while that showroom is selected. `preferred` (from a "Book with Chris" link) preselects
-// that person on their showroom's choice; everywhere else it is "No preference".
+// that person; otherwise the first PM is selected. There is no "no preference": the
+// appointment API books against one designer, so the visitor picks one of the two.
 const pmFieldName = (slug: string) => `pm-${slug}`;
 
 function pmChoices(preferred?: { showroom: string; pm: string }): Field[] {
@@ -31,9 +32,8 @@ function pmChoices(preferred?: { showroom: string; pm: string }): Field[] {
     options: [
       { label: s.pm.name, value: s.pm.name },
       { label: s.secondPm?.name ?? '', value: s.secondPm?.name ?? '' },
-      { label: 'No preference', value: 'either' },
     ],
-    defaultValue: preferred?.showroom === s.slug ? preferred.pm : 'either',
+    defaultValue: preferred?.showroom === s.slug ? preferred.pm : s.pm.name,
     showWhen: { field: 'showroom', equals: s.slug },
   }));
 }
