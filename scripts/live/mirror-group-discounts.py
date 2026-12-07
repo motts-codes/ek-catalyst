@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Mirror a customer group's category discounts from the Stencil tree (1) onto the Catalyst tree (3).
+
+Guest Customer (41) and Retail Customer (7) carry ~130 "percent off category" rules, all written
+against tree-1 category ids, so the Catalyst storefront (tree 3) prices without them. The control
+panel cannot hold rules for both trees at once (saving the tree-3 selection drops the tree-1 rules),
+but the API can: a group's discount_rules is one list, so we PUT the existing rules unchanged plus a
+copy of each category rule pointed at the matching tree-3 category.
+
+Mapping: tree-1 category -> tree-3 category by the go-live redirect map
+(docs/redirects/category-redirects.csv, live_id -> catalyst_id), then by identical URL path, then by
+identical name under the same parent. Product rules are shared across trees and are left alone.
+category_access is widened to include every tree-3 category the group can already see in tree 1.
+
+    python3 scripts/live/mirror-group-discounts.py                 # dry run, both groups
+    python3 scripts/live/mirror-group-discounts.py --group 41      # one group
+    python3 scripts/live/mirror-group-discounts.py --apply         # PUT (needs a Customers-modify token)
+
+Tokens (.env.local): reads use BIGCOMMERCE_CUSTOMERS_READ_TOKEN; --apply needs
+BIGCOMMERCE_CUSTOMERS_WRITE_TOKEN (Customers: modify). Catalog reads use CATALYST_ACCESS_TOKEN via
+lib/bc_guard. Before any PUT the current group JSON is saved under scripts/live/backups/ and the
+script refuses to continue if a single existing rule would be lost.
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from lib.bc_guard import Guard, _load_env  # noqa: E402
+
+REDIRECTS = os.path.join(ROOT, "docs", "redirects", "category-redirects.csv")
+BACKUPS = os.path.join(ROOT, "scripts", "live", "backups")
+GROUPS = {41: "Guest Customer", 7: "Retail Customer"}
+STENCIL_TREE, CATALYST_TREE = 1, 3
+
+
+def api(env: dict, token_key: str, method: str, path: str, body=None):
+    token = env.get(token_key)
+    if not token:
+        sys.exit(f"{token_key} is not set in .env.local")
+    req = urllib.request.Request(
+        f"https://api.bigcommerce.com/stores/{env['BIGCOMMERCE_STORE_HASH']}{path}",
+        data=json.dumps(body).encode() if body is not None else None,
+        method=method,
+        headers={"X-Auth-Token": token, "Accept": "application/json", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            raw = r.read()
+            return json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"{method} {path} -> HTTP {e.code}: {e.read()[:400].decode()}") from None
+
+
+def load_categories(g: Guard) -> dict[int, dict]:
+    cats = g.get_all(f"/v3/catalog/trees/categories?tree_id:in={STENCIL_TREE},{CATALYST_TREE}")
+    return {
+        c["category_id"]: {
+            "id": c["category_id"],
+            "tree": c["tree_id"],
+            "parent": c["parent_id"],
+            "name": c["name"],
+            "url": (c.get("url") or {}).get("path", ""),
+        }
+        for c in cats
+    }
+
+
+def load_redirect_map() -> dict[int, int]:
+    out = {}
+    with open(REDIRECTS, newline="") as f:
+        for row in csv.DictReader(f):
+            try:
+                live, cat = int(row.get("live_id") or 0), int(row.get("catalyst_id") or 0)
+            except ValueError:
+                continue
+            if live and cat:
+                out[live] = cat
+    return out
+
+
+def build_mapper(cats: dict[int, dict], redirects: dict[int, int]):
+    by_url = {c["url"]: c["id"] for c in cats.values() if c["tree"] == CATALYST_TREE and c["url"]}
+    by_parent_name = {}
+    for c in cats.values():
+        if c["tree"] == CATALYST_TREE:
+            parent_name = cats.get(c["parent"], {}).get("name", "")
+            by_parent_name[(parent_name.lower(), c["name"].lower())] = c["id"]
+
+    def to_catalyst(cat_id: int):
+        c = cats.get(cat_id)
+        if not c:
+            return None, "unknown category"
+        if c["tree"] == CATALYST_TREE:
+            return cat_id, "already tree 3"
+        if cat_id in redirects and redirects[cat_id] in cats:
+            return redirects[cat_id], "redirect map"
+        if c["url"] in by_url:
+            return by_url[c["url"]], "same url"
+        parent_name = cats.get(c["parent"], {}).get("name", "")
+        key = (parent_name.lower(), c["name"].lower())
+        if key in by_parent_name:
+            return by_parent_name[key], "same name"
+        return None, "no tree-3 match"
+
+    return to_catalyst
+
+
+def plan_group(group: dict, cats: dict[int, dict], to_catalyst) -> dict:
+    rules = group["discount_rules"]
+    existing = {(r["type"], r.get("category_id"), r.get("product_id")) for r in rules}
+    additions, skipped, conflicts = [], [], []
+    planned: dict[int, dict] = {}  # tree-3 id -> addition (many tree-1 categories fold into one)
+    for r in rules:
+        if r["type"] != "category":
+            continue
+        cid = int(r["category_id"])
+        target, how = to_catalyst(cid)
+        src = cats.get(cid, {})
+        label = f"{src.get('name', '?')} ({cid})"
+        if target is None:
+            skipped.append((label, how))
+            continue
+        if how == "already tree 3":
+            continue
+        # Quick Ship is not on the Catalyst tree; its redirect points at the plain collection,
+        # whose own rule (often a different percentage) is the one to mirror.
+        if src.get("name", "").lower().startswith("quick ship"):
+            skipped.append((label, "Quick Ship: not a tree-3 category"))
+            continue
+        if ("category", str(target), None) in existing:
+            skipped.append((label, f"tree-3 {target} already has a rule"))
+            continue
+        held = planned.get(target)
+        if held:
+            if held["amount"] != r["amount"] or held["method"] != r["method"]:
+                conflicts.append((label, r["amount"], held["_from"], held["amount"], held["_to"]))
+            else:
+                held["_from"] += f", {label}"
+            continue
+        planned[target] = {"type": "category", "method": r["method"], "amount": r["amount"], "category_id": str(target), "_from": label, "_how": how, "_to": f"{cats[target]['name']} ({target})"}
+    additions = list(planned.values())
+
+    access = group.get("category_access") or {}
+    access_ids = set(int(x) for x in access.get("categories", [])) if access.get("type") == "specific" else None
+    access_add = []
+    if access_ids is not None:
+        for cid in sorted(access_ids):
+            target, how = to_catalyst(cid)
+            if target and target not in access_ids and how != "already tree 3":
+                access_add.append(target)
+        access_add = sorted(set(access_add))
+
+    merged_rules = rules + [{k: v for k, v in a.items() if not k.startswith("_")} for a in additions]
+    new_access = None
+    if access_ids is not None and access_add:
+        new_access = {"type": "specific", "categories": sorted(access_ids | set(access_add))}
+    return {"additions": additions, "skipped": skipped, "conflicts": conflicts, "merged_rules": merged_rules, "access_add": access_add, "new_access": new_access}
+
+
+def main():
+    args = sys.argv[1:]
+    apply = "--apply" in args
+    only = int(args[args.index("--group") + 1]) if "--group" in args else None
+    env = _load_env(os.path.join(ROOT, ".env.local"))
+    g = Guard(apply=False)  # catalog reads only
+    cats = load_categories(g)
+    to_catalyst = build_mapper(cats, load_redirect_map())
+    os.makedirs(BACKUPS, exist_ok=True)
+
+    for gid, gname in GROUPS.items():
+        if only and gid != only:
+            continue
+        group = api(env, "BIGCOMMERCE_CUSTOMERS_READ_TOKEN", "GET", f"/v2/customer_groups/{gid}")
+        plan = plan_group(group, cats, to_catalyst)
+        n_rules = len(group["discount_rules"])
+        print(f"\n== {gname} ({gid}): {n_rules} rules now -> {len(plan['merged_rules'])} after; +{len(plan['additions'])} tree-3 rules, access +{len(plan['access_add'])} categories")
+        for a in plan["additions"]:
+            print(f"   + {a['amount']:>8}% {a['_from']:42} -> {a['_to']:42} [{a['_how']}]")
+        for label, why in plan["skipped"]:
+            print(f"   - skip {label:42} {why}")
+        for label, amount, other, other_amount, target in plan["conflicts"]:
+            print(f"   ! CONFLICT {label} wants {amount}% but {other} already gives {target} {other_amount}% (kept the first)")
+
+        if not apply:
+            continue
+        if plan["conflicts"]:
+            sys.exit("refusing to apply while conflicts remain; resolve them with EK first")
+        # Safety: every existing rule must survive unchanged, in order.
+        if plan["merged_rules"][:n_rules] != group["discount_rules"]:
+            sys.exit("refusing to apply: existing rules would change")
+        if not plan["additions"] and not plan["access_add"]:
+            print("   nothing to apply")
+            continue
+        stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+        backup = os.path.join(BACKUPS, f"customer-group-{gid}-{stamp}.json")
+        with open(backup, "w") as f:
+            json.dump(group, f, indent=1)
+        body = {"discount_rules": plan["merged_rules"]}
+        if plan["new_access"]:
+            body["category_access"] = plan["new_access"]
+        print(f"   backup {os.path.relpath(backup, ROOT)}; PUT /v2/customer_groups/{gid} ...")
+        result = api(env, "BIGCOMMERCE_CUSTOMERS_WRITE_TOKEN", "PUT", f"/v2/customer_groups/{gid}", body)
+        print(f"   done: {len(result.get('discount_rules', []))} rules on the group now")
+
+
+if __name__ == "__main__":
+    main()
