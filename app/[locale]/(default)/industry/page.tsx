@@ -49,7 +49,7 @@ export default async function Industry({ params }: { params: Promise<{ locale: s
             title: 'Factory outlet',
             description: 'Clearance stock and floor models, in Bristol.',
             href: 'https://expresskitchensfactoryoutlet.com/',
-            linkLabel: 'Visit the outlet ↗',
+            linkLabel: 'Visit the outlet',
           },
           {
             title: 'Multifamily',
@@ -61,7 +61,7 @@ export default async function Industry({ params }: { params: Promise<{ locale: s
             title: 'Wholesale',
             description: 'Supply for dealers and distributors, through Kunal Kitchens.',
             href: 'https://kunalkitchens.com/',
-            linkLabel: 'Kunal Kitchens ↗',
+            linkLabel: 'Kunal Kitchens',
           },
           {
             title: 'Commercial',

@@ -30,7 +30,7 @@ export default async function FindAPro({ params }: { params: Promise<{ locale: s
       <PageHero
         actions={[
           { label: 'Find a showroom', href: '/showrooms', primary: true },
-          { label: 'Search installers near you ↗', href: DIRECTORY_HREF, style: 'outline' },
+          { label: 'Search installers near you', href: DIRECTORY_HREF, style: 'outline' },
         ]}
         description="Order through a showroom and, in Connecticut, we can install it for you. Ordering online? Here’s how to find a good installer."
         image={{

@@ -227,7 +227,7 @@ export default async function Pro({ params }: Props) {
             kicker="Special pricing for the trade"
             phone={{ label: 'Call or text 860-247-1000', href: 'tel:+18602471000' }}
             primary={{ label: 'Talk to the trade team', href: TRADE_CONTACT_HREF }}
-            secondary={{ label: 'Visit the Factory Outlet ↗', href: FACTORY_OUTLET_URL }}
+            secondary={{ label: 'Visit the Factory Outlet', href: FACTORY_OUTLET_URL }}
             tint={false}
             title="Got a job coming up?"
           />

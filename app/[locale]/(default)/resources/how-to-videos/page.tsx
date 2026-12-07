@@ -66,7 +66,7 @@ export default async function HowToVideos({ params }: { params: Promise<{ locale
       <PageHero
         actions={[
           { label: 'Watch the videos', href: '#videos', primary: true },
-          { label: 'Our YouTube channel ↗', href: YOUTUBE_CHANNEL, style: 'outline' },
+          { label: 'Our YouTube channel', href: YOUTUBE_CHANNEL, style: 'outline' },
         ]}
         description="Short films that show you rather than tell you: how a base cabinet goes together, how a lazy susan and a corner wall cabinet fit, how a tall utility cabinet stands up, how roll-out trays go in, and how each closet unit is built. Watch one before you open the box and the build goes faster."
         image={{
@@ -80,7 +80,7 @@ export default async function HowToVideos({ params }: { params: Promise<{ locale
       />
       <div id="videos" />
       <VideoGrid
-        action={{ label: 'Open the playlist on YouTube ↗', href: PLAYLIST_HREF }}
+        action={{ label: 'Open the playlist on YouTube', href: PLAYLIST_HREF }}
         columns={3}
         description="Our installation guide, one cabinet at a time. Tap a film to watch it here."
         kicker="Installation guide"
@@ -97,7 +97,7 @@ export default async function HowToVideos({ params }: { params: Promise<{ locale
         videos={CLOSET_VIDEOS}
       />
       <Prose
-        actions={[{ label: 'Subscribe on YouTube ↗', href: YOUTUBE_CHANNEL }]}
+        actions={[{ label: 'Subscribe on YouTube', href: YOUTUBE_CHANNEL }]}
         body={[
           "We're filming more: measuring your kitchen, what happens at a design consult, and what a good installation looks like. New films land on our YouTube channel first.",
         ]}
