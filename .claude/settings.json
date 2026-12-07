@@ -1,5 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "permissions": {
+    "allow": [
+      "Bash(git push *)",
+      "Bash(/usr/bin/git push *)",
+      "Bash(npx vercel deploy *)",
+      "Bash(npx vercel alias *)",
+      "Bash(npx vercel ls *)",
+      "Bash(npx vercel logs *)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
