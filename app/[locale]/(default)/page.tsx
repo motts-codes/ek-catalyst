@@ -38,7 +38,7 @@ import {
   STORY,
   THREE_WAYS,
 } from '~/lib/home/home-content';
-import { SALE_SOURCE_CATEGORY_IDS, SALE_SOURCE_FETCH_LIMIT } from '~/lib/home/sale-sources';
+import { interleave, SALE_SOURCES, SALE_TAB_MAX } from '~/lib/home/sale-sources';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { EditableSection } from '~/lib/makeswift/components/editable-section';
 import { CATEGORY_CAROUSEL_TYPE, HERO_SPLIT_TYPE } from '~/lib/makeswift/components/section-types';
@@ -116,18 +116,22 @@ export default async function Home({ params }: Props) {
   const toCards = (raw: Streamable<GetProductsResponse>) =>
     Streamable.from(async () => productCardTransformer(await raw, format));
 
-  // Products from the categories that carry a discount (lib/home/sale-sources.ts); BigCommerce has
-  // no "on sale" filter of its own.
+  // A few best sellers from each discounted department (lib/home/sale-sources.ts), interleaved
+  // so the row spans the store; BigCommerce has no "on sale" filter of its own.
   const rawSaleSources = Streamable.from(async () => {
-    if (SALE_SOURCE_CATEGORY_IDS.length === 0) return [];
-
     const currencyCode = await getPreferredCurrencyCode();
-    const search = await fetchFacetedSearch(
-      { categoryIn: SALE_SOURCE_CATEGORY_IDS.map(String), limit: SALE_SOURCE_FETCH_LIMIT },
-      currencyCode,
+    const perSource = await Promise.all(
+      SALE_SOURCES.map(async ({ categoryId, take, minPrice }) => {
+        const search = await fetchFacetedSearch(
+          { categoryIn: [String(categoryId)], limit: take, minPrice, sort: 'best_selling' },
+          currencyCode,
+        );
+
+        return search.products.items;
+      }),
     );
 
-    return search.products.items;
+    return interleave(perSource);
   });
 
   // "On sale" = the discounted categories' products first, then any product across the three
@@ -155,7 +159,7 @@ export default async function Home({ params }: Props) {
       );
     });
 
-    return productCardTransformer(sale, format);
+    return productCardTransformer(sale.slice(0, SALE_TAB_MAX), format);
   });
 
   const productTabs = [
