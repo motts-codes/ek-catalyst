@@ -23,7 +23,8 @@ export interface WebhookResult {
 }
 
 export function leadWebhookMap(): Record<string, string> {
-  const raw = process.env.LEAD_WEBHOOK_MAP;
+  // Tolerate the value being pasted into a dashboard with the quotes that wrap it in .env.local.
+  const raw = (process.env.LEAD_WEBHOOK_MAP ?? '').trim().replace(/^(['"])([\s\S]*)\1$/, '$2');
 
   if (!raw) return {};
 
@@ -39,6 +40,12 @@ export function leadWebhookMap(): Record<string, string> {
 
     return out;
   } catch {
+    // Shape only, never the content: enough to see a bad paste in the logs.
+    // eslint-disable-next-line no-console
+    console.error(
+      `[lead:config] LEAD_WEBHOOK_MAP is set but is not valid JSON (length ${raw.length}, starts with ${JSON.stringify(raw.slice(0, 1))})`,
+    );
+
     return {};
   }
 }
