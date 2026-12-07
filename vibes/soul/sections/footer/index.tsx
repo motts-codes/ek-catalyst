@@ -217,7 +217,7 @@ export const Footer = ({
                     .filter((section) => section.title != null && section.title !== '')
                     .map((section) => ({
                       title: section.title ?? '',
-                      children: <SectionLinks links={section.links} />,
+                      children: <SectionLinks links={section.links} phone />,
                     }))}
                 />
                 {contactPanel && (
@@ -313,14 +313,16 @@ function SocialMediaLinksSkeleton() {
   );
 }
 
-function SectionLinks({ links }: { links: FooterLink[] }) {
+// `phone`: the open accordion row on small screens, where the links sit in two columns at a
+// slightly larger size (thumb targets); sub-headings such as "Offers" span both columns.
+function SectionLinks({ links, phone = false }: { links: FooterLink[]; phone?: boolean }) {
   return (
-    <ul>
+    <ul className={clsx(phone && 'grid grid-cols-2 gap-x-6')}>
       {links.map((link, idx) => (
-        <li key={idx}>
+        <li className={clsx(phone && link.href == null && 'col-span-2')} key={idx}>
           {link.href != null && link.href !== '' ? (
             <Link
-              className={footerLinkClassName}
+              className={clsx(footerLinkClassName, phone && 'py-2 text-base')}
               href={link.href}
               rel={link.target === '_blank' ? 'noopener noreferrer' : undefined}
               target={link.target}
@@ -328,7 +330,12 @@ function SectionLinks({ links }: { links: FooterLink[] }) {
               {link.label}
             </Link>
           ) : (
-            <span className="mb-1 mt-3 block text-xs font-semibold uppercase tracking-wide text-foreground">
+            <span
+              className={clsx(
+                'mb-1 mt-3 block font-semibold uppercase tracking-wide text-foreground',
+                phone ? 'text-[13px]' : 'text-xs',
+              )}
+            >
               {link.label}
             </span>
           )}
