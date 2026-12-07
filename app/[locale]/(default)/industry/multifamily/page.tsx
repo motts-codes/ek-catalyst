@@ -12,7 +12,7 @@ import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs
 import { StepsAccordion } from '@/vibes/soul/sections/page-kit/steps-accordion';
 import { MetricsTicker } from '@/vibes/soul/sections/why-us-scroll';
 import { industryFields } from '~/lib/forms/industry-fields';
-import { submitIndustryLead } from '~/lib/forms/submit-lead';
+import { submitMultifamilyLead } from '~/lib/forms/submit-lead';
 import { PROJECT_LOGOS } from '~/lib/pages/project-logos';
 import { pageMeta } from '~/lib/seo/page-meta';
 
@@ -251,7 +251,7 @@ export default async function Multifamily({ params }: { params: Promise<{ locale
       </HomeSection>
       <CabinetFaq data={{ headline: 'Questions from property managers', items: FAQ }} />
       <LeadFormCard
-        action={submitIndustryLead}
+        action={submitMultifamilyLead}
         description="Tell us the unit count and timeline, and we'll come back with portfolio pricing."
         fields={industryFields('Project: number of units')}
         fine={
