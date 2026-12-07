@@ -49,10 +49,16 @@ async function deliverLead(
     channels.push(
       postLeadWebhooks(payload, form).then((hits) => ({
         channel: 'webhook',
-        ok: hits.some((r) => r.ok),
-        // Host + status per target, for the delivery log (never the full URL: it is the secret).
+        // Every target must take it: the sheet logger succeeding must not hide the CRM
+        // workflow refusing (Pabbly answers 404 "Workflow deactivated" when it is switched off).
+        ok: hits.every((r) => r.ok),
+        // Host, status and what the target answered, for the delivery log (never the full URL:
+        // it is the secret).
         detail: hits
-          .map((r) => `${new URL(r.url).hostname} ${r.status ?? r.error ?? '?'}`)
+          .map(
+            (r) =>
+              `${new URL(r.url).hostname} ${r.status ?? r.error ?? '?'}${r.body ? ` "${r.body}"` : ''}`,
+          )
           .join(', '),
         error: hits
           .filter((r) => !r.ok)
@@ -87,7 +93,7 @@ async function deliverLead(
   console.info(
     `[lead:delivered] ${form} ${results
       .map((r) => `${r.channel}: ${r.ok ? 'ok' : 'FAILED'}${r.detail ? ` (${r.detail})` : ''}`)
-      .join(' | ')}`,
+      .join(' | ')} keys: ${Object.keys(payload).join(',')}`,
   );
 
   if (failed.length > 0) {

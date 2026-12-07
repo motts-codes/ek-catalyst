@@ -17,6 +17,8 @@ export interface WebhookResult {
   url: string;
   ok: boolean;
   status?: number;
+  /** Start of the response body, for the delivery log (Pabbly answers with a short JSON status). */
+  body?: string;
   error?: string;
 }
 
@@ -80,5 +82,7 @@ async function postOne(url: string, payload: Record<string, string>): Promise<We
     redirect: 'follow',
   });
 
-  return { url, ok: response.ok, status: response.status };
+  const body = (await response.text().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 160);
+
+  return { url, ok: response.ok, status: response.status, body };
 }
