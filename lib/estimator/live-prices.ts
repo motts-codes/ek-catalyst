@@ -85,7 +85,7 @@ export type CabinetProgramKey = 'assembled' | 'rta';
 
 /** The "from" price a collection shows for one program, as the cards and header render it. */
 export interface FromPrice {
-  /** Whole dollars as digits ("2947"); the components add the commas. */
+  /** Dollars and cents as digits ("2947.13"); the components add the symbol and commas. */
   price: string;
   /** Regular price when the current one is lower, same format. */
   strikePrice?: string;
@@ -399,7 +399,9 @@ export function estimatorRows(table: TenByTenTable): EstimatorRow[] {
     }));
 }
 
-const dollarsDigits = (value: number) => String(Math.round(value));
+// Dollars and cents as digits ("2947.13"); the cards and header add the symbol and commas and
+// render the cents raised, as the old hand-typed metafield prices did.
+const dollarsDigits = (value: number) => value.toFixed(2);
 
 // Which listing a workbook program belongs to; null for the workbook-only program.
 export function programKeyOf(program: string): CabinetProgramKey | null {
