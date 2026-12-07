@@ -1,0 +1,1122 @@
+{
+ "id": 7,
+ "name": "Retail Customer",
+ "category_access": {
+  "type": "specific",
+  "categories": [
+   19,
+   20,
+   21,
+   22,
+   25,
+   27,
+   39,
+   40,
+   42,
+   43,
+   52,
+   59,
+   66,
+   74,
+   81,
+   86,
+   88,
+   90,
+   92,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   136,
+   138,
+   140,
+   141,
+   142,
+   143,
+   144,
+   145,
+   146,
+   147,
+   266,
+   275,
+   290,
+   325,
+   326,
+   329,
+   360,
+   361,
+   362,
+   363,
+   364,
+   365,
+   366,
+   367,
+   368,
+   369,
+   370,
+   371,
+   372,
+   373,
+   374,
+   375,
+   376,
+   377,
+   378,
+   380,
+   381,
+   382,
+   383,
+   384,
+   385,
+   386,
+   387,
+   388,
+   389,
+   392,
+   430,
+   433,
+   436,
+   439,
+   440,
+   441,
+   442,
+   443,
+   446,
+   447,
+   450,
+   451,
+   455,
+   458,
+   483,
+   486,
+   487,
+   489,
+   521,
+   522,
+   523,
+   526,
+   527,
+   528,
+   530,
+   531,
+   532,
+   533,
+   534,
+   536,
+   537,
+   538,
+   539,
+   540,
+   542,
+   543,
+   544,
+   545,
+   546,
+   548,
+   549,
+   550,
+   551,
+   552,
+   554,
+   555,
+   556,
+   557,
+   558,
+   560,
+   561,
+   562,
+   563,
+   564,
+   566,
+   567,
+   568,
+   569,
+   570,
+   572,
+   573,
+   574,
+   575,
+   576,
+   578,
+   579,
+   580,
+   581,
+   582,
+   584,
+   585,
+   586,
+   587,
+   588,
+   589,
+   590,
+   591,
+   592,
+   593,
+   594,
+   595,
+   596,
+   597,
+   598,
+   599,
+   600,
+   601,
+   602,
+   603,
+   604,
+   605,
+   606,
+   607,
+   608,
+   609,
+   610,
+   611,
+   612,
+   613,
+   614,
+   615,
+   628,
+   629,
+   630,
+   631,
+   632,
+   635,
+   638,
+   639,
+   640,
+   641,
+   642,
+   643,
+   644,
+   652,
+   653,
+   654,
+   655,
+   656,
+   657,
+   658,
+   659,
+   660,
+   661,
+   662,
+   663,
+   664,
+   665,
+   666,
+   667,
+   668,
+   669,
+   670,
+   671,
+   672,
+   673,
+   674,
+   675,
+   801,
+   802,
+   803,
+   804,
+   805,
+   806,
+   807,
+   808,
+   809,
+   810,
+   811,
+   812,
+   813,
+   814,
+   815,
+   816,
+   817,
+   818,
+   819,
+   820,
+   821,
+   822,
+   823,
+   824,
+   825,
+   826,
+   827,
+   828,
+   829,
+   830,
+   831,
+   832,
+   833,
+   834,
+   835,
+   836,
+   837,
+   838,
+   839,
+   840,
+   841,
+   842,
+   843,
+   844,
+   845,
+   846,
+   847,
+   848,
+   849,
+   850,
+   851,
+   852,
+   853,
+   854,
+   855,
+   856,
+   857,
+   858,
+   859,
+   860,
+   861,
+   862,
+   863,
+   864,
+   865,
+   866,
+   867,
+   868,
+   869,
+   870,
+   871,
+   872,
+   873,
+   874,
+   875,
+   876,
+   877,
+   878,
+   879,
+   880,
+   881,
+   882,
+   883,
+   884,
+   885,
+   886,
+   887,
+   888,
+   889,
+   890,
+   891,
+   892,
+   893,
+   894
+  ]
+ },
+ "discount_rules": [
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "27"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "20"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "19"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "99"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "290"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "30.0000",
+   "category_id": "40"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "275"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "86"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "90"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "92"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "74"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "59"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "66"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "39"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "52"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "136"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "30.0000",
+   "category_id": "322"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "22"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "88"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "430"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "30.0000",
+   "category_id": "433"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "436"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "446"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "439"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "440"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "450"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "451"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "441"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "455"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "442"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "443"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "600"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "601"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "607"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "602"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "603"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "606"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "604"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "608"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "605"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "599"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "590"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "591"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "597"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "592"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "593"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "596"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "594"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "598"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "595"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "589"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "548"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "566"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "572"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "578"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "536"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "554"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "542"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "584"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "560"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "530"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "549"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "567"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "573"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "579"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "537"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "555"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "543"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "585"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "561"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "531"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "550"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "568"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "574"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "580"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "538"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "556"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "544"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "586"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "562"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "532"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "551"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "569"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "575"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "581"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "557"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "545"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "587"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "563"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "533"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "539"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "552"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "570"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "576"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "582"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "540"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "558"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "546"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "588"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "564"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "534"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "447"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "30.0000",
+   "category_id": "612"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "30.0000",
+   "category_id": "613"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "628"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "629"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "631"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "632"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "630"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "14.3500",
+   "product_id": "23100"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "14.3500",
+   "product_id": "61816"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "638"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "639"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "640"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "641"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "642"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "643"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "644"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "652"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "653"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "654"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "655"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "656"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "657"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "658"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "662"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "663"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "664"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "659"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "660"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "661"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "673"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "805"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "14.3500",
+   "category_id": "837"
+  }
+ ],
+ "date_created": null,
+ "date_modified": "2026-12-07 18:53:06",
+ "is_group_for_guests": false,
+ "is_default": true
+}
