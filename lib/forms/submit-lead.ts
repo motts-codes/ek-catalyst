@@ -5,7 +5,7 @@ import { parseWithZod } from '@conform-to/zod';
 import { getLocale } from 'next-intl/server';
 
 import { DynamicFormActionArgs } from '@/vibes/soul/form/dynamic-form';
-import { Field, schema } from '@/vibes/soul/form/dynamic-form/schema';
+import { Field, type FieldGroup, schema } from '@/vibes/soul/form/dynamic-form/schema';
 import { redirect } from '~/i18n/routing';
 
 import { createMondayLead, isMondayConfigured } from '../leads/monday';
@@ -107,6 +107,23 @@ async function deliverLead(
   }
 }
 
+// A conditional field (`showWhen`) stays mounted while hidden so its state survives the visitor
+// switching back, which means a stale answer would still post (pick a Project Manager for
+// Newington, then change the showroom to Brookfield). Drop any whose condition is not met.
+function withoutHiddenFields<F extends Field>(
+  fields: Array<F | FieldGroup<F>>,
+  value: Record<string, unknown>,
+): Record<string, unknown> {
+  const hidden = new Set(
+    fields
+      .flat()
+      .filter((field) => field.showWhen && value[field.showWhen.field] !== field.showWhen.equals)
+      .map((field) => field.name),
+  );
+
+  return Object.fromEntries(Object.entries(value).filter(([key]) => !hidden.has(key)));
+}
+
 async function submitLead<F extends Field>(
   meta: LeadMeta,
   { fields, optionLabels }: DynamicFormActionArgs<F>,
@@ -127,7 +144,12 @@ async function submitLead<F extends Field>(
     return { lastResult: submission.reply() };
   }
 
-  await deliverLead(meta.form, submission.value, extractTracking(formData), optionLabels);
+  await deliverLead(
+    meta.form,
+    withoutHiddenFields(fields, submission.value),
+    extractTracking(formData),
+    optionLabels,
+  );
 
   return redirect({ href: meta.confirmPath, locale: await getLocale() });
 }
