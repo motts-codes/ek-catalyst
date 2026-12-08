@@ -1,0 +1,132 @@
+{
+ "group": 41,
+ "same": 350,
+ "diffs": [
+  {
+   "id": 1990,
+   "sku": "SD-CH",
+   "name": "Paani Faucets SDCH Soap Dispenser Accessories - Chrome Finish - SD-CH",
+   "visible": true,
+   "list": 42.83,
+   "stencil": 36.68,
+   "catalyst": 42.83,
+   "tree3": [
+    {
+     "id": 807,
+     "name": "Sinks & Faucets",
+     "parent": "-"
+    },
+    {
+     "id": 862,
+     "name": "Accessories",
+     "parent": "Sinks & Faucets"
+    }
+   ]
+  },
+  {
+   "id": 61512,
+   "sku": "GFC1020N",
+   "name": "GE DISPOSALL 1 HP Continuous Feed Garbage Disposer Non-Corded - Black ",
+   "visible": true,
+   "list": 202.99,
+   "stencil": 142.09,
+   "catalyst": 202.99,
+   "tree3": [
+    {
+     "id": 801,
+     "name": "Appliances",
+     "parent": "-"
+    },
+    {
+     "id": 872,
+     "name": "Garbage Disposals",
+     "parent": "Appliances"
+    }
+   ]
+  },
+  {
+   "id": 62013,
+   "sku": "KSPOP-07 Overflow",
+   "name": "Oakland Push Style Pop-Up with Overflow - Satin Gold - KSPOP-07 W/Over",
+   "visible": true,
+   "list": 33.47,
+   "stencil": 28.67,
+   "catalyst": 33.47,
+   "tree3": [
+    {
+     "id": 807,
+     "name": "Sinks & Faucets",
+     "parent": "-"
+    },
+    {
+     "id": 862,
+     "name": "Accessories",
+     "parent": "Sinks & Faucets"
+    }
+   ]
+  },
+  {
+   "id": 62014,
+   "sku": "KBDP-C",
+   "name": "KBDP-C - Faucet Deck Plate with 3 HOLES",
+   "visible": true,
+   "list": 11.95,
+   "stencil": 10.24,
+   "catalyst": 11.95,
+   "tree3": [
+    {
+     "id": 807,
+     "name": "Sinks & Faucets",
+     "parent": "-"
+    },
+    {
+     "id": 862,
+     "name": "Accessories",
+     "parent": "Sinks & Faucets"
+    }
+   ]
+  },
+  {
+   "id": 62017,
+   "sku": "KKDP-SG",
+   "name": "KKDP-SG - Faucet Deck Plate with 3 HOLES",
+   "visible": true,
+   "list": 11.95,
+   "stencil": 10.24,
+   "catalyst": 11.95,
+   "tree3": [
+    {
+     "id": 807,
+     "name": "Sinks & Faucets",
+     "parent": "-"
+    },
+    {
+     "id": 862,
+     "name": "Accessories",
+     "parent": "Sinks & Faucets"
+    }
+   ]
+  },
+  {
+   "id": 62107,
+   "sku": "KSSD-04",
+   "name": "KSSD-04 - Soap Dispenser Brushed Nickel with Single HOLE",
+   "visible": true,
+   "list": 35.86,
+   "stencil": 30.71,
+   "catalyst": 35.86,
+   "tree3": [
+    {
+     "id": 807,
+     "name": "Sinks & Faucets",
+     "parent": "-"
+    },
+    {
+     "id": 862,
+     "name": "Accessories",
+     "parent": "Sinks & Faucets"
+    }
+   ]
+  }
+ ]
+}
