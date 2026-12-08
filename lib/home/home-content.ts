@@ -16,12 +16,13 @@ import { type Metric } from '@/vibes/soul/sections/why-us-scroll';
 export const FREE_DESIGN_HREF = '/mykitchen/free-design-consult';
 export const SAMPLES_HREF = '/samples';
 
-// The looping clip in the samples callout (home, consult, samples page).
-// The one samples clip (the marble sample wheel, Nov 2026). Every samples callout reads this.
+// The one samples clip (the rotating marble sample wheel, v8 from EK, 8 Dec 2026). Every samples
+// callout reads this: home and the free design consult page. The webm and poster are made from
+// the mp4 with ffmpeg (VP9 crf 28; first frame).
 export const SAMPLES_VIDEO = {
-  webm: '/images/home/samples/sample-wheel-marble-v3.webm',
-  mp4: '/images/home/samples/sample-wheel-marble-v3.mp4',
-  poster: '/images/home/samples/sample-wheel-marble-v3-poster.jpg',
+  webm: '/images/home/samples/sample-wheel-marble-v8.webm',
+  mp4: '/images/home/samples/sample-wheel-marble-v8.mp4',
+  poster: '/images/home/samples/sample-wheel-marble-v8-poster.jpg',
 };
 export const ESTIMATOR_HREF = '/mykitchen/price-my-kitchen';
 
