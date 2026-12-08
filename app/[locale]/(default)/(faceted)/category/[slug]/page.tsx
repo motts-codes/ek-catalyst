@@ -120,7 +120,7 @@ const compareLoader = createCompareLoader();
 
 type Program = 'assembled' | 'rta';
 
-const PROGRAM_WORD = { assembled: 'assembled', rta: 'RTA' };
+const PROGRAM_HEADING = { assembled: 'Assembled', rta: 'RTA' };
 
 // Facets that say nothing on the samples pages: every sample is "TRIM & DECORATIVE" and the few
 // with cabinet dimensions are the door-and-drawer sets. The sidebar keeps Price Range, Product
@@ -151,8 +151,9 @@ function samplesScope(
   return { sampleKind, scopeKey: sampleKindCategoryIds(sampleKind, children ?? []).join(',') };
 }
 
-// On a collection page the grid heading names the program being shown ("Avon assembled cabinets");
-// the samples page says "Door samples" (or the kind); every other category its own name.
+// On a collection page the grid heading names the program being shown, in title case like the
+// page's other headings ("Avon Assembled Cabinets"; Arun, 8 Dec 2026); the samples page says
+// "Door samples" (or the kind); every other category its own name.
 function getGridTitle(
   category: { name: string; path: string },
   kind: CategoryHeaderKind,
@@ -162,9 +163,12 @@ function getGridTitle(
   if (kind === 'samples') return samplesGridTitle(sampleKind);
   if (kind !== 'cabinet') return category.name;
 
-  return program
-    ? `${category.name} ${PROGRAM_WORD[program]} cabinets`
-    : `${category.name} cabinets`;
+  return collectionTitle(category.name, program);
+}
+
+// "<collection> Assembled Cabinets" / "<collection> RTA Cabinets" (just "Cabinets" with no program).
+function collectionTitle(name: string, program: Program | null): string {
+  return program ? `${name} ${PROGRAM_HEADING[program]} Cabinets` : `${name} Cabinets`;
 }
 
 // Where a request for a category belongs, and the URL the listing lives at. A collection lives
@@ -210,21 +214,14 @@ function switchHrefFor(switchable: boolean, categoryPath: string, program: Progr
   return switchable ? getSwitchHref(categoryPath, program) : undefined;
 }
 
-// Page 2 onwards: the heading is the collection and its program in title case, like every other
-// h1 ("Avon Painted White Assembled Cabinets"; Arun, 8 Dec 2026), or the category's keyword h1.
-// The grid's own toolbar label (getGridTitle) stays sentence case.
-const PROGRAM_HEADING = { assembled: 'Assembled', rta: 'RTA' };
-
+// Page 2 onwards: the heading is the collection title ("Avon Painted White Assembled Cabinets")
+// or the category's keyword h1.
 function pagedTitle(
   isCollection: boolean,
   category: { name: string; seoContent: { edges: Parameters<typeof parseSeoH1>[0] } },
   program: Program | null,
 ): string {
-  if (isCollection) {
-    return program
-      ? `${category.name} ${PROGRAM_HEADING[program]} Cabinets`
-      : `${category.name} Cabinets`;
-  }
+  if (isCollection) return collectionTitle(category.name, program);
 
   return parseSeoH1(category.seoContent.edges) || category.name;
 }
