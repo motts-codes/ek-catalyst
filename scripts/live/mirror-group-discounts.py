@@ -16,6 +16,12 @@ category_access is widened to include every tree-3 category the group can alread
     python3 scripts/live/mirror-group-discounts.py --group 41      # one group
     python3 scripts/live/mirror-group-discounts.py --apply         # PUT (needs a Customers-modify token)
     python3 scripts/live/mirror-group-discounts.py --only 837 --apply   # one tree-3 category (a trial run)
+    python3 scripts/live/mirror-group-discounts.py --extra 862=14.35    # a tree-3 category with no tree-1 twin
+
+--extra covers the cascade gap: a tree-1 rule on a parent ("Faucets" 19) reaches every child, but
+a tree-3 child filed under a different parent (Sinks & Faucets > Accessories 862, holding the old
+Deck Plate / Soap Dispenser products) has no tree-1 rule to mirror. Verify with
+scripts/live/compare-channel-prices.py before and after.
 
 Tokens (.env.local): reads use BIGCOMMERCE_CUSTOMERS_READ_TOKEN; --apply needs
 BIGCOMMERCE_CUSTOMERS_WRITE_TOKEN (Customers: modify). Catalog reads use CATALYST_ACCESS_TOKEN via
@@ -114,7 +120,7 @@ def build_mapper(cats: dict[int, dict], redirects: dict[int, int]):
     return to_catalyst
 
 
-def plan_group(group: dict, cats: dict[int, dict], to_catalyst, only: set[int] | None = None) -> dict:
+def plan_group(group: dict, cats: dict[int, dict], to_catalyst, only: set[int] | None = None, extra: dict[int, str] | None = None) -> dict:
     rules = group["discount_rules"]
     existing = {(r["type"], r.get("category_id"), r.get("product_id")) for r in rules}
     additions, skipped, conflicts = [], [], []
@@ -151,6 +157,14 @@ def plan_group(group: dict, cats: dict[int, dict], to_catalyst, only: set[int] |
     # --only: mirror just these tree-3 categories (a trial before the full run).
     if only is not None:
         additions = [a for a in additions if int(a["category_id"]) in only]
+    # --extra: tree-3 categories that inherit a parent's rule on tree 1 but have no twin to mirror.
+    for cid, amount in (extra or {}).items():
+        if cid not in cats or cats[cid]["tree"] != CATALYST_TREE:
+            skipped.append((f"extra {cid}", "not a tree-3 category"))
+        elif ("category", str(cid), None) in existing or cid in planned:
+            skipped.append((f"extra {cid}", "already has a rule"))
+        else:
+            additions.append({"type": "category", "method": "percent", "amount": amount, "category_id": str(cid), "_from": "--extra", "_how": "manual", "_to": f"{cats[cid]['name']} ({cid})"})
 
     access = group.get("category_access") or {}
     access_ids = set(int(x) for x in access.get("categories", [])) if access.get("type") == "specific" else None
@@ -161,6 +175,7 @@ def plan_group(group: dict, cats: dict[int, dict], to_catalyst, only: set[int] |
             if target and target not in access_ids and how != "already tree 3":
                 if only is None or target in only:
                     access_add.append(target)
+        access_add += [cid for cid in (extra or {}) if cid in cats and cid not in access_ids]
         access_add = sorted(set(access_add))
 
     merged_rules = rules + [{k: v for k, v in a.items() if not k.startswith("_")} for a in additions]
@@ -177,6 +192,11 @@ def main():
     only_cats = (
         {int(x) for x in args[args.index("--only") + 1].split(",")} if "--only" in args else None
     )
+    extra = {}
+    if "--extra" in args:
+        for part in args[args.index("--extra") + 1].split(","):
+            cid, amount = part.split("=")
+            extra[int(cid)] = f"{float(amount):.4f}"
     env = _load_env(os.path.join(ROOT, ".env.local"))
     g = Guard(apply=False)  # catalog reads only
     cats = load_categories(g)
@@ -187,7 +207,7 @@ def main():
         if only and gid != only:
             continue
         group = api(env, "BIGCOMMERCE_CUSTOMERS_READ_TOKEN", "GET", f"/v2/customer_groups/{gid}")
-        plan = plan_group(group, cats, to_catalyst, only_cats)
+        plan = plan_group(group, cats, to_catalyst, only_cats, extra)
         n_rules = len(group["discount_rules"])
         print(f"\n== {gname} ({gid}): {n_rules} rules now -> {len(plan['merged_rules'])} after; +{len(plan['additions'])} tree-3 rules, access +{len(plan['access_add'])} categories")
         for a in plan["additions"]:
