@@ -349,7 +349,7 @@ export const CABINET_PROGRAM_CONTENT: Record<'assembled' | 'rta', CabinetProgram
         items: [
           {
             lead: 'Painted shaker, white or cream:',
-            text: `flat recessed-panel doors in [Avon](${rta('avon')}), [Barcelona](${rta('barcelona')}), [Cambridge](${rta('cambridge')}) and [Mero](${rta('mero')}). The same profile in gray: [Derry](${rta('derry-stratus')}) and [Edinburgh](${rta('edinburgh')}).`,
+            text: `flat recessed-panel doors in [Avon](${rta('avon')}), [Cambridge](${rta('cambridge')}) and [Mero](${rta('mero')}). The same profile in gray: [Derry](${rta('derry-stratus')}) and [Edinburgh](${rta('edinburgh')}).`,
           },
           {
             lead: 'Raised or detailed panel, more traditional:',
@@ -357,7 +357,7 @@ export const CABINET_PROGRAM_CONTENT: Record<'assembled' | 'rta', CabinetProgram
           },
           {
             lead: 'Stained birch, real wood grain:',
-            text: `[Birmingham](${rta('birmingham')}) in driftwood gray, [Dover](${rta('dover')}) in caramel, [Dublin](${rta('dublin')}) in espresso, [LaSalle](${rta('lasalle')}) and [Rochelle](${rta('rochelle')}) in bordeaux.`,
+            text: `[Birmingham](${rta('birmingham')}) in driftwood gray, [Dover](${rta('dover')}) in caramel, [Dublin](${rta('dublin')}) in espresso, [LaSalle](${rta('lasalle')}) in bordeaux.`,
           },
           {
             lead: 'Euro Max frameless slab, built around texture:',
@@ -384,7 +384,7 @@ export const CABINET_PROGRAM_CONTENT: Record<'assembled' | 'rta', CabinetProgram
         type: 'prose',
         title: 'Framed vs. frameless kitchen cabinets',
         paragraphs: [
-          `**Star cabinets are framed.** A face frame runs across the front of the box. It’s the more traditional way to build a cabinet, and it suits shaker, raised-panel and traditional door styles. Explore [Avon](${rta('avon')}), [Barcelona](${rta('barcelona')}), [Beacon Hill](${rta('beacon-hill')}), [Cambridge](${rta('cambridge')}), [Derry](${rta('derry-stratus')}), [Dublin](${rta('dublin')}), [Edinburgh](${rta('edinburgh')}), [LaSalle](${rta('lasalle')}), [Lexington](${rta('lexington')}) and [Rochelle](${rta('rochelle')}).`,
+          `**Star cabinets are framed.** A face frame runs across the front of the box. It’s the more traditional way to build a cabinet, and it suits shaker, raised-panel and traditional door styles. Explore [Avon](${rta('avon')}), [Beacon Hill](${rta('beacon-hill')}), [Cambridge](${rta('cambridge')}), [Derry](${rta('derry-stratus')}), [Dublin](${rta('dublin')}), [Edinburgh](${rta('edinburgh')}), [LaSalle](${rta('lasalle')}), and [Lexington](${rta('lexington')}).`,
           `**Euro Max cabinets are frameless.** European style, with full access and no face frame, suited to slab doors and a cleaner, modern look. Explore [EM Eden](${rta('euro-max-eden')}) and [EM Madison](${rta('euro-max-madison')}).`,
         ],
       },
