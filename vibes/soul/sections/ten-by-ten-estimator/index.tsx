@@ -1278,7 +1278,8 @@ function Result({
       </p>
       {sale ? (
         <p className="mt-1 text-sm font-semibold text-[#1f4d2b]">
-          You save {dollars(sale.regular - sale.current)} at today&apos;s prices
+          {/* One string: the JSX transform drops the space before text holding an entity. */}
+          {`You save ${dollars(sale.regular - sale.current)} at today's prices`}
         </p>
       ) : null}
       <p className="mt-1 text-xs text-contrast-500">
