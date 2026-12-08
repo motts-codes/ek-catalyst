@@ -187,7 +187,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       ),
       q(
         'Do you have glass-door cabinets?',
-        'Yes. Frosted glass wall cabinets come in widths from 15" to 36" and heights of 30", 36" or 42". Glass doors with a finished interior are available in Rochelle, Derry and Barcelona.',
+        'Yes. Frosted glass wall cabinets come in widths from 15" to 36" and heights of 30", 36" or 42". Glass doors with a finished interior are available on selected door styles, such as Derry.',
       ),
       q(
         'Can I buy just doors or replacement parts?',

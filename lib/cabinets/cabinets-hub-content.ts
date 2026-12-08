@@ -136,7 +136,7 @@ export const GLASS_BAND = {
 // the named collection (a finish for per-finish lines), falling back to any collection in the
 // line with a kitchen shot. Chosen to differ from the kitchens "Find your style" shows.
 export const LINE_SAMPLE_COLLECTIONS: Record<string, { name: string; finish?: string }> = {
-  Star: { name: 'Barcelona' },
+  Star: { name: 'Avon' },
   Prism: { name: 'Prism Lexington', finish: 'Cappuccino' },
   'Euro Max': { name: 'Euro Max Madison' },
   'Euro Value': { name: 'Euro Value Eden' },
