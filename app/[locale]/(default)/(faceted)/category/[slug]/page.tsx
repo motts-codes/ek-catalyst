@@ -210,16 +210,21 @@ function switchHrefFor(switchable: boolean, categoryPath: string, program: Progr
   return switchable ? getSwitchHref(categoryPath, program) : undefined;
 }
 
-// Page 2 onwards: the heading is the collection's grid title ("Avon Painted White assembled
-// cabinets") or the category's keyword h1.
+// Page 2 onwards: the heading is the collection and its program in title case, like every other
+// h1 ("Avon Painted White Assembled Cabinets"; Arun, 8 Dec 2026), or the category's keyword h1.
+// The grid's own toolbar label (getGridTitle) stays sentence case.
+const PROGRAM_HEADING = { assembled: 'Assembled', rta: 'RTA' };
+
 function pagedTitle(
   isCollection: boolean,
-  category: { name: string; path: string; seoContent: { edges: Parameters<typeof parseSeoH1>[0] } },
-  kind: CategoryHeaderKind,
+  category: { name: string; seoContent: { edges: Parameters<typeof parseSeoH1>[0] } },
   program: Program | null,
-  sampleKind: ReturnType<typeof selectedSampleKind>,
 ): string {
-  if (isCollection) return getGridTitle(category, kind, program, sampleKind);
+  if (isCollection) {
+    return program
+      ? `${category.name} ${PROGRAM_HEADING[program]} Cabinets`
+      : `${category.name} Cabinets`;
+  }
 
   return parseSeoH1(category.seoContent.edges) || category.name;
 }
@@ -1066,7 +1071,7 @@ export default async function Category(props: Props) {
       {pagedView ? (
         <PagedListingHeader
           pagination={streamablePagination}
-          title={pagedTitle(isCabinet, category, headerKind, selectedProgram, sampleKind)}
+          title={pagedTitle(isCabinet, category, selectedProgram)}
         />
       ) : (
         <>
