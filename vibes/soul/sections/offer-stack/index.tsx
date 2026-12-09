@@ -39,7 +39,7 @@ export function OfferStack({ kicker, title, description, offers, className }: Pr
 
 function OfferCard({ offer, preload }: { offer: OfferStackItem; preload: boolean }) {
   return (
-    <article className="mx-auto max-w-5xl overflow-hidden rounded-3xl bg-white shadow-[0_24px_48px_-28px_rgb(0_0_0/0.3)]">
+    <article className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-[#fcb6bb] bg-white shadow-[0_24px_48px_-28px_rgb(0_0_0/0.3)]">
       {/* The banner is clickable too, but the button below is the link people read, so the
           banner link stays out of the tab order. */}
       <Link aria-hidden className="block" href={offer.href} tabIndex={-1}>
@@ -53,8 +53,8 @@ function OfferCard({ offer, preload }: { offer: OfferStackItem; preload: boolean
           width={offer.banner.width}
         />
       </Link>
-      {/* The thin red outline on the copy strip only, open where it meets the banner. */}
-      <div className="flex flex-col gap-5 rounded-b-3xl border border-t-0 border-[#fcb6bb] px-6 py-6 @xl:flex-row @xl:items-center @xl:justify-between @xl:px-8 @xl:py-7">
+      {/* The thin red outline wraps the whole card (banner and copy), on the article above. */}
+      <div className="flex flex-col gap-5 px-6 py-6 @xl:flex-row @xl:items-center @xl:justify-between @xl:px-8 @xl:py-7">
         <div className="max-w-2xl">
           {offer.ends ? (
             <p className="text-xs font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)]">
