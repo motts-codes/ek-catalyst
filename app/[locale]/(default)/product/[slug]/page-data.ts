@@ -3,7 +3,7 @@ import { cache } from 'react';
 
 import { client } from '~/client';
 import { PricingFragment } from '~/client/fragments/pricing';
-import { graphql, VariablesOf } from '~/client/graphql';
+import { FragmentOf, graphql, ResultOf, VariablesOf } from '~/client/graphql';
 import { revalidate } from '~/client/revalidate-target';
 import { FeaturedProductsCarouselFragment } from '~/components/featured-products-carousel/fragment';
 import { ProductVariantsInventoryFragment } from '~/components/product-variants-inventory/fragment';
@@ -11,44 +11,91 @@ import { ProductVariantsInventoryFragment } from '~/components/product-variants-
 import { ProductSchemaFragment } from './_components/product-schema/fragment';
 import { ProductViewedFragment } from './_components/product-viewed/fragment';
 
-const MultipleChoiceFieldFragment = graphql(`
-  fragment MultipleChoiceFieldFragment on MultipleChoiceOption {
+const MultipleChoiceValueFragment = graphql(`
+  fragment MultipleChoiceValueFragment on CatalogProductOptionValue {
     entityId
-    displayName
-    displayStyle
-    isRequired
-    values(first: 50) {
-      edges {
-        node {
-          entityId
-          label
-          isDefault
-          isSelected
-          ... on SwatchOptionValue {
-            __typename
-            hexColors
-            imageUrl(lossy: true, width: 40)
+    label
+    isDefault
+    isSelected
+    ... on SwatchOptionValue {
+      __typename
+      hexColors
+      imageUrl(lossy: true, width: 40)
+    }
+    ... on ProductPickListOptionValue {
+      __typename
+      autoAdjustInventory
+      linkedProduct {
+        entityId
+        inventory {
+          isInStock
+          isStockTracked
+        }
+      }
+      defaultImage {
+        altText
+        url: urlTemplate(lossy: true)
+      }
+    }
+  }
+`);
+
+// The API serves at most 50 values per page; options with more (the custom door's 4"-82" height
+// list) are completed by getProduct through ProductOptionValuesQuery.
+const MultipleChoiceFieldFragment = graphql(
+  `
+    fragment MultipleChoiceFieldFragment on MultipleChoiceOption {
+      entityId
+      displayName
+      displayStyle
+      isRequired
+      values(first: 50) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        edges {
+          node {
+            ...MultipleChoiceValueFragment
           }
-          ... on ProductPickListOptionValue {
-            __typename
-            autoAdjustInventory
-            linkedProduct {
-              entityId
-              inventory {
-                isInStock
-                isStockTracked
+        }
+      }
+    }
+  `,
+  [MultipleChoiceValueFragment],
+);
+
+const ProductOptionValuesQuery = graphql(
+  `
+    query ProductOptionValuesQuery($entityId: Int!, $after: String!) {
+      site {
+        product(entityId: $entityId) {
+          productOptions(first: 50) {
+            edges {
+              node {
+                entityId
+                ... on MultipleChoiceOption {
+                  values(first: 50, after: $after) {
+                    pageInfo {
+                      hasNextPage
+                      endCursor
+                    }
+                    edges {
+                      node {
+                        ...MultipleChoiceValueFragment
+                      }
+                    }
+                  }
+                }
               }
-            }
-            defaultImage {
-              altText
-              url: urlTemplate(lossy: true)
             }
           }
         }
       }
     }
-  }
-`);
+  `,
+  [MultipleChoiceValueFragment],
+);
 
 const CheckboxFieldFragment = graphql(`
   fragment CheckboxFieldFragment on CheckboxOption {
@@ -296,6 +343,53 @@ const ProductQuery = graphql(
   [ProductOptionsFragment],
 );
 
+type ProductSite = ResultOf<typeof ProductQuery>['site'];
+type MultipleChoiceValues = FragmentOf<typeof MultipleChoiceFieldFragment>['values'];
+
+// Fetch the remaining pages of every multiple-choice option that has more than 50 values and
+// append them in place, so the form sees the full list. One extra request per 50 values.
+async function completeOptionValues(
+  site: ProductSite,
+  entityId: number,
+  customerAccessToken?: string,
+): Promise<void> {
+  const options = site.product?.productOptions.edges ?? [];
+  const partial = options
+    .map((edge) => edge.node)
+    .filter(
+      (node): node is typeof node & { values: MultipleChoiceValues } =>
+        'values' in node && node.values.pageInfo.hasNextPage,
+    );
+
+  await Promise.all(
+    partial.map(async ({ entityId: optionId, values }) => {
+      let { hasNextPage, endCursor } = values.pageInfo;
+
+      while (hasNextPage && endCursor) {
+        // Pages are sequential by nature: each request needs the previous page's cursor.
+        // eslint-disable-next-line no-await-in-loop
+        const { data } = await client.fetch({
+          document: ProductOptionValuesQuery,
+          variables: { entityId, after: endCursor },
+          customerAccessToken,
+          fetchOptions: customerAccessToken ? { cache: 'no-store' } : { next: { revalidate } },
+        });
+
+        const more = data.site.product?.productOptions.edges
+          ?.map((edge) => edge.node)
+          .find((node) => node.entityId === optionId);
+
+        if (more == null || !('values' in more)) break;
+
+        values.edges?.push(...(more.values.edges ?? []));
+        ({ hasNextPage, endCursor } = more.values.pageInfo);
+      }
+
+      values.pageInfo.hasNextPage = false;
+    }),
+  );
+}
+
 export const getProduct = cache(async (entityId: number, customerAccessToken?: string) => {
   const { data } = await client.fetch({
     document: ProductQuery,
@@ -303,6 +397,8 @@ export const getProduct = cache(async (entityId: number, customerAccessToken?: s
     customerAccessToken,
     fetchOptions: customerAccessToken ? { cache: 'no-store' } : { next: { revalidate } },
   });
+
+  await completeOptionValues(data.site, entityId, customerAccessToken);
 
   return data.site;
 });
