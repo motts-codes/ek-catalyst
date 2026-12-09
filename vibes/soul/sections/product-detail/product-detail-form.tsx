@@ -416,11 +416,19 @@ export function ProductDetailForm<F extends Field>({
                   // both are present, render them side-by-side as `Width [ ] × Height [ ]` instead
                   // of stacked. Keyed on the option labels (not the category, which the form never
                   // receives), so it applies to any product with both dimensions.
-                  const widthField = fields.find((f) => /width/i.test(f.label));
-                  const heightField = fields.find((f) => /height/i.test(f.label));
+                  // The custom cut-to-size door adds "... width fraction" / "... height fraction"
+                  // modifiers (1/16" steps). Those get their own layout below, so the plain
+                  // width/height lookups skip them.
+                  const isFraction = (f: F) => /fraction/i.test(f.label);
+                  const widthField = fields.find((f) => /width/i.test(f.label) && !isFraction(f));
+                  const heightField = fields.find((f) => /height/i.test(f.label) && !isFraction(f));
+                  const widthFraction = fields.find((f) => /width/i.test(f.label) && isFraction(f));
+                  const heightFraction = fields.find(
+                    (f) => /height/i.test(f.label) && isFraction(f),
+                  );
                   const paired = widthField != null && heightField != null;
 
-                  const renderField = (field: F) => (
+                  const renderField = (field: F, selectClassName?: string) => (
                     <FormField
                       emptySelectPlaceholder={emptySelectPlaceholder}
                       field={field}
@@ -429,6 +437,7 @@ export function ProductDetailForm<F extends Field>({
                       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
                       key={formFields[field.name]!.id}
                       onPrefetch={onPrefetch}
+                      selectClassName={selectClassName}
                     />
                   );
 
@@ -475,6 +484,35 @@ export function ProductDetailForm<F extends Field>({
                     };
                   };
 
+                  if (paired && widthFraction != null && heightFraction != null) {
+                    // Custom door layout: keep BigCommerce's modifier order (style, color, ...) and
+                    // put each whole-inch dropdown beside its fraction dropdown. The triggers are
+                    // narrowed to the two-digit values they hold instead of spanning their labels.
+                    const fractionFor = new Map<F, F>([
+                      [widthField, widthFraction],
+                      [heightField, heightFraction],
+                    ]);
+                    const narrow = '[&_button]:w-24';
+
+                    return fields.map((field) => {
+                      if (field === widthFraction || field === heightFraction) return null;
+
+                      const fraction = fractionFor.get(field);
+
+                      if (fraction == null) return renderField(field);
+
+                      return (
+                        <div
+                          className="grid grid-cols-[8.75rem_auto] justify-start gap-x-4 gap-y-3"
+                          key={field.name}
+                        >
+                          {renderField(sortOptionsAscending(field), narrow)}
+                          {renderField(fraction, narrow)}
+                        </div>
+                      );
+                    });
+                  }
+
                   if (paired) {
                     const rest = fields.filter((f) => f !== widthField && f !== heightField);
 
@@ -515,12 +553,12 @@ export function ProductDetailForm<F extends Field>({
                           <span className="pb-2 text-lg text-contrast-400">×</span>
                           {renderField(sortOptionsAscending(filteredHeightField))}
                         </div>
-                        {rest.map(renderField)}
+                        {rest.map((f) => renderField(f))}
                       </>
                     );
                   }
 
-                  return fields.map(renderField);
+                  return fields.map((f) => renderField(f));
                 })()}
               </div>
               {form.errors?.map((error, index) => (
@@ -875,11 +913,14 @@ function FormField({
   formField,
   onPrefetch,
   emptySelectPlaceholder,
+  selectClassName,
 }: {
   field: Field;
   formField: FieldMetadata<string | number | boolean | Date | undefined>;
   onPrefetch: (fieldName: string, value: string) => void;
   emptySelectPlaceholder?: string;
+  // Extra classes on the select wrapper (e.g. to narrow the trigger); select fields only.
+  selectClassName?: string;
 }) {
   const controls = useInputControl(formField);
 
@@ -992,7 +1033,7 @@ function FormField({
       return (
         // Wrap in a fit-content box so the trigger shrinks to its widest option + padding
         // instead of spanning the whole form column. Scoped to the PDP; shared Select is untouched.
-        <div className="w-fit max-w-full" key={formField.id}>
+        <div className={clsx('w-fit max-w-full', selectClassName)} key={formField.id}>
           <Select
             errors={formField.errors}
             label={field.label}
