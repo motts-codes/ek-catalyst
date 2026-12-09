@@ -21,7 +21,7 @@ const OFFERS: OfferStackItem[] = [
     ends: DEC,
     href: '/offers-free-appliance',
     banner: {
-      src: `${BANNERS}/free-appliance.webp`,
+      src: `${BANNERS}/free-appliance-dec26.webp`,
       width: 2078,
       height: 757,
       alt: 'Free appliance with every kitchen. Appliance credit of $500 on cabinet purchases of $3,000 or more, $700 on $5,000 or more, $900 on $7,500 or more, and $1,100 on $9,000 or more. Plus up to 4 bonus gifts: roll-out trays, cabinet organizers, designer handles and a pull-down faucet. Brands include Frigidaire, GE Appliances, Whirlpool, Samsung, Haier, LG, JennAir and Miele. Through December 31, 2026.',
@@ -34,7 +34,7 @@ const OFFERS: OfferStackItem[] = [
     ends: DEC,
     href: '/offers-countertop',
     banner: {
-      src: `${BANNERS}/countertop-credit.webp`,
+      src: `${BANNERS}/countertop-credit-dec26.webp`,
       width: 2079,
       height: 756,
       alt: 'Get up to $500 toward your countertop with qualifying Star Cabinets purchases of $3,000 or more. Get the full $500 on purchases of $5,000 or more. Valid through December 31, 2026.',
@@ -47,7 +47,7 @@ const OFFERS: OfferStackItem[] = [
     ends: DEC,
     href: '/offers-countertop-pricing',
     banner: {
-      src: `${BANNERS}/countertop-pricing.webp`,
+      src: `${BANNERS}/countertop-pricing-dec26.webp`,
       width: 2048,
       height: 768,
       alt: 'Granite or quartz? Explore countertop options with a cabinet purchase of $3,000 or more. Granite $49.99 per square foot, quartz $59.99 per square foot, conditions apply. Valid through December 31, 2026.',
@@ -60,7 +60,7 @@ const OFFERS: OfferStackItem[] = [
     ends: DEC,
     href: '/price-match-guarantee',
     banner: {
-      src: `${BANNERS}/price-match.webp`,
+      src: `${BANNERS}/price-match-dec26.webp`,
       width: 2079,
       height: 756,
       alt: "We'll beat any competitor quote of $3,000 or more, or give you a $500 credit. Before we match it, we upgrade you to all-plywood cabinets with soft-close hinges and full-extension glides at no charge. Valid through December 31, 2026.",
@@ -73,7 +73,7 @@ const OFFERS: OfferStackItem[] = [
     ends: DEC,
     href: '/offers-freesamples',
     banner: {
-      src: `${BANNERS}/free-samples.webp`,
+      src: `${BANNERS}/free-samples-dec26.webp`,
       width: 2079,
       height: 756,
       alt: 'Cabinet door samples. Quality you can hold before you choose. Your first 2 samples are free with code FREESAMPLES. Valid through December 31, 2026.',

@@ -36,7 +36,7 @@ export default async function FreeApplianceOffer({
           { label: 'Shop cabinets', href: '/cabinets', style: 'outline' },
         ]}
         banner={{
-          src: '/images/offers/banners/free-appliance.webp',
+          src: '/images/offers/banners/free-appliance-dec26.webp',
           alt: 'Free appliance with every kitchen. Appliance credit of $500 on cabinet purchases of $3,000 or more, $700 on $5,000 or more, $900 on $7,500 or more, and $1,100 on $9,000 or more. Plus up to 4 bonus gifts: roll-out trays, cabinet organizers, designer handles and a pull-down faucet. Brands include Frigidaire, GE Appliances, Whirlpool, Samsung, Haier, LG, JennAir and Miele. Through December 31, 2026.',
           width: 2078,
           height: 757,
