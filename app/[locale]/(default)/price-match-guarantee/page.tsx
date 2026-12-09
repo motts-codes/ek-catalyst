@@ -10,7 +10,7 @@ import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/price-match-guarantee');
 
-// The live offer: in-store, at the showrooms, on Star Cabinetry cabinets
+// The live offer (banner: valid through 31 Dec 2026): in-store, at the showrooms, on Star Cabinetry cabinets
 // and countertops. The "upgrades" are EK's standard features priced against the competitor's
 // quote, not paid extras. No online claim form: the match happens in a showroom.
 // NOTE: EK's banner still reads "pay you $500". The $500 is a credit, not cash; EK has been
@@ -35,7 +35,7 @@ export default async function PriceMatch({ params }: { params: Promise<{ locale:
         ]}
         banner={{
           src: '/images/offers/banners/price-match.webp',
-          alt: "We'll beat any competitor quote of $3,000 or more, or give you a $500 credit. Free hinges, free glides.",
+          alt: "We'll beat any competitor quote of $3,000 or more, or give you a $500 credit. Before we match it, we upgrade you to all-plywood cabinets with soft-close hinges and full-extension glides at no charge. Valid through December 31, 2026.",
         }}
         details={{
           rows: [
@@ -47,6 +47,7 @@ export default async function PriceMatch({ params }: { params: Promise<{ locale:
             ['Quotes that qualify', 'Written competitor quotes of $3,000 or more'],
             ['On', 'Star Cabinetry cabinets and countertops'],
             ['Where', 'In person at any of our six showrooms'],
+            ['Valid until', 'December 31, 2026'],
           ],
         }}
         faq={[
@@ -78,7 +79,7 @@ export default async function PriceMatch({ params }: { params: Promise<{ locale:
           'The $500 is a credit, not cash.',
           'Covers Star Cabinetry cabinets and countertops.',
           'Not valid on online orders, other cabinet lines or other products, or at the Factory Outlet.',
-          'Express Kitchens may change or end the offer at any time. Orders already placed are honored.',
+          'Valid on purchases made by December 31, 2026. Express Kitchens may change or end the offer at any time. Orders already placed are honored.',
         ]}
         title="Price match guarantee: we'll beat any quote, or give you a $500 credit"
       >

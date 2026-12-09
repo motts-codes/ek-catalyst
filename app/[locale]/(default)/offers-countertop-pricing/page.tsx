@@ -36,8 +36,9 @@ export default async function CountertopPricingOffer({
         ]}
         banner={{
           src: '/images/offers/banners/countertop-pricing.webp',
-          alt: 'Start with $3,000 in cabinets, then explore granite and quartz options. Granite from $49.99 per square foot: Everest Mist, Gray Atlantico, Valle Nevado. Quartz from $59.99 per square foot: Aruca White, Blanca Arabescato, Calacatta Arno, Calacatta Botanica, Calacatta Sierra, Calacatta Trevi, Carrara Mist, Macabo Gray, New Carrara Marmi. Offer valid until November 30, 2026.',
-          width: 2080,
+          alt: 'Granite or quartz? Explore countertop options with a cabinet purchase of $3,000 or more. Granite $49.99 per square foot, quartz $59.99 per square foot, conditions apply. Valid through December 31, 2026.',
+          width: 2048,
+          height: 768,
         }}
         details={{
           rows: [
