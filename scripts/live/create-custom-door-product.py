@@ -65,7 +65,7 @@ import { CUSTOM_DOOR_COLOR_INFO } from '%s/lib/custom-doors/colors.ts';
 const spec = (w, h) => ({ kind: 'door', color: 'Black', widthSixteenths: w * 16, heightSixteenths: h * 16, bore: 'none' });
 const widths = {}; for (let w = WIDTH_MIN; w <= WIDTH_MAX; w++) widths[w] = priceFor(spec(w, HEIGHT_MIN)).widthCents;
 const heights = {}; for (let h = HEIGHT_MIN; h <= HEIGHT_MAX; h++) heights[h] = priceFor(spec(WIDTH_MIN, h)).heightCents;
-const fractions = Array.from({ length: 16 }, (_, i) => (i === 0 ? '0' : formatInches(i).trim()));
+const fractions = Array.from({ length: 16 }, (_, i) => (i === 0 ? '0' : formatInches(i).replace(/^0 /, '').trim()));
 console.log(JSON.stringify({ base: CUSTOM_DOOR_BASE_CENTS, widths, heights, fractions, bores: BORE_OPTIONS, colors: CUSTOM_DOOR_COLOR_INFO }));
 """ % (ROOT, ROOT)
     # Node's type stripping needs extensions on relative imports, so run against temp copies.

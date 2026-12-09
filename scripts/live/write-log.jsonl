@@ -78265,3 +78265,33 @@
 {"at": "2026-12-09T16:58:22.371549+00:00", "method": "POST", "path": "/v3/catalog/products/75051/images", "body": {"image_file": "gallery-3-bore-concealed-hinges.jpg", "description": "Bore for concealed hinges: the plastic screw inserts are not included"}, "result_ids": [231354]}
 {"at": "2026-12-09T16:58:24.501222+00:00", "method": "POST", "path": "/v3/catalog/products/75051/images", "body": {"image_file": "gallery-5-before-after.jpg", "description": "The same kitchen before, with honey oak raised-panel doors, and after, with white slab doors"}, "result_ids": [231355]}
 {"at": "2026-12-09T18:29:22.398936+00:00", "method": "PUT", "path": "/v3/catalog/products/75051", "body": {"width": 30, "depth": 30, "height": 30, "weight": 50}, "result_ids": [75051]}
+{"at": "2026-12-09T18:34:53.526424+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187861", "body": {"label": "1/16\""}, "result_ids": [1187861]}
+{"at": "2026-12-09T18:34:54.472568+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187862", "body": {"label": "1/8\""}, "result_ids": [1187862]}
+{"at": "2026-12-09T18:34:56.055521+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187863", "body": {"label": "3/16\""}, "result_ids": [1187863]}
+{"at": "2026-12-09T18:34:57.764407+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187864", "body": {"label": "1/4\""}, "result_ids": [1187864]}
+{"at": "2026-12-09T18:34:58.539032+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187865", "body": {"label": "5/16\""}, "result_ids": [1187865]}
+{"at": "2026-12-09T18:35:00.055586+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187866", "body": {"label": "3/8\""}, "result_ids": [1187866]}
+{"at": "2026-12-09T18:35:00.852764+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187867", "body": {"label": "7/16\""}, "result_ids": [1187867]}
+{"at": "2026-12-09T18:35:02.379701+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187868", "body": {"label": "1/2\""}, "result_ids": [1187868]}
+{"at": "2026-12-09T18:35:03.953153+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187869", "body": {"label": "9/16\""}, "result_ids": [1187869]}
+{"at": "2026-12-09T18:35:04.757915+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187870", "body": {"label": "5/8\""}, "result_ids": [1187870]}
+{"at": "2026-12-09T18:35:05.527063+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187871", "body": {"label": "11/16\""}, "result_ids": [1187871]}
+{"at": "2026-12-09T18:35:07.034598+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187872", "body": {"label": "3/4\""}, "result_ids": [1187872]}
+{"at": "2026-12-09T18:35:07.971548+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187873", "body": {"label": "13/16\""}, "result_ids": [1187873]}
+{"at": "2026-12-09T18:35:08.892109+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187874", "body": {"label": "7/8\""}, "result_ids": [1187874]}
+{"at": "2026-12-09T18:35:09.653532+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660/values/1187875", "body": {"label": "15/16\""}, "result_ids": [1187875]}
+{"at": "2026-12-09T18:35:10.551498+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187956", "body": {"label": "1/16\""}, "result_ids": [1187956]}
+{"at": "2026-12-09T18:35:11.330033+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187957", "body": {"label": "1/8\""}, "result_ids": [1187957]}
+{"at": "2026-12-09T18:35:12.898046+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187958", "body": {"label": "3/16\""}, "result_ids": [1187958]}
+{"at": "2026-12-09T18:35:13.683063+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187959", "body": {"label": "1/4\""}, "result_ids": [1187959]}
+{"at": "2026-12-09T18:35:15.362644+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187960", "body": {"label": "5/16\""}, "result_ids": [1187960]}
+{"at": "2026-12-09T18:35:16.245557+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187961", "body": {"label": "3/8\""}, "result_ids": [1187961]}
+{"at": "2026-12-09T18:35:17.898087+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187962", "body": {"label": "7/16\""}, "result_ids": [1187962]}
+{"at": "2026-12-09T18:35:18.982427+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187963", "body": {"label": "1/2\""}, "result_ids": [1187963]}
+{"at": "2026-12-09T18:35:19.826532+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187964", "body": {"label": "9/16\""}, "result_ids": [1187964]}
+{"at": "2026-12-09T18:35:20.598956+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187965", "body": {"label": "5/8\""}, "result_ids": [1187965]}
+{"at": "2026-12-09T18:35:21.531499+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187966", "body": {"label": "11/16\""}, "result_ids": [1187966]}
+{"at": "2026-12-09T18:35:22.402246+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187967", "body": {"label": "3/4\""}, "result_ids": [1187967]}
+{"at": "2026-12-09T18:35:23.193992+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187968", "body": {"label": "13/16\""}, "result_ids": [1187968]}
+{"at": "2026-12-09T18:35:23.989953+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187969", "body": {"label": "7/8\""}, "result_ids": [1187969]}
+{"at": "2026-12-09T18:35:24.904551+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187970", "body": {"label": "15/16\""}, "result_ids": [1187970]}
