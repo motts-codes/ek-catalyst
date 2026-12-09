@@ -59,9 +59,9 @@ const fractionLabel = (sixteenth: number) =>
 export function CustomDoorConfigurator({ colors, doorImage, action, className }: Props) {
   const [kind, setKind] = useState<DoorKind>('door');
   const [color, setColor] = useState<CustomDoorColor | ''>('');
-  const [widthWhole, setWidthWhole] = useState(24);
+  const [widthWhole, setWidthWhole] = useState(WIDTH_MIN);
   const [widthSixteenth, setWidthSixteenth] = useState(0);
-  const [heightWhole, setHeightWhole] = useState(30);
+  const [heightWhole, setHeightWhole] = useState(HEIGHT_MIN);
   const [heightSixteenth, setHeightSixteenth] = useState(0);
   const [bore, setBore] = useState<BoreOption>('none');
   const [quantity, setQuantity] = useState(1);
