@@ -15,6 +15,10 @@ EK's Amazon product (B0HKJKDBRB) sold on the Catalyst store, 9 Dec 2026.
 - Created by `scripts/live/create-custom-door-product.py` (dry run by default, `--apply` to write),
   numbers taken from `lib/custom-doors/pricing.ts`. The write guard's `allow_new_product` opt-in
   covers exactly this: a new product in tree 3, then its images / modifiers, Catalyst channel only.
+- Shipping fields copied from EK IT's sandbox product on 9 Dec 2026: weight 50 lb, box
+  30 × 30 × 30 in, no fixed shipping price, not free shipping. EK's live shipping rules price it.
+- PDP layout: `product-detail-form.tsx` keeps the modifier order and shows width + width fraction
+  and height + height fraction side by side (any product with both "fraction" options).
 
 ## Changing prices
 

@@ -267,7 +267,10 @@ class Guard:
                 if not isinstance(v, str) or not v.strip():
                     raise GuardRefused(f'product {m.group(1)}: {k} must be a non-empty string')
             return
-        if m and method == 'PUT':
+        # A product this run created (or was handed as owned) is handled by the
+        # allow_new_product branch below, which permits a full edit inside tree 3.
+        owned = m is not None and self.allow_new_product and int(m.group(1)) in self.owned_products
+        if m and method == 'PUT' and not owned:
             if set(body.keys()) != {'categories'}:
                 raise GuardRefused(f'product {m.group(1)}: only "categories" may change, got {sorted(body)}')
             cur = set(self.get(f'{route}?include_fields=categories')['data']['categories'])
