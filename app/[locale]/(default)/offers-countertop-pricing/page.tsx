@@ -35,7 +35,7 @@ export default async function CountertopPricingOffer({
           { label: 'Get a countertop quote', href: '/countertops/get-a-quote', style: 'outline' },
         ]}
         banner={{
-          src: '/images/offers/banners/countertop-pricing.webp',
+          src: '/images/offers/banners/countertop-pricing-dec26.webp',
           alt: 'Granite or quartz? Explore countertop options with a cabinet purchase of $3,000 or more. Granite $49.99 per square foot, quartz $59.99 per square foot, conditions apply. Valid through December 31, 2026.',
           width: 2048,
           height: 768,

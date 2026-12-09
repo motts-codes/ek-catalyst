@@ -29,7 +29,7 @@ export default async function FreeSamplesOffer({
       <OfferPage
         actions={[{ label: 'Order your samples', href: '/samples', primary: true }]}
         banner={{
-          src: '/images/offers/banners/free-samples.webp',
+          src: '/images/offers/banners/free-samples-dec26.webp',
           alt: 'Cabinet door samples. Quality you can hold before you choose. Your first 2 samples are free with code FREESAMPLES. Valid through December 31, 2026.',
         }}
         details={{

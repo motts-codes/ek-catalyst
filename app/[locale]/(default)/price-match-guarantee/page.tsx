@@ -34,7 +34,7 @@ export default async function PriceMatch({ params }: { params: Promise<{ locale:
           { label: 'Book a visit', href: '/book', style: 'outline' },
         ]}
         banner={{
-          src: '/images/offers/banners/price-match.webp',
+          src: '/images/offers/banners/price-match-dec26.webp',
           alt: "We'll beat any competitor quote of $3,000 or more, or give you a $500 credit. Before we match it, we upgrade you to all-plywood cabinets with soft-close hinges and full-extension glides at no charge. Valid through December 31, 2026.",
         }}
         details={{
