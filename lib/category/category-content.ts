@@ -63,6 +63,16 @@ const SHIPPED_POINTS: CategoryPoint[] = [
 
 // Windows and appliances are collected, never shipped: the shipping promise and the free-shipping
 // small print come off, and the two-day pickup takes its place (client, 15 Nov 2026).
+// Handles & Knobs and its sub-categories (Knobs, Pulls) ship free anywhere in the US, so the row
+// says so outright and the "$2,500" small print stays off (Arun, 9 Dec 2026).
+const HANDLES_POINTS: CategoryPoint[] = [
+  { icon: 'stock', label: 'In stock' },
+  { icon: 'truck', label: 'Free shipping across US' },
+  { icon: 'returns', label: 'Easy returns' },
+];
+
+const isHandlesPath = (key: string) => key.startsWith('/cabinet-hardware/handles-knobs');
+
 const PICKUP_ONLY_POINTS: CategoryPoint[] = [
   { icon: 'stock', label: 'In stock' },
   { icon: 'zap', label: PICKUP_LABEL },
@@ -347,8 +357,6 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
   '/cabinet-hardware/handles-knobs': {
     lede: 'Pulls and knobs in every finish we make doors in.',
     heading: 'Change the handles, change the kitchen',
-    // No fine print: "Free & fast shipping" is already one of the icon points.
-    fine: '',
     // The type tiles filter the category by search term; the finish and brand rows come from the
     // live catalogue (category-facets.json) and filter on the Product Finish field / brand id.
     subTitle: 'Shop by type',
@@ -681,6 +689,10 @@ function resolvePoints(key: string, base: CategoryContent): CategoryContent {
 
   if (isPickupOnlyPath(key)) {
     return { ...base, points: base.points ?? PICKUP_ONLY_POINTS, fine: base.fine };
+  }
+
+  if (isHandlesPath(key)) {
+    return { ...base, points: base.points ?? HANDLES_POINTS, fine: base.fine ?? '' };
   }
 
   return base;
