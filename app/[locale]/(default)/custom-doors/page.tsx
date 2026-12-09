@@ -94,7 +94,7 @@ export default async function CustomDoors({ params }: { params: Promise<{ locale
       <PageBreadcrumbs breadcrumbs={[{ label: 'Custom doors', href: '/custom-doors' }]} />
       <section className="@container">
         <div className="mx-auto max-w-screen-2xl px-4 pb-10 pt-2 @xl:px-6 @4xl:px-8 @4xl:pb-14">
-          <div className="grid grid-cols-1 gap-x-8 gap-y-8 @2xl:grid-cols-[minmax(0,8fr)_minmax(0,17fr)] @5xl:gap-x-12">
+          <div className="grid grid-cols-1 gap-x-8 gap-y-8 @2xl:grid-cols-[2fr_3fr] @5xl:gap-x-12">
             <div className="group/product-gallery">
               <ProductGallery aspectRatio="1:1" fit="contain" images={IMAGES} />
             </div>
