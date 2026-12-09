@@ -2,7 +2,7 @@
 
 import { SubmissionResult } from '@conform-to/react';
 import { clsx } from 'clsx';
-import { Check, Minus, Plus } from 'lucide-react';
+import { Check, ChevronDown, Minus, Plus } from 'lucide-react';
 import { useActionState, useMemo, useState } from 'react';
 
 import { Button } from '@/vibes/soul/primitives/button';
@@ -42,9 +42,9 @@ interface Props {
 const RED = 'text-[var(--button-primary-background,#d90716)]';
 const RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-2';
-const SELECT = `h-11 rounded-xl border border-contrast-200 bg-white px-3 text-sm font-medium text-foreground ${
-  RING
-}`;
+// Native selects (best on phones) with the browser arrow hidden and our own chevron, so the arrow
+// never crowds the right edge.
+const SELECT = `h-11 w-full appearance-none rounded-xl border border-contrast-200 bg-white pl-3 pr-9 text-sm font-medium text-foreground ${RING}`;
 
 const FRACTIONS = Array.from({ length: 16 }, (_, i) => i);
 const WIDTHS = Array.from({ length: WIDTH_MAX - WIDTH_MIN + 1 }, (_, i) => WIDTH_MIN + i);
@@ -463,37 +463,54 @@ function SizeField({
         <label className="sr-only" htmlFor={`${name}Whole`}>
           {label} in whole inches
         </label>
-        <select
-          className={clsx(SELECT, 'w-24')}
-          id={`${name}Whole`}
-          name={`${name}Whole`}
-          onChange={(e) => onWhole(Number(e.target.value))}
-          value={whole}
-        >
-          {wholes.map((value) => (
-            <option key={value} value={value}>
-              {value}"
-            </option>
-          ))}
-        </select>
+        <span className="relative inline-block w-24">
+          <select
+            className={SELECT}
+            id={`${name}Whole`}
+            name={`${name}Whole`}
+            onChange={(e) => onWhole(Number(e.target.value))}
+            value={whole}
+          >
+            {wholes.map((value) => (
+              <option key={value} value={value}>
+                {value}"
+              </option>
+            ))}
+          </select>
+          <SelectChevron />
+        </span>
         <span className="text-contrast-400">+</span>
         <label className="sr-only" htmlFor={`${name}Sixteenth`}>
           {label} fraction of an inch
         </label>
-        <select
-          className={clsx(SELECT, 'w-28')}
-          id={`${name}Sixteenth`}
-          name={`${name}Sixteenth`}
-          onChange={(e) => onSixteenth(Number(e.target.value))}
-          value={sixteenth}
-        >
-          {FRACTIONS.map((value) => (
-            <option key={value} value={value}>
-              {fractionLabel(value)}
-            </option>
-          ))}
-        </select>
+        <span className="relative inline-block w-28">
+          <select
+            className={SELECT}
+            id={`${name}Sixteenth`}
+            name={`${name}Sixteenth`}
+            onChange={(e) => onSixteenth(Number(e.target.value))}
+            value={sixteenth}
+          >
+            {FRACTIONS.map((value) => (
+              <option key={value} value={value}>
+                {fractionLabel(value)}
+              </option>
+            ))}
+          </select>
+          <SelectChevron />
+        </span>
       </div>
     </div>
+  );
+}
+
+function SelectChevron() {
+  return (
+    <ChevronDown
+      aria-hidden
+      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-contrast-400"
+      size={16}
+      strokeWidth={2}
+    />
   );
 }
