@@ -33,7 +33,7 @@ export default async function CountertopOffer({ params }: { params: Promise<{ lo
         ]}
         banner={{
           src: '/images/offers/banners/countertop-credit.webp',
-          alt: 'Get up to $500 toward your countertop with every Star Cabinets purchase. Available on purchases of $3,000 or more, and in full on purchases of $5,000 or more. Offer valid until November 30, 2026.',
+          alt: 'Get up to $500 toward your countertop with qualifying Star Cabinets purchases of $3,000 or more. Get the full $500 on purchases of $5,000 or more. Valid through December 31, 2026.',
         }}
         details={{
           rows: [

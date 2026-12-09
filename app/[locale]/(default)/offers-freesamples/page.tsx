@@ -30,7 +30,7 @@ export default async function FreeSamplesOffer({
         actions={[{ label: 'Order your samples', href: '/samples', primary: true }]}
         banner={{
           src: '/images/offers/banners/free-samples.webp',
-          alt: 'Quality you can hold before you choose. Feel the quality before you buy. First 2 samples free with code FREESAMPLES. Offer valid until November 30, 2026.',
+          alt: 'Cabinet door samples. Quality you can hold before you choose. Your first 2 samples are free with code FREESAMPLES. Valid through December 31, 2026.',
         }}
         details={{
           rows: [
@@ -38,6 +38,7 @@ export default async function FreeSamplesOffer({
             ['Code', 'FREESAMPLES, at checkout'],
             ['From', 'Any cabinet collection'],
             ['Shipping', 'Free on a samples-only order'],
+            ['Valid until', 'December 31, 2026'],
           ],
         }}
         faq={[
@@ -64,7 +65,7 @@ export default async function FreeSamplesOffer({
           'Extra samples on the same order are charged at their listed price.',
           "Full-size doors, countertop samples and accessories aren't included.",
           "Samples ship to the 48 contiguous states. They're yours to keep, and there's nothing to return.",
-          'Express Kitchens may change or end the offer at any time. Orders already placed are honored.',
+          'Valid on orders placed by December 31, 2026. Express Kitchens may change or end the offer at any time. Orders already placed are honored.',
         ]}
         title="Your first 2 door samples are free with code FREESAMPLES"
       />
