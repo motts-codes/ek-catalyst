@@ -1,9 +1,9 @@
 // Custom slab door / drawer front pricing, mirrored from EK's Amazon listing (B0HKJKDBRB,
-// read 9 Dec 2026). The price is additive: a base for 6" × 4", plus a width add-on by whole inch,
+// read 9 Dec 2026; base $20.26 confirmed by Arun). The price is additive: a base for 6" × 4", plus a width add-on by whole inch,
 // a height add-on by whole inch, and a bore add-on. Sixteenth fractions, colour and door-vs-drawer
 // change nothing. All amounts are in cents so sums stay exact.
 
-export const CUSTOM_DOOR_BASE_CENTS = 4026;
+export const CUSTOM_DOOR_BASE_CENTS = 2026;
 
 export const WIDTH_MIN = 6;
 export const WIDTH_MAX = 36;
