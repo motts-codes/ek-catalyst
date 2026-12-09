@@ -274,6 +274,18 @@ const CartPageQuery = graphql(
             giftCertificates {
               ...CartGiftCertificateFragment
             }
+            customItems {
+              entityId
+              sku
+              name
+              quantity
+              listPrice {
+                ...MoneyFieldsFragment
+              }
+              extendedListPrice {
+                ...MoneyFieldsFragment
+              }
+            }
             totalQuantity
           }
         }

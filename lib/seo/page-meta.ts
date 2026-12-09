@@ -122,6 +122,11 @@ export const PAGE_META = {
     description:
       "Bring a qualifying competitor cabinet quote of $3,000 or more to a Connecticut showroom. We'll beat the price or provide a $500 credit, subject to terms.",
   },
+  '/custom-doors': {
+    title: 'Custom Slab Cabinet Doors & Drawer Fronts, Cut to Size',
+    description:
+      'Order replacement slab cabinet doors and drawer fronts cut to your exact size, to 1/16 inch, in 12 colors, with optional hinge boring. Priced instantly.',
+  },
   '/promotions': {
     title: 'Get the Best Deals & Special Offers on Cabinets and Countertops',
     description:
