@@ -203,7 +203,7 @@ export default async function Compare({ params }: { params: Promise<{ locale: st
             onRed
           />
           <p className="mt-5 text-xs leading-relaxed text-white/85">
-            Competitor quotes of $3,000+. In-store only. Until Nov 30, 2026.
+            Competitor quotes of $3,000+. In-store only.
           </p>
         </RedBox>
       </HomeSection>
