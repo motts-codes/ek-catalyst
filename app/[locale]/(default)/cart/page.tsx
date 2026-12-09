@@ -9,6 +9,7 @@ import { pricesTransformer } from '~/data-transformers/prices-transformer';
 import { getCartId } from '~/lib/cart';
 import { describeShippingOption } from '~/lib/cart/shipping-option-label';
 import { getPreferredCurrencyCode } from '~/lib/currency';
+import { LINE_NAME_SEPARATOR } from '~/lib/custom-doors/line-item';
 import { getDeliveryZip } from '~/lib/delivery/zip';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { Slot } from '~/lib/makeswift/slot';
@@ -199,21 +200,21 @@ export default async function Cart({ params }: Props) {
             data.site.settings?.inventory?.showQuantityOnHand &&
             !!item.stockPosition?.quantityOnHand
               ? t('quantityReadyToShip', {
-                  quantity: Number(item.stockPosition.quantityOnHand),
+                  quantity: item.stockPosition.quantityOnHand,
                 })
               : undefined,
           quantityBackorderedMessage:
             data.site.settings?.inventory?.showQuantityOnBackorder &&
             !!item.stockPosition?.quantityBackordered
               ? t('quantityOnBackorder', {
-                  quantity: Number(item.stockPosition.quantityBackordered),
+                  quantity: item.stockPosition.quantityBackordered,
                 })
               : undefined,
           quantityOutOfStockMessage:
             data.site.settings?.inventory?.showOutOfStockMessage &&
             !!item.stockPosition?.quantityOutOfStock
               ? t('partiallyAvailable', {
-                  quantity: item.quantity - Number(item.stockPosition.quantityOutOfStock),
+                  quantity: item.quantity - item.stockPosition.quantityOutOfStock,
                 })
               : undefined,
           backorderMessage:
@@ -274,6 +275,35 @@ export default async function Cart({ params }: Props) {
     };
   });
 
+  // Custom items (made-to-order doors from /custom-doors) have no product behind them: no image,
+  // no options, no link. The line name carries the spec, split here into title and subtitle.
+  const customLineItems = cart.lineItems.customItems.map((item) => {
+    const [title, ...spec] = item.name.split(LINE_NAME_SEPARATOR);
+
+    return {
+      typename: 'CartCustomItem',
+      id: item.entityId,
+      title: title ?? item.name,
+      subtitle: spec.length > 0 ? spec.join(', ') : 'Made to order',
+      sku: item.sku ?? undefined,
+      quantity: item.quantity,
+      price: format.number(item.listPrice.value, {
+        style: 'currency',
+        currency: item.listPrice.currencyCode,
+      }),
+      lineTotal: format.number(item.extendedListPrice.value, {
+        style: 'currency',
+        currency: item.extendedListPrice.currencyCode,
+      }),
+      href: undefined,
+      selectedOptions: [],
+      productEntityId: 0,
+      variantEntityId: 0,
+      customName: item.name,
+      customListPrice: item.listPrice.value,
+    };
+  });
+
   const totalCouponDiscount =
     checkout?.coupons.reduce((sum, coupon) => sum + coupon.discountedAmount.value, 0) ?? 0;
 
@@ -326,7 +356,7 @@ export default async function Cart({ params }: Props) {
             { label: t('heading'), href: '/cart' },
           ]}
           cart={{
-            lineItems: formattedLineItems,
+            lineItems: [...formattedLineItems, ...customLineItems],
             total: format.number(checkout?.grandTotal?.value || 0, {
               style: 'currency',
               currency: cart.currencyCode,

@@ -3,7 +3,7 @@
 import { getFormProps, getInputProps, SubmissionResult, useForm } from '@conform-to/react';
 import { parseWithZod } from '@conform-to/zod';
 import { clsx } from 'clsx';
-import { ArrowRight, GiftIcon, Minus, Plus, Trash2 } from 'lucide-react';
+import { ArrowRight, DoorClosed, GiftIcon, Minus, Plus, Trash2 } from 'lucide-react';
 import {
   ComponentPropsWithoutRef,
   startTransition,
@@ -570,21 +570,7 @@ export function CartClient<LineItem extends CartLineItem>({
                   key={lineItem.id}
                 >
                   <div className="relative aspect-square w-full max-w-16 overflow-hidden rounded-lg bg-[var(--cart-image-background,hsl(var(--contrast-100)))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--cart-focus,hsl(var(--primary)))] focus-visible:ring-offset-4">
-                    {lineItem.typename === 'CartGiftCertificate' ? (
-                      <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center">
-                        <GiftIcon className="h-full w-full text-[var(--cart-icon,hsl(var(--contrast-300)))]" />
-                      </div>
-                    ) : (
-                      lineItem.image != null && (
-                        <Image
-                          alt={lineItem.image.alt}
-                          className="object-cover"
-                          fill
-                          sizes="4rem"
-                          src={lineItem.image.src}
-                        />
-                      )
-                    )}
+                    <LineItemThumb lineItem={lineItem} />
                   </div>
                   <div className="flex grow flex-col flex-wrap justify-between gap-y-1 @xl:contents">
                     <div className="flex w-full flex-1 flex-col @xl:min-w-0">
@@ -984,6 +970,41 @@ function SubmitButton({
       disabled={pending || isCartUpdatePending}
       loading={pending || isCartUpdatePending}
       type="submit"
+    />
+  );
+}
+
+// The thumbnail cell: a gift icon for gift certificates, a door for made-to-order custom lines
+// (BigCommerce never shows an image for those), the product photo otherwise.
+function LineItemThumb({ lineItem }: { lineItem: CartLineItem }) {
+  if (lineItem.typename === 'CartGiftCertificate') {
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center">
+        <GiftIcon className="h-full w-full text-[var(--cart-icon,hsl(var(--contrast-300)))]" />
+      </div>
+    );
+  }
+
+  if (lineItem.typename === 'CartCustomItem') {
+    return (
+      <div className="flex h-full w-full items-center justify-center p-3">
+        <DoorClosed
+          className="h-full w-full text-[var(--cart-icon,hsl(var(--contrast-300)))]"
+          strokeWidth={1}
+        />
+      </div>
+    );
+  }
+
+  if (lineItem.image == null) return null;
+
+  return (
+    <Image
+      alt={lineItem.image.alt}
+      className="object-cover"
+      fill
+      sizes="4rem"
+      src={lineItem.image.src}
     />
   );
 }
