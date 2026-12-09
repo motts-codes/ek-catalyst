@@ -48,7 +48,8 @@ class Guard:
     def __init__(self, apply: bool = False, env_file: str = '.env.local',
                  allow_product_seo: bool = False, allow_program_field: bool = False,
                  allow_channel_facets: bool = False, allow_finish_values: set | None = None,
-                 allow_featured: bool = False):
+                 allow_featured: bool = False, allow_new_product: bool = False,
+                 owned_products: set | None = None):
         # allow_product_seo: opt-in for scripts/live/update-product-meta.py only. Product SEO
         # fields (page_title / meta_description) are store-wide, so this is the one sanctioned
         # edit of existing product data (Arun, 27 Nov 2026: SEO team's meta sheet).
@@ -71,6 +72,14 @@ class Guard:
         # (site.featuredProducts) and the Featured sort. Store-wide, like the SEO fields
         # (Arun, 30 Nov 2026: the top-sellers list, 2-3 per category).
         self.allow_featured = allow_featured
+        # allow_new_product: opt-in for scripts/live/create-custom-door-product.py only. Lets a
+        # script CREATE a product (categories inside tree 3 only) and then add images, modifiers
+        # and custom fields to *that* product, drop the default Stencil channel (1) from it, and
+        # edit it. Only ids created in this run (or passed as owned_products after the script has
+        # checked they are tree-3-only) qualify; existing live products stay untouchable
+        # (Arun, 9 Dec 2026: the custom slab door product).
+        self.allow_new_product = allow_new_product
+        self.owned_products: set[int] = set(int(i) for i in (owned_products or ()))
         env = _load_env(env_file)
         self.hash = env.get('BIGCOMMERCE_STORE_HASH')
         if self.hash != LIVE_STORE_HASH:
@@ -271,6 +280,30 @@ class Guard:
                 raise GuardRefused(f'product {m.group(1)}: added categories outside tree {TREE_ID}: {sorted(new - cur - self.tree_ids)}')
             return
 
+        if self.allow_new_product:
+            if route == '/v3/catalog/products' and method == 'POST':
+                if not isinstance(body, dict) or not body.get('sku') or not body.get('name'):
+                    raise GuardRefused('new product needs a dict body with sku and name')
+                cats = set(int(x) for x in body.get('categories', []))
+                if not cats or not cats <= self.tree_ids:
+                    raise GuardRefused(f'new product categories must all be tree-{TREE_ID}: {sorted(cats - self.tree_ids)}')
+                return
+            m = re.fullmatch(r'/v3/catalog/products/(\d+)(/.*)?', route)
+            if m and int(m.group(1)) in self.owned_products:
+                sub = m.group(2) or ''
+                if sub == '' and method == 'PUT':
+                    cats = set(int(x) for x in (body or {}).get('categories', []))
+                    if cats and not cats <= self.tree_ids:
+                        raise GuardRefused(f'owned product {m.group(1)}: categories outside tree {TREE_ID}')
+                    return
+                if re.fullmatch(r'/(images|modifiers|custom-fields|videos)(/\d+)?(/values(/\d+)?)?', sub):
+                    return
+            if route == '/v3/catalog/products/channel-assignments' and method == 'DELETE':
+                pids = [int(x) for x in qs.get('product_id:in', [''])[0].split(',') if x]
+                if pids and all(i in self.owned_products for i in pids) and qs.get('channel_id:in') == ['1']:
+                    return  # take the default Stencil channel off our own new product
+                raise GuardRefused(f'channel-assignment DELETE allowed only for owned products on channel 1, got {qs}')
+
         raise GuardRefused(f'{method} {path} is not an allowed live-store write')
 
     # ---- the gate --------------------------------------------------------------------------
@@ -289,6 +322,46 @@ class Guard:
             f.write(json.dumps({'at': _dt.datetime.now(_dt.timezone.utc).isoformat(), 'method': method,
                                 'path': path, 'body': body, 'result_ids': _ids(res)}) + '\n')
         print(f'  APPLIED  {method} {path}  {summary}')
+        if method == 'POST' and urllib.parse.urlparse(path).path == '/v3/catalog/products' and \
+                isinstance(res, dict) and isinstance(res.get('data'), dict):
+            self.owned_products.add(int(res['data']['id']))
+        return res
+
+    def upload_image(self, product_id: int, file_path: str, alt: str, is_thumbnail: bool = False,
+                     sort_order: int = 0):
+        """Multipart product-image upload (POST /v3/catalog/products/{id}/images with image_file).
+        Only for a product this run created (allow_new_product + owned_products)."""
+        if not (self.allow_new_product and int(product_id) in self.owned_products):
+            raise GuardRefused(f'image upload allowed only on an owned new product, got {product_id}')
+        path = f'/v3/catalog/products/{product_id}/images'
+        if not self.apply:
+            print(f'  DRY-RUN  POST {path}  file={os.path.basename(file_path)} alt={alt!r} thumb={is_thumbnail}')
+            return None
+        boundary = f'----ekguard{int(_time.time() * 1000)}'
+        with open(file_path, 'rb') as f:
+            data = f.read()
+        fields = {'image_file': (os.path.basename(file_path), data, 'image/jpeg'),
+                  'description': alt, 'is_thumbnail': 'true' if is_thumbnail else 'false',
+                  'sort_order': str(sort_order)}
+        parts = []
+        for name, val in fields.items():
+            if isinstance(val, tuple):
+                fn, content, ctype = val
+                parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"; filename="{fn}"\r\n'
+                             f'Content-Type: {ctype}\r\n\r\n'.encode() + content + b'\r\n')
+            else:
+                parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{val}\r\n'.encode())
+        body = b''.join(parts) + f'--{boundary}--\r\n'.encode()
+        req = urllib.request.Request(self.base + path, data=body, method='POST',
+                                     headers={'X-Auth-Token': self._token, 'Accept': 'application/json',
+                                              'Content-Type': f'multipart/form-data; boundary={boundary}'})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            res = json.loads(r.read() or b'{}')
+        with open(LOG_PATH, 'a') as f:
+            f.write(json.dumps({'at': _dt.datetime.now(_dt.timezone.utc).isoformat(), 'method': 'POST',
+                                'path': path, 'body': {'image_file': os.path.basename(file_path), 'description': alt},
+                                'result_ids': _ids(res)}) + '\n')
+        print(f'  APPLIED  POST {path}  file={os.path.basename(file_path)}')
         return res
 
 
