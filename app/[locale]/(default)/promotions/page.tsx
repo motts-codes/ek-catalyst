@@ -105,6 +105,7 @@ export default async function Promotions({ params }: { params: Promise<{ locale:
       <PageHero
         description="Six ways to get more kitchen for your money. Open any offer for the details and how to claim it."
         kicker="Promotions"
+        kickerIsHeading
         textOnly
         title="Current offers"
       />
