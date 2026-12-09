@@ -56,6 +56,8 @@ export interface CartLineItem {
   title: string;
   image?: { alt: string; src: string };
   subtitle: string;
+  /** The chosen options, one per entry; rendered one per line in place of `subtitle` when set. */
+  details?: string[];
   /** Shown as a small "SKU …" line under the options, when the product has one. */
   sku?: string;
   /** quantity × price, shown on desktop next to the counter. */
@@ -586,9 +588,17 @@ export function CartClient<LineItem extends CartLineItem>({
                       ) : (
                         <span className="text-sm font-medium leading-snug">{lineItem.title}</span>
                       )}
-                      <span className="text-sm text-[var(--cart-subtext-text,hsl(var(--contrast-400)))] contrast-more:text-[var(--cart-subtitle-text,hsl(var(--contrast-500)))]">
-                        {lineItem.subtitle}
-                      </span>
+                      {lineItem.details && lineItem.details.length > 0 ? (
+                        <ul className="text-sm leading-snug text-[var(--cart-subtext-text,hsl(var(--contrast-400)))] contrast-more:text-[var(--cart-subtitle-text,hsl(var(--contrast-500)))]">
+                          {lineItem.details.map((detail) => (
+                            <li key={detail}>{detail}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <span className="text-sm text-[var(--cart-subtext-text,hsl(var(--contrast-400)))] contrast-more:text-[var(--cart-subtitle-text,hsl(var(--contrast-500)))]">
+                          {lineItem.subtitle}
+                        </span>
+                      )}
                       {lineItem.sku ? (
                         <span className="mt-0.5 text-xs text-[var(--cart-subtext-text,hsl(var(--contrast-400)))] contrast-more:text-[var(--cart-subtitle-text,hsl(var(--contrast-500)))]">
                           SKU {lineItem.sku}

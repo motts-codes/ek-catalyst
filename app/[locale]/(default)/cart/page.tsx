@@ -234,36 +234,39 @@ export default async function Cart({ params }: Props) {
         currency: item.listPrice.currencyCode,
       });
 
+    // One entry per chosen option (plus the brand). The cart shows them one per line; the joined
+    // string is kept for anything that still reads `subtitle`.
+    const details = [
+      ...item.selectedOptions.map((option) => {
+        switch (option.__typename) {
+          case 'CartSelectedMultipleChoiceOption':
+          case 'CartSelectedCheckboxOption':
+            return `${option.name}: ${option.value}`;
+
+          case 'CartSelectedNumberFieldOption':
+            return `${option.name}: ${option.number}`;
+
+          case 'CartSelectedMultiLineTextFieldOption':
+          case 'CartSelectedTextFieldOption':
+            return `${option.name}: ${option.text}`;
+
+          case 'CartSelectedDateFieldOption':
+            return `${option.name}: ${format.dateTime(new Date(option.date.utc))}`;
+
+          default:
+            return '';
+        }
+      }),
+      item.brand ? `Brand: ${item.brand}` : '',
+    ].filter(Boolean);
+
     return {
       typename: item.__typename,
       id: item.entityId,
       quantity: item.quantity,
       price,
-      subtitle: [
-        ...item.selectedOptions.map((option) => {
-          switch (option.__typename) {
-            case 'CartSelectedMultipleChoiceOption':
-            case 'CartSelectedCheckboxOption':
-              return `${option.name}: ${option.value}`;
-
-            case 'CartSelectedNumberFieldOption':
-              return `${option.name}: ${option.number}`;
-
-            case 'CartSelectedMultiLineTextFieldOption':
-            case 'CartSelectedTextFieldOption':
-              return `${option.name}: ${option.text}`;
-
-            case 'CartSelectedDateFieldOption':
-              return `${option.name}: ${format.dateTime(new Date(option.date.utc))}`;
-
-            default:
-              return '';
-          }
-        }),
-        item.brand ? `Brand: ${item.brand}` : '',
-      ]
-        .filter(Boolean)
-        .join(', '),
+      subtitle: details.join(', '),
+      details,
       title: item.name,
       ...lineItemDetails(item, format),
       image: item.image?.url ? { src: item.image.url, alt: item.name } : undefined,
