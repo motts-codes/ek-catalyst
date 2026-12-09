@@ -346,7 +346,15 @@ const menu: MenuItem[] = [
       {
         label: 'Doors',
         href: '/doors',
-        links: [{ label: 'All Doors', href: '/doors', image: nav('doors', 'Entry door') }],
+        links: [
+          { label: 'All Doors', href: '/doors', image: nav('doors', 'Entry door') },
+          // Straight to the cut-to-size product (75051), not its one-product category.
+          {
+            label: 'Custom Door',
+            href: '/custom-cut-to-size-cabinet-doors-drawer-fronts',
+            image: nav('custom-door', 'Oak slab cabinet door cut to size'),
+          },
+        ],
       },
     ],
   },

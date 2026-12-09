@@ -26,9 +26,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SKU = 'EK-Door'
 NAME = 'Custom Cut-to-Size Cabinet Doors & Drawer Fronts'
 URL = '/custom-cut-to-size-cabinet-doors-drawer-fronts/'
-PARENT_CATEGORY = 803  # Cabinet Hardware (tree 3)
-CATEGORY_NAME = 'Custom Doors'
-CATEGORY_URL = '/cabinet-hardware/custom-doors/'
+PARENT_CATEGORY = 896  # Doors (tree 3 top level, created 10 Dec 2026; /doors is a code page)
+CATEGORY_NAME = 'Custom Door'
+CATEGORY_URL = '/doors/custom-door/'
 BRAND_ID = 61  # Express Kitchens
 SWATCH_BASE = 'https://ek-catalyst-mobile-review.vercel.app'
 IMAGE_DIR = os.path.join(ROOT, 'public', 'images', 'custom-doors')
@@ -171,7 +171,7 @@ def main():
           f'{len(rt["fractions"])} fractions, {len(rt["colors"])} colours, {len(rt["bores"])} bore options')
 
     cat_id = ensure_category(g)
-    categories = [c for c in (cat_id, PARENT_CATEGORY) if c > 0]
+    categories = [c for c in (cat_id,) if c > 0]
 
     product = {
         'name': NAME, 'sku': SKU, 'type': 'physical', 'price': dollars(rt['base']), 'weight': 50,

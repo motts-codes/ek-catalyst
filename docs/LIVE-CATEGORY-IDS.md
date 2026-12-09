@@ -83,6 +83,8 @@ old→new map is `scripts/live/category-id-map.json`. Cabinets parent = **804** 
 | **859** | 886        | ↳ Kitchen Faucets           | `/sinks-faucets/kitchen-faucets/`                   |
 | **838** | 885        | ↳ Kitchen Sinks             | `/sinks-faucets/kitchen-sinks/`                     |
 | **808** | 855        | Windows                     | `/windows/`                                         |
+| **896** | —          | Doors                       | `/doors/` (code page; category is the Custom Door parent) |
+| **895** | —          | ↳ Custom Door               | `/doors/custom-door/` (product 75051)               |
 | **891** | —          | Samples                     | `/samples/`                                         |
 | **892** | —          | ↳ Quarter Door Samples      | `/samples/quarter-door/`                            |
 | **893** | —          | ↳ Door Samples              | `/samples/door/`                                    |
@@ -104,6 +106,7 @@ old→new map is `scripts/live/category-id-map.json`. Cabinets parent = **804** 
 
 - [ ] Customers > Customer Groups > guest group > Category Access: tick every new category (storefront hides unticked ones).
   - [ ] **Samples 891 + Quarter Door 892 / Door 893 / Door & Drawer 894 (created 1 Dec 2026, top level of tree 3)**: tick all four for Retail (7) and Guest (41). Until then /samples 404s on the storefront. 168 door-sample products (SKU QDS / DS / DFS) assigned via `scripts/live/assign-samples.py`; `faq.list` seeded on 891.
+  - [ ] **Doors 896 + Custom Door 895 (10 Dec 2026, tree-3 top level)**: tick both for Retail (7) and Guest (41). Product 75051 keeps Cabinet Hardware 803 as a fallback only until then (otherwise it 404s for guests); remove 803 from the product once ticked. /doors stays the code page (CODE_OWNED_PATHS in proxies/with-routes.ts).
 - [ ] `CABINETS_CATEGORY_ID=804` in the live/preview environment that points at this store.
 - [x] Metafields: done 8 Nov 2026 with `scripts/live/import-category-metafields.py` (579 category metafields on 804 + 38 collections, same namespaces/keys/permission sets as the sandbox; idempotent re-run reports 0 changes). 38 `content.short_description` values still reference the sandbox image host; re-host before the sandbox is retired. Non-cabinet categories done the same day with `--scope non-cabinets`: 42 metafields (34 `seo.content`, 8 `faq.list`) on 34 categories; `--scope all` dry run reports 0 changes.
 - [ ] Products: no sandbox products move over. Existing live products are **mirrored from the Stencil tree 1** with `scripts/live/assign-tree1-products.py` (29 Nov 2026, Arun's go-ahead): per parent, one subcategory at a time, tree-1 subcategory → tree-3 subcategory **by name**, every product (hidden ones too, so a later visibility flip shows on both sites), plus the tree-3 **parent** (`--also-parent`: the parent listing shows only products assigned directly to it; search's `searchSubCategories` does not roll up) and the channel 1908757 assignment. Additive, idempotent, guard-checked; re-run to catch products the team adds later.
