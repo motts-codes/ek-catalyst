@@ -6,9 +6,9 @@ EK's Amazon product (B0HKJKDBRB) sold on the Catalyst store, 9 Dec 2026.
 
 - **Product 75051**, SKU `EK-Door`, `/custom-cut-to-size-cabinet-doors-drawer-fronts/`, Catalyst channel only.
 - Categories: **895 Custom Door** under the new tree-3 top-level **896 Doors** (`/doors/custom-door/`,
-  moved from Cabinet Hardware 10 Dec 2026). **803 Cabinet Hardware** stays on the product only until EK
-  ticks 896 + 895 in the guest group's Category Access (without it the product 404s for guests); remove
-  803 after. `/doors` remains the code page (CODE_OWNED_PATHS), so category 896 is never rendered.
+  moved from Cabinet Hardware 10 Dec 2026; Category Access ticked and 803 removed the same day, so the
+  product is in 895 only). `/doors` remains the code page (CODE_OWNED_PATHS), so category 896 is never
+  rendered. Breadcrumb: Home > Doors > Custom Door > product.
 - Nav: Building Materials > Doors > "Custom Door" links straight to the product, not the category.
 - Price = base $20.26 + width adjuster + height adjuster + bore adjuster (modifier price adjusters,
   identical to the Amazon listing). Fractions, colour and door-vs-drawer add nothing.

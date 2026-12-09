@@ -78299,3 +78299,4 @@
 {"at": "2026-12-09T19:03:25.852386+00:00", "method": "PUT", "path": "/v3/catalog/trees/categories", "body": [{"category_id": 895, "parent_id": 896, "name": "Custom Door", "url": {"path": "/doors/custom-door/", "is_customized": true}}], "result_ids": null}
 {"at": "2026-12-09T19:03:27.333198+00:00", "method": "PUT", "path": "/v3/catalog/products/75051", "body": {"categories": [895]}, "result_ids": [75051]}
 {"at": "2026-12-09T19:08:44.958935+00:00", "method": "PUT", "path": "/v3/catalog/products/75051", "body": {"categories": [895, 803]}, "result_ids": [75051]}
+{"at": "2026-12-09T19:28:49.382910+00:00", "method": "PUT", "path": "/v3/catalog/products/75051", "body": {"categories": [895]}, "result_ids": [75051]}
