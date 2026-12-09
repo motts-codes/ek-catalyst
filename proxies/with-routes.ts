@@ -317,8 +317,9 @@ const getRouteInfo = async (
 // has a category at that URL. The Cabinets hub masks the "/cabinets/" category, which lives on as
 // the parent of the collection categories; its listing is reachable through the program pages.
 // Paths that are a code page here even though BigCommerce has a route of the same name
-// (/cabinets is also category 804; /brands is BigCommerce's brand index).
-const CODE_OWNED_PATHS = ['/cabinets', '/brands'];
+// (/cabinets is also category 804; /doors is also category 896, the parent of Custom Door;
+// /brands is BigCommerce's brand index).
+const CODE_OWNED_PATHS = ['/cabinets', '/doors', '/brands'];
 
 const isCodeOwnedPath = (pathname: string, locale: string) => {
   const path = clearLocaleFromPath(pathname, locale).replace(/\/+$/, '') || '/';

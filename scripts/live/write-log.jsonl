@@ -78295,3 +78295,7 @@
 {"at": "2026-12-09T18:35:23.193992+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187968", "body": {"label": "13/16\""}, "result_ids": [1187968]}
 {"at": "2026-12-09T18:35:23.989953+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187969", "body": {"label": "7/8\""}, "result_ids": [1187969]}
 {"at": "2026-12-09T18:35:24.904551+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662/values/1187970", "body": {"label": "15/16\""}, "result_ids": [1187970]}
+{"at": "2026-12-09T19:03:24.469497+00:00", "method": "POST", "path": "/v3/catalog/trees/categories", "body": [{"name": "Doors", "tree_id": 3, "parent_id": 0, "is_visible": true, "sort_order": 0, "url": {"path": "/doors/", "is_customized": true}, "page_title": "Interior & Custom Doors | Express Kitchens", "meta_description": "Interior doors in stock in Bristol and custom cut-to-size cabinet doors from Express Kitchens."}], "result_ids": [896]}
+{"at": "2026-12-09T19:03:25.852386+00:00", "method": "PUT", "path": "/v3/catalog/trees/categories", "body": [{"category_id": 895, "parent_id": 896, "name": "Custom Door", "url": {"path": "/doors/custom-door/", "is_customized": true}}], "result_ids": null}
+{"at": "2026-12-09T19:03:27.333198+00:00", "method": "PUT", "path": "/v3/catalog/products/75051", "body": {"categories": [895]}, "result_ids": [75051]}
+{"at": "2026-12-09T19:08:44.958935+00:00", "method": "PUT", "path": "/v3/catalog/products/75051", "body": {"categories": [895, 803]}, "result_ids": [75051]}
