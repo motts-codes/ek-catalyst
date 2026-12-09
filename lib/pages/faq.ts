@@ -218,7 +218,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       ),
       q(
         'Do you price match?',
-        "Yes, in our showrooms. Bring a current written quote for the same Star Cabinetry cabinets or countertops to any showroom, and we'll match it. Price match doesn't apply to online orders, other cabinet lines or the Factory Outlet. [How price match works](/price-match-guarantee)",
+        "Yes, in our showrooms. Bring a current written competitor quote of $3,000 or more for Star cabinets or countertops to any showroom. We'll beat it, or give you a $500 credit toward your order. Price match doesn't apply to online orders, other cabinet lines or the Factory Outlet. [How price match works](/price-match-guarantee)",
       ),
       q('Do you charge sales tax?', 'Yes, on orders shipped to Connecticut and Massachusetts.'),
       q(

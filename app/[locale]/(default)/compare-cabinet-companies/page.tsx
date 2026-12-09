@@ -50,7 +50,13 @@ const ROWS = [
     'Online tools, or paid',
     'Included in the price',
   ],
-  ['!Price match', 'Yes, in our showrooms', 'Varies', 'Rarely', 'Rarely'],
+  [
+    '!Price match',
+    'Yes, on Star cabinets and countertops, in our showrooms',
+    'Varies',
+    'Rarely',
+    'Rarely',
+  ],
 ];
 
 const SELLERS = [
@@ -191,8 +197,8 @@ export default async function Compare({ params }: { params: Promise<{ locale: st
           <p className="max-w-xl text-sm leading-relaxed text-white/85 @xl:text-base">
             Two quotes for &ldquo;the same kitchen&rdquo; can hide a particleboard box, hinges that
             slam, or fewer cabinets. Check the cabinet list, not just the total. And if a
-            competitor&rsquo;s quote still comes in lower, bring it to a showroom: we&rsquo;ll beat
-            it, or give you a $500 credit.
+            competitor&rsquo;s quote of $3,000 or more still comes in lower, bring it to a showroom.
+            On Star cabinets and countertops, we&rsquo;ll beat it, or give you a $500 credit.
           </p>
           <Actions
             actions={[

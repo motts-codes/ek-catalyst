@@ -114,10 +114,8 @@ export default async function Support({ params }: { params: Promise<{ locale: st
           {
             title: 'Price match',
             ctaLabel: 'How to claim it',
-            // Offer copy until Nov 30, 2026. After that, swap to:
-            // "We'll match a competitor's cabinet quote, in our showrooms."
             description:
-              "Bring a quote to a showroom and we'll beat it, or give you a $500 credit, until Nov 30.",
+              "Bring a competitor quote of $3,000+ for Star cabinets or countertops to a showroom. We'll beat it, or give you a $500 credit.",
             href: '/price-match-guarantee',
             image: {
               src: '/images/pages/price-match/hero-price-match.jpg',
