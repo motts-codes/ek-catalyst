@@ -298,7 +298,7 @@ export const BUILDING_FAQ: CabinetFaqData = {
     },
     {
       q: 'Can I use financing or the price match on building materials?',
-      a: 'Financing and the price match are available in our showrooms, on cabinets and countertops. They don’t apply at the Factory Outlet.',
+      a: 'Financing is available in our showrooms, and the price match applies to Star cabinets and countertops in our showrooms. Neither applies to building materials or at the Factory Outlet.',
     },
   ],
 };

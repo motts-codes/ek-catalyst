@@ -166,7 +166,8 @@ export default async function WhyExpressKitchens({
           },
           {
             title: 'Beat our price, or get a $500 credit',
-            description: "Bring a competitor's quote. We'll beat it, or give you a $500 credit.",
+            description:
+              "Bring a competitor quote of $3,000+ for Star cabinets or countertops to a showroom. We'll beat it, or give you a $500 credit.",
             ctaLabel: 'See the guarantee',
             href: '/price-match-guarantee',
             image: {

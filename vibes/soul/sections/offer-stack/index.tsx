@@ -7,8 +7,8 @@ import { Link } from '~/components/link';
 export interface OfferStackItem {
   title: string;
   description: string;
-  /** "Until November 30, 2026", or "Ongoing offer" */
-  ends: string;
+  /** "Until November 30, 2026", or "Ongoing offer". Left out: no date line. */
+  ends?: string;
   href: string;
   ctaLabel?: string;
   banner: { src: string; alt: string; width: number; height: number };
@@ -56,9 +56,11 @@ function OfferCard({ offer, preload }: { offer: OfferStackItem; preload: boolean
       {/* The thin red outline on the copy strip only, open where it meets the banner. */}
       <div className="flex flex-col gap-5 rounded-b-3xl border border-t-0 border-[#fcb6bb] px-6 py-6 @xl:flex-row @xl:items-center @xl:justify-between @xl:px-8 @xl:py-7">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)]">
-            {offer.ends}
-          </p>
+          {offer.ends ? (
+            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)]">
+              {offer.ends}
+            </p>
+          ) : null}
           <h2 className="mt-2 font-heading text-xl font-bold leading-tight @xl:text-2xl">
             {offer.title}
           </h2>

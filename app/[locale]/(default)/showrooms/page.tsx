@@ -75,7 +75,8 @@ export default async function Showrooms({ params }: { params: Promise<{ locale: 
           {
             icon: DollarSign,
             title: 'Price match',
-            description: "We'll match a written quote on the same Star cabinets or countertops.",
+            description:
+              "Bring a competitor quote of $3,000+ for Star cabinets or countertops. We'll beat it, or give you a $500 credit.",
           },
           {
             icon: CreditCard,

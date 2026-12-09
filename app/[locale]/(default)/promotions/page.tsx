@@ -8,7 +8,6 @@ import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/promotions');
 
-const NOV = 'Until November 30, 2026';
 const DEC = 'Until December 31, 2026';
 const BANNERS = '/images/offers/banners';
 
@@ -58,13 +57,12 @@ const OFFERS: OfferStackItem[] = [
     title: "We'll beat any quote, or give you a $500 credit",
     description:
       'Bring a competitor quote of $3,000 or more to a showroom. We price the same kitchen with plywood boxes, soft-close hinges and full-extension glides, and beat it.',
-    ends: NOV,
     href: '/price-match-guarantee',
     banner: {
       src: `${BANNERS}/price-match.webp`,
       width: 2079,
       height: 756,
-      alt: "We'll beat any quote, or give you a $500 credit. Free hinges, free glides. Bring any competitor quote of $3,000 or more to Express Kitchens and get plywood cabinets, soft-close hinges and full-extension glides at no extra charge before we match it. Offer valid until November 30, 2026.",
+      alt: "We'll beat any competitor quote of $3,000 or more, or give you a $500 credit. Free hinges, free glides.",
     },
   },
   {
