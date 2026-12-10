@@ -21,7 +21,7 @@ export function FeaturesGrid({ featuresGrid, className }: Props) {
     return <FeatureRows className={className} featuresGrid={featuresGrid} />;
   }
 
-  const { description, features } = featuresGrid;
+  const { description, features, stepsTitle, steps } = featuresGrid;
 
   return (
     <SectionLayout className={className} containerSize="2xl">
@@ -65,10 +65,79 @@ export function FeaturesGrid({ featuresGrid, className }: Props) {
                 {feature.text}
               </p>
             )}
+            <Bullets bullets={feature.bullets} />
           </div>
         ))}
       </div>
+      <Steps steps={steps} title={stepsTitle} />
     </SectionLayout>
+  );
+}
+
+function Bullets({ bullets }: { bullets: string[] }) {
+  if (bullets.length === 0) return null;
+
+  return (
+    <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-[var(--product-detail-secondary-text,hsl(var(--contrast-500)))]">
+      {bullets.map((bullet) => (
+        <li className="flex gap-2.5" key={bullet}>
+          <span
+            aria-hidden
+            className="mt-[9px] size-1.5 shrink-0 rounded-full bg-[var(--button-primary-background,#d90716)]"
+          />
+          <span>{bullet}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// The numbered "How to order" steps under the cards: picture, big red number, title, one line.
+function Steps({ steps, title }: { steps: FeaturesGridData['steps']; title: string }) {
+  if (steps.length === 0) return null;
+
+  return (
+    <div className="mt-14 border-t border-contrast-100 pt-10">
+      {title !== '' && (
+        <h2 className="mb-8 font-[family-name:var(--font-family-heading)] text-2xl font-semibold leading-tight text-[var(--secondary-heading-color)] @xl:text-3xl">
+          {title}
+        </h2>
+      )}
+      <ol className="grid gap-8 @xl:grid-cols-2 @3xl:grid-cols-4">
+        {steps.map((step, index) => (
+          <li className="flex flex-col" key={`${step.title}-${index}`}>
+            {step.image !== '' && (
+              <div className="relative mb-4 aspect-square w-full overflow-hidden rounded-xl">
+                <Image
+                  alt={step.title}
+                  className="object-contain"
+                  fill
+                  sizes="(min-width: 56rem) 25vw, (min-width: 42rem) 50vw, 100vw"
+                  src={step.image}
+                  unoptimized
+                />
+              </div>
+            )}
+            <div className="flex gap-3">
+              <span
+                aria-hidden
+                className="font-[family-name:var(--font-family-heading)] text-3xl font-bold leading-none text-[var(--button-primary-background,#d90716)]"
+              >
+                {index + 1}
+              </span>
+              <div className="pt-0.5">
+                <h3 className="font-[family-name:var(--font-family-heading)] text-base font-semibold leading-tight">
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--product-detail-secondary-text,hsl(var(--contrast-500)))]">
+                  {step.text}
+                </p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -127,19 +196,7 @@ function FeatureRows({
                   {paragraph}
                 </p>
               ))}
-              {feature.bullets.length > 0 && (
-                <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-[var(--product-detail-secondary-text,hsl(var(--contrast-500)))]">
-                  {feature.bullets.map((bullet) => (
-                    <li className="flex gap-2.5" key={bullet}>
-                      <span
-                        aria-hidden
-                        className="mt-[9px] size-1.5 shrink-0 rounded-full bg-[var(--button-primary-background,#d90716)]"
-                      />
-                      <span>{bullet}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <Bullets bullets={feature.bullets} />
             </div>
             {feature.image !== '' && (
               <div
@@ -165,49 +222,7 @@ function FeatureRows({
         ))}
       </div>
 
-      {steps.length > 0 && (
-        <div className="mt-14 border-t border-contrast-100 pt-10">
-          {stepsTitle !== '' && (
-            <h2 className="mb-8 font-[family-name:var(--font-family-heading)] text-2xl font-semibold leading-tight text-[var(--secondary-heading-color)] @xl:text-3xl">
-              {stepsTitle}
-            </h2>
-          )}
-          <ol className="grid gap-8 @xl:grid-cols-2 @3xl:grid-cols-4">
-            {steps.map((step, index) => (
-              <li className="flex flex-col" key={`${step.title}-${index}`}>
-                {step.image !== '' && (
-                  <div className="mb-4 flex h-40 items-center justify-center overflow-hidden rounded-xl">
-                    <Image
-                      alt={step.title}
-                      className="h-full w-auto object-contain"
-                      height={220}
-                      src={step.image}
-                      unoptimized
-                      width={220}
-                    />
-                  </div>
-                )}
-                <div className="flex gap-3">
-                  <span
-                    aria-hidden
-                    className="font-[family-name:var(--font-family-heading)] text-3xl font-bold leading-none text-[var(--button-primary-background,#d90716)]"
-                  >
-                    {index + 1}
-                  </span>
-                  <div className="pt-0.5">
-                    <h3 className="font-[family-name:var(--font-family-heading)] text-base font-semibold leading-tight">
-                      {step.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--product-detail-secondary-text,hsl(var(--contrast-500)))]">
-                      {step.text}
-                    </p>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
+      <Steps steps={steps} title={stepsTitle} />
     </SectionLayout>
   );
 }

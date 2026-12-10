@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the custom door's PDP content (features/grid metafield on product 75051, Catalyst channel).
 
-Amazon-style rows (text | picture, alternating) plus the four "How to order" steps; copy from EK
+Three picture tiles (the usual 3-across card style) plus the four "How to order" steps; copy from EK
 (10 Dec 2026), pictures in public/images/custom-doors. Dry-run by default; --apply writes.
 """
 import argparse, json, os, sys
@@ -10,7 +10,7 @@ from bc_guard import Guard
 
 PRODUCT_ID = 75051
 CONTENT = {
-    'layout': 'rows',
+    'layout': 'tiles',  # 3-across picture tiles with text below (Arun, 10 Dec 2026); 'rows' = Amazon-style
     'headline': 'Custom Cabinet Doors, Cut to Your Exact Size',
     'description': ('Every EK Kit door is made to order from the measurements you enter, down to 1/16". '
                     'Choose a flat door or a flat drawer front, pick from 12 colors, and decide whether you want it '

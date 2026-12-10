@@ -61,9 +61,11 @@ at `public/images/custom-doors/option-flat-door.webp` / `option-flat-drawer.webp
 
 The PDP section under Product Information comes from the `features/grid` metafield on product
 75051 (`scripts/live/set-custom-door-features.py`, dry-run then `--apply`; metafield 73766).
-`layout: 'rows'` renders Amazon-style rows (text left / picture right, then reversed, then back),
-the authored headline and intro above, and the four numbered "How to Order" steps below
-(`vibes/soul/sections/features-grid`, `FeatureRows`). Pictures in `public/images/custom-doors`
+Three picture tiles in the usual 3-across card style (`layout: 'tiles'`, the "Highlights"
+heading, picture on top, text and bullets below) and the four numbered "How to Order" steps under
+them with full-column square pictures (`vibes/soul/sections/features-grid`, `Steps`). The same
+metafield also supports `layout: 'rows'` (Amazon-style alternating text / picture rows under the
+authored headline, `FeatureRows`), tried and set aside on 10 Dec 2026. Pictures in `public/images/custom-doors`
 (`card-*.webp`, `step-*.webp`; EK's card 2/3 and step renders of 10 Dec 2026, card 1 = the
 slab-doors render since none was supplied; originals in `design-assets/custom-door-cards`).
 The default `tiles` layout (3-column "Highlights") is unchanged for every other product.
