@@ -34,3 +34,13 @@ Built the same day before the modifier route was chosen: a Catalyst page that pr
 code and adds a BigCommerce *custom cart item* through the Carts management API
 (`lib/custom-doors/carts-api.ts`, cart page renders `customItems`). Superseded by the product above;
 either retire it or point the configurator UI at product 75051's modifiers.
+
+## Price add-ons beside option values
+
+The storefront lists each size with its price add-on, Amazon style (`7"  +$1.00`), and the
+hinge-bore pills carry theirs too. The Storefront GraphQL API does not expose modifier adjusters,
+so `lib/products/option-price-adjusters.ts` reads them from the Management API
+(`GET /v3/catalog/products/{id}/modifiers`, `CATALYST_ACCESS_TOKEN`), cached for an hour per
+product, and the page formats them in the shopper's currency. This is generic: any product whose
+modifier values carry a relative or percentage adjuster shows them in dropdowns and rectangle
+options. A failed lookup just shows plain labels.

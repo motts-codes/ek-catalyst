@@ -33,10 +33,15 @@ const pickListUnavailable = (value: {
   return inventory != null && inventory.isStockTracked && !inventory.isInStock;
 };
 
+// Preformatted price add-ons by option value id ("+$1.00"); values without one show plain labels.
+export type OptionPriceLabels = ReadonlyMap<number, string>;
+
 export const productOptionsTransformer = async (
   productOptions: ResultOf<typeof ProductOptionsFragment>['productOptions'],
+  priceLabels: OptionPriceLabels = new Map(),
 ) => {
   const t = await getTranslations('Product.ProductDetails');
+  const priceAdjustment = (valueId: number) => priceLabels.get(valueId);
 
   return removeEdgesAndNodes(productOptions)
     .map<Field | null>((option) => {
@@ -87,6 +92,7 @@ export const productOptionsTransformer = async (
               options: values.map((value) => ({
                 label: value.label,
                 value: value.entityId.toString(),
+                priceAdjustment: priceAdjustment(value.entityId),
               })),
             };
           }
@@ -117,6 +123,7 @@ export const productOptionsTransformer = async (
               options: values.map((value) => ({
                 label: value.label,
                 value: value.entityId.toString(),
+                priceAdjustment: priceAdjustment(value.entityId),
               })),
             };
           }

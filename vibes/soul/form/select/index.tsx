@@ -17,7 +17,9 @@ export type Props = {
   label?: string;
   hideLabel?: boolean;
   variant?: 'round' | 'rectangle';
-  options: Array<{ label: string; value: string }>;
+  // priceAdjustment: a short note shown right-aligned in the list ("+$1.00"); the chosen value's
+  // trigger text stays the bare label.
+  options: Array<{ label: string; value: string; priceAdjustment?: string }>;
   className?: string;
   errors?: string[];
   onFocus?: (e: React.FocusEvent<HTMLButtonElement>) => void;
@@ -169,7 +171,7 @@ export function Select({
               {options.map((option) => (
                 <SelectPrimitive.Item
                   className={clsx(
-                    'w-full cursor-default select-none rounded-xl px-3 py-2 text-sm font-medium outline-none transition-colors @4xl:text-base',
+                    'flex w-full cursor-default select-none items-baseline justify-between gap-6 rounded-xl px-3 py-2 text-sm font-medium outline-none transition-colors @4xl:text-base',
                     {
                       light:
                         'text-[var(--select-light-item-text,hsl(var(--contrast-400)))] hover:bg-[var(--select-light-item-background-hover,hsl(var(--contrast-100)))] hover:text-[var(--select-light-item-text-hover,hsl(var(--foreground)))] focus-visible:bg-[var(--select-light-item-background-focus,hsl(var(--contrast-100)))] focus-visible:text-[var(--select-light-item-text-focus,hsl(var(--foreground)))] data-[state=checked]:text-[var(--select-light-item-checked-text-focus,hsl(var(--foreground)))]',
@@ -183,6 +185,11 @@ export function Select({
                   value={option.value}
                 >
                   <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                  {option.priceAdjustment != null && (
+                    <span className="shrink-0 text-xs font-normal tabular-nums @4xl:text-sm">
+                      {option.priceAdjustment}
+                    </span>
+                  )}
                 </SelectPrimitive.Item>
               ))}
             </SelectPrimitive.Viewport>
