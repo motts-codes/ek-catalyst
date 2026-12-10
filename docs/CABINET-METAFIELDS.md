@@ -82,7 +82,7 @@ Two metafields live on **product** resources (`/v3/catalog/products/{id}/metafie
 | namespace | key               | value shape                               | Purpose                                                                                 |
 | --------- | ----------------- | ----------------------------------------- | --------------------------------------------------------------------------------------- |
 | `merch`   | `program_sibling` | `{product_id, name}`                      | The other-program twin (RTA product ↔ its Assembled product) for the PDP program toggle |
-| `pdp`     | `features`        | `{layout, features:[{image,title,text}]}` | PDP feature tiles (demo 3×2)                                                            |
+| `features` | `grid`           | `{layout?: 'tiles'\|'rows', headline, description, features:[{image,title,text,bullets?}], stepsTitle?, steps?:[{image,title,text}]}` | PDP feature section: 3-column tiles under "Highlights" (default) or Amazon-style alternating text/picture rows under the authored headline, plus optional numbered steps (custom door, `scripts/live/set-custom-door-features.py`) |
 
 These are the product-level counterpart to the category metafields above; the category seeder does
 not touch them.
