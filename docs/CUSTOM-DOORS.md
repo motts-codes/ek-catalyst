@@ -56,3 +56,14 @@ usual text pills otherwise; the field is wired in `product-detail-form.tsx` and 
 action like any multiple-choice option. Pictures: EK renders (10 Dec 2026) padded to 4:3 on white
 at `public/images/custom-doors/option-flat-door.webp` / `option-flat-drawer.webp` (originals in
 `design-assets/`). To give another product's rectangles option pictures, add it to the same map.
+
+## Feature rows and "How to order" steps
+
+The PDP section under Product Information comes from the `features/grid` metafield on product
+75051 (`scripts/live/set-custom-door-features.py`, dry-run then `--apply`; metafield 73766).
+`layout: 'rows'` renders Amazon-style rows (text left / picture right, then reversed, then back),
+the authored headline and intro above, and the four numbered "How to Order" steps below
+(`vibes/soul/sections/features-grid`, `FeatureRows`). Pictures in `public/images/custom-doors`
+(`card-*.webp`, `step-*.webp`; EK's card 2/3 and step renders of 10 Dec 2026, card 1 = the
+slab-doors render since none was supplied; originals in `design-assets/custom-door-cards`).
+The default `tiles` layout (3-column "Highlights") is unchanged for every other product.

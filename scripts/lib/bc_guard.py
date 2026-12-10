@@ -299,8 +299,8 @@ class Guard:
                     if cats and not cats <= self.tree_ids:
                         raise GuardRefused(f'owned product {m.group(1)}: categories outside tree {TREE_ID}')
                     return
-                if re.fullmatch(r'/(images|modifiers|custom-fields|videos)(/\d+)?(/values(/\d+)?)?', sub):
-                    return
+                if re.fullmatch(r'/(images|modifiers|custom-fields|videos|metafields)(/\d+)?(/values(/\d+)?)?', sub):
+                    return  # metafields added 10 Dec 2026: the custom door's PDP content (features/grid)
             if route == '/v3/catalog/products/channel-assignments' and method == 'DELETE':
                 pids = [int(x) for x in qs.get('product_id:in', [''])[0].split(',') if x]
                 if pids and all(i in self.owned_products for i in pids) and qs.get('channel_id:in') == ['1']:
