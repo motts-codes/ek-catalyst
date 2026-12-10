@@ -42,14 +42,13 @@ IMAGES = [
     ('gallery-5-before-after.webp', 'The same kitchen before, with honey oak raised-panel doors, and after, with white slab doors'),
 ]
 
-DESCRIPTION = """<p>Replace a damaged door, refresh a tired kitchen or finish a built-in. Pick a color, enter the exact size to the nearest 1/16 inch, choose the hinge bore and add it to your cart. We cut it to order in the USA.</p>
+DESCRIPTION = """<p>Replace a damaged door, refresh a tired kitchen or finish a built-in. Pick a style and color, enter the exact size and add it to your cart. We cut it to order in the USA.</p>
 <ul>
-<li><strong>Sizes:</strong> 6" to 36" wide, 4" to 82" tall, in 1/16" steps. Anything under 5 1/2" tall is made as a drawer front.</li>
-<li><strong>Styles:</strong> flat slab door or flat slab drawer front.</li>
-<li><strong>Material:</strong> 3/4" slab, laminate face, matching edge banding on all four sides.</li>
-<li><strong>Hinge bore:</strong> none, two 35 mm cups for concealed hinges, or cups with soft-close hinges included. The bore does not include the plastic screw inserts; new hinges usually come with them.</li>
-<li><strong>Colors:</strong> 12, matched to our Euro cabinet doors.</li>
-<li><strong>Returns:</strong> made to your measurements, so custom doors and drawer fronts cannot be returned. Check the size twice before you order.</li>
+<li><strong>Custom sizes:</strong> choose a door or drawer front, then pick a width from 6" to 36" and a height from 4" to 82", in 1/16" steps. Measure the back of your existing door, width first, then height.</li>
+<li><strong>Flat panel slab style:</strong> a clean, modern look with no frame or grooves, made from 3/4" thick engineered wood. Suits kitchen cabinets, bathroom vanities, closets, laundry rooms and pantries.</li>
+<li><strong>12 color options:</strong> solid colors Classic White, Alpine White, Came Beige, Black and Indigo Blue, plus wood grain looks Vicenza Oak, Light Vicenza Oak, Natural Casella Oak, White Casella Oak, White Frozen Wood, Grey-Beige Tossini Elm and Bolivar Wood Brown. The poly-thermal coated finish needs no painting.</li>
+<li><strong>Hinge boring options:</strong> no boring, bored for concealed (European) hinges, or bored with hinges included. The 8 mm plastic inserts for the hinge screw holes are sold separately.</li>
+<li><strong>Made in the USA:</strong> each door and drawer front is made in the USA and cut to the size you select, so measure carefully before ordering.</li>
 </ul>
 <p>Not sure which hinges you need? Email a photo of your door or hinge to info@expresskitchens.com and we will confirm the size and bore before it goes into production.</p>"""
 
