@@ -981,7 +981,10 @@ function FormField({
 
     case 'text':
       return (
+        // Free-text modifiers (e.g. "write the size again to confirm") sit between the red
+        // option pickers; a quiet grey border keeps them from reading as another required field.
         <Input
+          className="[--input-light-border:hsl(var(--contrast-200))] [--input-light-focus:hsl(var(--contrast-400))]"
           errors={formField.errors}
           key={formField.id}
           label={field.label}
