@@ -31,10 +31,14 @@ export const PictureRadioGroup = React.forwardRef<
     /** Tiles per row from the small breakpoint up (two or three on phones). Four or five make
      *  small tiles: a single compact row of layouts. */
     columns?: 2 | 3 | 4 | 5;
+    /** `compact`: small fixed-width tiles in a wrapping row (a product option picker), instead
+     *  of tiles that share the width in `columns`. */
+    tile?: 'fill' | 'compact';
   }
->(({ label, options, errors, columns = 2, className, required, ...rest }, ref) => {
+>(({ label, options, errors, columns = 2, tile = 'fill', className, required, ...rest }, ref) => {
   const id = React.useId();
-  const small = columns >= 4;
+  const compact = tile === 'compact';
+  const small = compact || columns >= 4;
 
   return (
     <div className={clsx('space-y-2', className)}>
@@ -47,14 +51,15 @@ export const PictureRadioGroup = React.forwardRef<
         {...rest}
         aria-labelledby={id}
         className={clsx(
-          'grid',
-          small ? 'gap-2' : 'gap-3',
-          {
-            2: 'grid-cols-2',
-            3: 'grid-cols-2 @sm:grid-cols-3',
-            4: 'grid-cols-2 @sm:grid-cols-4',
-            5: 'grid-cols-3 @sm:grid-cols-5',
-          }[columns],
+          compact ? 'flex flex-wrap gap-2' : 'grid',
+          !compact && (small ? 'gap-2' : 'gap-3'),
+          !compact &&
+            {
+              2: 'grid-cols-2',
+              3: 'grid-cols-2 @sm:grid-cols-3',
+              4: 'grid-cols-2 @sm:grid-cols-4',
+              5: 'grid-cols-3 @sm:grid-cols-5',
+            }[columns],
         )}
         ref={ref}
         required={required}
@@ -62,7 +67,8 @@ export const PictureRadioGroup = React.forwardRef<
         {options.map((option) => (
           <RadioGroupPrimitive.Item
             className={clsx(
-              'group flex w-full flex-col overflow-hidden rounded-2xl border bg-white text-left transition-[border-color,box-shadow]',
+              'group flex flex-col overflow-hidden border bg-white text-left transition-[border-color,box-shadow]',
+              compact ? 'w-24 rounded-lg' : 'w-full rounded-2xl',
               RING,
               'data-[state=checked]:border-[var(--button-primary-background,#d90716)] data-[state=checked]:shadow-[0_0_0_1px_var(--button-primary-background,#d90716),0_24px_48px_-28px_rgb(0_0_0/0.3)]',
               'data-[state=unchecked]:border-contrast-200 data-[state=unchecked]:hover:border-[#fcb6bb] data-[state=unchecked]:hover:shadow-[0_18px_36px_-28px_rgb(0_0_0/0.3)]',
@@ -89,15 +95,19 @@ export const PictureRadioGroup = React.forwardRef<
               )}
               <span
                 aria-hidden
-                className="absolute right-2 top-2 flex size-6 items-center justify-center rounded-full bg-[var(--button-primary-background,#d90716)] text-white opacity-0 transition-opacity group-data-[state=checked]:opacity-100"
+                className={clsx(
+                  'absolute flex items-center justify-center rounded-full bg-[var(--button-primary-background,#d90716)] text-white opacity-0 transition-opacity group-data-[state=checked]:opacity-100',
+                  compact ? 'right-1 top-1 size-4' : 'right-2 top-2 size-6',
+                )}
               >
-                <Check size={12} strokeWidth={3} />
+                <Check size={compact ? 10 : 12} strokeWidth={3} />
               </span>
             </span>
             <span
               className={clsx(
                 'block w-full font-heading font-bold leading-tight',
                 small ? 'px-2 py-1.5 text-xs' : 'px-3 py-2.5 text-sm',
+                compact && 'text-center',
               )}
             >
               {option.label}
