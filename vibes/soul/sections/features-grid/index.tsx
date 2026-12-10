@@ -107,7 +107,7 @@ function Steps({ steps, title }: { steps: FeaturesGridData['steps']; title: stri
         {steps.map((step, index) => (
           <li className="flex flex-col" key={`${step.title}-${index}`}>
             {step.image !== '' && (
-              <div className="relative mb-4 aspect-square w-full overflow-hidden rounded-xl">
+              <div className="relative mb-4 aspect-square w-4/5 overflow-hidden rounded-xl">
                 <Image
                   alt={step.title}
                   className="object-contain"
