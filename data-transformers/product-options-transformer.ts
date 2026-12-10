@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { Field } from '@/vibes/soul/sections/product-detail/schema';
 import { ProductOptionsFragment } from '~/app/[locale]/(default)/product/[slug]/page-data';
+import { OptionValueImages } from '~/lib/products/option-value-images';
 
 // The live store names every cabinet add-on pick list "Modifiers" (BigCommerce's own word for
 // the feature): inserts, organizers and tray dividers that fit the cabinet. Shoppers get the
@@ -36,12 +37,72 @@ const pickListUnavailable = (value: {
 // Preformatted price add-ons by option value id ("+$1.00"); values without one show plain labels.
 export type OptionPriceLabels = ReadonlyMap<number, string>;
 
+interface ChoiceValue {
+  label: string;
+  entityId: number;
+  isDefault: boolean;
+}
+
+interface ChoiceOption {
+  displayName: string;
+  isRequired: boolean;
+  entityId: number;
+}
+
+// A BigCommerce "rectangles" option: picture tiles when every value has a picture in the
+// per-product map, text pills (with any price add-on) otherwise.
+const rectangleBoxesField = (
+  option: ChoiceOption,
+  values: ChoiceValue[],
+  pictures: OptionValueImages[string] | null,
+  priceAdjustment: (valueId: number) => string | undefined,
+): Field => {
+  const base = {
+    persist: true,
+    label: option.displayName,
+    required: option.isRequired,
+    name: option.entityId.toString(),
+    defaultValue: values.find((value) => value.isDefault)?.entityId.toString(),
+  };
+
+  if (pictures) {
+    return {
+      ...base,
+      type: 'picture-radio-group',
+      options: values.map((value) => ({
+        label: value.label,
+        value: value.entityId.toString(),
+        image: pictures[value.label] ?? { src: '', alt: '' },
+      })),
+    };
+  }
+
+  return {
+    ...base,
+    type: 'button-radio-group',
+    options: values.map((value) => ({
+      label: value.label,
+      value: value.entityId.toString(),
+      priceAdjustment: priceAdjustment(value.entityId),
+    })),
+  };
+};
+
 export const productOptionsTransformer = async (
   productOptions: ResultOf<typeof ProductOptionsFragment>['productOptions'],
   priceLabels: OptionPriceLabels = new Map(),
+  valueImages: OptionValueImages = {},
 ) => {
   const t = await getTranslations('Product.ProductDetails');
   const priceAdjustment = (valueId: number) => priceLabels.get(valueId);
+  // Pictures for a rectangles option's values, only when every value has one.
+  const picturesFor = (optionName: string, labels: string[]) => {
+    const images = valueImages[optionName];
+
+    if (!images || labels.some((label) => images[label] == null)) return null;
+
+    return images;
+  };
 
   return removeEdgesAndNodes(productOptions)
     .map<Field | null>((option) => {
@@ -81,21 +142,16 @@ export const productOptionsTransformer = async (
             };
           }
 
-          case 'RectangleBoxes': {
-            return {
-              persist: true,
-              type: 'button-radio-group',
-              label: option.displayName,
-              required: option.isRequired,
-              name: option.entityId.toString(),
-              defaultValue: values.find((value) => value.isDefault)?.entityId.toString(),
-              options: values.map((value) => ({
-                label: value.label,
-                value: value.entityId.toString(),
-                priceAdjustment: priceAdjustment(value.entityId),
-              })),
-            };
-          }
+          case 'RectangleBoxes':
+            return rectangleBoxesField(
+              option,
+              values,
+              picturesFor(
+                option.displayName,
+                values.map((value) => value.label),
+              ),
+              priceAdjustment,
+            );
 
           case 'RadioButtons': {
             return {

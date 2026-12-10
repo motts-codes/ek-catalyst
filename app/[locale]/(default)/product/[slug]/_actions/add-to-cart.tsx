@@ -58,6 +58,7 @@ export const addToCart = async (prevState: State, payload: FormData): Promise<St
       case 'swatch-radio-group':
       case 'card-radio-group':
       case 'button-radio-group':
+      case 'picture-radio-group':
         multipleChoicesOptionInput = {
           optionEntityId: Number(field.name),
           optionValueEntityId: Number(optionValueEntityId),
