@@ -1106,7 +1106,6 @@ function FormField({
     case 'picture-radio-group':
       return (
         <PictureRadioGroup
-          columns={2}
           errors={formField.errors}
           key={formField.id}
           label={field.label}
@@ -1116,6 +1115,7 @@ function FormField({
           onValueChange={handleChange}
           options={field.options}
           required={formField.required}
+          tile="compact"
           value={controls.value ?? ''}
         />
       );
