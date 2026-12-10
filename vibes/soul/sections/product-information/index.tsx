@@ -74,9 +74,11 @@ export function ProductInformation({ features, specs = [], specifications, class
       </h2>
 
       <div
+        // One table alone keeps to half the width (Arun, 10 Dec 2026: a full-width lone table
+        // looked wrong); two tables share the row 3:2.
         className={clsx(
           'grid grid-cols-1 items-start gap-6',
-          hasLeft && hasRight && 'lg:grid-cols-[3fr_2fr]',
+          hasLeft && hasRight ? 'lg:grid-cols-[3fr_2fr]' : 'lg:grid-cols-2',
         )}
       >
         {hasLeft && (
