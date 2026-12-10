@@ -188,9 +188,10 @@ export function ProductDetail<F extends Field>({
       <div className="group/product-detail mx-auto w-full max-w-screen-2xl px-6 pb-24 pt-[15px] @xl:px-9 @xl:pb-14 @4xl:px-14 @4xl:pb-20 max-sm:pb-4 max-sm:pt-2">
         {breadcrumbs && (
           // Smaller gap below the breadcrumb on mobile (name sits right below it there); larger on
-          // desktop where the gap separates the breadcrumb from the gallery/details row.
+          // desktop where the gap separates the breadcrumb from the gallery/details row. Halved
+          // at every size on 10 Dec 2026 (was mb-4 / @2xl:mb-16 / max-sm:mb-2): it read as empty.
           // Phones: one line that scrolls sideways instead of wrapping to three (Arun, 4 Dec 2026).
-          <div className="group/breadcrumbs mb-4 @2xl:mb-16 max-sm:mb-2">
+          <div className="group/breadcrumbs mb-2 @2xl:mb-8 max-sm:mb-1">
             <Breadcrumbs
               breadcrumbs={breadcrumbs}
               className="[&_a:hover_span]:!text-foreground [&_a]:!text-contrast-500 max-sm:[&_li]:shrink-0 max-sm:[&_ol::-webkit-scrollbar]:hidden [&_ol]:!text-[11px] max-sm:[&_ol]:flex-nowrap max-sm:[&_ol]:overflow-x-auto max-sm:[&_ol]:whitespace-nowrap max-sm:[&_ol]:[scrollbar-width:none] [&_span]:!text-contrast-500 [&_svg]:!text-contrast-400"
