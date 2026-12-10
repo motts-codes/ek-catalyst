@@ -36,15 +36,15 @@ export type Props = {
  *  :root {
  *    --select-light-trigger-background: var(--background);
  *    --select-light-trigger-border: var(--contrast-100);
- *    --select-light-trigger-border-hover: var(--contrast-300);
+ *    --select-light-trigger-border-hover: #fcb6bb;
  *    --select-light-trigger-border-error: var(--error);
  *    --select-light-trigger-text: var(--foreground);
  *    --select-light-trigger-focus: var(--primary);
  *    --select-light-icon: var(--foreground);
  *    --select-light-content-background: var(--background);
  *    --select-light-content-border: color-mix(in oklab, var(--foreground) 10%, transparent);
- *    --select-light-item-background-hover: var(--contrast-100);
- *    --select-light-item-background-focus: var(--contrast-100);
+ *    --select-light-item-background-hover: #fdf3f5;
+ *    --select-light-item-background-focus: #fdf3f5;
  *    --select-light-item-text: var(--contrast-400);
  *    --select-light-item-text-hover: var(--foreground);
  *    --select-light-item-text-focus: var(--foreground);
@@ -111,7 +111,7 @@ export function Select({
               : 'h-9 rounded-full pl-4 text-sm',
             {
               light:
-                'bg-[var(--select-light-trigger-background,hsl(var(--white)))] text-[var(--select-light-trigger-text,hsl(var(--foreground)))] hover:border-[var(--select-light-trigger-border-hover,hsl(var(--contrast-300)))] hover:bg-[var(--select-light-trigger-background-hover,hsl(var(--contrast-100)))] focus-visible:ring-[var(--select-light-trigger-focus,hsl(var(--primary)))]',
+                'bg-[var(--select-light-trigger-background,hsl(var(--white)))] text-[var(--select-light-trigger-text,hsl(var(--foreground)))] hover:border-[var(--select-light-trigger-border-hover,#fcb6bb)] hover:bg-[var(--select-light-trigger-background-hover,#fdf3f5)] focus-visible:ring-[var(--select-light-trigger-focus,hsl(var(--primary)))]',
               dark: 'bg-[var(--select-dark-trigger-background,hsl(var(--black)))] text-[var(--select-dark-trigger-text,hsl(var(--background)))] hover:border-[var(--select-dark-trigger-border-hover,hsl(var(--contrast-300)))] hover:bg-[var(--select-dark-trigger-background-hover,hsl(var(--contrast-500)))] focus-visible:ring-[var(--select-dark-trigger-focus,hsl(var(--primary)))]',
             }[colorScheme],
             {
@@ -174,7 +174,7 @@ export function Select({
                     'flex w-full cursor-default select-none items-baseline justify-between gap-6 rounded-xl px-3 py-2 text-sm font-medium outline-none transition-colors @4xl:text-base',
                     {
                       light:
-                        'text-[var(--select-light-item-text,hsl(var(--contrast-400)))] hover:bg-[var(--select-light-item-background-hover,hsl(var(--contrast-100)))] hover:text-[var(--select-light-item-text-hover,hsl(var(--foreground)))] focus-visible:bg-[var(--select-light-item-background-focus,hsl(var(--contrast-100)))] focus-visible:text-[var(--select-light-item-text-focus,hsl(var(--foreground)))] data-[state=checked]:text-[var(--select-light-item-checked-text-focus,hsl(var(--foreground)))]',
+                        'text-[var(--select-light-item-text,hsl(var(--contrast-400)))] hover:bg-[var(--select-light-item-background-hover,#fdf3f5)] hover:text-[var(--select-light-item-text-hover,hsl(var(--foreground)))] focus-visible:bg-[var(--select-light-item-background-focus,#fdf3f5)] focus-visible:text-[var(--select-light-item-text-focus,hsl(var(--foreground)))] data-[highlighted]:bg-[var(--select-light-item-background-focus,#fdf3f5)] data-[highlighted]:text-[var(--select-light-item-text-focus,hsl(var(--foreground)))] data-[state=checked]:text-[var(--select-light-item-checked-text-focus,hsl(var(--foreground)))]',
                       dark: 'text-[var(--select-dark-item-text,hsl(var(--contrast-200)))] hover:bg-[var(--select-dark-item-background-hover,hsl(var(--contrast-500)))] hover:text-[var(--select-dark-item-text-hover,hsl(var(--background)))] focus-visible:bg-[var(--select-dark-item-background-focus,hsl(var(--contrast-500)))] focus-visible:text-[var(--select-dark-item-text-focus,hsl(var(--background)))] data-[state=checked]:text-[var(--select-dark-item-checked-text-focus,hsl(var(--background)))]',
                     }[colorScheme],
                   )}
