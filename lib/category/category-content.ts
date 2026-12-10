@@ -738,6 +738,14 @@ const HERO_IMAGES: Record<string, { src: string; alt: string }> = {
   '/bath': heroImage('cat-bath', 'A vanity with a white top, sink and faucet'),
   '/cabinets': heroImage('cat-cabinets', 'A finished shaker kitchen'),
   '/closets': heroImage('cat-closets', 'A fitted closet with shelves and hanging rails'),
+  '/closets/couture-rta': heroImage(
+    'sub-closets-couture-rta',
+    'A walk-in closet in warm wood with lit shelves, hanging rails and drawers',
+  ),
+  '/closets/viva-rta': heroImage(
+    'sub-closets-viva-rta',
+    'A white walk-in closet with hanging rails, shelves and an island with drawers',
+  ),
   '/countertops': heroImage('cat-countertops', 'A stone countertop on an island'),
   '/doors': heroImage('cat-doors', 'An interior door in a hallway'),
   '/siding': heroImage('cat-siding', 'Siding on a house exterior'),
