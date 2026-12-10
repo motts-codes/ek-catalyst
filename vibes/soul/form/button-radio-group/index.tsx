@@ -9,6 +9,8 @@ interface Option {
   value: string;
   label: string;
   disabled?: boolean;
+  // A short price note after the label ("+$5.00").
+  priceAdjustment?: string;
 }
 
 /**
@@ -78,7 +80,11 @@ export const ButtonRadioGroup = React.forwardRef<
         >
           {options.map((option) => (
             <RadioGroupPrimitive.Item
-              aria-label={option.label}
+              aria-label={
+                option.priceAdjustment != null
+                  ? `${option.label}, ${option.priceAdjustment}`
+                  : option.label
+              }
               className={clsx(
                 'h-9 whitespace-nowrap rounded-full border px-4 font-body text-sm font-normal leading-normal transition-colors focus-visible:outline-0 focus-visible:ring-2 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
                 {
@@ -106,6 +112,11 @@ export const ButtonRadioGroup = React.forwardRef<
               value={option.value}
             >
               {option.label}
+              {option.priceAdjustment != null && (
+                <span className="ml-1.5 text-xs tabular-nums">
+                  {option.priceAdjustment}
+                </span>
+              )}
             </RadioGroupPrimitive.Item>
           ))}
         </RadioGroupPrimitive.Root>

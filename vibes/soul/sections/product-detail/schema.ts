@@ -16,7 +16,8 @@ type RadioField = {
 
 type SelectField = {
   type: 'select';
-  options: Array<{ label: string; value: string }>;
+  // priceAdjustment: a preformatted add-on shown beside the label ("+$1.00"), Amazon style.
+  options: Array<{ label: string; value: string; priceAdjustment?: string }>;
   defaultValue?: string;
 } & FormField;
 
@@ -99,6 +100,7 @@ type ButtonRadioField = {
     value: string;
     label: string;
     disabled?: boolean;
+    priceAdjustment?: string;
   }>;
 } & FormField;
 

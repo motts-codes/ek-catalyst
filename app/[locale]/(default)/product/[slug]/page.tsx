@@ -18,7 +18,10 @@ import { buildOptionDependencyMap } from '~/data-transformers/option-dependency-
 import { pricesTransformer } from '~/data-transformers/prices-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { productInfoFeaturesTransformer } from '~/data-transformers/product-info-features-transformer';
-import { productOptionsTransformer } from '~/data-transformers/product-options-transformer';
+import {
+  OptionPriceLabels,
+  productOptionsTransformer,
+} from '~/data-transformers/product-options-transformer';
 import { collectionProgramPath, programListingPath } from '~/lib/cabinets/collection-url';
 import { EK_PHONE } from '~/lib/contact/phone';
 import {
@@ -34,6 +37,7 @@ import { deliveryMessageFor, isShippingField } from '~/lib/delivery/delivery-mes
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { ProductDetail } from '~/lib/makeswift/components/product-detail';
 import { splitDescriptionSpecs } from '~/lib/products/description-specs';
+import { getOptionPriceAdjusters, PriceAdjustment } from '~/lib/products/option-price-adjusters';
 import { getRecaptchaSiteKey } from '~/lib/recaptcha';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
 import { socialMeta } from '~/lib/seo/social';
@@ -155,6 +159,22 @@ async function withDefaultSelections<F extends { name: string; defaultValue?: un
   });
 }
 
+// "+$1.00" / "−5%" beside an option value that changes the price, as Amazon lists size add-ons.
+function formatPriceAdjustment(
+  adjustment: PriceAdjustment,
+  format: Awaited<ReturnType<typeof getFormatter>>,
+  currency: string,
+): string {
+  const sign = adjustment.amount > 0 ? '+' : '\u2212';
+  const amount = Math.abs(adjustment.amount);
+  const body =
+    adjustment.kind === 'percentage'
+      ? `${amount}%`
+      : format.number(amount, { style: 'currency', currency });
+
+  return `${sign}${body}`;
+}
+
 // A snake_case custom-field name as a label: "door_shelf_drawer" -> "Door / shelf / drawer".
 // Names with spaces or capitals are the merchant's own wording and pass through untouched.
 function humanizeFieldName(name: string): string {
@@ -239,6 +259,28 @@ export default async function Product({ params, searchParams }: Props) {
   const defaultSelections = defaultOptionSelections(baseProduct, optionValueIds);
 
   optionValueIds.push(...defaultSelections);
+
+  // Price add-ons for the option values (modifier adjusters), formatted in the shopper's currency.
+  // Only products with choice options can have them; the lookup is cached for an hour.
+  const optionPriceLabels: Promise<OptionPriceLabels> = (async () => {
+    const hasChoices = removeEdgesAndNodes(baseProduct.productOptions).some(
+      (option) => option.__typename === 'MultipleChoiceOption',
+    );
+
+    if (!hasChoices) return new Map<number, string>();
+
+    const [adjusters, currencyCode] = await Promise.all([
+      getOptionPriceAdjusters(productId),
+      getPreferredCurrencyCode(),
+    ]);
+
+    return new Map(
+      Array.from(adjusters, ([valueId, adjustment]) => [
+        valueId,
+        formatPriceAdjustment(adjustment, format, currencyCode ?? 'USD'),
+      ]),
+    );
+  })();
 
   // Breadcrumbs: Home / <category trail> / <product name>.
   // A product can be assigned to several categories at once — including both a parent
@@ -891,7 +933,9 @@ export default async function Product({ params, searchParams }: Props) {
           editLineItemId={editLineItemId}
           emptySelectPlaceholder={t('ProductDetails.emptySelectPlaceholder')}
           fields={withDefaultSelections(
-            productOptionsTransformer(baseProduct.productOptions),
+            optionPriceLabels.then((labels) =>
+              productOptionsTransformer(baseProduct.productOptions, labels),
+            ),
             defaultSelections,
           )}
           fulfillmentMessage={fulfillmentMessage}
