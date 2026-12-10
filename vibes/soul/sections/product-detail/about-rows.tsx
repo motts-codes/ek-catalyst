@@ -9,7 +9,7 @@ export function AboutRows({ rows }: { rows: Array<{ name: string; value: string 
           className="grid grid-cols-[minmax(0,2fr)_minmax(0,5fr)] gap-x-6 py-3"
           key={`${row.name}-${index}`}
         >
-          <dt className="text-foreground">{row.name}</dt>
+          <dt className="font-semibold text-foreground">{row.name}</dt>
           <dd className="text-[var(--product-detail-secondary-text,hsl(var(--contrast-500)))]">
             {row.value}
           </dd>
