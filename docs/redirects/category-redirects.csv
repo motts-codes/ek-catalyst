@@ -100,7 +100,7 @@ old_url,new_url,status,live_id,live_category,live_visible,products_total,product
 /cabinets/assembled/em-tribeca-a/,/cabinets/assembled-cabinets/euro-max-tribeca-a,redirect,642,Cabinets > Assembled > EM Tribeca A,yes,342,341,823,Euro Max Tribeca A,"cabinet collection, confirmed by mirrored products",
 /cabinets/assembled/em-tribeca-b/,/cabinets/assembled-cabinets/euro-max-tribeca-b,redirect,643,Cabinets > Assembled > EM Tribeca B,yes,342,341,824,Euro Max Tribeca B,"cabinet collection, confirmed by mirrored products",
 /cabinets/assembled/em-tribeca-c/,/cabinets/assembled-cabinets/euro-max-tribeca-c,redirect,644,Cabinets > Assembled > EM Tribeca C,yes,342,341,825,Euro Max Tribeca C,"cabinet collection, confirmed by mirrored products",
-/cabinets/assembled/em-tribeca-shaker/,/cabinets/assembled-cabinets/euro-max-tribeca-shaker,redirect,664,Cabinets > Assembled > EM Tribeca Shaker,yes,342,342,826,Euro Max Tribeca Shaker,"cabinet collection, confirmed by mirrored products",
+/cabinets/assembled/em-tribeca-shaker/,/cabinets/assembled-cabinets/euro-max-tribeca-shaker,redirect,664,Cabinets > Assembled > EM Tribeca Shaker,no,342,342,826,Euro Max Tribeca Shaker,"cabinet collection, confirmed by mirrored products",
 /cabinets/assembled/emc-eden/,/cabinets/assembled-cabinets/euro-max-eden,review,645,Cabinets > Assembled > EMC Eden,no,1,0,819,Euro Max Eden,cabinet collection,"DECIDE: live ""EMC Eden"" folded into Euro Max Eden (assembled)"
 /cabinets/assembled/emc-madison/,/cabinets/assembled-cabinets/euro-max-madison,review,646,Cabinets > Assembled > EMC Madison,no,1,0,820,Euro Max Madison,cabinet collection,"DECIDE: live ""EMC Madison"" folded into Euro Max Madison (assembled)"
 /cabinets/assembled/emc-manhattan-hg/,/cabinets/assembled-cabinets/euro-max-manhattan-hg,review,647,Cabinets > Assembled > EMC Manhattan HG,no,1,0,821,Euro Max Manhattan HG,cabinet collection,"DECIDE: live ""EMC Manhattan HG"" folded into Euro Max Manhattan HG (assembled)"
@@ -115,7 +115,7 @@ old_url,new_url,status,live_id,live_category,live_visible,products_total,product
 /cabinets/assembled/ev-tribeca-a/,/cabinets/assembled-cabinets/euro-value-tribeca-a,redirect,656,Cabinets > Assembled > EV Tribeca A,yes,342,342,831,Euro Value Tribeca A,"cabinet collection, confirmed by mirrored products",
 /cabinets/assembled/ev-tribeca-b/,/cabinets/assembled-cabinets/euro-value-tribeca-b,redirect,657,Cabinets > Assembled > EV Tribeca B,yes,342,342,832,Euro Value Tribeca B,"cabinet collection, confirmed by mirrored products",
 /cabinets/assembled/ev-tribeca-c/,/cabinets/assembled-cabinets/euro-value-tribeca-c,redirect,658,Cabinets > Assembled > EV Tribeca C,yes,342,342,833,Euro Value Tribeca C,"cabinet collection, confirmed by mirrored products",
-/cabinets/assembled/ev-tribeca-shaker/,/cabinets/assembled-cabinets/euro-value-tribeca-shaker,redirect,659,Cabinets > Assembled > EV Tribeca Shaker,yes,342,342,834,Euro Value Tribeca Shaker,"cabinet collection, confirmed by mirrored products",
+/cabinets/assembled/ev-tribeca-shaker/,/cabinets/assembled-cabinets/euro-value-tribeca-shaker,redirect,659,Cabinets > Assembled > EV Tribeca Shaker,no,342,342,834,Euro Value Tribeca Shaker,"cabinet collection, confirmed by mirrored products",
 /cabinets/ready-to-assemble/,/cabinets/rta-cabinets,redirect,392,Cabinets > Ready To Assemble,yes,0,0,,,explicit,RTA listing is a code page
 /cabinets/rta-cabinets/,/cabinets/rta-cabinets,unchanged,30,Cabinets > RTA Cabinets,no,0,0,,,explicit,RTA listing is a code page
 /cabinets/rta-cabinets/em-eden-rta/,/cabinets/rta-cabinets/euro-max-eden,redirect,662,Cabinets > RTA Cabinets > EM Eden RTA,yes,342,342,819,Euro Max Eden,"cabinet collection, confirmed by mirrored products",
@@ -156,11 +156,11 @@ old_url,new_url,status,live_id,live_category,live_visible,products_total,product
 /bath/wall-hung-sinks/,/bath/bathroom-sinks,redirect,368,Bath > Wall Hung Sinks,no,9,0,858,Bathroom Sinks,"explicit, confirmed by mirrored products",Wall Hung Sinks -> Bathroom Sinks
 /bath/basins-bowls/,/bath/bathroom-sinks,redirect,360,Bath > Basins & Bowls,yes,319,110,858,Bathroom Sinks,"explicit, confirmed by mirrored products",Basins & Bowls -> Bathroom Sinks
 /bath/bathroom-faucet/,/bath/bathroom-faucets,redirect,377,Bath > Bathroom Faucet,yes,111,7,864,Bathroom Faucets,"explicit, confirmed by mirrored products",Bathroom Faucet -> Bathroom Faucets
-/bath/accessories/,/bath,redirect,369,Bath > Accessories,no,54,0,868,Drains & Accessories,"explicit, confirmed by mirrored products",Bath Accessories -> Bath (Drains & Accessories is hidden on the Catalyst tree)
+/bath/accessories/,/bath,redirect,369,Bath > Accessories,no,54,0,,,explicit,Bath Accessories -> Bath (Drains & Accessories 868 hidden)
 /bath/side-splash/,/bath/side-splashes,redirect,365,Bath > Side Splash,yes,16,13,867,Side Splashes,"explicit, confirmed by mirrored products",Side Splash -> Side Splashes
 /bath/shower-tub/,/bath,review,378,Bath > Shower & Tub,no,49,0,802,Bath,explicit,"DECIDE: Shower & Tub has no Catalyst category (hidden, 49 products) -> Bath"
 /bath/vanity-cabinets/,/bath,review,367,Bath > Vanity Cabinets,no,76,0,802,Bath,explicit,"DECIDE: Vanity Cabinets has no Catalyst category (hidden, 76 products) -> Bath"
-/bath/lavatory-drain/,/bath,redirect,379,Bath > Lavatory Drain,no,0,0,868,Drains & Accessories,explicit,Lavatory Drain -> Bath (Drains & Accessories is hidden on the Catalyst tree)
+/bath/lavatory-drain/,/bath,redirect,379,Bath > Lavatory Drain,no,0,0,,,explicit,Lavatory Drain -> Bath (Drains & Accessories 868 hidden)
 /bath/lavatory-faucet/,/bath/bathroom-faucets,redirect,484,Bath > Lavatory Faucet,no,0,0,864,Bathroom Faucets,explicit,Lavatory Faucet -> Bathroom Faucets
 /bath/medicine-cabinets/,/bath,review,361,Bath > Medicine Cabinets,no,51,0,802,Bath,explicit,DECIDE: Medicine Cabinets (hidden) -> Bath
 /bath/mirrors/,/bath,review,362,Bath > Mirrors,no,40,0,802,Bath,explicit,DECIDE: Mirrors (hidden) -> Bath
@@ -198,8 +198,8 @@ old_url,new_url,status,live_id,live_category,live_visible,products_total,product
 /kitchen-appliances/garbage-disposals/,/appliances/garbage-disposals,redirect,326,Appliances > Garbage Disposals,yes,9,6,872,Garbage Disposals,mirrored products,
 /kitchen-appliances/wall-ovens/,/appliances/wall-ovens,redirect,329,Appliances > Wall Ovens,yes,4,3,869,Wall Ovens,mirrored products,
 /closet/,/closets,redirect,673,Closet,yes,0,0,805,Closets,parent-map,
-/closet/couture-rta/,/closets,review,675,Closet > Couture Rta,yes,12,12,805,Closets,explicit,DECIDE: Couture RTA has no Catalyst subcategory -> Closets
-/closet/viva-rta/,/closets,review,674,Closet > Viva Rta,yes,12,12,805,Closets,explicit,DECIDE: Viva RTA has no Catalyst subcategory -> Closets
+/closet/couture-rta/,/closets/couture-rta,redirect,675,Closet > Couture Rta,yes,12,12,897,Couture RTA,"explicit, confirmed by mirrored products",
+/closet/viva-rta/,/closets/viva-rta,redirect,674,Closet > Viva Rta,yes,12,12,898,Viva RTA,"explicit, confirmed by mirrored products",
 /doors/,/doors,unchanged,665,Doors,no,0,0,,,explicit,Doors is a code page (no category tree)
 /doors/interior-doors/,/doors,redirect,666,Doors > Interior Doors,no,0,0,,,explicit,Interior Doors (hidden) -> Doors page
 /doors/interior-doors/fire-rated-doors/,/doors,redirect,669,Doors > Interior Doors > Fire-Rated Doors,no,2,0,,,explicit,Fire-Rated Doors (hidden) -> Doors page

@@ -70,6 +70,8 @@ old→new map is `scripts/live/category-id-map.json`. Cabinets parent = **804** 
 | **852** | 917        | ↳ Prism Mero                | `/cabinets/prism-mero/`                             |
 | **855** | 867        | ↳ Rochelle                  | `/cabinets/rochelle/`                               |
 | **805** | 861        | Closets                     | `/closets/`                                         |
+| **897** | 675        | ↳ Couture RTA               | `/closets/couture-rta/`                             |
+| **898** | 674        | ↳ Viva RTA                  | `/closets/viva-rta/`                                |
 | **806** | 870        | Countertops                 | `/countertops/`                                     |
 | **836** | 871        | ↳ Granite                   | `/countertops/granite/`                             |
 | **839** | 876        | ↳ Laminate                  | `/countertops/laminate/`                            |
@@ -123,6 +125,6 @@ old→new map is `scripts/live/category-id-map.json`. Cabinets parent = **804** 
     - Inactive 2 Dec 2026 (EK's ask): Euro Max Tribeca Shaker 826 and Euro Value Tribeca Shaker 834 have `merch:info.active=false` (the cabinet-admin Status checkbox), so they are off every collection list (Assembled/RTA listings, Cabinets overview, home, Pro, samples, estimator); their own pages stay reachable by URL and the categories stay visible in BC. Re-tick Active in /cabinet-admin > Collections to bring them back.
     - Samples 2 Dec 2026: `sample:by_finish` written on the 7 Prism collections (846–852) by `scripts/live/set-prism-finish-samples.py` (one DS product per colour, 70 total, all visible + on channel); the header now resolves the sample on the channel (hidden → no button) and preselects the colour on the Euro QDS samples. Euro Max Madison/Manhattan HG/PM/Tribeca A–C samples (69423/69425/69427/69429/69431/69432) are hidden on live → no button until EK unhides them.
     - Later 2 Dec 2026: Euro Max Eden/Madison/Manhattan HG/PM `sample:order_sample` repointed to the visible 13x14 "DS" door samples the live site links (57498 /eden-ds-door-sample $12.03, 57497 /madison-ds-door-sample $12.03, 69484 /euro-max-manhattan-ds-door-sample-13-1-4-x-14-7-8 $45.08, 69932 …-zpyk $45.08; HG/PM carry the same Color values as the QDS). The EM Eden QDS is visible but out of stock. Tribeca A–C stay on their hidden QDS until EK updates the products.
-  - [ ] Closets 805: Couture RTA 675 (12) already in 805; Viva RTA 674 (12) waits on the client's decision (subcategories or one list). Quick Ship (7 cats) also on hold.
+  - [x] Closets 805 (10 Dec 2026): Couture RTA 897 / Viva RTA 898 created via `create-subcategory.py` (`/closets/couture-rta/`, `/closets/viva-rta/`, sort 1 / 2, own page_title + meta_description), then `--parent 673 --parent3 805 --also-parent`: the 12 Couture products (already in 805 + channel) gained 897; the 12 Viva products got 898 + 805 + channel. **Tick Couture RTA and Viva RTA in Category Access for the Retail (7) and Guest (41) groups** — until then both pages 404. Quick Ship (7 cats) still on hold.
   - Post-processing per category (Program custom field, `__is_*` badges, `__delivery`, swatches, program_sibling / pdp.features) stays dry-run first, additive.
 - [ ] Facets, stock-display setting, redirects: see LIVE-MIGRATION.md.

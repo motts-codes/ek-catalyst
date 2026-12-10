@@ -18,9 +18,9 @@ Outputs
 
 How a destination is chosen, in order:
   1. EXPLICIT — hand decisions below (restructured areas: bath, sinks/faucets, doors, misc)
-  2. CABINETS — collection categories resolve to /cabinets/<collection>?program=assembled|rta
+  2. CABINETS — collection categories resolve to /cabinets/assembled-cabinets/<slug> | /cabinets/rta-cabinets/<slug>
      (the Catalyst shopping URL; the program is read from the live parent: Assembled vs RTA).
-     Before the mirror rule so the ?program= suffix survives once the products are mirrored.
+     Before the mirror rule so the program path survives once the products are mirrored.
   3. MIRRORED — the tree-3 category the live products were mirrored into
      (scripts/live/assign-products-progress.jsonl); where a hand decision or collection match
      exists the mirror only confirms it (a disagreement prints CONFLICT and lands in the note)
@@ -78,8 +78,10 @@ EXPLICIT: dict[int, tuple[int | str, str]] = {
     360: (858, 'Basins & Bowls -> Bathroom Sinks'),
     377: (864, 'Bathroom Faucet -> Bathroom Faucets'),
     484: (864, 'Lavatory Faucet -> Bathroom Faucets'),
-    369: (868, 'Bath Accessories -> Drains & Accessories'),
-    379: (868, 'Lavatory Drain -> Drains & Accessories'),
+    # Drains & Accessories 868 is hidden (all 54 products hidden on live, 2 Dec 2026), so both
+    # go to the Bath hub until EK unhides it (then put 868 back here).
+    369: ('/bath', 'Bath Accessories -> Bath (Drains & Accessories 868 hidden)'),
+    379: ('/bath', 'Lavatory Drain -> Bath (Drains & Accessories 868 hidden)'),
     365: (867, 'Side Splash -> Side Splashes'),
     378: (802, 'DECIDE: Shower & Tub has no Catalyst category (hidden, 49 products) -> Bath'),
     367: (802, 'DECIDE: Vanity Cabinets has no Catalyst category (hidden, 76 products) -> Bath'),
@@ -103,9 +105,9 @@ EXPLICIT: dict[int, tuple[int | str, str]] = {
     528: (862, 'Deck Plate -> Sinks & Faucets > Accessories'),
     527: (862, 'Faucet Accessories -> Sinks & Faucets > Accessories'),
     489: (859, 'Shower & Tub (hidden) -> Kitchen Faucets'),
-    # Closets: one page, no lines yet
-    675: (805, 'DECIDE: Couture RTA has no Catalyst subcategory -> Closets'),
-    674: (805, 'DECIDE: Viva RTA has no Catalyst subcategory -> Closets'),
+    # Closets: subcategories created 10 Dec 2026 (Couture RTA 897, Viva RTA 898)
+    675: (897, ''),
+    674: (898, ''),
     # Doors: a code page, no categories in the Catalyst tree
     665: ('/doors', 'Doors is a code page (no category tree)'),
     666: ('/doors', 'Interior Doors (hidden) -> Doors page'),
@@ -235,14 +237,17 @@ def main():
             c = match_collection(n['name'], collections)
             if c:
                 dest_id, how = c['id'], 'cabinet collection'
-                dest_path = f"{strip_slash(c['url'])}?program={program}"
+                # Program routes since 3 Dec 2026 (lib/cabinets/collection-url.ts):
+                # /cabinets/assembled-cabinets/<slug> and /cabinets/rta-cabinets/<slug>.
+                slug = strip_slash(c['url']).rsplit('/', 1)[-1]
+                dest_path = f"/cabinets/{program}-cabinets/{slug}"
                 if re.match(r'^(EMC|Quick Ship)', n['name'], re.I):
                     note = f'DECIDE: live "{n["name"]}" folded into {c["name"]} ({program})'
             else:
                 dest_id, how = 804, 'parent'
                 note = f'DECIDE: no single Catalyst collection matches "{n["name"]}" (Euro Max or Euro Value?) -> Cabinets'
             # The collection's products were mirrored (Nov 2026): the mirror must agree with the
-            # name match, and it says so in the sheet. The ?program= suffix stays either way.
+            # name match, and it says so in the sheet. The program path stays either way.
             if n['id'] in mirrored and dest_id is not None:
                 if mirrored[n['id']] == dest_id:
                     how = 'cabinet collection, confirmed by mirrored products'
