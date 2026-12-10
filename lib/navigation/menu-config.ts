@@ -381,7 +381,10 @@ const menu: MenuItem[] = [
           {
             label: 'Custom Door',
             href: '/custom-cut-to-size-cabinet-doors-drawer-fronts',
-            image: nav('custom-door', 'Oak slab cabinet door cut to size'),
+            image: nav(
+              'custom-door',
+              'Three white shaker doors and drawer fronts in different sizes above a tape measure',
+            ),
           },
         ],
       },
