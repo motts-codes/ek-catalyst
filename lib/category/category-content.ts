@@ -848,16 +848,15 @@ const HERO_IMAGES: Record<string, { src: string; alt: string }> = {
 // "Shop by" tile photos for subcategories that have no image in BigCommerce and no mega-menu
 // tile of the same name, keyed by category path.
 const SUBCATEGORY_TILE_IMAGES: Record<string, { src: string; alt: string }> = {
-  // Closets (10 Dec 2026): the two RTA systems share the same product photos on BigCommerce, so
-  // each tile shows a different piece — Couture the tower, Viva the double hanging unit.
-  '/closets/couture-rta': {
-    src: 'https://cdn11.bigcommerce.com/s-dsdbflh9ev/products/74993/images/231238/TW18-01__51893.1790262191.386.513.jpg',
-    alt: 'Couture RTA closet tower with shelves in white',
-  },
-  '/closets/viva-rta': {
-    src: 'https://cdn11.bigcommerce.com/s-dsdbflh9ev/products/74996/images/231259/DHW24-01__96592.1790262707.386.513.jpg',
-    alt: 'Viva RTA double hanging closet unit in white',
-  },
+  // Closets (10 Dec 2026): EK's renders — Couture in light oak, Viva in white.
+  '/closets/couture-rta': tileImage(
+    'closets-couture-rta',
+    'Couture RTA closet unit in light oak with a hanging rod and shelves',
+  ),
+  '/closets/viva-rta': tileImage(
+    'closets-viva-rta',
+    'Viva RTA closet unit in white with a hanging rod and shelves',
+  ),
   '/countertops/samples': tileImage(
     'countertop-samples',
     'Five countertop samples fanned out: white marble, cream, grey, speckled granite and charcoal',

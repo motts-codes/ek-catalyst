@@ -204,8 +204,37 @@ const menu: MenuItem[] = [
       },
     ],
   },
-  // Closets — plain link, no dropdown.
-  { label: 'Closets', href: '/closets', group: 'shop' },
+  {
+    label: 'Closets',
+    href: '/closets',
+    group: 'shop',
+    groups: [
+      {
+        // The two RTA closet systems (live 897 / 898, 10 Dec 2026): Couture in 12 designer
+        // finishes, Viva in white only.
+        label: 'Closets',
+        href: '/closets',
+        links: [
+          {
+            label: 'Couture RTA',
+            href: '/closets/couture-rta',
+            image: nav(
+              'closets-couture-rta',
+              'Couture RTA closet unit in light oak with a hanging rod and shelves',
+            ),
+          },
+          {
+            label: 'Viva RTA',
+            href: '/closets/viva-rta',
+            image: nav(
+              'closets-viva-rta',
+              'Viva RTA closet unit in white with a hanging rod and shelves',
+            ),
+          },
+        ],
+      },
+    ],
+  },
   {
     // Ordered by turnover. Pickup-only category — stated on the landing, not at checkout.
     label: 'Appliances',
