@@ -432,7 +432,7 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
   },
   '/closets': {
     heading: 'Build the closet you keep meaning to sort out',
-    lede: '12 pieces that fit together, in three colors. Buy what your space needs and put it up in an afternoon.',
+    lede: 'Two ready-to-assemble systems built from the same 12 pieces: Couture in 12 designer finishes, Viva in white for less. Buy only what your space needs and put it up in an afternoon.',
     imageLabel: 'A reach-in closet with hanging units, a tower and shelves',
   },
   '/cabinets': {
@@ -648,7 +648,7 @@ const HERO_LEDES: Record<string, string> = {
     'A ledge for boards, colanders and racks, so prep stays over the sink.',
   '/sinks-faucets/kitchen-sinks/accessories': 'Grids, strainers and mats made to fit our sinks.',
   '/closets':
-    'Twelve organizer pieces in three colors that fit together. Buy what your closet needs and put it up in an afternoon.',
+    'Two ready-to-assemble systems built from the same 12 pieces: Couture in 12 designer finishes, Viva in white for less. Buy only what your closet needs and put it up in an afternoon.',
   '/bath':
     'Vanity tops, side splashes, sinks, faucets and drains, sized to our vanities and stocked in Bristol.',
   '/bath/vanity-tops': 'Cultured marble and quartz, sized to our vanities.',
