@@ -383,7 +383,7 @@ const menu: MenuItem[] = [
             href: '/custom-cut-to-size-cabinet-doors-drawer-fronts',
             image: nav(
               'custom-door',
-              'Three white shaker doors and drawer fronts in different sizes above a tape measure',
+              'Three white slab doors and drawer fronts with black pulls in different sizes beside a tape measure',
             ),
           },
         ],
