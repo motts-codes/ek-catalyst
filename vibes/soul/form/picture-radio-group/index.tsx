@@ -70,7 +70,7 @@ export const PictureRadioGroup = React.forwardRef<
               'group flex flex-col overflow-hidden border bg-white text-left transition-[border-color,box-shadow]',
               compact ? 'w-24 rounded-lg' : 'w-full rounded-2xl',
               RING,
-              'data-[state=checked]:border-[var(--button-primary-background,#d90716)] data-[state=checked]:shadow-[0_0_0_1px_var(--button-primary-background,#d90716),0_24px_48px_-28px_rgb(0_0_0/0.3)]',
+              'data-[state=checked]:border-[var(--button-primary-background,#d90716)] data-[state=checked]:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.3)]',
               'data-[state=unchecked]:border-contrast-200 data-[state=unchecked]:hover:border-[#fcb6bb] data-[state=unchecked]:hover:shadow-[0_18px_36px_-28px_rgb(0_0_0/0.3)]',
               'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
               errors != null && errors.length > 0 && 'data-[state=unchecked]:border-error',
