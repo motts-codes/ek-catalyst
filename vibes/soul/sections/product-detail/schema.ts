@@ -92,6 +92,20 @@ type CardRadioField = {
   }>;
 } & FormField;
 
+// Picture tiles (image on top, name below) for a multiple-choice option whose values all have
+// a picture in code (lib/products/option-value-images.ts); BigCommerce "rectangles" otherwise
+// render as ButtonRadioField.
+type PictureRadioField = {
+  type: 'picture-radio-group';
+  defaultValue?: string;
+  options: Array<{
+    value: string;
+    label: string;
+    image: { src: string; alt: string };
+    disabled?: boolean;
+  }>;
+} & FormField;
+
 type ButtonRadioField = {
   type: 'button-radio-group';
   defaultValue?: string;
@@ -114,6 +128,7 @@ export type Field =
   | SwatchRadioField
   | CardRadioField
   | ButtonRadioField
+  | PictureRadioField
   | SelectField;
 
 export interface SchemaRawShape {

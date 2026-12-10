@@ -44,3 +44,15 @@ so `lib/products/option-price-adjusters.ts` reads them from the Management API
 product, and the page formats them in the shopper's currency. This is generic: any product whose
 modifier values carry a relative or percentage adjuster shows them in dropdowns and rectangle
 options. A failed lookup just shows plain labels.
+
+## Picture tiles for "Door or drawer front style"
+
+BigCommerce keeps the door/drawer modifier (179657, type `rectangles`) as plain text. The PDP shows
+its two values as picture tiles (image on top, name below, red check when chosen) because
+`lib/products/option-value-images.ts` lists a picture for every value of that option on product
+75051. The transformer (`data-transformers/product-options-transformer.ts`, `rectangleBoxesField`)
+emits a `picture-radio-group` field when every value of a rectangles option has a picture, and the
+usual text pills otherwise; the field is wired in `product-detail-form.tsx` and the add-to-cart
+action like any multiple-choice option. Pictures: EK renders (10 Dec 2026) padded to 4:3 on white
+at `public/images/custom-doors/option-flat-door.webp` / `option-flat-drawer.webp` (originals in
+`design-assets/`). To give another product's rectangles option pictures, add it to the same map.

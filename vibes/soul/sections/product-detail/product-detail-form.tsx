@@ -37,6 +37,7 @@ import { Input } from '@/vibes/soul/form/input';
 import { Label } from '@/vibes/soul/form/label';
 import { RequiredMarks } from '@/vibes/soul/form/label/required-marks';
 import { NumberInput } from '@/vibes/soul/form/number-input';
+import { PictureRadioGroup } from '@/vibes/soul/form/picture-radio-group';
 import { RadioGroup } from '@/vibes/soul/form/radio-group';
 import { Select } from '@/vibes/soul/form/select';
 import { SwatchRadioGroup } from '@/vibes/soul/form/swatch-radio-group';
@@ -1107,6 +1108,23 @@ function FormField({
           onBlur={controls.blur}
           onFocus={controls.focus}
           onOptionMouseEnter={handleOnOptionMouseEnter}
+          onValueChange={handleChange}
+          options={field.options}
+          required={formField.required}
+          value={controls.value ?? ''}
+        />
+      );
+
+    case 'picture-radio-group':
+      return (
+        <PictureRadioGroup
+          columns={2}
+          errors={formField.errors}
+          key={formField.id}
+          label={field.label}
+          name={formField.name}
+          onBlur={controls.blur}
+          onFocus={controls.focus}
           onValueChange={handleChange}
           options={field.options}
           required={formField.required}

@@ -38,6 +38,7 @@ import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { ProductDetail } from '~/lib/makeswift/components/product-detail';
 import { splitDescriptionSpecs } from '~/lib/products/description-specs';
 import { getOptionPriceAdjusters, PriceAdjustment } from '~/lib/products/option-price-adjusters';
+import { optionValueImagesFor } from '~/lib/products/option-value-images';
 import { getRecaptchaSiteKey } from '~/lib/recaptcha';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
 import { socialMeta } from '~/lib/seo/social';
@@ -934,7 +935,11 @@ export default async function Product({ params, searchParams }: Props) {
           emptySelectPlaceholder={t('ProductDetails.emptySelectPlaceholder')}
           fields={withDefaultSelections(
             optionPriceLabels.then((labels) =>
-              productOptionsTransformer(baseProduct.productOptions, labels),
+              productOptionsTransformer(
+                baseProduct.productOptions,
+                labels,
+                optionValueImagesFor(productId),
+              ),
             ),
             defaultSelections,
           )}
