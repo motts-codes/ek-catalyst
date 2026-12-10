@@ -66,6 +66,6 @@ heading, picture on top, text and bullets below) and the four numbered "How to O
 them with full-column square pictures (`vibes/soul/sections/features-grid`, `Steps`). The same
 metafield also supports `layout: 'rows'` (Amazon-style alternating text / picture rows under the
 authored headline, `FeatureRows`), tried and set aside on 10 Dec 2026. Pictures in `public/images/custom-doors`
-(`card-*.webp`, `step-*.webp`; EK's card 2/3 and step renders of 10 Dec 2026, card 1 = the
-slab-doors render since none was supplied; originals in `design-assets/custom-door-cards`).
+(`card-*.webp`, `step-*.webp`; EK's renders of 10 Dec 2026: slab stack / factory cart / laundry
+room for the three cards, centre-cropped to 4:3; originals in `design-assets/custom-door-cards`).
 The default `tiles` layout (3-column "Highlights") is unchanged for every other product.

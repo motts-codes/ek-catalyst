@@ -20,18 +20,18 @@ CONTENT = {
         {'title': 'Solid 3/4" Construction',
          'text': ('Each door is built from 3/4"-thick engineered wood with a smooth matte finish. The flat-panel slab '
                   'design suits modern, transitional, and minimalist spaces, and it works with almost any handle or pull.'),
-         'image': '/images/custom-doors/card-1-slab-doors.webp'},
+         'image': '/images/custom-doors/card-1-slab-stack.webp'},
         {'title': 'Express Kitchens: Cabinets, Made Direct',
          'text': ('Express Kitchens is a manufacturer-direct kitchen cabinet and countertop company.\n\n'
                   'EK Kit brings that experience to you with custom-cut cabinet doors made in the USA, whether you\'re '
                   'replacing one damaged door or redoing a full room.'),
-         'image': '/images/custom-doors/card-2-express-kitchens.webp'},
+         'image': '/images/custom-doors/card-2-factory-cart.webp'},
         {'title': 'Why Choose EK Kit Cabinet Doors?',
          'text': '',
          'bullets': ['Cut to order in 1/16" increments', 'Widths from 6" to 36", heights from 4" to 82"',
                      '3/4" engineered wood construction',
                      'For kitchens, bathrooms, closets, laundry rooms, and offices'],
-         'image': '/images/custom-doors/card-3-why-ek-kit.webp'},
+         'image': '/images/custom-doors/card-3-laundry-room.webp'},
     ],
     'stepsTitle': 'How to Order in 4 Steps',
     'steps': [
