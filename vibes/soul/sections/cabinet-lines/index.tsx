@@ -20,6 +20,10 @@ const MAX_CARD_SWATCHES = 8;
 export interface CabinetLine {
   entityId: number;
   name: string;
+  /** The door style for the card title ("Beacon Hill"); the name without its colour. */
+  doorStyle?: string;
+  /** A single-colour collection's finish ("Painted White"), shown in red after the door style. */
+  finish?: string;
   /** Category page URL, e.g. /cabinets/avon/ */
   href: string;
   image?: { src: string; alt: string };
@@ -179,14 +183,15 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
       </Link>
 
       <div className="flex flex-1 flex-col p-6">
-        {/* Collection in black, the finish (any words after the first) in brand red, all caps. */}
+        {/* Door style in black, the single finish in brand red, all caps; no red on multi-colour
+            collections (their dots and count carry the colours). */}
         {/* Name on the left; on a per-finish (Prism) collection the finishes sit on the right as a
             row of dots with the count beneath. The row keeps one height on every card so the price
             strips line up across a row. */}
         <div className="flex min-h-[2.25rem] items-start justify-between gap-3">
           <h2 className="font-heading text-[23px] font-bold uppercase leading-tight">
             <Link className="transition-colors hover:text-contrast-500" href={line.href}>
-              <LineName name={line.name} />
+              <LineName doorStyle={line.doorStyle ?? line.name} finish={line.finish} />
             </Link>
           </h2>
           {line.finishSwatches != null && line.finishSwatches.length > 1 && (
@@ -345,18 +350,14 @@ export function Amount({
 
 // "Avon" → AVON; "Derry Stratus" → DERRY + STRATUS in red. The first word is the collection, the
 // rest the finish.
-function LineName({ name }: { name: string }) {
-  const [collection, ...finish] = name.trim().split(/\s+/);
-
+function LineName({ doorStyle, finish }: { doorStyle: string; finish?: string }) {
   return (
     <>
-      {collection}
-      {finish.length > 0 && (
+      {doorStyle}
+      {finish != null && finish !== '' && (
         <>
           {' '}
-          <span className="text-[var(--button-primary-background,#d90716)]">
-            {finish.join(' ')}
-          </span>
+          <span className="text-[var(--button-primary-background,#d90716)]">{finish}</span>
         </>
       )}
     </>

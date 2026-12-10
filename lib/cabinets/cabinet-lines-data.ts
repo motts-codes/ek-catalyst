@@ -10,6 +10,7 @@ import { getAudienceMode } from '~/lib/navigation/audience-mode';
 
 import { collectionProgramPath } from './collection-url';
 import { doorHasOwnMargin } from './door-photo';
+import { shortCollectionName } from './collection-name';
 import { isPerFinish } from './finish-mode';
 import {
   sampleForFinish,
@@ -242,6 +243,19 @@ function styleOf(doorStyle: string | undefined, specHtml: string): string | unde
   if (/recessed/i.test(door)) return 'Shaker';
 
   return undefined;
+}
+
+// The card title: the door style in black and, on a single-colour collection, its finish in red
+// ("AVON" + "PAINTED WHITE", "BEACON HILL" + "PAINTED WHITE"). Multi-colour collections show no
+// finish; their swatches and "Choose from N colors" say it (EK's sheet, 10 Dec 2026).
+function cardTitle(
+  name: string,
+  colorIds: string[],
+  colorNames: Map<string, string>,
+): { doorStyle: string; finish?: string } {
+  const finish = colorIds.length === 1 ? colorNames.get(colorIds[0] ?? '') : undefined;
+
+  return { doorStyle: shortCollectionName(name, finish ? [finish] : []), finish };
 }
 
 // Finish families from the spec's Finish line.
@@ -539,6 +553,7 @@ export const getCabinetLines = cache(async (program: CabinetProgram): Promise<Ca
         finishSwatches,
         entityId: child.entityId,
         name: child.name,
+        ...cardTitle(child.name, colorIds, names.colors),
         href,
         image,
         // A door render with its own margin fills the card (see door-photo.ts).
