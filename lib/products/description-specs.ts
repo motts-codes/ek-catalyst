@@ -36,7 +36,7 @@ const ABOUT_HEADING =
   /(?:<br\s*\/?>\s*)*<(strong|b)>\s*About this item\s*:?\s*<\/\1>\s*:?\s*(?:<br\s*\/?>\s*)*/i;
 const BULLET = /^(?:&bull;|&#8226;|•|-|–)\s*/;
 
-const decode = (s: string) =>
+export const decode = (s: string) =>
   s
     .replace(/&bull;|&#8226;/g, '•')
     .replace(/&quot;/g, '"')

@@ -8,6 +8,7 @@ import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
 import { Faq } from '@/vibes/soul/sections/faq';
 import { FeaturedProductCarousel } from '@/vibes/soul/sections/featured-product-carousel';
 import { FeaturesGrid } from '@/vibes/soul/sections/features-grid';
+import { AboutRows } from '@/vibes/soul/sections/product-detail/about-rows';
 import { ProductInformation } from '@/vibes/soul/sections/product-information';
 import { auth, getSessionCustomerAccessToken } from '~/auth';
 import { BreadcrumbSchema } from '~/components/seo/breadcrumb-schema';
@@ -36,6 +37,7 @@ import { getPreferredCurrencyCode } from '~/lib/currency';
 import { deliveryMessageFor, isShippingField } from '~/lib/delivery/delivery-message';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { ProductDetail } from '~/lib/makeswift/components/product-detail';
+import { splitAboutRows } from '~/lib/products/about-rows';
 import { splitDescriptionSpecs } from '~/lib/products/description-specs';
 import { getOptionPriceAdjusters, PriceAdjustment } from '~/lib/products/option-price-adjusters';
 import { optionValueImagesFor } from '~/lib/products/option-value-images';
@@ -953,13 +955,23 @@ export default async function Product({ params, searchParams }: Props) {
             id: baseProduct.entityId.toString(),
             title: baseProduct.name,
             // No description (e.g. countertops) -> no "About this item" block at all.
+            // Bold-labelled bullet lists become label/value rows (lib/products/about-rows).
             description:
               description.trim() === '' ? null : (
-                <div
-                  dangerouslySetInnerHTML={{
-                    __html: rewriteWysiwygContentUrls(description),
-                  }}
-                />
+                <div>
+                  {splitAboutRows(description).map((segment, index) =>
+                    segment.kind === 'rows' ? (
+                      <AboutRows key={index} rows={segment.rows} />
+                    ) : (
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: rewriteWysiwygContentUrls(segment.html),
+                        }}
+                        key={index}
+                      />
+                    ),
+                  )}
+                </div>
               ),
             href: baseProduct.path,
             images: streamableImages,
