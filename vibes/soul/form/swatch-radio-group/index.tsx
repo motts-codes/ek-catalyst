@@ -83,10 +83,10 @@ export const SwatchRadioGroup = React.forwardRef<
     const shownLabel = shownOption?.label;
     const previewing = hovered != null && hovered !== selectedValue;
 
-    // Texture swatches (wood grains, Egger laminates) are unreadable at chip size, so the group
-    // shows the hovered or selected one large in a tile beside the chips, and each chip carries
-    // a hover card with the same texture on pointer devices. BigCommerce keeps swatch images at
-    // 150 px, so that is the ceiling. Plain colour swatches keep the bare chip row.
+    // Texture swatches (wood grains, Egger laminates) are unreadable at chip size. On pointer
+    // devices each chip carries a hover card with the texture; touch devices have no hover, so
+    // they get the selected one large in a tile beside the chips instead. BigCommerce keeps
+    // swatch images at 150 px, so that is the ceiling. Plain colour swatches keep the bare chips.
     const hasImages = options.some((option) => option.type === 'image');
 
     return (
@@ -221,8 +221,9 @@ export const SwatchRadioGroup = React.forwardRef<
 
 SwatchRadioGroup.displayName = 'SwatchRadioGroup';
 
-// The large preview beside the chips: the hovered or selected swatch at roughly three times chip
-// size. Image swatches show the texture; a colour swatch in a mixed group shows its flat colour.
+// The large preview beside the chips on touch devices (hidden where hover works, the hover card
+// covers that): the selected swatch at roughly three times chip size. Image swatches show the
+// texture; a colour swatch in a mixed group shows its flat colour.
 function FinishTile({
   colorScheme,
   option,
@@ -233,7 +234,7 @@ function FinishTile({
   return (
     <span
       className={clsx(
-        'relative block size-24 shrink-0 overflow-hidden rounded-lg border',
+        'relative block size-24 shrink-0 overflow-hidden rounded-lg border [@media(hover:hover)]:hidden',
         {
           light:
             'border-[var(--swatch-radio-group-light-option-border,hsl(var(--foreground)/10%))]',
