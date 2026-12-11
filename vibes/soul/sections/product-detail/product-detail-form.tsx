@@ -213,57 +213,9 @@ export function ProductDetailForm<F extends Field>({
 
   const [params, setParams] = useQueryStates(searchParams, { shallow: false });
 
-  // The option values as the rules between options see them (field.rule): the URL's choice,
-  // else the default. Hidden fields drop their `required`, "required when shown" fields gain
-  // it; the validation schema and the "select … for availability" prompt use these.
-  const optionValues = useMemo(() => {
-    const values: OptionValues = {};
-
-    fields.forEach((field) => {
-      values[field.name] = params[field.name] ?? field.defaultValue;
-    });
-
-    return values;
-  }, [fields, params]);
-  // Only what the shopper picked (no defaults): the disable rules act on these.
-  const chosenValues = useMemo(() => {
-    const values: OptionValues = {};
-
-    fields.forEach((field) => {
-      values[field.name] = params[field.name] ?? undefined;
-    });
-
-    return values;
-  }, [fields, params]);
-  const ruledFields = useMemo(
-    () => fields.map((field) => withRuleRequired(field, optionValues)),
-    [fields, optionValues],
-  );
-
-  // A required option the shopper hasn't picked yet (e.g. Width / Height on windows). Until every
-  // one is chosen there's no specific variant, so the stock badge would be reporting the whole
-  // product's aggregate — showing "In stock" before any choice is made. We show a prompt instead.
-  // Only persisted fields are product options (they round-trip through the URL); `quantity` and
-  // other non-persisted inputs are also `required` but aren't variant selections.
-  const unselectedRequiredOptions = ruledFields.filter(
-    (field) =>
-      field.persist === true &&
-      field.required === true &&
-      field.type !== 'checkbox' &&
-      (params[field.name] ?? field.defaultValue ?? '') === '',
-  );
-  const hasUnselectedRequiredOption = unselectedRequiredOptions.length > 0;
-  // "Select finish for availability" / "Select size…": name what's still to choose. Width and
-  // Height (windows, cabinets) read as "size"; several different options read as "options".
-  const unselectedLabel = (() => {
-    const names = unselectedRequiredOptions.map((field) => field.label.trim());
-
-    if (names.every((name) => /\b(width|height|size|length|depth)\b/i.test(name))) return 'size';
-    if (names.length === 1 && names[0] != null && names[0].length <= 14)
-      return names[0].toLowerCase();
-
-    return 'options';
-  })();
+  // The rule-adjusted fields as of the last render, read at validation time (the rules need
+  // the form's values, which exist only once the form does).
+  const ruledRef = useRef<Field[]>(fields);
 
   const onPrefetch = (fieldName: string, value: string) => {
     if (prefetch) {
@@ -351,9 +303,11 @@ export function ProductDetailForm<F extends Field>({
 
   const [form, formFields] = useForm({
     lastResult,
-    constraint: getZodConstraint(schema(ruledFields, minQuantity, maxQuantity)),
+    constraint: getZodConstraint(schema(fields, minQuantity, maxQuantity)),
     onValidate({ formData }) {
-      return parseWithZod(formData, { schema: schema(ruledFields, minQuantity, maxQuantity) });
+      return parseWithZod(formData, {
+        schema: schema(ruledRef.current, minQuantity, maxQuantity),
+      });
     },
     onSubmit(event, { formData }) {
       event.preventDefault();
@@ -369,6 +323,75 @@ export function ProductDetailForm<F extends Field>({
     shouldValidate: 'onSubmit',
     shouldRevalidate: 'onInput',
   });
+
+  // The option values as the rules between options see them (field.rule): the form's own
+  // value (every click lands here at once), else the URL's, else the default. Not the URL
+  // alone: two quick picks overlap their URL updates and the second can be dropped, which hid
+  // "Hinge side" right after choosing a side. A field a rule hides counts as its default (its
+  // hidden input submits that), so a hinge side never shows for a drawer front.
+  const formValue = form.value;
+  const optionValues = useMemo(() => {
+    const values: OptionValues = {};
+
+    fields.forEach((field) => {
+      const current = formValue?.[field.name];
+
+      values[field.name] =
+        (typeof current === 'string' ? current : undefined) ??
+        params[field.name] ??
+        field.defaultValue;
+    });
+    fields.forEach((field) => {
+      if (field.rule?.showWhen && !isShown(field, values)) values[field.name] = field.defaultValue;
+    });
+
+    return values;
+  }, [fields, formValue, params]);
+  // Only what the shopper picked (no defaults): the disable rules act on these.
+  const chosenValues = useMemo(() => {
+    const values: OptionValues = {};
+
+    fields.forEach((field) => {
+      values[field.name] = params[field.name] ?? undefined;
+    });
+
+    return values;
+  }, [fields, params]);
+  // Hidden fields drop their `required`, "required when shown" fields gain it; validation and
+  // the availability prompt use these.
+  const ruledFields = useMemo(
+    () => fields.map((field) => withRuleRequired(field, optionValues)),
+    [fields, optionValues],
+  );
+
+  useEffect(() => {
+    ruledRef.current = ruledFields;
+  }, [ruledFields]);
+
+  // A required option the shopper hasn't picked yet (e.g. Width / Height on windows). Until every
+  // one is chosen there's no specific variant, so the stock badge would be reporting the whole
+  // product's aggregate — showing "In stock" before any choice is made. We show a prompt instead.
+  // Only persisted fields are product options (they round-trip through the URL); `quantity` and
+  // other non-persisted inputs are also `required` but aren't variant selections.
+  const unselectedRequiredOptions = ruledFields.filter(
+    (field) =>
+      field.persist === true &&
+      field.required === true &&
+      field.type !== 'checkbox' &&
+      (params[field.name] ?? field.defaultValue ?? '') === '',
+  );
+  const hasUnselectedRequiredOption = unselectedRequiredOptions.length > 0;
+  // "Select finish for availability" / "Select size…": name what's still to choose. Width and
+  // Height (windows, cabinets) read as "size"; several different options read as "options".
+  const unselectedLabel = (() => {
+    const names = unselectedRequiredOptions.map((field) => field.label.trim());
+
+    if (names.every((name) => /\b(width|height|size|length|depth)\b/i.test(name))) return 'size';
+    if (names.length === 1 && names[0] != null && names[0].length <= 14)
+      return names[0].toLowerCase();
+
+    return 'options';
+  })();
 
   const backorderMessages = useMemo(() => {
     const {
