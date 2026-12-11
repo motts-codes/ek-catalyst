@@ -382,7 +382,7 @@ const menu: MenuItem[] = [
             label: 'Custom Door',
             href: '/custom-cut-to-size-cabinet-doors-drawer-fronts',
             image: nav(
-              'custom-door',
+              'custom-door-2',
               'A tall white slab door beside two white drawer fronts with black pulls and a tape measure',
             ),
           },
