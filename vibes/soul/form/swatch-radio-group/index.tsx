@@ -55,6 +55,7 @@ export const SwatchRadioGroup = React.forwardRef<
     errors?: string[];
     colorScheme?: 'light' | 'dark';
     onOptionMouseEnter?: (value: string) => void;
+    preview?: boolean;
   }
 >(
   (
@@ -65,6 +66,7 @@ export const SwatchRadioGroup = React.forwardRef<
       className,
       colorScheme = 'light',
       onOptionMouseEnter,
+      preview = false,
       required,
       ...rest
     },
@@ -83,11 +85,11 @@ export const SwatchRadioGroup = React.forwardRef<
     const shownLabel = shownOption?.label;
     const previewing = hovered != null && hovered !== selectedValue;
 
-    // Texture swatches (wood grains, Egger laminates) are unreadable at chip size. On pointer
-    // devices each chip carries a hover card with the texture; touch devices have no hover, so
-    // they get the selected one large in a tile beside the chips instead. BigCommerce keeps
-    // swatch images at 150 px, so that is the ceiling. Plain colour swatches keep the bare chips.
-    const hasImages = options.some((option) => option.type === 'image');
+    // With `preview`, swatches are also shown large: chips are too small to read a texture
+    // (wood grains, Egger laminates) or judge a colour. On pointer devices each chip carries a
+    // hover card with the swatch and its name; touch devices have no hover, so they get the
+    // selected one in a tile beside the chips instead. BigCommerce keeps swatch images at
+    // 150 px, so that is the ceiling.
 
     return (
       <div className={clsx('space-y-2', className)}>
@@ -107,8 +109,8 @@ export const SwatchRadioGroup = React.forwardRef<
             )}
           </Label>
         )}
-        <div className={clsx(hasImages && 'flex items-start gap-3')}>
-          {hasImages && <FinishTile colorScheme={colorScheme} option={shownOption} />}
+        <div className={clsx(preview && 'flex items-start gap-3')}>
+          {preview && <FinishTile colorScheme={colorScheme} option={shownOption} />}
           <RadioGroupPrimitive.Root
             {...rest}
             aria-labelledby={id}
@@ -175,7 +177,7 @@ export const SwatchRadioGroup = React.forwardRef<
                     <Image alt={option.image.alt} height={40} src={option.image.src} width={40} />
                   </span>
                 )}
-                {option.type === 'image' && (
+                {preview && (
                   <span
                     aria-hidden
                     className={clsx(
@@ -186,13 +188,20 @@ export const SwatchRadioGroup = React.forwardRef<
                       }[colorScheme],
                     )}
                   >
-                    <Image
-                      alt=""
-                      className="aspect-square w-full rounded-md object-cover"
-                      height={150}
-                      src={option.image.src}
-                      width={150}
-                    />
+                    {option.type === 'image' ? (
+                      <Image
+                        alt=""
+                        className="aspect-square w-full rounded-md object-cover"
+                        height={150}
+                        src={option.image.src}
+                        width={150}
+                      />
+                    ) : (
+                      <span
+                        className="block aspect-square w-full rounded-md border border-[var(--swatch-radio-group-light-option-border,hsl(var(--foreground)/10%))]"
+                        style={{ backgroundColor: option.color }}
+                      />
+                    )}
                     <span className="truncate text-center text-xs font-medium">{option.label}</span>
                   </span>
                 )}

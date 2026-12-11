@@ -92,6 +92,9 @@ export const productOptionsTransformer = async (
   productOptions: ResultOf<typeof ProductOptionsFragment>['productOptions'],
   priceLabels: OptionPriceLabels = new Map(),
   valueImages: OptionValueImages = {},
+  // Swatch chips get a hover card and a large touch tile (off for cabinets, whose colour
+  // choice already swaps the kitchen photo).
+  swatchPreview = false,
 ) => {
   const t = await getTranslations('Product.ProductDetails');
   const priceAdjustment = (valueId: number) => priceLabels.get(valueId);
@@ -114,6 +117,7 @@ export const productOptionsTransformer = async (
             return {
               persist: true,
               type: 'swatch-radio-group',
+              preview: swatchPreview,
               label: option.displayName,
               required: option.isRequired,
               name: option.entityId.toString(),
