@@ -174,6 +174,31 @@ function attachRules(fields: Field[], rules: OptionRuleSpec[]): Field[] {
   });
 }
 
+// A free-text modifier (single or multi-line) with its length limits, which the form
+// enforces by field before BigCommerce would at the cart add.
+function textField(
+  option: {
+    entityId: number;
+    displayName: string;
+    isRequired: boolean;
+    defaultText: string | null;
+    minLength: number | null;
+    maxLength: number | null;
+  },
+  type: 'text' | 'textarea',
+): Field {
+  return {
+    persist: false,
+    type,
+    label: option.displayName,
+    required: option.isRequired,
+    name: option.entityId.toString(),
+    defaultValue: option.defaultText ?? undefined,
+    minLength: option.minLength ?? undefined,
+    maxLength: option.maxLength ?? undefined,
+  };
+}
+
 export const productOptionsTransformer = async (
   productOptions: ResultOf<typeof ProductOptionsFragment>['productOptions'],
   priceLabels: OptionPriceLabels = new Map(),
@@ -357,29 +382,9 @@ export const productOptionsTransformer = async (
         };
       }
 
-      if (option.__typename === 'MultiLineTextFieldOption') {
-        return {
-          persist: false,
-          type: 'textarea',
-          label: option.displayName,
-          required: option.isRequired,
-          name: option.entityId.toString(),
-          defaultValue: option.defaultText ?? undefined,
-          minLength: option.minLength ?? undefined,
-          maxLength: option.maxLength ?? undefined,
-        };
-      }
+      if (option.__typename === 'MultiLineTextFieldOption') return textField(option, 'textarea');
 
-      if (option.__typename === 'TextFieldOption') {
-        return {
-          persist: false,
-          type: 'text',
-          label: option.displayName,
-          required: option.isRequired,
-          name: option.entityId.toString(),
-          defaultValue: option.defaultText ?? undefined,
-        };
-      }
+      if (option.__typename === 'TextFieldOption') return textField(option, 'text');
 
       if (option.__typename === 'DateFieldOption') {
         return {
