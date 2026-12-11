@@ -7,6 +7,7 @@ import { Check } from 'lucide-react';
 import { ComponentPropsWithoutRef, ReactNode, useId } from 'react';
 
 import { FieldError } from '@/vibes/soul/form/field-error';
+import { useRequiredMarks } from '@/vibes/soul/form/label/required-marks';
 
 export interface CheckboxProps extends ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> {
   label?: ReactNode;
@@ -60,6 +61,8 @@ export function Checkbox({
   colorScheme = 'light',
   ...props
 }: CheckboxProps) {
+  // Same red asterisk as Label on a required box (forms opt in/out via RequiredMarks).
+  const showRequiredMark = useRequiredMarks();
   const generatedId = useId();
 
   return (
@@ -120,6 +123,11 @@ export function Checkbox({
             id={id !== undefined ? `${id}-label` : `${generatedId}-label`}
           >
             {label}
+            {props.required === true && showRequiredMark && (
+              <span aria-hidden className="ml-0.5 text-[var(--button-primary-background,#d90716)]">
+                *
+              </span>
+            )}
           </LabelPrimitive.Root>
         )}
       </div>
