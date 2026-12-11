@@ -14,7 +14,7 @@ EK's Amazon product (B0HKJKDBRB) sold on the Catalyst store, 9 Dec 2026.
   identical to the Amazon listing). Fractions, colour and door-vs-drawer add nothing.
 - Fourteen modifiers (EK's field list, 11 Dec 2026; `scripts/live/update-custom-door-modifiers.py`,
   dry run then `--apply`, re-runnable): style, colour (12 Egger swatches), width 6-36, width fraction,
-  height 4-82 (opens on 30"), height fraction, confirm-size text (required), bore (+$20 / +$50),
+  height 4-82 (opens on 6"), height fraction, confirm-size text (required), bore (+$20 / +$50),
   **Hinge side** (Left / Right, optional in BC, required on the storefront while a bore is chosen),
   "questions before production", **Have you ordered from us before?** (Yes / No, no default: the
   shopper must answer), **Best contact** and **Freight shipping contact** (multi-line, 1,000 chars,
