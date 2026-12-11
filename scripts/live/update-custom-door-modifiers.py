@@ -32,6 +32,14 @@ PRODUCT_ID = 75051
 TEXT_LIMIT = 1000
 
 ACK_TEXT = 'I understand this is a custom order and cannot be cancelled or returned'
+CONTACT = 'Your contact details: name, phone and email of the person ordering'
+FREIGHT = 'Delivery contact for the freight carrier: name, phone and delivery address'
+
+# Earlier display names, renamed in place (Arun, 11 Dec 2026: the first wording read oddly).
+RENAMES = {
+    'Best contact for this order (name, phone, email of the person ordering)': CONTACT,
+    'Freight shipping contact (name, phone, delivery address)': FREIGHT,
+}
 
 # Final order. Existing modifiers are matched by display name; `new` ones are created.
 PLAN = [
@@ -50,10 +58,10 @@ PLAN = [
     {'name': 'Have you ordered from us before?', 'sort': 19, 'new': {
         'type': 'radio_buttons', 'required': True,
         'option_values': [{'label': 'Yes', 'sort_order': 0}, {'label': 'No', 'sort_order': 1}]}},
-    {'name': 'Best contact for this order (name, phone, email of the person ordering)', 'sort': 20, 'new': {
+    {'name': CONTACT, 'sort': 20, 'new': {
         'type': 'multi_line_text', 'required': True,
         'config': {'text_characters_limited': True, 'text_min_length': 0, 'text_max_length': TEXT_LIMIT}}},
-    {'name': 'Freight shipping contact (name, phone, delivery address)', 'sort': 21, 'new': {
+    {'name': FREIGHT, 'sort': 21, 'new': {
         'type': 'multi_line_text', 'required': True,
         'config': {'text_characters_limited': True, 'text_min_length': 0, 'text_max_length': TEXT_LIMIT}}},
     {'name': ACK_TEXT, 'sort': 22, 'new': {
@@ -71,6 +79,15 @@ def main() -> None:
     base = f'/v3/catalog/products/{PRODUCT_ID}'
     existing = {m['display_name']: m for m in g.get(f'{base}/modifiers?limit=50')['data']}
     print(f'{len(existing)} modifiers on product {PRODUCT_ID}')
+
+    for old_name, new_name in RENAMES.items():
+        cur = existing.pop(old_name, None)
+        if cur is None:
+            continue
+        print(f'PUT  #{cur["id"]} rename {old_name!r} -> {new_name!r}')
+        g.write('PUT', f'{base}/modifiers/{cur["id"]}', {'display_name': new_name})
+        cur['display_name'] = new_name
+        existing[new_name] = cur
 
     for step in PLAN:
         cur = existing.get(step['name'])

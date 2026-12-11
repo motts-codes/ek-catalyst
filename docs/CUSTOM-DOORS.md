@@ -17,8 +17,9 @@ EK's Amazon product (B0HKJKDBRB) sold on the Catalyst store, 9 Dec 2026.
   height 4-82 (opens on 6"), height fraction, confirm-size text (required), bore (+$20 / +$50),
   **Hinge side** (Left / Right, optional in BC, required on the storefront while a bore is chosen),
   "questions before production", **Have you ordered from us before?** (Yes / No, no default: the
-  shopper must answer), **Best contact** and **Freight shipping contact** (multi-line, 1,000 chars,
-  required), and the **custom-order acknowledgment** checkbox (required, unchecked). Custom field
+  shopper must answer), **Your contact details** and **Delivery contact for the freight carrier**
+  (multi-line, 1,000 chars, required; renamed from "Best contact" / "Freight shipping contact" the
+  same day), and the **custom-order acknowledgment** checkbox (required, unchecked). Custom field
   `__price_unit = door` makes the price read "$20.26 / door". Every modifier value rides the cart
   line into the order record.
 - Created by `scripts/live/create-custom-door-product.py` (dry run by default, `--apply` to write),
