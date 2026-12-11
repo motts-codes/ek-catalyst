@@ -107,6 +107,8 @@ export interface ProductDetailProps<F extends Field> {
   deliveryMessage?: string;
   // Unit shown after the price, e.g. "sq. ft." (countertops).
   priceUnit?: string;
+  // Red asterisk on the required fields (off by default: all-picker forms would be all marks).
+  requiredMarks?: boolean;
   // Quote-only products (countertops): no purchase panel or options; a 40/60 gallery/details
   // split with "Request a quote" (to the form on the page) and a phone link instead.
   quoteOnly?: QuoteActions;
@@ -179,6 +181,7 @@ export function ProductDetail<F extends Field>({
   fulfillmentMessage,
   deliveryMessage,
   priceUnit,
+  requiredMarks = false,
   quoteOnly,
   editLineItemId,
   defaultQuantity,
@@ -490,6 +493,7 @@ export function ProductDetail<F extends Field>({
                           productId={product.id}
                           quantityLabel={quantityLabel}
                           quoteOnly={quoteOnly}
+                          requiredMarks={requiredMarks}
                           stockDisplayData={stockDisplayData ?? undefined}
                           stockStatus={stockStatus ?? undefined}
                         />

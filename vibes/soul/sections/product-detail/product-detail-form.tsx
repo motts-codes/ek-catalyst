@@ -159,6 +159,8 @@ export interface ProductDetailFormProps<F extends Field> {
   // Cart line being edited: posted as a hidden field so the action replaces it instead of adding.
   editLineItemId?: string;
   defaultQuantity?: number;
+  // Red asterisk on the required fields (custom door: text boxes the shopper could skip).
+  requiredMarks?: boolean;
 }
 
 // The quantity the form opens on: the cart line's when editing, else the product minimum.
@@ -199,6 +201,7 @@ export function ProductDetailForm<F extends Field>({
   quoteOnly,
   editLineItemId,
   defaultQuantity,
+  requiredMarks = false,
 }: ProductDetailFormProps<F>) {
   const router = useRouter();
   const pathname = usePathname();
@@ -436,8 +439,9 @@ export function ProductDetailForm<F extends Field>({
     <FormProvider context={form.context}>
       <FormStateInput />
       <form {...getFormProps(form)} action={formAction}>
-        {/* Every option here is required, so the asterisks would be noise. */}
-        <RequiredMarks show={false}>
+        {/* Usually every option is a required picker, so the asterisks would be noise; a form
+            with text boxes to fill in (custom door) shows them. */}
+        <RequiredMarks show={requiredMarks}>
           <input name="id" type="hidden" value={productId} />
           <EditLineField id={editLineItemId} />
           <div className="grid grid-cols-1 gap-6 pb-8 @5xl:grid-cols-[minmax(0,44fr)_minmax(0,21fr)] @5xl:items-start max-sm:gap-4 max-sm:pb-0">
@@ -1110,10 +1114,13 @@ function FormFieldControl({
 
     case 'text':
       return (
-        // Free-text modifiers (e.g. "write the size again to confirm") sit between the red
-        // option pickers; a quiet grey border keeps them from reading as another required field.
+        // An optional free-text modifier sits between the red option pickers with a quiet grey
+        // border, so it does not read as another required field; a required one keeps the red.
         <Input
-          className="[--input-light-border:hsl(var(--contrast-200))] [--input-light-focus:hsl(var(--contrast-400))]"
+          className={clsx(
+            !required &&
+              '[--input-light-border:hsl(var(--contrast-200))] [--input-light-focus:hsl(var(--contrast-400))]',
+          )}
           errors={formField.errors}
           key={formField.id}
           label={field.label}

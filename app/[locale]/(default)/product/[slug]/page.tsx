@@ -1021,6 +1021,7 @@ export default async function Product({ params, searchParams }: Props) {
               : undefined
           }
           recaptchaSiteKey={recaptchaSiteKey}
+          requiredMarks={optionRules?.requiredMarks === true}
           reviewFormAction={submitReview}
           stockStatus={streamableStockStatus}
           thumbnailLabel={t('ProductDetails.thumbnail')}

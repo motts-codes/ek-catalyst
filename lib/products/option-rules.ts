@@ -24,12 +24,17 @@ export interface OptionRuleSpec {
 
 export interface ProductOptionRules {
   rules: OptionRuleSpec[];
+  // Red asterisk on every required field. Off by default: on a product whose options are all
+  // pickers with a value the marks are noise; on a form with text boxes to fill in they tell
+  // the shopper what Add to cart will insist on.
+  requiredMarks?: boolean;
 }
 
 const BY_PRODUCT: Record<number, ProductOptionRules> = {
   // Custom cut-to-size doors (live product 75051, docs/CUSTOM-DOORS.md). EK's field list,
   // 11 Dec 2026.
   75051: {
+    requiredMarks: true,
     rules: [
       {
         option: 'Bore for concealed hinges',
