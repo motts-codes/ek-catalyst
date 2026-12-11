@@ -1163,6 +1163,7 @@ function FormFieldControl({
           errors={formField.errors}
           key={formField.id}
           label={field.label}
+          maxLength={field.maxLength}
           name={formField.name}
           onBlur={controls.blur}
           onChange={(e) => handleChange(e.currentTarget.value)}

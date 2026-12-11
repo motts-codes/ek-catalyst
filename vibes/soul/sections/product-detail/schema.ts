@@ -62,6 +62,8 @@ type TextInputField = {
   type: 'text';
   defaultValue?: string;
   pattern?: string;
+  minLength?: number;
+  maxLength?: number;
 } & FormField;
 
 type TextAreaField = {
@@ -211,10 +213,21 @@ export function schema(
         shape[field.name] = fieldSchema;
         break;
 
+      case 'text':
       case 'textarea':
+        // BigCommerce would refuse the cart add past the limit, with a message of its own;
+        // say it here, by field, first.
         fieldSchema = z.string({ required_error });
-        if (field.minLength != null) fieldSchema = fieldSchema.min(field.minLength);
-        if (field.maxLength != null) fieldSchema = fieldSchema.max(field.maxLength);
+        if (field.minLength != null && field.minLength > 0) {
+          fieldSchema = fieldSchema.min(field.minLength, {
+            message: `${field.label}: at least ${field.minLength} characters`,
+          });
+        }
+        if (field.maxLength != null) {
+          fieldSchema = fieldSchema.max(field.maxLength, {
+            message: `${field.label}: up to ${field.maxLength} characters`,
+          });
+        }
 
         shape[field.name] = fieldSchema;
         break;
