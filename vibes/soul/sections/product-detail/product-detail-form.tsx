@@ -438,9 +438,10 @@ export function ProductDetailForm<F extends Field>({
     <FormProvider context={form.context}>
       <FormStateInput />
       <form {...getFormProps(form)} action={formAction}>
-        {/* Usually every option is a required picker, so the asterisks would be noise; a form
-            with text boxes to fill in (custom door) shows them. */}
-        <RequiredMarks show={requiredMarks}>
+        {/* Asterisks only where a required field can be left unanswered (text boxes, a question
+            with no default): a picker that opens with a value needs no warning. Off entirely on
+            most products (every option is such a picker); the custom door turns them on. */}
+        <RequiredMarks show={false}>
           <input name="id" type="hidden" value={productId} />
           <EditLineField id={editLineItemId} />
           <div className="grid grid-cols-1 gap-6 pb-8 @5xl:grid-cols-[minmax(0,44fr)_minmax(0,21fr)] @5xl:items-start">
@@ -496,6 +497,7 @@ export function ProductDetailForm<F extends Field>({
                         formField={formFields[field.name]!}
                         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
                         key={formFields[field.name]!.id}
+                        mark={requiredMarks && !hasAnswer(field)}
                         note={disabled.size > 0 ? field.rule?.disableValues?.note : undefined}
                         onPrefetch={onPrefetch}
                         selectClassName={selectClassName}
@@ -1007,21 +1009,35 @@ function HiddenOptionField({
   return <input name={field.name} type="hidden" value={field.defaultValue} />;
 }
 
+// Whether the field opens with an answer already in place (a preselected option, a ticked box).
+function hasAnswer(field: Field): boolean {
+  if (field.type === 'checkbox') return field.defaultValue === 'true';
+
+  return field.defaultValue != null && field.defaultValue !== '';
+}
+
 function FormField({
+  mark = false,
   note,
   ...props
 }: Parameters<typeof FormFieldControl>[0] & {
+  // Red asterisk on the label when the field is required.
+  mark?: boolean;
   // Shown under the field while a rule disables some of its values.
   note?: string;
 }) {
-  if (note == null || note === '') return <FormFieldControl {...props} />;
+  const control = <FormFieldControl {...props} />;
+  const withNote =
+    note == null || note === '' ? (
+      control
+    ) : (
+      <div className="space-y-1.5">
+        {control}
+        <p className="text-xs text-contrast-500">{note}</p>
+      </div>
+    );
 
-  return (
-    <div className="space-y-1.5">
-      <FormFieldControl {...props} />
-      <p className="text-xs text-contrast-500">{note}</p>
-    </div>
-  );
+  return <RequiredMarks show={mark}>{withNote}</RequiredMarks>;
 }
 
 // eslint-disable-next-line complexity
