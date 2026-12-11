@@ -60,27 +60,40 @@ for form, name, email, phone, ZIP and message, and the rest stays readable in th
 
 Shared contact fields (used by most forms): `name` text, `email` email, `phone` tel, `zip` text.
 
-| Form (label on the board)      | Page(s)                                               | Fields beyond the shared ones                                                                                                                                                                                                                                               |
-| ------------------------------ | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Contact                        | /contact                                              | `topic` select (product, order, delivery, return, warranty, design, pro, other) · `orderNumber` · `message` textarea, required · `audience` select (homeowner / pro) · `firstName` + `lastName` instead of `name` · `smsConsent` checkbox. `phone` and `zip` optional here. |
-| Free design consult            | /mykitchen/free-design-consult                        | `layout` (L, U, galley, island…) · `island` yes/no · `timing` (when to start) · `budget` select · `format` (showroom / video / phone), required · `showroom` select · `days` multi · `time` (morning / afternoon / evening) · `company` when the visitor is a pro           |
-| Book                           | /book                                                 | `showroom` select, required · `format` (in showroom / video), required · `appointmentDate` · `time` slot, required · `rooms` multi (kitchen, bath, appliances, closets, windows), required · `notes`                                                                                             |
-| Quote request (countertops)    | /countertops, every category page, every product page | `material` (granite / quartz / laminate / prefab / unsure) · `sqft` · `cutouts` (sink / cooktop / both / none) · `notes` · `product` hidden, the product the visitor was on (product pages only)                                                                            |
-| Quote request (siding)         | /siding                                               | `type` select · `squares` · `notes`                                                                                                                                                                                                                                         |
-| Commercial / multifamily       | /industry/commercial, /industry/multifamily           | `company`, required · `scope` text, required ("Project: scope" or "Project: number of units") · `timeline`. No `zip`.                                                                                                                                                       |
-| Support                        | /support                                              | `orderNumber` · `message`, required. No `phone`, no `zip`.                                                                                                                                                                                                                  |
-| Support (accessibility report) | /accessibility                                        | `contact` (email or phone in one box) · `page` · `message`, required. No `email`/`phone` split.                                                                                                                                                                             |
-| Return                         | /returns-policy                                       | `orderNumber`, required · `items` textarea, required. No contact fields on the form itself.                                                                                                                                                                                 |
-| Referral                       | /refer-a-friend (page not linked yet)                 | `name` · `email` only                                                                                                                                                                                                                                                       |
+| Form (label on the board)      | Page(s)                                               | Fields beyond the shared ones                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contact                        | /contact                                              | `topic` select (product, order, delivery, return, warranty, design, pro, other) · `orderNumber` · `message` textarea, required · `audience` select (homeowner / pro) · `firstName` + `lastName` instead of `name` · `smsConsent` checkbox. `phone` and `zip` optional here.                                                                             |
+| Free design consult            | /mykitchen/free-design-consult                        | `layout` (L, U, galley, island…) · `island` yes/no · `timing` (when to start) · `budget` select · `format` (showroom / video), required · `showroom` select · `appointmentDate` (yyyy-mm-dd) · `time` (a live open slot, "9:00 AM – 10:30 AM ET", from EK's Appointment API for that showroom and day; see below) · `company` when the visitor is a pro |
+| Book                           | /book                                                 | `showroom` select, required · `format` (in showroom / video), required · `appointmentDate` · `time` slot, required · `rooms` multi (kitchen, bath, appliances, closets, windows), required · `notes`                                                                                                                                                    |
+| Quote request (countertops)    | /countertops, every category page, every product page | `material` (granite / quartz / laminate / prefab / unsure) · `sqft` · `cutouts` (sink / cooktop / both / none) · `notes` · `product` hidden, the product the visitor was on (product pages only)                                                                                                                                                        |
+| Quote request (siding)         | /siding                                               | `type` select · `squares` · `notes`                                                                                                                                                                                                                                                                                                                     |
+| Commercial / multifamily       | /industry/commercial, /industry/multifamily           | `company`, required · `scope` text, required ("Project: scope" or "Project: number of units") · `timeline`. No `zip`.                                                                                                                                                                                                                                   |
+| Support                        | /support                                              | `orderNumber` · `message`, required. No `phone`, no `zip`.                                                                                                                                                                                                                                                                                              |
+| Support (accessibility report) | /accessibility                                        | `contact` (email or phone in one box) · `page` · `message`, required. No `email`/`phone` split.                                                                                                                                                                                                                                                         |
+| Return                         | /returns-policy                                       | `orderNumber`, required · `items` textarea, required. No contact fields on the form itself.                                                                                                                                                                                                                                                             |
+| Referral                       | /refer-a-friend (page not linked yet)                 | `name` · `email` only                                                                                                                                                                                                                                                                                                                                   |
 
 Defined but not yet on any page: Price match, Kitchen estimate ("email me this estimate").
 
 ## Union of field names
 
-`audience, budget, company, contact, cutouts, date, days, email, firstName, format, island,
-items, lastName, layout, license, material, message, name, notes, orderNumber, page, phone,
-product, rooms, scope, showroom, smsConsent, sqft, squares, time, timeline, timing, topic,
-type, zip`, plus the two synthetic keys `form` and `source`.
+`appointmentDate, audience, budget, company, contact, cutouts, date, email, firstName, format,
+island, items, lastName, layout, license, material, message, name, notes, orderNumber, page,
+phone, product, rooms, scope, showroom, smsConsent, sqft, squares, time, timeline, timing,
+topic, type, zip`, plus the two synthetic keys `form` and `source`. (`days` was retired on
+11 Dec 2026 when the consult form moved to a real day and slot.)
+
+## Live time slots (Appointment API)
+
+The consult form's `time` list is live: `lib/forms/appointment-slots.ts` (a server action the
+form calls as the visitor picks a showroom and a day) asks EK's Appointment API for the open
+90-minute slots of every Project Manager at that showroom (`lib/appointment/api.ts`,
+`DESIGNERS_BY_SHOWROOM` from EK's PM list of 11 Dec 2026) and merges them in time order. Under
+the field one line says why the list is empty ("Pick a day to see open times", "No openings on
+that day") or that it is live. The key is `EK_APPOINTMENT_API_KEY` (Vercel env; never in the
+browser); without it the list falls back to the generic six slots. Picking a slot only records
+the preference on the lead: the appointment itself is not yet created through the API's `/book`.
+Checker for the terminal: `node scripts/appointment/check-api.mjs <userId…>`.
 
 ## Mapping to the WF28 board
 
@@ -95,7 +108,7 @@ Fields by form, Read me). In short:
   the four Utm columns, gclid/fbclid → Ad codes, layout / timing / budget → the three
   questionnaire Text columns, format → Preference, island → Plan, rooms → What type of project
   are you considering?, message / notes / items → Message, smsConsent → SMS Opt-in, showroom →
-  Store, appointmentDate → Preffered Date for Appointment, time + days → Preffered Time for
+  Store, appointmentDate → Preffered Date for Appointment, time → Preffered Time for
   Appointment, scope (units) → Unit Count (Commercial), timeline → Delivery Timeline (Commercial),
   date → Entry Date.
 - **Fixed values set in Pabbly:** Lead Source = Website, Platform = Website.

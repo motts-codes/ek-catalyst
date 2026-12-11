@@ -1,0 +1,86 @@
+'use server';
+
+import {
+  DESIGNERS_BY_SHOWROOM,
+  fetchShowroomSlots,
+  isAppointmentApiConfigured,
+  ISO_DATE,
+} from '~/lib/appointment/api';
+
+// Live time slots for the consult forms: the open 90-minute slots of the chosen showroom's
+// designers on the chosen day, from EK's Appointment API. Called from the browser as the visitor
+// picks a showroom and a day (DynamicForm `optionLoaders`), so it answers quickly with a note
+// while either is still missing, and never throws: a failure reads as "no times", and the visitor
+// can still send the request and settle the time with the designer.
+
+export interface LoadedOptions {
+  options: Array<{ label: string; value: string }>;
+  /** A short line under the field: why there are no options yet, or what the list shows. */
+  note?: string;
+}
+
+// The slots every showroom runs when the API cannot be asked (no key in this environment).
+const GENERIC_SLOTS = [
+  '9:00 AM – 10:30 AM',
+  '10:30 AM – 12:00 PM',
+  '12:00 PM – 1:30 PM',
+  '1:30 PM – 3:00 PM',
+  '3:00 PM – 4:30 PM',
+  '4:30 PM – 6:00 PM',
+].map((t) => ({ label: `${t} ET`, value: `${t} ET` }));
+
+const MAX_DAYS_AHEAD = 120;
+
+function daysFromToday(date: string): number {
+  const [y, m, d] = date.split('-').map(Number);
+  const target = Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1);
+  const now = new Date();
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+
+  return Math.round((target - today) / 86400000);
+}
+
+export async function loadConsultSlots(values: Record<string, string>): Promise<LoadedOptions> {
+  const showroom = values.showroom?.trim() ?? '';
+  const date = values.appointmentDate?.trim() ?? '';
+
+  if (!showroom || !(showroom in DESIGNERS_BY_SHOWROOM)) {
+    return { options: [], note: 'Choose your nearest showroom to see open times.' };
+  }
+
+  if (!ISO_DATE.test(date)) {
+    return { options: [], note: 'Pick a day to see open times.' };
+  }
+
+  // The visitor's calendar already hides past days; this covers a stale draft or a typed URL.
+  const ahead = daysFromToday(date);
+
+  if (ahead < -1 || ahead > MAX_DAYS_AHEAD) {
+    return { options: [], note: 'Pick a day within the next few months.' };
+  }
+
+  if (!isAppointmentApiConfigured()) {
+    return { options: GENERIC_SLOTS };
+  }
+
+  try {
+    const slots = await fetchShowroomSlots(showroom, date);
+
+    if (slots.length === 0) {
+      return {
+        options: [],
+        note: 'No openings on that day. Try another day, or leave the time to your designer.',
+      };
+    }
+
+    return {
+      options: slots.map((slot) => ({ label: slot.label, value: slot.label })),
+      note: 'Live availability. Each consult runs about 90 minutes.',
+    };
+  } catch {
+    return {
+      options: [],
+      note: 'Times could not be loaded right now. Send the request and your designer will call to set a time.',
+    };
+  }
+}
