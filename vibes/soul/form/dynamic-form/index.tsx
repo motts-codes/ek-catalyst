@@ -46,6 +46,7 @@ import { Textarea } from '@/vibes/soul/form/textarea';
 import { TrackingFields } from '@/vibes/soul/form/tracking-fields';
 import { Button, ButtonProps } from '@/vibes/soul/primitives/button';
 
+import { LiveSelect, type OptionsLoader } from './live-select';
 import { formatUsPhone } from './phone';
 import { requiredMessageFor } from './required-message';
 import {
@@ -245,7 +246,15 @@ export interface DynamicFormProps<F extends Field> {
    * who opened the form earlier still lands on the showroom they just clicked.
    */
   linkedDefaults?: string[];
+  /**
+   * Option lists that follow other fields, by field name: a select with `optionsFrom` asks its
+   * loader again whenever one of the fields it names changes (open time slots for the chosen
+   * showroom on the chosen day). The loader is usually a server action.
+   */
+  optionLoaders?: Record<string, OptionsLoader>;
 }
+
+export type { LoadedOptions, OptionsLoader } from './live-select';
 
 export type StepValidator = (
   names: string[],
@@ -275,6 +284,7 @@ export function DynamicForm<F extends Field>({
   validateStep,
   checkOnBlur,
   linkedDefaults,
+  optionLoaders,
 }: DynamicFormProps<F>) {
   const t = useTranslations('Form');
   const [step, setStep] = useState(0);
@@ -659,6 +669,22 @@ export function DynamicForm<F extends Field>({
     return formFields[field.showWhen.field]?.value !== field.showWhen.equals;
   };
   const fieldClass = (field: F) => clsx(stepClass(field.name), hiddenBy(field) && 'hidden');
+  // For a select with `optionsFrom`: its loader and the current values of the fields it follows.
+  const liveOptionsFor = (field: F) => {
+    const loader = optionLoaders?.[field.name];
+
+    if (field.type !== 'select' || field.optionsFrom == null || loader == null) return undefined;
+
+    const dependencies = Object.fromEntries(
+      field.optionsFrom.map((name) => {
+        const current = formFields[name]?.value;
+
+        return [name, typeof current === 'string' ? current : ''];
+      }),
+    );
+
+    return { loader, dependencies };
+  };
 
   return (
     <FormProvider context={form.context}>
@@ -722,6 +748,7 @@ export function DynamicForm<F extends Field>({
                         field={f}
                         formField={groupFormField}
                         key={groupFormField.id}
+                        liveOptions={liveOptionsFor(f)}
                       />
                     );
                   })}
@@ -735,7 +762,11 @@ export function DynamicForm<F extends Field>({
 
             return (
               <div className={fieldClass(field)} key={formField.id}>
-                <DynamicFormField field={field} formField={formField} />
+                <DynamicFormField
+                  field={field}
+                  formField={formField}
+                  liveOptions={liveOptionsFor(field)}
+                />
                 {blurChecking === field.name && (
                   <p aria-live="polite" className="mt-1.5 text-xs text-contrast-400">
                     Checking…
@@ -833,11 +864,34 @@ function SubmitButton({
 function DynamicFormField({
   field,
   formField,
+  liveOptions,
 }: {
   field: Field;
   formField: FieldMetadata<string | string[] | number | boolean | Date | undefined>;
+  /** Set for a select whose options follow other fields (see `optionLoaders`). */
+  liveOptions?: { loader: OptionsLoader; dependencies: Record<string, string> };
 }) {
   const controls = useInputControl(formField);
+
+  if (field.type === 'select' && liveOptions != null) {
+    return (
+      <LiveSelect
+        dependencies={liveOptions.dependencies}
+        errors={formField.errors}
+        initialOptions={field.options}
+        key={field.name}
+        label={field.label}
+        loader={liveOptions.loader}
+        name={formField.name}
+        onBlur={controls.blur}
+        onFocus={controls.focus}
+        onValueChange={controls.change}
+        placeholder={field.placeholder}
+        required={formField.required}
+        value={typeof controls.value === 'string' ? controls.value : ''}
+      />
+    );
+  }
 
   switch (field.type) {
     case 'number':

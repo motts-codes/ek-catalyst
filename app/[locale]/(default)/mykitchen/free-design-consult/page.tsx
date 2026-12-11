@@ -10,6 +10,7 @@ import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs
 import { ReviewMarquee } from '@/vibes/soul/sections/review-marquee';
 import { SamplesCallout } from '@/vibes/soul/sections/samples-callout';
 import { SHAPES } from '~/lib/estimator/ten-by-ten';
+import { loadConsultSlots } from '~/lib/forms/appointment-slots';
 import { contactRows, SHOWROOM_OPTIONS } from '~/lib/forms/fields';
 import { submitDesignLead } from '~/lib/forms/submit-lead';
 import { HOME_REVIEWS, SAMPLES_HREF, SAMPLES_VIDEO } from '~/lib/home/home-content';
@@ -23,7 +24,8 @@ export const metadata: Metadata = pageMeta('/mykitchen/free-design-consult');
 const HOW_IT_WORKS = [
   {
     title: 'We get back to you within 1 business day.',
-    description: "A designer contacts you to set up a time and how you'd like to meet.",
+    description:
+      'Pick an open time as you request, or leave it to us: a designer confirms the time and how you’d like to meet.',
   },
   {
     title: 'You go through it together.',
@@ -105,26 +107,33 @@ const FIELDS: Array<Field | Field[]> = [
       },
     ],
   },
-  { type: 'select', name: 'showroom', label: 'Nearest showroom', options: SHOWROOM_OPTIONS },
+  // Your designer is based at a showroom either way (video consults included), so the showroom
+  // decides whose calendar the time slots come from.
   {
-    type: 'checkbox-group',
-    name: 'days',
-    label: 'Days that suit you',
-    options: [
-      { label: 'Weekdays', value: 'weekdays' },
-      { label: 'Saturday', value: 'saturday' },
-    ],
+    type: 'select',
+    name: 'showroom',
+    label: 'Nearest showroom',
+    placeholder: 'Choose a showroom',
+    options: SHOWROOM_OPTIONS,
   },
-  {
-    type: 'radio-group',
-    name: 'time',
-    label: 'Time of day',
-    options: [
-      { label: 'Morning', value: 'am' },
-      { label: 'Afternoon', value: 'pm' },
-      { label: 'Evening', value: 'eve' },
-    ],
-  },
+  // A real day and a real open slot, from EK's appointment calendar (lib/forms/appointment-slots.ts):
+  // the list follows the showroom and the day. Both optional: the designer can also set the time.
+  [
+    {
+      type: 'date',
+      name: 'appointmentDate',
+      label: 'A day that suits you',
+      minDate: 'today',
+    },
+    {
+      type: 'select',
+      name: 'time',
+      label: 'An open time (ET)',
+      placeholder: 'Pick a time',
+      options: [],
+      optionsFrom: ['showroom', 'appointmentDate'],
+    },
+  ],
 ];
 
 const PRO_FIELDS: Array<Field | Field[]> = [
@@ -200,10 +209,11 @@ export default async function FreeDesign({ params }: { params: Promise<{ locale:
           alt: 'A modern kitchen with a white quartz island, two stools and light oak cabinets',
         }}
         kicker="Request your consult"
+        optionLoaders={{ time: loadConsultSlots }}
         steps={[
           { title: 'Your kitchen', names: ['layout', 'island'] },
           { title: 'Details', names: ['timing', 'budget', 'notes'] },
-          { title: 'How to meet', names: ['format', 'showroom', 'days', 'time'] },
+          { title: 'How to meet', names: ['format', 'showroom', 'appointmentDate', 'time'] },
           { title: 'About you', names: ['name', 'email', 'phone', 'zip', 'company'] },
         ]}
         submitLabel="Request my free consult"

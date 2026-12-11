@@ -51,6 +51,12 @@ type SelectField = {
   type: 'select';
   options: Array<{ label: string; value: string }>;
   defaultValue?: string;
+  /**
+   * Options come from the form's `optionLoaders[name]`, asked again whenever one of these fields
+   * changes (a time slot that depends on the showroom and the day). `options` is then the list
+   * shown before the first answer, usually empty.
+   */
+  optionsFrom?: string[];
 } & FormField;
 
 type CheckboxField = {

@@ -1,7 +1,12 @@
 import { clsx } from 'clsx';
 import { type ReactNode } from 'react';
 
-import { DynamicForm, type DynamicFormAction, type FormStep } from '@/vibes/soul/form/dynamic-form';
+import {
+  DynamicForm,
+  type DynamicFormAction,
+  type FormStep,
+  type OptionsLoader,
+} from '@/vibes/soul/form/dynamic-form';
 import { type Field } from '@/vibes/soul/form/dynamic-form/schema';
 import { homeHeadingClassName } from '@/vibes/soul/sections/home-section';
 import { Image } from '~/components/image';
@@ -31,6 +36,8 @@ interface Props<F extends Field> {
   linkedDefaults?: string[];
   /** `tight` trims the space above the card (when a hero sits directly above it). */
   spacing?: 'default' | 'tight';
+  /** Live option lists by field name, for selects with `optionsFrom` (see DynamicForm). */
+  optionLoaders?: Record<string, OptionsLoader>;
 }
 
 // The customer-form template (every lead form except the estimator): one rounded white card,
@@ -51,6 +58,7 @@ export function LeadFormCard<F extends Field>({
   steps,
   linkedDefaults,
   spacing = 'default',
+  optionLoaders,
 }: Props<F>) {
   return (
     <section className="scroll-mt-24 @container" id={id}>
@@ -113,6 +121,7 @@ export function LeadFormCard<F extends Field>({
                   action={action}
                   fields={fields}
                   linkedDefaults={linkedDefaults}
+                  optionLoaders={optionLoaders}
                   steps={steps}
                   submitLabel={submitLabel}
                 />
