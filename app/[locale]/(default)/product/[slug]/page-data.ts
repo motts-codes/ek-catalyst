@@ -20,7 +20,7 @@ const MultipleChoiceValueFragment = graphql(`
     ... on SwatchOptionValue {
       __typename
       hexColors
-      imageUrl(lossy: true, width: 40)
+      imageUrl(lossy: true, width: 150)
     }
     ... on ProductPickListOptionValue {
       __typename
