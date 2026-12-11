@@ -54,6 +54,14 @@ import { usePathname, useRouter } from '~/i18n/routing';
 
 import { revalidateCart } from './actions/revalidate-cart';
 import { FulfillmentIcon } from './fulfillment-icon';
+import {
+  disabledValues,
+  hasChoices,
+  isShown,
+  OptionValues,
+  withDisabledValues,
+  withRuleRequired,
+} from './option-rules';
 import { Field, quantityCap, quantityCapMessage, schema, SchemaRawShape } from './schema';
 
 // Trust/service reassurances shown under the purchase panel. Each is a link to its policy page
@@ -201,14 +209,41 @@ export function ProductDetailForm<F extends Field>({
     return field.persist === true ? { ...acc, [field.name]: parseAsString } : acc;
   }, {});
 
-  const [params] = useQueryStates(searchParams, { shallow: false });
+  const [params, setParams] = useQueryStates(searchParams, { shallow: false });
+
+  // The option values as the rules between options see them (field.rule): the URL's choice,
+  // else the default. Hidden fields drop their `required`, "required when shown" fields gain
+  // it; the validation schema and the "select … for availability" prompt use these.
+  const optionValues = useMemo(() => {
+    const values: OptionValues = {};
+
+    fields.forEach((field) => {
+      values[field.name] = params[field.name] ?? field.defaultValue;
+    });
+
+    return values;
+  }, [fields, params]);
+  // Only what the shopper picked (no defaults): the disable rules act on these.
+  const chosenValues = useMemo(() => {
+    const values: OptionValues = {};
+
+    fields.forEach((field) => {
+      values[field.name] = params[field.name] ?? undefined;
+    });
+
+    return values;
+  }, [fields, params]);
+  const ruledFields = useMemo(
+    () => fields.map((field) => withRuleRequired(field, optionValues)),
+    [fields, optionValues],
+  );
 
   // A required option the shopper hasn't picked yet (e.g. Width / Height on windows). Until every
   // one is chosen there's no specific variant, so the stock badge would be reporting the whole
   // product's aggregate — showing "In stock" before any choice is made. We show a prompt instead.
   // Only persisted fields are product options (they round-trip through the URL); `quantity` and
   // other non-persisted inputs are also `required` but aren't variant selections.
-  const unselectedRequiredOptions = fields.filter(
+  const unselectedRequiredOptions = ruledFields.filter(
     (field) =>
       field.persist === true &&
       field.required === true &&
@@ -314,9 +349,9 @@ export function ProductDetailForm<F extends Field>({
 
   const [form, formFields] = useForm({
     lastResult,
-    constraint: getZodConstraint(schema(fields, minQuantity, maxQuantity)),
+    constraint: getZodConstraint(schema(ruledFields, minQuantity, maxQuantity)),
     onValidate({ formData }) {
-      return parseWithZod(formData, { schema: schema(fields, minQuantity, maxQuantity) });
+      return parseWithZod(formData, { schema: schema(ruledFields, minQuantity, maxQuantity) });
     },
     onSubmit(event, { formData }) {
       event.preventDefault();
@@ -431,18 +466,40 @@ export function ProductDetailForm<F extends Field>({
                   );
                   const paired = widthField != null && heightField != null;
 
-                  const renderField = (field: F, selectClassName?: string) => (
-                    <FormField
-                      emptySelectPlaceholder={emptySelectPlaceholder}
-                      field={field}
-                      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-                      formField={formFields[field.name]!}
-                      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-                      key={formFields[field.name]!.id}
-                      onPrefetch={onPrefetch}
-                      selectClassName={selectClassName}
-                    />
-                  );
+                  const renderField = (field: F, selectClassName?: string) => {
+                    // A field a rule hides keeps submitting its default (the cart add needs a
+                    // value for a required modifier) and drops any choice left in the URL.
+                    if (!isShown(field, optionValues)) {
+                      return (
+                        <HiddenOptionField
+                          field={field}
+                          key={field.name}
+                          onReset={() => void setParams({ [field.name]: null })}
+                          stale={
+                            params[field.name] != null &&
+                            params[field.name] !== (field.defaultValue ?? null)
+                          }
+                        />
+                      );
+                    }
+
+                    const disabled = disabledValues(field, chosenValues, optionValues);
+
+                    return (
+                      <FormField
+                        disabledValues={disabled}
+                        emptySelectPlaceholder={emptySelectPlaceholder}
+                        field={withDisabledValues(withRuleRequired(field, optionValues), disabled)}
+                        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                        formField={formFields[field.name]!}
+                        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                        key={formFields[field.name]!.id}
+                        note={disabled.size > 0 ? field.rule?.disableValues?.note : undefined}
+                        onPrefetch={onPrefetch}
+                        selectClassName={selectClassName}
+                      />
+                    );
+                  };
 
                   // Sort a select field's options by the numeric value in their label, ascending
                   // (e.g. Width / Height dimensions: 24, 30, 36...). Falls back to a locale string
@@ -504,9 +561,15 @@ export function ProductDetailForm<F extends Field>({
 
                       if (fraction == null) return renderField(field);
 
+                      // Fraction pills (BigCommerce "rectangles") wrap under the inch dropdown;
+                      // a fraction dropdown sits beside it.
                       return (
                         <div
-                          className="grid grid-cols-[8.75rem_auto] justify-start gap-x-4 gap-y-3"
+                          className={
+                            fraction.type === 'select'
+                              ? 'grid grid-cols-[8.75rem_auto] justify-start gap-x-4 gap-y-3'
+                              : 'space-y-3'
+                          }
                           key={field.name}
                         >
                           {renderField(sortOptionsAscending(field), narrow)}
@@ -920,13 +983,63 @@ function SubmitButton({
   );
 }
 
-// eslint-disable-next-line complexity
+// A field a rule hides: submits the default (when there is one) and nothing else.
+function HiddenOptionField({
+  field,
+  onReset,
+  stale,
+}: {
+  field: Field;
+  // The URL still carries a choice for this field; drop it so the price and the cart follow
+  // the default again.
+  stale: boolean;
+  onReset: () => void;
+}) {
+  const resetting = useRef(false);
+
+  useEffect(() => {
+    if (!stale) {
+      resetting.current = false;
+
+      return;
+    }
+
+    if (resetting.current) return;
+
+    resetting.current = true;
+    onReset();
+  }, [stale, onReset]);
+
+  if (field.type === 'checkbox' || typeof field.defaultValue !== 'string') return null;
+
+  return <input name={field.name} type="hidden" value={field.defaultValue} />;
+}
+
 function FormField({
+  note,
+  ...props
+}: Parameters<typeof FormFieldControl>[0] & {
+  // Shown under the field while a rule disables some of its values.
+  note?: string;
+}) {
+  if (note == null || note === '') return <FormFieldControl {...props} />;
+
+  return (
+    <div className="space-y-1.5">
+      <FormFieldControl {...props} />
+      <p className="text-xs text-contrast-500">{note}</p>
+    </div>
+  );
+}
+
+// eslint-disable-next-line complexity
+function FormFieldControl({
   field,
   formField,
   onPrefetch,
   emptySelectPlaceholder,
   selectClassName,
+  disabledValues: disabled,
 }: {
   field: Field;
   formField: FieldMetadata<string | number | boolean | Date | undefined>;
@@ -934,8 +1047,13 @@ function FormField({
   emptySelectPlaceholder?: string;
   // Extra classes on the select wrapper (e.g. to narrow the trigger); select fields only.
   selectClassName?: string;
+  // Values a rule disables right now; a disabled selection moves to the first allowed value.
+  disabledValues?: Set<string>;
 }) {
   const controls = useInputControl(formField);
+  // The rules can make a field required that BigCommerce keeps optional ("Hinge side" while a
+  // bore is chosen); the label and the native constraint follow the field, not just conform.
+  const required = formField.required || field.required === true;
 
   const [, setParams] = useQueryStates(
     field.persist === true ? { [field.name]: parseAsString.withOptions({ shallow: false }) } : {},
@@ -961,6 +1079,17 @@ function FormField({
     }
   };
 
+  const current = controls.value;
+  const fallback =
+    disabled != null && disabled.size > 0 && hasChoices(field)
+      ? field.options.find((option) => !disabled.has(option.value))?.value
+      : undefined;
+  const moveTo = disabled?.has(current ?? '') === true ? fallback : undefined;
+
+  useEffect(() => {
+    if (moveTo != null) handleChange(moveTo);
+  }, [moveTo, handleChange]);
+
   switch (field.type) {
     case 'number':
       return (
@@ -974,7 +1103,7 @@ function FormField({
           onBlur={controls.blur}
           onChange={(e) => handleChange(e.currentTarget.value)}
           onFocus={controls.focus}
-          required={formField.required}
+          required={required}
           value={controls.value ?? ''}
         />
       );
@@ -992,7 +1121,7 @@ function FormField({
           onBlur={controls.blur}
           onChange={(e) => handleChange(e.currentTarget.value)}
           onFocus={controls.focus}
-          required={formField.required}
+          required={required}
           value={controls.value ?? ''}
         />
       );
@@ -1008,7 +1137,7 @@ function FormField({
           onBlur={controls.blur}
           onChange={(e) => handleChange(e.currentTarget.value)}
           onFocus={controls.focus}
-          required={formField.required}
+          required={required}
         />
       );
 
@@ -1024,7 +1153,7 @@ function FormField({
           onBlur={controls.blur}
           onChange={(e) => handleChange(e.currentTarget.value)}
           onFocus={controls.focus}
-          required={formField.required}
+          required={required}
           value={controls.value ?? ''}
         />
       );
@@ -1040,7 +1169,7 @@ function FormField({
           onBlur={controls.blur}
           onCheckedChange={(value) => handleChange(value ? 'true' : '')}
           onFocus={controls.focus}
-          required={formField.required}
+          required={required}
           value={controls.value ?? ''}
         />
       );
@@ -1060,7 +1189,7 @@ function FormField({
             onValueChange={handleChange}
             options={field.options}
             placeholder={emptySelectPlaceholder}
-            required={formField.required}
+            required={required}
             value={controls.value ?? ''}
           />
         </div>
@@ -1078,7 +1207,7 @@ function FormField({
           onOptionMouseEnter={handleOnOptionMouseEnter}
           onValueChange={handleChange}
           options={field.options}
-          required={formField.required}
+          required={required}
           value={controls.value ?? ''}
         />
       );
@@ -1096,7 +1225,7 @@ function FormField({
           onValueChange={handleChange}
           options={field.options}
           preview={field.preview}
-          required={formField.required}
+          required={required}
           value={controls.value ?? ''}
         />
       );
@@ -1114,7 +1243,7 @@ function FormField({
           onOptionMouseEnter={handleOnOptionMouseEnter}
           onValueChange={handleChange}
           options={field.options}
-          required={formField.required}
+          required={required}
           value={controls.value ?? ''}
         />
       );
@@ -1130,7 +1259,7 @@ function FormField({
           onFocus={controls.focus}
           onValueChange={handleChange}
           options={field.options}
-          required={formField.required}
+          required={required}
           tile="compact"
           value={controls.value ?? ''}
         />
@@ -1148,7 +1277,7 @@ function FormField({
           onOptionMouseEnter={handleOnOptionMouseEnter}
           onValueChange={handleChange}
           options={field.options}
-          required={formField.required}
+          required={required}
           value={controls.value ?? ''}
         />
       );

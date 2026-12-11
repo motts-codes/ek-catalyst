@@ -1,11 +1,32 @@
 import { z } from 'zod';
 
+// A rule between this field and others (lib/products/option-rules.ts, resolved to field names
+// and option values by the options transformer). Applied by the PDP form.
+export interface FieldCondition {
+  field: string;
+  valueIn?: string[];
+  valueNotIn?: string[];
+}
+
+export interface FieldRule {
+  showWhen?: FieldCondition;
+  requiredWhenShown?: boolean;
+  disableValues?: {
+    values: string[];
+    // Each measured field with the number its option values stand for ("5\"" -> 5).
+    whenSumOf: Array<{ field: string; numbers: Record<string, number> }>;
+    isBelow: number;
+    note: string;
+  };
+}
+
 interface FormField {
   name: string;
   label: string;
   errors?: string[];
   required?: boolean;
   persist?: boolean;
+  rule?: FieldRule;
 }
 
 type RadioField = {
@@ -161,7 +182,7 @@ export function schema(
   fields: Field[],
   minQuantity?: number,
   maxQuantity?: number,
-): z.ZodObject<SchemaRawShape> {
+): z.ZodEffects<z.ZodObject<SchemaRawShape>> {
   const min = minQuantity ?? 1;
   const cap = quantityCap(maxQuantity);
   const quantitySchema = z
@@ -176,10 +197,13 @@ export function schema(
 
   fields.forEach((field) => {
     let fieldSchema: z.ZodString | z.ZodNumber;
+    // Every message names its field (site rule); a required checkbox reads as a confirmation.
+    const required_error =
+      field.type === 'checkbox' ? `Please confirm: ${field.label}` : `${field.label} is required`;
 
     switch (field.type) {
       case 'number':
-        fieldSchema = z.number();
+        fieldSchema = z.number({ required_error });
 
         if (field.min != null) fieldSchema = fieldSchema.min(field.min);
         if (field.max != null) fieldSchema = fieldSchema.max(field.max);
@@ -188,7 +212,7 @@ export function schema(
         break;
 
       case 'textarea':
-        fieldSchema = z.string();
+        fieldSchema = z.string({ required_error });
         if (field.minLength != null) fieldSchema = fieldSchema.min(field.minLength);
         if (field.maxLength != null) fieldSchema = fieldSchema.max(field.maxLength);
 
@@ -196,7 +220,7 @@ export function schema(
         break;
 
       default:
-        fieldSchema = z.string();
+        fieldSchema = z.string({ required_error });
 
         shape[field.name] = fieldSchema;
         break;
@@ -205,5 +229,25 @@ export function schema(
     if (field.required !== true) shape[field.name] = fieldSchema.optional();
   });
 
-  return z.object(shape);
+  // A value a rule disables (a door under 5 1/2" tall) is refused on submit too: the tile is
+  // only greyed out once the shopper has chosen the measurements, and defaults can leave the
+  // form in that state.
+  return z.object(shape).superRefine((data, ctx) => {
+    fields.forEach((field) => {
+      const rule = field.rule?.disableValues;
+      const chosen = data[field.name];
+
+      if (!rule || typeof chosen !== 'string' || !rule.values.includes(chosen)) return;
+
+      const total = rule.whenSumOf.reduce((sum, measure) => {
+        const value = data[measure.field];
+
+        return sum + (typeof value === 'string' ? (measure.numbers[value] ?? 0) : 0);
+      }, 0);
+
+      if (total < rule.isBelow) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field.name], message: rule.note });
+      }
+    });
+  });
 }

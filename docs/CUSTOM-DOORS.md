@@ -12,9 +12,15 @@ EK's Amazon product (B0HKJKDBRB) sold on the Catalyst store, 9 Dec 2026.
 - Nav: Building Materials > Doors > "Custom Door" links straight to the product, not the category.
 - Price = base $20.26 + width adjuster + height adjuster + bore adjuster (modifier price adjusters,
   identical to the Amazon listing). Fractions, colour and door-vs-drawer add nothing.
-- Nine modifiers in EK IT's sandbox order (sandbox product 15981 was their partial build): style,
-  colour (12 Egger swatches), width 6-36, width fraction, height 4-82, height fraction, confirm-size
-  text, bore (+$20 / +$50), "questions before production".
+- Fourteen modifiers (EK's field list, 11 Dec 2026; `scripts/live/update-custom-door-modifiers.py`,
+  dry run then `--apply`, re-runnable): style, colour (12 Egger swatches), width 6-36, width fraction,
+  height 4-82 (opens on 30"), height fraction, confirm-size text (required), bore (+$20 / +$50),
+  **Hinge side** (Left / Right, optional in BC, required on the storefront while a bore is chosen),
+  "questions before production", **Have you ordered from us before?** (Yes / No, no default: the
+  shopper must answer), **Best contact** and **Freight shipping contact** (multi-line, 1,000 chars,
+  required), and the **custom-order acknowledgment** checkbox (required, unchecked). Custom field
+  `__price_unit = door` makes the price read "$20.26 / door". Every modifier value rides the cart
+  line into the order record.
 - Created by `scripts/live/create-custom-door-product.py` (dry run by default, `--apply` to write),
   numbers taken from `lib/custom-doors/pricing.ts`. The write guard's `allow_new_product` opt-in
   covers exactly this: a new product in tree 3, then its images / modifiers, Catalyst channel only.
@@ -34,6 +40,30 @@ Built the same day before the modifier route was chosen: a Catalyst page that pr
 code and adds a BigCommerce *custom cart item* through the Carts management API
 (`lib/custom-doors/carts-api.ts`, cart page renders `customItems`). Superseded by the product above;
 either retire it or point the configurator UI at product 75051's modifiers.
+
+## Rules between the options
+
+BigCommerce has no "show this modifier only when…", so `lib/products/option-rules.ts` keeps the
+rules by option name and value label; `productOptionsTransformer` resolves them to field names
+and value ids (`field.rule`) and `product-detail-form.tsx` applies them with the pure helpers in
+`vibes/soul/sections/product-detail/option-rules.ts`:
+
+- **Bore for concealed hinges** shows only for Flat Door. Hidden, it submits its default ("No
+  bore") through a hidden input and any bore left in the URL is dropped, so the price falls back.
+- **Hinge side** shows only once a bore is chosen, and is required then (`requiredWhenShown`);
+  hidden, nothing is submitted (BigCommerce keeps it optional).
+- **Flat Door is disabled** while the chosen height plus fraction is under 5 1/2"; the selection
+  moves to Flat Drawer and a note says why. The rule waits for a chosen height (defaults alone
+  never grey the tile out) and the schema refuses a too-short door on submit regardless.
+- The page no longer pre-selects a first value for a required *modifier* without a BigCommerce
+  default (variant options still open on their first value), so "Have you ordered from us
+  before?" starts unanswered and blocks Add to cart with a named message.
+- Every validation message names its field ("Hinge side is required", "Please confirm: I
+  understand…").
+
+Not built: automatically holding an order whose "questions before production" answer is Yes (the
+answer is on the order line; a status change needs an order webhook), and a selection summary in
+the purchase panel (tried and removed the same day: the price already updates).
 
 ## Price add-ons beside option values
 
