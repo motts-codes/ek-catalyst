@@ -356,7 +356,7 @@ const menu: MenuItem[] = [
             label: 'Sliding Patio Door',
             href: '/windows/sliding-patio-door',
             image: nav(
-              'windows-sliding-patio-door',
+              'windows-sliding-patio-door-2',
               'A white two-panel sliding patio door with a slim handle, seen straight on',
             ),
           },
