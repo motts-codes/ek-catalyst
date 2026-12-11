@@ -27,7 +27,7 @@ export function DeliveryLine({ message }: { message?: string }) {
   if (message == null || message === '') return null;
 
   return (
-    <span className="mt-1.5 flex items-center gap-1.5 text-xs text-foreground">
+    <span className="mt-1.5 flex items-center gap-1.5 text-xs text-foreground max-sm:mt-1">
       <DeliveryIcon
         className={clsx('size-4 shrink-0 text-[var(--button-primary-background,#d90716)]')}
         message={message}

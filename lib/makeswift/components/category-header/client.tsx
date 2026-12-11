@@ -75,7 +75,12 @@ export function MSCategoryHeader({
         />
       )}
       {showTiles && (
-        <SubcategoryTiles items={defaults.subcategories} title={subTitle || defaults.subTitle} />
+        <SubcategoryTiles
+          // Phones: the subcategories are the first group in the filter drawer.
+          className="max-sm:hidden"
+          items={defaults.subcategories}
+          title={subTitle || defaults.subTitle}
+        />
       )}
       {showTiles &&
         defaults.tileGroups?.map((group, index) => {
@@ -83,6 +88,9 @@ export function MSCategoryHeader({
 
           return (
             <Tiles
+              // Phones: the type and finish rows live in the filter drawer instead (Arun, 4 Dec
+              // 2026), so the products start right under the points row.
+              className="max-sm:hidden"
               items={group.items}
               key={group.title}
               stacked={hasSubcategories || index > 0}
@@ -93,6 +101,8 @@ export function MSCategoryHeader({
       {showTiles &&
         defaults.chipGroups?.map((group, index) => (
           <FacetChips
+            // Phones: the width / horsepower chips are a drawer group too.
+            className="max-sm:hidden"
             items={group.items}
             key={group.title}
             look={group.look}
@@ -103,6 +113,8 @@ export function MSCategoryHeader({
       {showTiles && defaults.brands != null && defaults.brands.length > 0 && (
         <BrandTiles
           brands={defaults.brands}
+          // Phones: the Brand facet in the filter drawer covers this row.
+          className="max-sm:hidden"
           stacked={hasSubcategories || hasTileGroups || hasChipGroups}
         />
       )}

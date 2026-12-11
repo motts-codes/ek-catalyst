@@ -158,12 +158,21 @@ function HeroPromises({
   return (
     <div
       className={clsx(
-        'mt-12 gap-x-8 gap-y-4 text-xs font-medium text-white @xl:mt-14',
+        'mt-12 gap-x-8 gap-y-4 text-xs font-medium text-white @xl:mt-14 max-sm:mt-5 max-sm:gap-y-2',
         row ? 'flex flex-wrap items-start' : 'grid @md:grid-cols-[auto_auto_1fr] @md:items-start',
+        // Phones: the columns collapse into one wrapping run of points (Arun, 4 Dec 2026).
+        'max-sm:flex max-sm:flex-wrap max-sm:items-start max-sm:gap-x-5',
       )}
     >
       {columns.map((column, index) => (
-        <ul className={clsx('flex gap-2.5', row ? 'flex-wrap gap-x-6' : 'flex-col')} key={index}>
+        <ul
+          className={clsx(
+            'flex gap-2.5',
+            row ? 'flex-wrap gap-x-6' : 'flex-col',
+            'max-sm:contents',
+          )}
+          key={index}
+        >
           {column.map((point) => {
             const Icon = POINT_ICONS[point.icon];
 
@@ -178,7 +187,7 @@ function HeroPromises({
       ))}
       {action != null && (
         <a
-          className="inline-flex items-center gap-1 self-start font-semibold text-white underline decoration-white/50 underline-offset-4 transition-colors hover:decoration-white @md:self-end @md:justify-self-end"
+          className="inline-flex items-center gap-1 self-start font-semibold text-white underline decoration-white/50 underline-offset-4 transition-colors hover:decoration-white @md:self-end @md:justify-self-end max-sm:basis-full max-sm:justify-end"
           href={action.href}
         >
           {action.label}
@@ -222,12 +231,13 @@ export function CategoryHero({
             className={clsx(
               'flex flex-col justify-center text-white @4xl:px-14',
               compact
-                ? 'bg-foreground px-6 py-6 @xl:px-10 @xl:py-7'
+                ? 'bg-foreground px-6 py-6 @xl:px-10 @xl:py-7 max-sm:py-4'
                 : clsx(
                     // Tall: the spare room goes above the promises, not under them.
+                    // Phones: no spare room to spend, so the tall band pads like the short one.
                     tall
-                      ? 'px-6 pb-8 pt-12 @xl:px-10 @xl:pb-10 @xl:pt-16'
-                      : 'px-6 py-9 @xl:px-10 @xl:py-12',
+                      ? 'px-6 pb-8 pt-12 @xl:px-10 @xl:pb-10 @xl:pt-16 max-sm:pb-5 max-sm:pt-5'
+                      : 'px-6 py-9 @xl:px-10 @xl:py-12 max-sm:py-5',
                     // Brand red (#d90716): white text sits at 5.3:1. The lighter #F20819 was tried and
                     // misses 4.5:1 for the description line.
                     {
@@ -242,7 +252,8 @@ export function CategoryHero({
             {eyebrowSlot == null && Boolean(eyebrow) && (
               <EyebrowTag
                 className={clsx(
-                  'mb-5 inline-flex w-fit items-center rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-foreground',
+                  // Phones: a smaller pill and less space under it (Arun, 4 Dec 2026).
+                  'mb-5 inline-flex w-fit items-center rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-foreground max-sm:mb-3 max-sm:px-2 max-sm:py-0.5 max-sm:text-[9px]',
                   eyebrowIsHeading && 'ek-eyebrow-heading',
                 )}
               >
@@ -258,7 +269,7 @@ export function CategoryHero({
               {title}
             </TitleTag>
             {Boolean(description) && (
-              <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-white @xl:text-base">
+              <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-white @xl:text-base max-sm:mt-2">
                 {description}
               </p>
             )}
@@ -337,14 +348,18 @@ export function CategoryPoints({ points, fine, action, className }: PointsProps)
   return (
     <section className={clsx('@container', className)}>
       <div className={containerClassName}>
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-contrast-100 py-5">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 border-b border-contrast-100 py-5 max-sm:gap-x-5 max-sm:gap-y-2.5 max-sm:pb-3.5 max-sm:pl-1 max-sm:pt-5">
           {points.map((point) => {
             const Icon = POINT_ICONS[point.icon];
 
             return (
-              <div className="flex items-center gap-2.5 text-sm font-semibold" key={point.label}>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f9fafd] text-[var(--button-primary-background,#d90716)] ring-1 ring-contrast-100">
-                  <Icon size={17} strokeWidth={1.75} />
+              // Phones: bare icon, 13px text, no circle, so the row stays compact (Arun, 4 Dec 2026).
+              <div
+                className="flex items-center gap-2.5 text-sm font-semibold max-sm:gap-1.5 max-sm:text-[13px]"
+                key={point.label}
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f9fafd] text-[var(--button-primary-background,#d90716)] ring-1 ring-contrast-100 max-sm:h-auto max-sm:w-auto max-sm:bg-transparent max-sm:ring-0">
+                  <Icon className="max-sm:size-4" size={17} strokeWidth={1.75} />
                 </span>
                 {point.label}
               </div>

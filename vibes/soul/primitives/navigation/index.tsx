@@ -169,6 +169,8 @@ interface Props<S extends SearchResult> {
   audienceToggle?: ReactNode;
   /** Persistent CTA button (e.g. "Free Design Help"), rendered in the top-right cluster. */
   ctaButton?: ReactNode;
+  /** Phone menu only: a second button beside the CTA at the bottom (Price My Kitchen). */
+  mobileSecondaryCta?: ReactNode;
   /** Current audience mode — used by the header (e.g. utility bar tint in Pro mode). */
   audienceMode?: 'homeowner' | 'pro';
   /** "Deliver to 06010" control; the header moves it into the utility strip. */
@@ -239,29 +241,36 @@ MobileMenuButton.displayName = 'MobileMenuButton';
  * by default and the row becomes a toggle (chevron) that expands them on click — the full tree
  * is too long to show all at once. Categories without subcategories render as a plain link.
  */
-function MobileMenuItem({ item, onNavigate }: { item: Link; onNavigate: () => void }) {
+function MobileMenuItem({
+  item,
+  open,
+  onToggle,
+  onNavigate,
+}: {
+  item: Link;
+  // One category open at a time: the parent owns which (Arun, 4 Dec 2026).
+  open: boolean;
+  onToggle: () => void;
+  onNavigate: () => void;
+}) {
   const subLinks = item.groups?.flatMap((group) => group.links) ?? [];
   const hasSubLinks = subLinks.length > 0;
-  const [open, setOpen] = useState(false);
+  // A landing page of its own, not just the first sub-link's URL reused (Inspiration -> Best Sellers).
+  const hasLanding = item.href !== '' && !subLinks.some((link) => link.href === item.href);
 
   const rowClassName =
-    'flex w-full items-center justify-between gap-2 rounded-lg bg-[var(--nav-mobile-link-background,transparent)] px-3 py-2 text-left font-[family-name:var(--nav-mobile-link-font-family,var(--font-family-body))] text-[15px] font-semibold text-[var(--nav-mobile-link-text,hsl(var(--foreground)))] ring-[var(--nav-focus,hsl(var(--primary)))] transition-colors hover:bg-[var(--nav-mobile-link-background-hover,hsl(var(--contrast-100)))] hover:text-[var(--nav-mobile-link-text-hover,hsl(var(--foreground)))] focus-visible:outline-0 focus-visible:ring-2 @4xl:py-4';
+    'flex w-full items-center justify-between gap-2 rounded-lg bg-[var(--nav-mobile-link-background,transparent)] px-3 py-2 text-left font-[family-name:var(--nav-mobile-link-font-family,var(--font-family-body))] text-base font-semibold text-[var(--nav-mobile-link-text,hsl(var(--foreground)))] ring-[var(--nav-focus,hsl(var(--primary)))] transition-colors hover:bg-[var(--nav-mobile-link-background-hover,#fdf3f5)] hover:text-[var(--nav-mobile-link-text-hover,hsl(var(--foreground)))] focus-visible:outline-0 focus-visible:ring-2 @4xl:py-4';
 
   return (
     <ul className="flex flex-col p-2 @4xl:gap-2 @4xl:p-5">
       {item.label !== '' && (
         <li>
           {hasSubLinks ? (
-            <button
-              aria-expanded={open}
-              className={rowClassName}
-              onClick={() => setOpen((prev) => !prev)}
-              type="button"
-            >
+            <button aria-expanded={open} className={rowClassName} onClick={onToggle} type="button">
               <span>{item.label}</span>
               <ChevronDown
                 className={clsx('shrink-0 transition-transform duration-200', open && 'rotate-180')}
-                size={18}
+                size={16}
                 strokeWidth={1.5}
               />
             </button>
@@ -272,20 +281,48 @@ function MobileMenuItem({ item, onNavigate }: { item: Link; onNavigate: () => vo
           )}
         </li>
       )}
+      {/* "All Kitchen" etc.: the category's own landing page, first in the expanded list (the row
+          above only toggles). Skipped when the category has no page of its own. */}
+      {hasSubLinks && open && hasLanding && (
+        <li className="mb-2 mt-1">
+          <Link
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-[var(--nav-mobile-sub-link-background-hover,#fdf3f5)] focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--nav-focus,hsl(var(--primary)))]"
+            href={item.href}
+            onClick={onNavigate}
+          >
+            All {item.label}
+            <ArrowRight size={14} strokeWidth={2} />
+          </Link>
+        </li>
+      )}
       {hasSubLinks &&
         open &&
         (item.groups ?? []).map((group, g) => (
           // Each group (Cabinets, Countertops…) keeps its heading on mobile, with space before it,
           // so a long category reads as sections rather than one run of links.
-          <li className={clsx(g > 0 && 'mt-3')} key={g}>
-            {group.label != null && group.label !== '' && (
-              <GroupHeading href={group.href} label={group.label} onNavigate={onNavigate} />
+          // Unlabelled continuation groups (Appliances' second tile row) are a desktop grid
+          // device: no space before them here, or the list shows an empty gap.
+          <li
+            className={clsx(
+              g > 0 &&
+                group.label &&
+                'mt-3 border-t border-[var(--nav-mobile-divider,hsl(var(--contrast-100)))] pt-3',
             )}
+            key={g}
+          >
+            {/* No heading when it would only repeat the row above (Bath > BATH, Appliances >
+                APPLIANCES) or when the category has a single group. */}
+            {group.label != null &&
+              group.label !== '' &&
+              group.label !== item.label &&
+              (item.groups?.length ?? 0) > 1 && (
+                <GroupHeading href={group.href} label={group.label} onNavigate={onNavigate} />
+              )}
             <ul>
               {group.links.map((link, j) => (
                 <li key={j}>
                   <Link
-                    className="block rounded-lg bg-[var(--nav-mobile-sub-link-background,transparent)] px-3 py-2 pl-6 font-[family-name:var(--nav-mobile-sub-link-font-family,var(--font-family-body))] text-[13px] font-medium text-[var(--nav-mobile-sub-link-text,hsl(var(--contrast-500)))] ring-[var(--nav-focus,hsl(var(--primary)))] transition-colors hover:bg-[var(--nav-mobile-sub-link-background-hover,hsl(var(--contrast-100)))] hover:text-[var(--nav-mobile-sub-link-text-hover,hsl(var(--foreground)))] focus-visible:outline-0 focus-visible:ring-2 @4xl:py-4"
+                    className="block rounded-lg bg-[var(--nav-mobile-sub-link-background,transparent)] px-3 py-2 pl-6 font-[family-name:var(--nav-mobile-sub-link-font-family,var(--font-family-body))] text-sm font-medium text-[var(--nav-mobile-sub-link-text,hsl(var(--contrast-500)))] ring-[var(--nav-focus,hsl(var(--primary)))] transition-colors hover:bg-[var(--nav-mobile-sub-link-background-hover,#fdf3f5)] hover:text-[var(--nav-mobile-sub-link-text-hover,hsl(var(--foreground)))] focus-visible:outline-0 focus-visible:ring-2 @4xl:py-4"
                     href={link.href}
                     onClick={onNavigate}
                   >
@@ -311,14 +348,11 @@ function GroupHeading({
   onNavigate: () => void;
 }) {
   const className =
-    'block px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--nav-mobile-group-text,hsl(var(--foreground)))]';
+    // Brand red so the groups (Cabinets, Cabinet Hardware, Countertops) read at a glance (Arun, 4 Dec 2026).
+    'block px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--button-primary-background,#d90716)]';
 
   return href ? (
-    <Link
-      className={clsx(className, 'hover:text-[var(--button-primary-background,#d90716)]')}
-      href={href}
-      onClick={onNavigate}
-    >
+    <Link className={clsx(className, 'hover:text-foreground')} href={href} onClick={onNavigate}>
       {label}
     </Link>
   ) : (
@@ -469,12 +503,12 @@ const navButtonClassName =
  *   --nav-mobile-link-text: hsl(var(--foreground));
  *   --nav-mobile-link-text-hover: hsl(var(--foreground));
  *   --nav-mobile-link-background: transparent;
- *   --nav-mobile-link-background-hover: hsl(var(--contrast-100));
+ *   --nav-mobile-link-background-hover: #fdf3f5;
  *   --nav-mobile-link-font-family: var(--font-family-body);
  *   --nav-mobile-sub-link-text: hsl(var(--contrast-500));
  *   --nav-mobile-sub-link-text-hover: hsl(var(--foreground));
  *   --nav-mobile-sub-link-background: transparent;
- *   --nav-mobile-sub-link-background-hover: hsl(var(--contrast-100));
+ *   --nav-mobile-sub-link-background-hover: #fdf3f5;
  *   --nav-mobile-sub-link-font-family: var(--font-family-body);
  *   --nav-search-background: hsl(var(--background));
  *   --nav-search-border: hsl(var(--foreground) / 5%);
@@ -550,6 +584,7 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
     giftCertificatesEnabled: streamableGiftCertificatesEnabled,
     audienceToggle,
     ctaButton,
+    mobileSecondaryCta,
     // Consumed by HeaderSection (utility-bar tint); accepted here so it's a valid navigation prop
     // and not spread onto the DOM.
     audienceMode: _audienceMode,
@@ -558,6 +593,8 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
   ref: Ref<HTMLDivElement>,
 ) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // Which top-level category is expanded in the phone menu (accordion: opening one closes the rest).
+  const [openMobileItem, setOpenMobileItem] = useState<number | null>(null);
   const { isSearchOpen, setIsSearchOpen } = useSearch();
 
   // The mega menu is controlled so a click on a top-level link (which navigates) closes it and
@@ -981,18 +1018,29 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
             <div
               aria-label={mobileMenuTriggerLabel}
               aria-modal="true"
-              className="fixed inset-0 z-[100] flex flex-col bg-[var(--nav-mobile-background,hsl(var(--background)))] @container"
+              // The hover / pressed tint is pinned to the light red here: the Makeswift site theme
+              // snapshot still carries the old grey for these two variables (Arun, 4 Dec 2026).
+              className="fixed inset-0 z-[100] flex flex-col bg-[var(--nav-mobile-background,hsl(var(--background)))] @container [--nav-mobile-link-background-hover:#fdf3f5] [--nav-mobile-sub-link-background-hover:#fdf3f5]"
               id="ek-mobile-menu"
               role="dialog"
             >
-              <div className="flex items-center justify-end border-b border-[var(--nav-mobile-divider,hsl(var(--contrast-100)))] px-4 py-3">
+              <div className="flex items-center justify-between border-b border-[var(--nav-mobile-divider,hsl(var(--contrast-100)))] px-4 py-3">
+                {/* The EK mark alone (no wordmark) on the left; tapping it goes home. */}
+                <Link
+                  aria-label={logoLabel}
+                  className="ml-1 flex items-center rounded-lg focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-[var(--nav-focus,hsl(var(--primary)))]"
+                  href={logoHref}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  <Image alt="" height={24} src="/images/brand/ek-mark.svg" width={24} />
+                </Link>
                 <button
                   aria-label="Close menu"
                   className={navButtonClassName}
                   onClick={() => setIsMobileMenuOpen(false)}
                   type="button"
                 >
-                  <X size={22} strokeWidth={1.5} />
+                  <X size={20} strokeWidth={1.5} />
                 </button>
               </div>
 
@@ -1022,6 +1070,8 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
                         item={item}
                         key={i}
                         onNavigate={() => setIsMobileMenuOpen(false)}
+                        onToggle={() => setOpenMobileItem((prev) => (prev === i ? null : i))}
+                        open={openMobileItem === i}
                       />
                     ))
                   }
@@ -1060,10 +1110,17 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
                 )}
               </div>
 
-              {/* Bottom: the CTA, full width, 1.25× its usual height (x-small is 32px → 40px). */}
+              {/* Bottom: the CTA (and, when given, a second button beside it), each 1.25× its
+                  usual height (x-small is 32px → 40px). */}
               {ctaButton != null && (
-                <div className="border-t border-[var(--nav-mobile-divider,hsl(var(--contrast-100)))] p-4 [&_a]:flex [&_a]:!min-h-10 [&_a]:w-full [&_a]:justify-center [&_a]:!text-sm">
+                <div
+                  className={clsx(
+                    'grid gap-2 border-t border-[var(--nav-mobile-divider,hsl(var(--contrast-100)))] p-4 [&_a]:flex [&_a]:!min-h-10 [&_a]:w-full [&_a]:justify-center [&_a]:!px-3 [&_a]:!text-[13px]',
+                    mobileSecondaryCta != null && 'grid-cols-2',
+                  )}
+                >
                   {ctaButton}
+                  {mobileSecondaryCta}
                 </div>
               )}
             </div>,
@@ -1074,6 +1131,9 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
         <div
           className={clsx(
             'flex items-center justify-start self-stretch',
+            // Phone card: pl-2 on the card left the logo tighter to the edge than the icons on
+            // the right (Arun, 4 Dec 2026); 8px more here evens it out.
+            'pl-2 @[700px]:pl-0',
             linksPosition === 'center' ? 'flex-1' : 'flex-1 @[700px]:flex-none',
           )}
         >

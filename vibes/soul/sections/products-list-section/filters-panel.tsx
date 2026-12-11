@@ -25,6 +25,7 @@ import { Stream, Streamable, useStreamable } from '@/vibes/soul/lib/streamable';
 import { Button } from '@/vibes/soul/primitives/button';
 import { CursorPaginationInfo } from '@/vibes/soul/primitives/cursor-pagination';
 import { Rating } from '@/vibes/soul/primitives/rating';
+import { Image } from '~/components/image';
 import { Link } from '~/components/link';
 
 import { getFilterParsers } from './filter-parsers';
@@ -32,14 +33,27 @@ import { getFilterParsers } from './filter-parsers';
 export interface LinkGroupFilter {
   type: 'link-group';
   label: string;
-  links: Array<{ label: string; href: string }>;
+  /** Only in the phone drawer; the desktop sidebar leaves it to the hero's tile rows. */
+  phoneOnly?: boolean;
+  /** Short values (widths) as a single wrapping row of pills instead of a list. */
+  look?: 'pills';
+  /** "Clear" beside the heading: the listing with this group's values removed. */
+  resetHref?: string;
+  links: Array<{
+    label: string;
+    href: string;
+    /** The value is applied (toggle links): drawn as a filled pill / bold text. */
+    active?: boolean;
+    /** A small square beside the label: a photo, or a flat colour (the finish groups). */
+    swatch?: { image?: string; color?: string };
+  }>;
 }
 
 export interface ToggleGroupFilter {
   type: 'toggle-group';
   paramName: string;
   label: string;
-  options: Array<{ label: string; value: string; disabled?: boolean }>;
+  options: Array<{ label: string; value: string; disabled?: boolean; count?: number }>;
 }
 
 export interface RatingFilter {
@@ -71,11 +85,50 @@ interface Props {
   className?: string;
   filters: Streamable<Filter[]>;
   resetFiltersLabel?: Streamable<string>;
+  /** Link-based filters (collection pages): the listing with every value cleared. Shown as
+   *  "Clear all filters" once two or more values are applied. */
+  resetHref?: string;
   paginationInfo?: Streamable<CursorPaginationInfo>;
   rangeFilterApplyLabel?: Streamable<string>;
+  /**
+   * Phone drawer mode: every section starts open, link and checkbox lists run in two columns,
+   * and rows get more air so they are easy to tap (Arun, 4 Dec 2026).
+   */
+  drawer?: boolean;
 }
 
 type InnerProps = Props & { filters: Filter[] };
+
+// One look for every filter panel (these facets and the cabinet listings' panel; Arun, 4 Dec
+// 2026): sentence-case bold headings in the heading face, 12px rows, a 16px box that is grey
+// until ticked and brand red with a white tick when on, the count in grey at the row's end.
+const HEADING_CLASS = 'font-heading text-sm font-bold text-foreground';
+const FACET_CHECKBOX_CLASS =
+  'text-xs [--checkbox-light-checked-background:var(--button-primary-background,#d90716)] [--checkbox-light-checked-border-hover:var(--button-primary-background,#d90716)] [--checkbox-light-checked-border:var(--button-primary-background,#d90716)] [--checkbox-light-label:hsl(var(--foreground))] [--checkbox-light-unchecked-border-hover:hsl(var(--contrast-400))] [--checkbox-light-unchecked-border:hsl(var(--contrast-300))] [&>button]:!size-4 [&>button]:!rounded [&>button_svg]:!size-3 [&_label]:flex [&_label]:flex-1 [&_label]:items-center [&_label]:gap-2 [&_label]:!text-xs [&_label]:!font-normal [&_label]:leading-snug';
+
+// Facet names arrive from BigCommerce in Title Case ("Product Finish"); the headings read in
+// sentence case ("Product finish") like the cabinet listings' panel. Only plain capitalised words
+// after the first are lowered, so brand names and acronyms keep their case.
+function sentenceCase(title: string) {
+  return title
+    .split(' ')
+    .map((word, i) =>
+      i > 0 ? word.replace(/^[A-Z][a-z]+(?=$|\()/, (letters) => letters.toLowerCase()) : word,
+    )
+    .join(' ');
+}
+
+// A facet row's label: the name, and the count (when the facet shows one) pushed to the end.
+function optionLabel(option: { label: string; count?: number }) {
+  if (option.count == null) return option.label;
+
+  return (
+    <>
+      <span className="flex-1">{option.label}</span>
+      <span className="tabular-nums text-contrast-400">{option.count}</span>
+    </>
+  );
+}
 
 // A filter section as an accordion row: the bold title (unchanged size) is the toggle, with a
 // chevron at the right that turns when open; the options sit below while open.
@@ -85,24 +138,26 @@ function FilterSection({
   open,
   onToggle,
   children,
+  roomy = false,
 }: {
   id: string;
   title: string;
   open: boolean;
   onToggle: () => void;
   children: React.ReactNode;
+  roomy?: boolean;
 }) {
   return (
-    <div className="border-b border-contrast-100 pb-3 last:border-b-0">
-      <h3 className="font-body text-xs font-bold uppercase text-foreground">
+    <div className={clsx('border-b border-contrast-100 last:border-b-0', roomy ? 'pb-5' : 'pb-3')}>
+      <h3 className={HEADING_CLASS}>
         <button
           aria-controls={`filter-${id}`}
           aria-expanded={open}
-          className="flex w-full items-center justify-between gap-3 py-0.5 text-left font-body text-xs font-bold uppercase text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-2"
+          className="flex w-full items-center justify-between gap-3 py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-2"
           onClick={onToggle}
           type="button"
         >
-          <span>{title}</span>
+          <span>{sentenceCase(title)}</span>
           <ChevronDown
             aria-hidden
             className={clsx(
@@ -159,6 +214,15 @@ function useOpenSections(): [Record<string, boolean>, (key: string, open: boolea
 }
 
 // Whether a filter has a value applied (such a section opens so the applied filter shows).
+// How many facets carry a value (link groups never do): the phone Filters button turns red with
+// this number so an applied filter is not forgotten.
+export function countActiveFilters(
+  filters: Filter[],
+  params: Record<string, string | string[] | null | undefined>,
+): number {
+  return filters.filter((filter) => hasValue(filter, params)).length;
+}
+
 function hasValue(filter: Filter, params: Record<string, string | string[] | null | undefined>) {
   switch (filter.type) {
     case 'toggle-group':
@@ -167,6 +231,9 @@ function hasValue(filter: Filter, params: Record<string, string | string[] | nul
 
     case 'range':
       return params[filter.minParamName] != null || params[filter.maxParamName] != null;
+
+    case 'link-group':
+      return filter.links.some((link) => link.active === true);
 
     default:
       return false;
@@ -185,9 +252,24 @@ const MARKETING_FLAG_LABELS: Record<string, true> = {
 function getParamCountLabel(params: Record<string, string | null | string[]>, key: string) {
   const value = params[key];
 
-  if (Array.isArray(value) && value.length > 0) return `(${value.length})`;
+  if (Array.isArray(value) && value.length > 0) return ` (${value.length})`;
 
   return '';
+}
+
+// The square beside a finish link: the swatch photo cropped square, or a flat colour panel.
+function LinkSwatch({ swatch }: { swatch: { image?: string; color?: string } }) {
+  const frame = 'size-4 shrink-0 overflow-hidden rounded-[3px] ring-1 ring-contrast-200';
+
+  if (swatch.image) {
+    return (
+      <span className={clsx(frame, 'relative')}>
+        <Image alt="" className="object-cover" fill sizes="16px" src={swatch.image} />
+      </span>
+    );
+  }
+
+  return <span className={frame} style={{ backgroundColor: swatch.color ?? '#d9d9d9' }} />;
 }
 
 export function FiltersPanel({
@@ -195,15 +277,19 @@ export function FiltersPanel({
   filters: streamableFilters,
   resetFiltersLabel,
   rangeFilterApplyLabel,
+  drawer,
+  resetHref,
 }: Props) {
   return (
     <Stream fallback={<FiltersSkeleton />} value={streamableFilters}>
       {(filters) => (
         <FiltersPanelInner
           className={className}
+          drawer={drawer}
           filters={filters}
           rangeFilterApplyLabel={rangeFilterApplyLabel}
           resetFiltersLabel={resetFiltersLabel}
+          resetHref={resetHref}
         />
       )}
     </Stream>
@@ -216,6 +302,8 @@ export function FiltersPanelInner({
   resetFiltersLabel: streamableResetFiltersLabel,
   rangeFilterApplyLabel: streamableRangeFilterApplyLabel,
   paginationInfo: streamablePaginationInfo,
+  drawer = false,
+  resetHref,
 }: InnerProps) {
   const resetFiltersLabel = useStreamable(streamableResetFiltersLabel) ?? 'Reset filters';
   const rangeFilterApplyLabel = useStreamable(streamableRangeFilterApplyLabel);
@@ -250,25 +338,71 @@ export function FiltersPanelInner({
   if (filters.length === 0) return null;
 
   const linkGroupFilters = filters.filter(
-    (filter): filter is LinkGroupFilter => filter.type === 'link-group',
+    (filter): filter is LinkGroupFilter =>
+      filter.type === 'link-group' && (drawer || !filter.phoneOnly),
+  );
+  const activeLinks = linkGroupFilters.reduce(
+    (sum, group) => sum + group.links.filter((link) => link.active).length,
+    0,
   );
 
   return (
-    <div className={clsx('space-y-3', className)} data-pending={isPending ? true : null}>
+    <div
+      className={clsx(drawer ? 'space-y-5' : 'space-y-3', className)}
+      data-pending={isPending ? true : null}
+    >
+      {/* Two or more values on across the link groups: one link clears them all. */}
+      {resetHref != null && activeLinks >= 2 && (
+        <div className="flex justify-end">
+          <Link
+            className="text-[11px] font-medium text-contrast-500 underline underline-offset-4 hover:text-foreground"
+            href={resetHref}
+          >
+            Clear all filters
+          </Link>
+        </div>
+      )}
       {linkGroupFilters.map((linkGroup, index) => (
-        <div key={index.toString()}>
+        // Drawer: each link group is its own section with the facets' divider under it.
+        <div className={clsx(drawer && 'border-b border-contrast-100 pb-5')} key={index.toString()}>
           {/* Main category name as a bold heading (matches the filter section titles), with its
               subcategories listed indented beneath. */}
-          <h3 className="mb-2 font-body text-xs font-bold uppercase text-foreground">
-            {linkGroup.label}
-          </h3>
-          <ul className="space-y-1 pl-3">
+          <div className={clsx('flex items-baseline justify-between', drawer ? 'mb-3' : 'mb-2')}>
+            <h3 className={HEADING_CLASS}>{sentenceCase(linkGroup.label)}</h3>
+            {linkGroup.resetHref != null && linkGroup.links.some((link) => link.active) && (
+              <Link
+                className="text-[11px] text-contrast-500 underline underline-offset-4 hover:text-foreground"
+                href={linkGroup.resetHref}
+              >
+                Clear
+              </Link>
+            )}
+          </div>
+          <ul
+            className={clsx(
+              linkGroup.look === 'pills' && 'flex flex-wrap gap-2 pl-1',
+              linkGroup.look !== 'pills' &&
+                (drawer ? 'grid grid-cols-2 gap-x-3 gap-y-3 pl-1' : 'space-y-1 pl-3'),
+            )}
+          >
             {linkGroup.links.map((link, linkIndex) => (
               <li key={linkIndex.toString()}>
                 <Link
-                  className="font-body text-xs font-medium text-contrast-500 transition-colors duration-300 ease-out hover:text-foreground"
+                  className={clsx(
+                    'inline-flex items-center gap-2 font-body font-medium transition-colors duration-300 ease-out',
+                    linkGroup.look === 'pills' &&
+                      (link.active
+                        ? 'min-h-7 rounded-full border border-transparent bg-[var(--button-primary-background,#d90716)] px-3 text-white'
+                        : 'min-h-7 rounded-full border border-contrast-200 px-3 text-foreground hover:border-foreground'),
+                    linkGroup.look !== 'pills' &&
+                      (link.active
+                        ? 'font-semibold text-foreground'
+                        : 'text-contrast-500 hover:text-foreground'),
+                    'text-xs',
+                  )}
                   href={link.href}
                 >
+                  {link.swatch && <LinkSwatch swatch={link.swatch} />}
                   {link.label}
                 </Link>
               </li>
@@ -278,11 +412,12 @@ export function FiltersPanelInner({
       ))}
       {/* Filter sections as accordion rows: the first few open, the rest collapsed, any with a
           value applied open; the visitor's toggles win for the session. */}
-      <div className="space-y-3">
+      <div className={drawer ? 'space-y-5' : 'space-y-3'}>
         {accordionItems.map((accordionItem, index) => {
           const { key, filter } = accordionItem;
           const open =
-            chosenOpen[key] ?? (index < OPEN_BY_DEFAULT || hasValue(filter, optimisticParams));
+            chosenOpen[key] ??
+            (drawer || index < OPEN_BY_DEFAULT || hasValue(filter, optimisticParams));
           const onToggle = () => chooseOpen(key, !open);
           const id = key.replace(/[^a-z0-9]+/g, '-');
 
@@ -294,9 +429,10 @@ export function FiltersPanelInner({
                   key={key}
                   onToggle={onToggle}
                   open={open}
+                  roomy={drawer}
                   title={`${filter.label}${getParamCountLabel(optimisticParams, filter.paramName)}`}
                 >
-                  <div className="space-y-2">
+                  <div className={drawer ? 'grid grid-cols-2 gap-x-3 gap-y-3' : 'space-y-2'}>
                     {filter.options.map((option) => {
                       const selectedValues = optimisticParams[filter.paramName] ?? [];
                       const checked = selectedValues.includes(option.value);
@@ -304,10 +440,11 @@ export function FiltersPanelInner({
                       return (
                         <Checkbox
                           checked={checked}
-                          className="text-xs [&_label]:!text-xs [&_label]:!font-normal"
+                          // Drawer rows: a taller hit area.
+                          className={clsx(FACET_CHECKBOX_CLASS, drawer && 'min-h-7')}
                           disabled={option.disabled}
                           key={option.value}
-                          label={option.label}
+                          label={optionLabel(option)}
                           onCheckedChange={(isChecked) =>
                             startTransition(async () => {
                               const next = new Set(selectedValues);
@@ -342,6 +479,7 @@ export function FiltersPanelInner({
                   key={key}
                   onToggle={onToggle}
                   open={open}
+                  roomy={drawer}
                   title={filter.label}
                 >
                   {/* Compact price range: Min/Max + apply circle in one row, with narrower inputs
@@ -392,6 +530,7 @@ export function FiltersPanelInner({
                   key={key}
                   onToggle={onToggle}
                   open={open}
+                  roomy={drawer}
                   title={filter.label}
                 >
                   <div className="space-y-3">
@@ -400,6 +539,7 @@ export function FiltersPanelInner({
                         checked={
                           optimisticParams[filter.paramName]?.includes(rating.toString()) ?? false
                         }
+                        className={FACET_CHECKBOX_CLASS}
                         disabled={filter.disabled}
                         key={rating}
                         label={<Rating rating={rating} showRating={false} />}
@@ -434,26 +574,29 @@ export function FiltersPanelInner({
         })}
       </div>
 
-      <Button
-        className="!mt-6"
-        onClick={() => {
-          startTransition(async () => {
-            const nextParams = {
-              ...Object.fromEntries(Object.entries(optimisticParams).map(([key]) => [key, null])),
-              [startCursorParamName]: optimisticParams[startCursorParamName],
-              [endCursorParamName]: optimisticParams[endCursorParamName],
-              page: null,
-            };
+      {/* The facet reset: nothing to reset when the panel holds link groups only. */}
+      {accordionItems.length > 0 && (
+        <Button
+          className="!mt-6"
+          onClick={() => {
+            startTransition(async () => {
+              const nextParams = {
+                ...Object.fromEntries(Object.entries(optimisticParams).map(([key]) => [key, null])),
+                [startCursorParamName]: optimisticParams[startCursorParamName],
+                [endCursorParamName]: optimisticParams[endCursorParamName],
+                page: null,
+              };
 
-            setOptimisticParams(nextParams);
-            await setParams(nextParams);
-          });
-        }}
-        size="x-small"
-        variant="secondary"
-      >
-        {resetFiltersLabel}
-      </Button>
+              setOptimisticParams(nextParams);
+              await setParams(nextParams);
+            });
+          }}
+          size="x-small"
+          variant="secondary"
+        >
+          {resetFiltersLabel}
+        </Button>
+      )}
     </div>
   );
 }

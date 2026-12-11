@@ -53,8 +53,10 @@ export interface ProductCarouselProps {
 }
 
 const ITEM_CLASS = {
-  default: 'basis-1/2 pl-3 @md:basis-1/3 @lg:basis-1/3 @2xl:basis-1/4 @2xl:pl-5',
-  compact: 'basis-1/2 pl-3 @md:basis-1/3 @2xl:basis-1/4 @2xl:pl-5 @4xl:basis-1/5',
+  // Phones: 58% so one card reads whole with the next peeking in (Arun, 4 Dec 2026).
+  default: 'basis-1/2 pl-3 max-sm:basis-[58%] @md:basis-1/3 @lg:basis-1/3 @2xl:basis-1/4 @2xl:pl-5',
+  compact:
+    'basis-1/2 pl-3 max-sm:basis-[58%] @md:basis-1/3 @2xl:basis-1/4 @2xl:pl-5 @4xl:basis-1/5',
 };
 
 // eslint-disable-next-line valid-jsdoc

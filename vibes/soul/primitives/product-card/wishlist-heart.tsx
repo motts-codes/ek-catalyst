@@ -74,11 +74,11 @@ export function WishlistHeart({
         aria-pressed={shown}
         className={clsx(
           'flex size-[26px] items-center justify-center rounded-full border bg-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--favorite-focus,hsl(var(--primary)))]',
-          // Saved: pale red ring, red heart, flat. Not saved: grey ring, black heart, a soft
-          // shadow to lift it off the photo, both turning red on hover.
+          // Saved: pale red ring, red heart. Not saved: grey ring, black heart. Both flat (the drop
+          // shadow went, Arun 4 Dec 2026), both turning red on hover.
           shown
             ? 'border-[var(--favorite-on-border,#fcb6bb)] text-[var(--favorite-on-icon,var(--button-primary-background,#d90716))]'
-            : 'border-contrast-100 text-foreground shadow-[0_2px_8px_rgb(0_0_0/0.12)] hover:border-[var(--favorite-on-border,#fcb6bb)] hover:text-[var(--favorite-on-icon,var(--button-primary-background,#d90716))]',
+            : 'border-contrast-100 text-foreground hover:border-[var(--favorite-on-border,#fcb6bb)] hover:text-[var(--favorite-on-icon,var(--button-primary-background,#d90716))]',
         )}
         type="submit"
       >

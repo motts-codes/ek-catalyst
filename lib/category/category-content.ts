@@ -4,7 +4,7 @@
 
 import { isPickupOnlyPath, PICKUP_LABEL } from '~/lib/delivery/delivery-message';
 
-import { applianceFacetsFor } from './appliance-facets';
+import { APPLIANCE_DEPARTMENT_FINISHES, applianceFacetsFor } from './appliance-facets';
 import { brandLogo } from './brand-logo';
 import { categoryFacetsFor } from './category-facets';
 
@@ -87,16 +87,10 @@ const applianceFinish = (name: string, term: string, file: string): SubcategoryO
   image: { src: `/images/category/tiles/finishes/${file}.webp`, alt: `${name} finish` },
 });
 
-const APPLIANCE_FINISH_TILES: SubcategoryOverride[] = [
-  applianceFinish('Stainless Steel', 'stainless steel', 'stainless-steel'),
-  applianceFinish(
-    'Fingerprint Resistant',
-    'fingerprint resistant',
-    'fingerprint-resistant-stainless',
-  ),
-  applianceFinish('White', 'white', 'white'),
-  applianceFinish('Black', 'black', 'black'),
-];
+// Same list as the sidebar "Finish" group on /appliances, so the two never drift.
+const APPLIANCE_FINISH_TILES: SubcategoryOverride[] = APPLIANCE_DEPARTMENT_FINISHES.map((finish) =>
+  applianceFinish(finish.label, finish.term, finish.file),
+);
 
 const PICKUP_POINTS: CategoryPoint[] = [
   { icon: 'stock', label: 'In stock' },

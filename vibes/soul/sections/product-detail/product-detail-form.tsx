@@ -75,13 +75,14 @@ const trustIcon = (Icon: LucideIcon) => <Icon aria-hidden size={15} strokeWidth=
 const TRUST_ITEMS: Array<{ label: string; href?: string; icon: ReactNode }> = [
   { label: 'Shipping policy', href: '/shipping-policy', icon: trustIcon(Truck) },
   { label: 'Secure Transaction', href: '/secure-shopping', icon: trustIcon(ShieldCheck) },
-  { label: 'Installation, Not Included', icon: trustIcon(Drill) },
   {
     label: 'Price Match Guarantee',
     href: '/price-match-guarantee',
     icon: trustIcon(Award),
   },
   { label: 'Returns Policy', href: '/returns-policy', icon: trustIcon(RotateCcw) },
+  // Last on purpose: the one row that is a caveat, not a promise (Arun, 4 Dec 2026).
+  { label: 'Installation, Not Included', icon: trustIcon(Drill) },
 ];
 
 type Action<S, P> = (state: Awaited<S>, payload: P) => S | Promise<S>;
@@ -467,14 +468,15 @@ export function ProductDetailForm<F extends Field>({
         <RequiredMarks show={false}>
           <input name="id" type="hidden" value={productId} />
           <EditLineField id={editLineItemId} />
-          <div className="grid grid-cols-1 gap-6 pb-8 @5xl:grid-cols-[minmax(0,44fr)_minmax(0,21fr)] @5xl:items-start">
+          <div className="grid grid-cols-1 gap-6 pb-8 @5xl:grid-cols-[minmax(0,44fr)_minmax(0,21fr)] @5xl:items-start max-sm:gap-4 max-sm:pb-0">
             {/* LEFT (70%): product header (title/price/etc.) + variant option groups.
               The header keeps its own internal margins, so it's wrapped in a single element
               (not spread into the space-y-6 flow, which would add 24px between every header row).
               The right padding keeps the title, rule and description copy off the purchase panel. */}
             <div className="space-y-3 @5xl:pr-8">
               <HeaderBox>{header}</HeaderBox>
-              <div className="space-y-5">
+              {/* Air under the last option group (the finish swatches) before "About this item". */}
+              <div className={optionsClassName(fields.length)}>
                 {(() => {
                   // Windows-style products expose a "Width (in.)" and "Height (in.)" option. When
                   // both are present, render them side-by-side as `Width [ ] × Height [ ]` instead
@@ -695,7 +697,9 @@ export function ProductDetailForm<F extends Field>({
             {/* RIGHT (30%): purchase panel (quantity + buttons), the fulfillment box, and a small
               trust/service block (pickup / price match / returns). */}
             <div className="space-y-4 @5xl:sticky @5xl:top-4">
-              <div className="space-y-4 rounded-xl border border-contrast-100 bg-[#f5f5f5] p-4">
+              {/* Phones: the panel keeps only the stock line; quantity and the buttons live in the
+                  sticky bar (Arun, 4 Dec 2026). */}
+              <div className="space-y-4 rounded-xl border border-contrast-100 bg-[#f5f5f5] p-4 max-sm:space-y-0 max-sm:rounded-lg max-sm:px-3 max-sm:py-2.5">
                 {hasUnselectedRequiredOption ? (
                   <p className="text-sm font-semibold text-foreground">
                     Select {unselectedLabel} for availability
@@ -716,8 +720,9 @@ export function ProductDetailForm<F extends Field>({
                     </p>
                   )
                 )}
-                {/* No quantity when the order is placed by phone (the input stays mounted, hidden). */}
-                <div className={clsx({ hidden: callToOrder })}>
+                {/* No quantity when the order is placed by phone (the input stays mounted, hidden);
+                    on phones the sticky bar's stepper drives this same value. */}
+                <div className={clsx('max-sm:hidden', { hidden: callToOrder })}>
                   <Label className="mb-2" id="quantity-label" required>
                     {quantityLabel}
                   </Label>
@@ -778,7 +783,7 @@ export function ProductDetailForm<F extends Field>({
               link to its policy page (installation has none, so it's plain text). The first row's label comes from
               the "Shipping" custom field or category default (deliveryMessage) when set. Only the TEXT is link-colored
               (#2162a1, darker on hover); the icon keeps its own color (SVGs to be supplied). */}
-              <ul className="flex flex-col gap-2 rounded-xl border border-contrast-100 p-4 [&_svg]:size-[15px]">
+              <ul className="flex flex-col gap-2 rounded-xl border border-contrast-100 p-4 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-3 max-sm:rounded-lg max-sm:border-[#fcb6bb] max-sm:p-3 max-sm:[&>li:last-child:nth-child(odd)]:col-span-2 [&_svg]:size-[15px] max-sm:[&_svg]:size-[18px]">
                 {TRUST_ITEMS.map((item, idx) => {
                   const isDeliveryRow = idx === 0;
 
@@ -803,7 +808,7 @@ export function ProductDetailForm<F extends Field>({
                   return (
                     <li key={item.label}>
                       {item.href != null ? (
-                        <Link className="flex items-center gap-3" href={item.href}>
+                        <Link className="flex items-center gap-3 max-sm:gap-2" href={item.href}>
                           {icon}
                           {/* Same animated red-underline hover as breadcrumbs / "Write a review". */}
                           <span
@@ -816,7 +821,7 @@ export function ProductDetailForm<F extends Field>({
                           </span>
                         </Link>
                       ) : (
-                        <span className="flex items-center gap-3">
+                        <span className="flex items-center gap-3 max-sm:gap-2">
                           {icon}
                           <span className="text-xs font-normal text-contrast-500">{label}</span>
                         </span>
@@ -832,7 +837,7 @@ export function ProductDetailForm<F extends Field>({
             bottom so the CTAs are always reachable while scrolling. Hidden on desktop (@2xl), where
             the in-flow buttons in the purchase panel are shown instead. Inside the <form> so both
             buttons submit correctly. */}
-          <div className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-2 border-t border-contrast-100 bg-white p-3 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] @2xl:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-2 border-t border-contrast-100 bg-white p-3 shadow-[0_-2px_10px_rgba(0,0,0,0.06)] @2xl:hidden max-sm:gap-1.5 max-sm:px-2">
             {/* Compact quantity stepper. No `name` — it's display-only and drives quantityControl; the
               actual form value is carried by the (CSS-hidden but still-mounted) desktop input above,
               so we don't submit a duplicate quantity field. Black icons like the main stepper. */}
@@ -904,12 +909,18 @@ function QuoteOnlyPanel({
 }
 
 // The header / description slots, rendered only when given (keeps the form's own branching down).
+// The option groups' wrapper: with any options present, air under the last one (the finish
+// swatches) before "About this item".
+function optionsClassName(optionCount: number) {
+  return clsx('space-y-5', optionCount > 0 && 'pb-3 max-sm:pb-4');
+}
+
 function HeaderBox({ children }: { children?: ReactNode }) {
   return children != null ? <div>{children}</div> : null;
 }
 
 function DescriptionBox({ children }: { children?: ReactNode }) {
-  return children != null ? <div className="pt-2">{children}</div> : null;
+  return children != null ? <div className="pt-1 max-sm:pt-0">{children}</div> : null;
 }
 
 // The purchase panel's buttons: Add to cart + Buy now, or one green "Call to order" link when the
@@ -927,8 +938,9 @@ function PurchaseButtons({
   buyNowRef: RefObject<boolean>;
   sideBySide?: boolean;
 }) {
+  // Phones: smaller type and padding so "Add to cart" stays on one line on an iPhone SE.
   const cell = sideBySide
-    ? 'flex-1 [&_a]:h-full [&_a]:w-full [&_button]:h-full [&_button]:w-full'
+    ? 'flex-1 [&_a]:h-full [&_a]:w-full [&_button]:h-full [&_button]:w-full [&_button]:whitespace-nowrap max-sm:[&_button>span]:!min-w-0 max-sm:[&_button>span]:!px-2 max-sm:[&_button>span]:!py-2 max-sm:[&_button]:!min-h-11 max-sm:[&_button]:!text-sm'
     : undefined;
 
   if (callToOrderHref != null) {

@@ -28,10 +28,13 @@ export interface SplitDescription {
   specs: SpecRow[];
 }
 
-// Inline heading (<strong>Specifications:</strong>) or a block one (<p>Specifications:</p>).
+// Inline heading (<strong>Specifications:</strong>) or a block one (<p>Specifications:</p>, or the
+// closets' <h4 id="specifications" class="…"><strong>Specifications</strong></h4>: the tag may
+// carry attributes, and the word may sit inside a <strong>). The block form must be tried first:
+// treating the closets' heading as inline cut the list at its first </li> and left a stray <h4>.
 const INLINE_HEADING = /<(strong|b)>\s*Specifications\s*:?\s*<\/\1>\s*:?/i;
 const BLOCK_HEADING =
-  /<(p|h[1-6])>\s*(?:<(?:strong|b)>)?\s*Specifications\s*:?\s*(?:<\/(?:strong|b)>)?\s*<\/\1>/i;
+  /<(p|h[1-6])(?:\s[^>]*)?>\s*(?:<(?:strong|b)>)?\s*Specifications\s*:?\s*(?:<\/(?:strong|b)>)?\s*<\/\1>/i;
 const ABOUT_HEADING =
   /(?:<br\s*\/?>\s*)*<(strong|b)>\s*About this item\s*:?\s*<\/\1>\s*:?\s*(?:<br\s*\/?>\s*)*/i;
 const BULLET = /^(?:&bull;|&#8226;|•|-|–)\s*/;
@@ -79,7 +82,8 @@ export function splitDescriptionSpecs(html: string): SplitDescription {
 
   if (specs.length === 0) return { about: html, specs: [] };
 
-  const before = html.slice(0, start).replace(/(?:\s*<br\s*\/?>\s*)+$/i, '');
+  // Drop the <br>s and the rule the copy puts right before the heading; they would trail the prose.
+  const before = html.slice(0, start).replace(/(?:\s*(?:<br\s*\/?>|<hr[^>]*>)\s*)+$/i, '');
   const about = (before + html.slice(end)).replace(ABOUT_HEADING, '<br />');
 
   return { about, specs };

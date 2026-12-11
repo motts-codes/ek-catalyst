@@ -60,19 +60,20 @@ const mobile = Group({
     background: Color({ label: 'Background', defaultValue: hsl(colors.background) }),
     divider: Color({ label: 'Divider', defaultValue: hsl(colors.contrast[100]) }),
     buttonIcon: Color({ label: 'Button icon', defaultValue: hsl(colors.foreground) }),
+    // Hover / pressed rows in the phone menu use the site's light red, not grey (Arun, 4 Dec 2026).
     link: elementGroup('Link', {
       fontFamily: FontFamily.Body,
       text: hsl(colors.foreground),
       textHover: hsl(colors.foreground),
       background: 'transparent',
-      backgroundHover: hsl(colors.contrast[100]),
+      backgroundHover: '#fdf3f5',
     }),
     subLink: elementGroup('Sub-link', {
       fontFamily: FontFamily.Body,
       text: hsl(colors.contrast[500]),
       textHover: hsl(colors.foreground),
       background: 'transparent',
-      backgroundHover: hsl(colors.contrast[100]),
+      backgroundHover: '#fdf3f5',
     }),
   },
 });

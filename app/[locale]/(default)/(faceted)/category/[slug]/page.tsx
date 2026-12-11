@@ -12,7 +12,11 @@ import { ASSEMBLY_VIDEOS_ID, CabinetAssembly } from '@/vibes/soul/sections/cabin
 import { CabinetCollectionHeader } from '@/vibes/soul/sections/cabinet-collection-header';
 import { CabinetFaq } from '@/vibes/soul/sections/cabinet-faq';
 import { CollectionFinishScope } from '@/vibes/soul/sections/cabinet-finish/context';
-import { CabinetSizeFilter, type SizeDimension } from '@/vibes/soul/sections/cabinet-size-filter';
+import {
+  CabinetSizeFilter,
+  type SizeDimension,
+  type SizeFilterOptions,
+} from '@/vibes/soul/sections/cabinet-size-filter';
 import { CabinetSpecs } from '@/vibes/soul/sections/cabinet-specs';
 import {
   CABINET_TYPES,
@@ -22,6 +26,7 @@ import {
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { ProductsListSection } from '@/vibes/soul/sections/products-list-section';
 import { getFilterParsers } from '@/vibes/soul/sections/products-list-section/filter-parsers';
+import type { Filter } from '@/vibes/soul/sections/products-list-section/filters-panel';
 import { SeoContentSection } from '@/vibes/soul/sections/seo-content';
 import { getSessionCustomerAccessToken } from '~/auth';
 import { JsonLd } from '~/components/seo/json-ld';
@@ -58,6 +63,7 @@ import {
   isFallbackCursor,
   RECOMMENDED_SORT,
 } from '~/lib/cabinets/type-filter-fallback';
+import { applianceTermFilters } from '~/lib/category/appliance-facets';
 import { pickFaq } from '~/lib/category/category-faq';
 import { parseSeoByProgram, parseSeoContent, parseSeoH1 } from '~/lib/category/category-seo';
 import { isCountertopPath, QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form';
@@ -96,6 +102,7 @@ import {
   CategoryTopHeader,
 } from './_components/category-top-header';
 import { CategoryViewed } from './_components/category-viewed';
+import { PagedListingHeader } from './_components/paged-listing-header';
 import { getCategoryPageData } from './page-data';
 
 // The category a listing searches: the page's own category, or, on the samples page, the kind
@@ -113,7 +120,7 @@ const compareLoader = createCompareLoader();
 
 type Program = 'assembled' | 'rta';
 
-const PROGRAM_WORD = { assembled: 'assembled', rta: 'RTA' };
+const PROGRAM_HEADING = { assembled: 'Assembled', rta: 'RTA' };
 
 // Facets that say nothing on the samples pages: every sample is "TRIM & DECORATIVE" and the few
 // with cabinet dimensions are the door-and-drawer sets. The sidebar keeps Price Range, Product
@@ -144,8 +151,9 @@ function samplesScope(
   return { sampleKind, scopeKey: sampleKindCategoryIds(sampleKind, children ?? []).join(',') };
 }
 
-// On a collection page the grid heading names the program being shown ("Avon assembled cabinets");
-// the samples page says "Door samples" (or the kind); every other category its own name.
+// On a collection page the grid heading names the program being shown, in title case like the
+// page's other headings ("Avon Assembled Cabinets"; Arun, 8 Dec 2026); the samples page says
+// "Door samples" (or the kind); every other category its own name.
 function getGridTitle(
   category: { name: string; path: string },
   kind: CategoryHeaderKind,
@@ -155,9 +163,12 @@ function getGridTitle(
   if (kind === 'samples') return samplesGridTitle(sampleKind);
   if (kind !== 'cabinet') return category.name;
 
-  return program
-    ? `${category.name} ${PROGRAM_WORD[program]} cabinets`
-    : `${category.name} cabinets`;
+  return collectionTitle(category.name, program);
+}
+
+// "<collection> Assembled Cabinets" / "<collection> RTA Cabinets" (just "Cabinets" with no program).
+function collectionTitle(name: string, program: Program | null): string {
+  return program ? `${name} ${PROGRAM_HEADING[program]} Cabinets` : `${name} Cabinets`;
 }
 
 // Where a request for a category belongs, and the URL the listing lives at. A collection lives
@@ -196,6 +207,23 @@ function resolveListingPath(args: {
 // The same collection in the other program ("Switch to RTA"): its own program path.
 function getSwitchHref(categoryPath: string, program: Program) {
   return collectionProgramPath(categoryPath, program === 'rta' ? 'assembled' : 'rta');
+}
+
+// The other program's URL for the header's switch, or nothing when this collection sells one.
+function switchHrefFor(switchable: boolean, categoryPath: string, program: Program) {
+  return switchable ? getSwitchHref(categoryPath, program) : undefined;
+}
+
+// Page 2 onwards: the heading is the collection title ("Avon Painted White Assembled Cabinets")
+// or the category's keyword h1.
+function pagedTitle(
+  isCollection: boolean,
+  category: { name: string; seoContent: { edges: Parameters<typeof parseSeoH1>[0] } },
+  program: Program | null,
+): string {
+  if (isCollection) return collectionTitle(category.name, program);
+
+  return parseSeoH1(category.seoContent.edges) || category.name;
 }
 
 // "Filter by type" on collection pages uses the products' "Product Type" custom field, which is a
@@ -270,8 +298,73 @@ const GRID_FILTER_PARAMS = [
   SIZE_PARAM.depth,
 ];
 
+// The collection page's grid filters (type, width, height, depth) as the phone drawer's groups:
+// the same toggle links the chip rows use, with the applied values marked (Arun, 4 Dec 2026).
+function cabinetDrawerFilters(
+  sizes: SizeFilterOptions | null,
+  selected: CabinetGridFilters,
+  hrefFor: (key: string | null, value?: string) => string,
+): Filter[] {
+  const group = (
+    label: string,
+    key: string,
+    chips: ReadonlyArray<{ value: string; label: string }>,
+    picked: string[],
+  ): Filter[] =>
+    chips.length > 0
+      ? [
+          {
+            type: 'link-group',
+            label,
+            look: 'pills',
+            phoneOnly: true,
+            // "Clear" beside the heading drops this group's values only.
+            resetHref: picked.length > 0 ? hrefFor(key) : undefined,
+            links: chips.map((chip) => ({
+              label: chip.label,
+              href: hrefFor(key, chip.value),
+              active: picked.includes(chip.value),
+            })),
+          },
+        ]
+      : [];
+
+  return [
+    ...group('Type', CABINET_TYPE_PARAM, CABINET_TYPES, selected.types),
+    ...group('Width', SIZE_PARAM.width, sizes?.widths ?? [], selected.widths),
+    ...group('Height', SIZE_PARAM.height, sizes?.heights ?? [], selected.heights),
+    ...group('Depth', SIZE_PARAM.depth, sizes?.depths ?? [], selected.depths),
+  ];
+}
+
+// "Clear all filters" for the drawer: the collection with every grid filter removed, when any is on.
+function gridClearHref(
+  isCollection: boolean,
+  selected: CabinetGridFilters,
+  hrefFor: (key: string | null) => string,
+): string | undefined {
+  return isCollection && hasGridFilters(selected) ? hrefFor(null) : undefined;
+}
+
+// The grid's own heading ("Northampton RTA cabinets 414") repeats the hero / collection header on
+// every category and collection page, so those show the plain "414 products" count instead; only
+// the samples pages keep the heading (Arun, 4 Dec 2026).
+function hidesGridHeading(kind: CategoryHeaderKind, isCollection: boolean): boolean {
+  return kind === 'generic' || isCollection;
+}
+
+// Collection pages hand the list their grid filters for the phone drawer; every other category
+// hands it the facets.
+function listFilters(
+  isCollection: boolean,
+  cabinet: Streamable<Filter[]>,
+  facets: Streamable<Filter[]>,
+): Streamable<Filter[]> {
+  return isCollection ? cabinet : facets;
+}
+
 // The collection URL with one grid-filter value toggled (or, with no key, every grid filter
-// cleared), keeping program and finish and starting from page one.
+// cleared), keeping program and finish and starting from page one, anchored to the grid.
 function toggleFilterHref(
   path: string,
   searchParams: Record<string, string | string[] | undefined>,
@@ -297,7 +390,8 @@ function toggleFilterHref(
 
   const query = params.toString();
 
-  return query ? `${path}?${query}` : path;
+  // "#products": a filter applied from page 2 lands on the (page 1) grid, not the hero.
+  return `${query ? `${path}?${query}` : path}#products`;
 }
 
 // Multi-finish collections (Prism): ?finish=<slug> selects a finish. Header pricing/photos follow it
@@ -638,6 +732,9 @@ export default async function Category(props: Props) {
   // The program is in the path now, so links the page builds on itself must not repeat it as
   // ?program= (the proxy adds that parameter for the page's own use only).
   const { program: _programParam, ...linkParams } = searchParamsForLinks;
+  // Page 2 onwards is shopping only: no hero, tiles, collection header or long-form content.
+  const currentPage = pageNumber(searchParamsForLinks[PAGE_PARAM]);
+  const pagedView = currentPage > 1;
 
   // The samples page filters by kind in place (?kind=); its kind children redirect here so their
   // URLs keep working, and the grid searches the listed children (never the door-and-drawer one).
@@ -842,6 +939,13 @@ export default async function Category(props: Props) {
     );
   });
 
+  // Collection pages: the phone drawer carries the grid filters instead of the facets.
+  const streamableCabinetDrawerFilters = Streamable.from(async () =>
+    cabinetDrawerFilters(await streamableSizeOptions, gridFilters, (key, value) =>
+      toggleFilterHref(listingPath, linkParams, key, value),
+    ),
+  );
+
   const streamableFilters = Streamable.from(async () => {
     const searchParams = await props.searchParams;
 
@@ -890,7 +994,9 @@ export default async function Category(props: Props) {
             },
           ];
 
-    return [...subCategoriesFilters, ...filters];
+    // Appliance pages: type / finish / width search terms as groups after the subcategories,
+    // since BigCommerce returns no facets for them.
+    return [...subCategoriesFilters, ...applianceTermFilters(category.path), ...filters];
   });
 
   const streamableCompareProducts = Streamable.from(async () => {
@@ -947,7 +1053,7 @@ export default async function Category(props: Props) {
 
   const content = (
     <>
-      <CategoryBreadcrumbs breadcrumbs={breadcrumbs} />
+      <CategoryBreadcrumbs breadcrumbs={breadcrumbs} linkCurrent={pagedView} />
       {/* CollectionPage + the page of products as an ItemList, in the order the grid shows them. */}
       <Stream fallback={null} value={streamableProducts}>
         {(products) => (
@@ -959,54 +1065,66 @@ export default async function Category(props: Props) {
           />
         )}
       </Stream>
-      <CategoryTopHeader
-        category={{ ...category, h1: parseSeoH1(category.seoContent.edges) }}
-        categoryId={categoryId}
-        kind={headerKind}
-        sampleKind={sampleKind}
-        seoIntro={seoContent?.blocks.find((block) => block.type === 'p')?.text}
-        subcategories={categoryTree[0]?.children}
-        term={emptyTerm}
-      />
-      <Slot
-        label={`${category.name} top content`}
-        snapshotId={`category-${categoryId}-top-content`}
-      />
-      {cabinetHeader != null && cabinetProgram != null && (
+      {pagedView ? (
+        <PagedListingHeader
+          pagination={streamablePagination}
+          title={pagedTitle(isCabinet, category, selectedProgram)}
+        />
+      ) : (
         <>
-          <CabinetCollectionHeader
-            assemblyVideosHref={assemblyAnchor(cabinetAssembly.length)}
-            data={cabinetHeader}
-            finishHrefFor={(finishSlug) => getFinishHref(listingPath, linkParams, finishSlug)}
-            howBuilt={cabinetContent?.howBuilt}
-            offers={cabinetOffers}
-            orderSampleAction={productCardAddToCartAction}
-            program={cabinetProgram}
-            specRows={cabinetContent?.specRows}
-            specifications={cabinetContent?.specifications}
-            switchHref={
-              programSwitchable ? getSwitchHref(category.path, cabinetProgram) : undefined
-            }
+          <CategoryTopHeader
+            category={{ ...category, h1: parseSeoH1(category.seoContent.edges) }}
+            categoryId={categoryId}
+            kind={headerKind}
+            sampleKind={sampleKind}
+            seoIntro={seoContent?.blocks.find((block) => block.type === 'p')?.text}
+            subcategories={categoryTree[0]?.children}
+            term={emptyTerm}
           />
-          <Stream fallback={null} value={streamableCollectionOffers}>
-            {(offers) => (
-              <CollectionSchema
-                content={cabinetContent}
-                name={category.name}
-                offers={offers}
-                path={listingPath}
+          <Slot
+            label={`${category.name} top content`}
+            snapshotId={`category-${categoryId}-top-content`}
+          />
+          {cabinetHeader != null && cabinetProgram != null && (
+            <>
+              <CabinetCollectionHeader
+                assemblyVideosHref={assemblyAnchor(cabinetAssembly.length)}
+                data={cabinetHeader}
+                finishHrefFor={(finishSlug) => getFinishHref(listingPath, linkParams, finishSlug)}
+                howBuilt={cabinetContent?.howBuilt}
+                offers={cabinetOffers}
+                orderSampleAction={productCardAddToCartAction}
+                program={cabinetProgram}
+                specRows={cabinetContent?.specRows}
+                specifications={cabinetContent?.specifications}
+                switchHref={switchHrefFor(programSwitchable, category.path, cabinetProgram)}
               />
-            )}
-          </Stream>
+              <Stream fallback={null} value={streamableCollectionOffers}>
+                {(offers) => (
+                  <CollectionSchema
+                    content={cabinetContent}
+                    name={category.name}
+                    offers={offers}
+                    path={listingPath}
+                  />
+                )}
+              </Stream>
+            </>
+          )}
+        </>
+      )}
+      {/* The type tiles and size dropdowns are filters, so they stay on every page. */}
+      {isCabinet && (
+        <>
           <CabinetTypeFilter
-            className="pb-5"
+            className="pb-5 max-sm:hidden"
             hrefFor={(value) =>
               toggleFilterHref(listingPath, linkParams, CABINET_TYPE_PARAM, value)
             }
             selected={gridFilters.types}
           />
           <CabinetSizeFilter
-            className="pb-8 @4xl:pb-10"
+            className="pb-8 @4xl:pb-10 max-sm:hidden"
             hrefFor={(dimension, value) =>
               toggleFilterHref(listingPath, linkParams, SIZE_PARAM[dimension], value)
             }
@@ -1020,7 +1138,7 @@ export default async function Category(props: Props) {
           />
         </>
       )}
-      <div className="scroll-mt-24" id="products">
+      <div>
         <ProductsListSection
           // The breadcrumb and the category header sit above; only collection pages keep a grid
           // heading ("Avon assembled cabinets" + count). Elsewhere the sort control moves left.
@@ -1036,19 +1154,23 @@ export default async function Category(props: Props) {
             emptyTerm ? `No products match “${emptyTerm}” here.` : t('Category.Empty.title')
           }
           filterLabel={t('FacetedSearch.filters')}
-          filters={streamableFilters}
+          filters={listFilters(isCabinet, streamableCabinetDrawerFilters, streamableFilters)}
           filtersPanelTitle={t('FacetedSearch.filters')}
           headingLevel={2}
           hideFilters={isCabinet}
-          hideHeader={headerKind === 'generic'}
+          hideHeader={hidesGridHeading(headerKind, isCabinet)}
           hideSearch={headerKind === 'samples'}
           maxCompareLimitMessage={t('Compare.maxCompareLimit')}
           maxItems={MAX_COMPARE_LIMIT}
           pagination={streamablePagination}
+          phoneFilters={isCabinet}
           products={streamableProducts}
           quoteHref={quoteHrefFor(category.path)}
           rangeFilterApplyLabel={t('FacetedSearch.Range.apply')}
           removeLabel={t('Compare.remove')}
+          resetFiltersHref={gridClearHref(isCabinet, gridFilters, (key) =>
+            toggleFilterHref(listingPath, linkParams, key),
+          )}
           resetFiltersLabel={t('FacetedSearch.resetFilters')}
           savedItems={Streamable.from(async () =>
             getSavedItems(await getSessionCustomerAccessToken()),
@@ -1076,17 +1198,16 @@ export default async function Category(props: Props) {
         />
       </div>
       <CountertopQuoteBand path={category.path} />
-      <Slot
-        label={`${category.name} bottom content`}
-        snapshotId={`category-${categoryId}-bottom-content`}
+      <BelowGridContent
+        cabinetAssembly={cabinetAssembly}
+        categoryId={categoryId}
+        categoryName={category.name}
+        disclaimer={cabinetContent?.disclaimer}
+        faq={faq}
+        isCollection={isCabinet}
+        paged={pagedView}
+        seoContent={seoContent}
       />
-      {cabinetAssembly.length > 0 && <CabinetAssembly videos={cabinetAssembly} />}
-      {faq && <CabinetFaq data={faq} />}
-      <SeoContentSection content={seoContent} kicker={`About ${category.name.toLowerCase()}`} />
-      {Boolean(cabinetContent?.disclaimer) && (
-        <CabinetSpecs disclaimer={cabinetContent?.disclaimer} />
-      )}
-      <CollectionConsult name={category.name} show={isCabinet} />
       <Stream value={streamableFacetedSearch}>
         {(search) => (
           <CategoryViewed
@@ -1105,4 +1226,42 @@ export default async function Category(props: Props) {
 // The "View assembly videos" link in the collection header, only when the page has videos.
 function assemblyAnchor(videoCount: number): string | undefined {
   return videoCount > 0 ? `#${ASSEMBLY_VIDEOS_ID}` : undefined;
+}
+
+// Everything under the grid that is reading rather than shopping: page 1 only (page 2 onwards
+// is a continuation of the grid).
+function BelowGridContent({
+  paged,
+  categoryId,
+  categoryName,
+  cabinetAssembly,
+  faq,
+  seoContent,
+  disclaimer,
+  isCollection,
+}: {
+  paged: boolean;
+  categoryId: number;
+  categoryName: string;
+  cabinetAssembly: Parameters<typeof CabinetAssembly>[0]['videos'];
+  faq: Parameters<typeof CabinetFaq>[0]['data'] | null;
+  seoContent: Parameters<typeof SeoContentSection>[0]['content'];
+  disclaimer: string | null | undefined;
+  isCollection: boolean;
+}) {
+  if (paged) return null;
+
+  return (
+    <>
+      <Slot
+        label={`${categoryName} bottom content`}
+        snapshotId={`category-${categoryId}-bottom-content`}
+      />
+      {cabinetAssembly.length > 0 && <CabinetAssembly videos={cabinetAssembly} />}
+      {faq && <CabinetFaq data={faq} />}
+      <SeoContentSection content={seoContent} kicker={`About ${categoryName.toLowerCase()}`} />
+      {Boolean(disclaimer) && <CabinetSpecs disclaimer={disclaimer ?? undefined} />}
+      <CollectionConsult name={categoryName} show={isCollection} />
+    </>
+  );
 }

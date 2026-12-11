@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useCollectionFinish } from '@/vibes/soul/sections/cabinet-finish/context';
+import { ImageLightbox, ZoomableSlide } from '@/vibes/soul/sections/product-detail/image-zoom';
 import { Image } from '~/components/image';
 import { doorHasOwnMargin } from '~/lib/cabinets/door-photo';
 
@@ -61,6 +62,9 @@ export function Gallery({
 
   const [active, setActive] = useState(0);
   const main = shown[active] ?? shown[0];
+  // Same zoom as the product gallery: hover loupe on the big photo, click/tap for the full-screen
+  // viewer (Arun, 4 Dec 2026: "even in cabinets pages").
+  const [viewerOpen, setViewerOpen] = useState(false);
   // The view the shopper chose (kitchen or door sample), kept across colour changes: someone
   // comparing door samples stays on the door sample as the colours change (Arun, 1 Dec 2026)
   // instead of being thrown back to the kitchen each time.
@@ -131,19 +135,26 @@ export function Gallery({
         {main != null && (
           // The page's largest image: fetched eagerly and first (preload + high priority) rather
           // than lazily, so the hero is painted before the thumbnails and the grid below it.
-          <Image
+          <ZoomableSlide
             alt={name}
-            className={`size-full ${fitClass(main)}`}
-            fetchPriority="high"
-            height={900}
-            preload
+            fit={fitClass(main).startsWith('object-cover') ? 'cover' : 'contain'}
+            imageClassName={`bg-[#FAFAFA] ${fitClass(main).replace(/object-\w+\s?/, '')}`}
+            onOpen={() => setViewerOpen(true)}
+            priority
             sizes="(min-width: 48rem) 40vw, 100vw"
             src={main}
             unoptimized
-            width={1200}
           />
         )}
       </div>
+      <ImageLightbox
+        images={shown.map((src, i) => ({ src, alt: `${name} ${i + 1}` }))}
+        index={active}
+        onIndexChange={choose}
+        onOpenChange={setViewerOpen}
+        open={viewerOpen}
+        unoptimized
+      />
 
       {shown.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-2">

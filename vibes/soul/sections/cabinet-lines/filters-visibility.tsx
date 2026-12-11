@@ -1,10 +1,10 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { SlidersHorizontal } from 'lucide-react';
+import { Settings2 } from 'lucide-react';
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 
-import { Link } from '~/components/link';
+import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 
 const ASIDE_ID = 'listing-filters';
 
@@ -28,18 +28,24 @@ export function ListingFiltersProvider({ open, children }: { open: boolean; chil
 export function ListingFiltersToggle({ href, className }: { href: string; className?: string }) {
   const { visible, setVisible } = useContext(Visibility);
 
+  // The same black pill as the category pages' toolbar toggle (FiltersToggle), so the two kinds
+  // of listing match (Arun, 4 Dec 2026).
   return (
-    <Link
+    <ButtonLink
       aria-controls={ASIDE_ID}
       aria-expanded={visible}
-      className={className}
+      className={clsx('!h-8 whitespace-nowrap text-xs', className)}
       href={href}
       onClick={() => setVisible(!visible)}
       scroll={false}
+      size="x-small"
+      variant="secondary"
     >
-      <SlidersHorizontal size={13} strokeWidth={2} />
-      {visible ? 'Hide filters' : 'Show all filters'}
-    </Link>
+      <span className="inline-flex items-center gap-2">
+        {visible ? 'Hide filters' : 'Show all filters'}
+        <Settings2 aria-hidden size={15} />
+      </span>
+    </ButtonLink>
   );
 }
 
@@ -52,6 +58,8 @@ export function ListingFiltersAside({ children }: { children: ReactNode }) {
     <aside
       className={clsx(
         'shrink-0 overflow-hidden transition-[width,opacity,margin,transform,max-height] duration-300 ease-smooth motion-reduce:transition-none',
+        // Phones get the same filters in the "Shop by line" row's drawer instead.
+        'max-sm:hidden',
         '@3xl:sticky @3xl:top-4 @3xl:max-h-[calc(100vh-2rem)]',
         visible
           ? 'max-h-[200rem] translate-x-0 opacity-100 @3xl:w-52 @3xl:overflow-y-auto @4xl:w-60'

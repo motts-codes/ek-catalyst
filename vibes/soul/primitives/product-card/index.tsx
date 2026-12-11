@@ -165,7 +165,10 @@ const titleMinHeight = (quoteOnly: boolean) => (quoteOnly ? 'min-h-[2lh]' : 'min
 
 // The price row keeps its gap above only when there is a price (or finish dot) to show.
 const priceRowClassName = (price: unknown, colorOption: unknown) =>
-  clsx('flex items-start justify-between gap-2', (price != null || colorOption != null) && 'mt-3');
+  clsx(
+    'flex items-start justify-between gap-2',
+    (price != null || colorOption != null) && 'mt-3 max-sm:mt-1.5',
+  );
 
 export function ProductCard({
   product: {
@@ -218,6 +221,10 @@ export function ProductCard({
         // and the copy straight on the page below it. On hover the whole card turns white, lifts
         // and picks up the category tiles' soft shadow, so it reads as one object.
         'group flex h-full min-w-0 max-w-md flex-col rounded-2xl font-[family-name:var(--card-font-family,var(--font-family-body))] transition-[transform,box-shadow,background-color] duration-300 ease-out @container hover:-translate-y-1 hover:bg-white hover:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.3)]',
+        // Phones: the grid runs edge to edge (the Nike two-up), so a card fills its column, and
+        // the card's own corners match the photo panel's 8px so the hover/pressed white does not
+        // bulge out at the bottom (Arun, 4 Dec 2026).
+        'max-sm:max-w-none max-sm:rounded-lg',
         className,
       )}
     >
@@ -225,7 +232,8 @@ export function ProductCard({
         <div className="relative flex flex-1 flex-col">
           <div
             className={clsx(
-              'relative overflow-hidden rounded-2xl',
+              // Phones: a smaller radius on the photo panel, the only outlined part of the card.
+              'relative overflow-hidden rounded-2xl max-sm:rounded-lg',
               {
                 '5:6': 'aspect-[5/6]',
                 '3:4': 'aspect-[3/4]',
@@ -247,7 +255,7 @@ export function ProductCard({
                 className={clsx(
                   // Contain (show the whole product, not cropped) and scale DOWN on hover.
                   // One transition for the hover scale and the photo crossfades (variant swap, hover photo).
-                  'h-full w-full scale-100 select-none object-contain p-4 transition-[transform,opacity] duration-500 ease-out group-hover:scale-95',
+                  'h-full w-full scale-100 select-none object-contain p-4 transition-[transform,opacity] duration-500 ease-out group-hover:scale-95 max-sm:p-2',
                   {
                     light: 'bg-[var(--product-card-light-background,hsl(var(--contrast-100))]',
                     dark: 'bg-[var(--product-card-dark-background,hsl(var(--contrast-500))]',
@@ -305,7 +313,8 @@ export function ProductCard({
 
           <CardHeart action={wishlistAction} belowSaleBlurb={onSale} id={id} wishlist={wishlist} />
 
-          <div className="flex flex-1 flex-col items-start gap-x-4 gap-y-3 px-4 pb-3 pt-3 @xs:pt-4">
+          {/* Phones: tighter vertical rhythm inside the card (Arun, 4 Dec 2026). */}
+          <div className="flex flex-1 flex-col items-start gap-x-4 gap-y-3 px-4 pb-3 pt-3 @xs:pt-4 max-sm:gap-y-2 max-sm:pb-2 max-sm:pt-2">
             <div className="flex w-full flex-1 flex-col text-sm @[16rem]:text-base">
               <SkuPill sku={sku} />
               <span
@@ -314,7 +323,7 @@ export function ProductCard({
                   // CTA below align across cards in a row. Quote-only cards (countertops) have no
                   // brand or price under the name, so two lines is enough and the button sits
                   // closer (Arun, 3 Dec 2026).
-                  'line-clamp-3 font-semibold',
+                  'line-clamp-3 font-semibold max-sm:leading-snug',
                   titleMinHeight(quoteOnly),
                   {
                     light: 'text-[var(--product-card-light-title,hsl(var(--foreground)))]',
@@ -386,7 +395,7 @@ export function ProductCard({
               {href !== '#' && (
                 // CTA wrapper: mt-auto pins it to the card bottom so buttons align across a row;
                 // pt-2 guarantees a little space above the button even on the tallest card.
-                <div className="relative z-10 mt-auto pt-3">
+                <div className="relative z-10 mt-auto pt-3 max-sm:pt-2">
                   <CardCta
                     addToCartAction={addToCartAction}
                     href={href}
@@ -407,7 +416,7 @@ export function ProductCard({
             <CardLink
               aria-label={title}
               className={clsx(
-                'absolute inset-0 rounded-b-lg rounded-t-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--product-card-focus,hsl(var(--primary)))] focus-visible:ring-offset-4',
+                'absolute inset-0 rounded-b-lg rounded-t-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--product-card-focus,hsl(var(--primary)))] focus-visible:ring-offset-4 max-sm:rounded-t-lg',
                 {
                   light: 'ring-offset-[var(--product-card-light-offset,hsl(var(--background)))]',
                   dark: 'ring-offset-[var(--product-card-dark-offset,hsl(var(--foreground)))]',
@@ -425,7 +434,7 @@ export function ProductCard({
           // tighter corner, the label in the brand-line grey (4.7:1 on white), a quiet grey outline
           // instead of the form red, and a little air above so it reads as the secondary option
           // under the CTA. It still fills red when checked.
-          <div className="mx-4 mt-auto shrink-0 pb-3 pt-1 [--checkbox-light-label:hsl(var(--contrast-400))] [--checkbox-light-unchecked-border-hover:#4a4a4a] [--checkbox-light-unchecked-border:#8a8a8a] [&_button]:!size-4 [&_button]:!rounded-[3px] [&_label]:!text-xs [&_svg]:!size-2.5">
+          <div className="mx-4 mt-auto shrink-0 pb-3 pt-1 [--checkbox-light-label:hsl(var(--contrast-400))] [--checkbox-light-unchecked-border-hover:#4a4a4a] [--checkbox-light-unchecked-border:#8a8a8a] max-sm:pb-2 max-sm:pt-0.5 [&_button]:!size-4 [&_button]:!rounded-[3px] [&_label]:!text-xs [&_svg]:!size-2.5">
             <Compare
               colorScheme={colorScheme}
               label={compareLabel}

@@ -19,6 +19,7 @@ import {
 } from '~/lib/cabinets/cabinet-lines-data';
 import {
   applyLineFilters,
+  countPanelFilters,
   hasPanelFilters,
   lineFilterGroups,
   lineFilterHref,
@@ -53,6 +54,16 @@ export default async function RtaCabinets({ params, searchParams }: Props) {
   setRequestLocale(locale);
 
   const [lines, faq] = await Promise.all([getCabinetLines('rta'), getCabinetProgramFaq('rta')]);
+
+  // One filters panel, shown in the sidebar (desktop) or the "Shop by line" row's drawer (phones).
+  const filterPanel = (
+    <CabinetFilterPanel
+      groups={lineFilterGroups(lines, filters, '/cabinets/rta-cabinets', query)}
+      resetHref={
+        hasPanelFilters(filters) ? lineFilterHref('/cabinets/rta-cabinets', query, null) : undefined
+      }
+    />
+  );
 
   return (
     <>
@@ -111,8 +122,10 @@ export default async function RtaCabinets({ params, searchParams }: Props) {
       />
       <ListingFiltersProvider open={showPanel}>
         <CabinetLineFilter
-          className="pt-8 @4xl:pt-10"
+          className="pt-8 @4xl:pt-10 max-sm:pt-4"
           descriptions={CABINET_LINE_COPY.rta}
+          drawer={filterPanel}
+          drawerActiveCount={countPanelFilters(filters)}
           hrefFor={(slug) => lineTabHref('/cabinets/rta-cabinets', query, slug)}
           options={cabinetLineOptions(lines)}
           panelToggle={{
@@ -124,16 +137,7 @@ export default async function RtaCabinets({ params, searchParams }: Props) {
         />
         {/* The grey band meets the filter's rule; the cards start a little lower inside it. */}
         <CabinetLines
-          aside={
-            <CabinetFilterPanel
-              groups={lineFilterGroups(lines, filters, '/cabinets/rta-cabinets', query)}
-              resetHref={
-                hasPanelFilters(filters)
-                  ? lineFilterHref('/cabinets/rta-cabinets', query, null)
-                  : undefined
-              }
-            />
-          }
+          aside={filterPanel}
           className="pt-2 @4xl:pt-3"
           lines={applyLineFilters(lines, filters)}
           program="rta"

@@ -1,9 +1,7 @@
 import { clsx } from 'clsx';
-import { Sliders } from 'lucide-react';
 import { type ReactNode, Suspense } from 'react';
 
 import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
-import { Button } from '@/vibes/soul/primitives/button';
 import { CursorPagination, CursorPaginationInfo } from '@/vibes/soul/primitives/cursor-pagination';
 import {
   NumberedPagination,
@@ -19,6 +17,7 @@ import * as SidePanel from '@/vibes/soul/primitives/side-panel';
 import { Breadcrumb, Breadcrumbs, BreadcrumbsSkeleton } from '@/vibes/soul/sections/breadcrumbs';
 import { ProductList } from '@/vibes/soul/sections/product-list';
 import { ActiveTerm } from '@/vibes/soul/sections/products-list-section/active-term';
+import { FiltersDrawerButton } from '@/vibes/soul/sections/products-list-section/filters-button';
 import { Filter, FiltersPanel } from '@/vibes/soul/sections/products-list-section/filters-panel';
 import {
   FiltersAside,
@@ -37,6 +36,20 @@ import {
 // fields in the channel's filter list) otherwise showed an empty sidebar and a grid narrowed to
 // make room for it (Arun, 2 Dec 2026). While the list is still loading the children render as
 // before, so pages that do have filters never shift.
+// The toolbar's vertical padding: tight when only the compact controls sit in it, and on phones
+// when the count stands in for the heading.
+function toolbarPadding(hideHeader: boolean, phoneCountHeader: boolean) {
+  return clsx(
+    hideHeader ? 'justify-between pb-4 pt-2' : 'justify-between pb-8 pt-6',
+    phoneCountHeader && 'max-sm:pb-4 max-sm:pt-2',
+  );
+}
+
+// "N products" renders in place of the heading, or beside it for phones only.
+function showsCount(hideHeader: boolean, phoneCountHeader: boolean, countLabel: unknown) {
+  return (hideHeader || phoneCountHeader) && countLabel != null;
+}
+
 function WhenFilters({
   filters,
   children,
@@ -84,6 +97,12 @@ interface Props {
   resetFiltersLabel?: Streamable<string>;
   /** No sidebar, no filters toggle: for listings that carry their own filters above the grid. */
   hideFilters?: boolean;
+  /** With hideFilters: still offer the phone drawer (its own filter groups), no desktop sidebar. */
+  phoneFilters?: boolean;
+  /** Phones show the "N products" count where the heading would be (the hideHeader look). */
+  phoneCountHeader?: boolean;
+  /** Link-based filters: the listing with all of them cleared ("Clear all filters" in the panel). */
+  resetFiltersHref?: string;
   /** Drop the search box from the toolbar (pages with their own narrowing control, e.g. samples). */
   hideSearch?: boolean;
   showRating?: boolean;
@@ -133,6 +152,9 @@ export function ProductsListSection({
   filtersPanelTitle: streamableFiltersPanelTitle = 'Filters',
   resetFiltersLabel,
   hideFilters = false,
+  phoneFilters = false,
+  phoneCountHeader = false,
+  resetFiltersHref,
   hideSearch = false,
   rangeFilterApplyLabel,
   sortLabel: streamableSortLabel,
@@ -154,7 +176,11 @@ export function ProductsListSection({
 
   return (
     <FiltersVisibilityProvider>
-      <div className="group/products-list-section bg-[#f9fafd] @container">
+      {/* `products`: pagination links land here (scroll-mt clears the sticky header). */}
+      <div
+        className="group/products-list-section scroll-mt-24 bg-[#f9fafd] @container"
+        id="products"
+      >
         <div className="mx-auto max-w-screen-2xl px-6 pb-10 pt-[15px] @xl:px-9 @xl:pb-14 @4xl:px-14 @4xl:pb-12">
           <div>
             <Stream fallback={<BreadcrumbsSkeleton />} value={streamableBreadcrumbs}>
@@ -173,12 +199,15 @@ export function ProductsListSection({
             <div
               className={clsx(
                 'flex flex-wrap items-center gap-4 text-foreground',
+                // Phones: two rows, count + Filters then search + sort (Arun, 4 Dec 2026). The
+                // nested flex wrappers become `contents` so the five controls lay out on this grid.
+                'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-x-2 max-sm:gap-y-3',
                 // With the big heading hidden, the row holds only the compact sort control, so it
                 // needs far less vertical padding above the grid.
-                hideHeader ? 'justify-between pb-4 pt-2' : 'justify-between pb-8 pt-6',
+                toolbarPadding(hideHeader, phoneCountHeader),
               )}
             >
-              {hideHeader && countLabel != null && (
+              {showsCount(hideHeader, phoneCountHeader, countLabel) && (
                 <Suspense
                   fallback={
                     <span className="inline-flex h-5 w-[9ch] animate-pulse rounded-lg bg-contrast-100" />
@@ -186,7 +215,10 @@ export function ProductsListSection({
                 >
                   <p
                     aria-live="polite"
-                    className="flex items-center gap-1.5 text-sm font-bold text-foreground"
+                    className={clsx(
+                      'flex items-center gap-1.5 text-sm font-bold text-foreground max-sm:order-1',
+                      !hideHeader && 'sm:hidden',
+                    )}
                   >
                     {countLabel}
                     {/* "18 products | fingerprint ×" when a term narrows the grid. */}
@@ -197,7 +229,8 @@ export function ProductsListSection({
               {!hideHeader && (
                 <Heading
                   className={clsx(
-                    'flex items-center gap-2 font-heading',
+                    'flex items-center gap-2 font-heading max-sm:order-1',
+                    phoneCountHeader && 'max-sm:hidden',
                     headingLevel === 2
                       ? 'text-lg font-bold leading-tight @xl:text-xl'
                       : // Brand and search pages: a listing title, not a hero (48px read as too big
@@ -224,7 +257,7 @@ export function ProductsListSection({
               )}
               <div
                 className={clsx(
-                  'flex items-center gap-2',
+                  'flex items-center gap-2 max-sm:contents',
                   // Search, sort and the filters toggle sit together at the right end of the row.
                   hideHeader && 'ml-auto justify-end',
                   hideHeader && countLabel == null && 'w-full',
@@ -232,10 +265,14 @@ export function ProductsListSection({
                   '[&>div:first-child]:min-w-0 [&>div:first-child]:flex-1 @md:[&>div:first-child]:flex-none',
                 )}
               >
-                <div className="flex flex-wrap items-center justify-end gap-2 @md:flex-nowrap">
-                  {!hideSearch && <ListSearch placeholder={searchPlaceholder} />}
+                <div className="flex flex-wrap items-center justify-end gap-2 @md:flex-nowrap max-sm:contents">
+                  {!hideSearch && (
+                    <div className="min-w-0 max-sm:order-3 sm:contents">
+                      <ListSearch placeholder={searchPlaceholder} />
+                    </div>
+                  )}
                   {/* Sort + (phone) Filters stay together on one line when the search wraps. */}
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 max-sm:contents">
                     <Stream
                       fallback={<SortingSkeleton />}
                       value={Streamable.all([
@@ -245,37 +282,33 @@ export function ProductsListSection({
                       ])}
                     >
                       {([label, options, placeholder]) => (
-                        <Sorting
-                          defaultValue={sortDefaultValue}
-                          label={label}
-                          options={options}
-                          paramName={sortParamName}
-                          placeholder={placeholder}
-                        />
+                        <div className="max-sm:order-4 sm:contents">
+                          <Sorting
+                            defaultValue={sortDefaultValue}
+                            label={label}
+                            options={options}
+                            paramName={sortParamName}
+                            placeholder={placeholder}
+                          />
+                        </div>
                       )}
                     </Stream>
-                    {!hideFilters && (
+                    {(!hideFilters || phoneFilters) && (
                       <WhenFilters filters={filters}>
-                        <div className="block @3xl:hidden">
+                        <div className="block @3xl:hidden max-sm:order-2 max-sm:justify-self-end">
                           <SidePanel.Root>
-                            <SidePanel.Trigger asChild>
-                              <Button
-                                className="!h-8 text-xs [&>span]:!min-h-0"
-                                size="x-small"
-                                variant="secondary"
-                              >
-                                {filterLabel}
-                                <Sliders size={15} />
-                              </Button>
-                            </SidePanel.Trigger>
+                            <FiltersDrawerButton filters={filters} label={filterLabel} />
                             <Stream value={streamableFiltersPanelTitle}>
                               {(filtersPanelTitle) => (
                                 <SidePanel.Content title={filtersPanelTitle}>
+                                  {/* Phones: all groups open, two-column lists, roomier rows. */}
                                   <FiltersPanel
+                                    drawer
                                     filters={filters}
                                     paginationInfo={paginationInfo}
                                     rangeFilterApplyLabel={rangeFilterApplyLabel}
                                     resetFiltersLabel={resetFiltersLabel}
+                                    resetHref={resetFiltersHref}
                                   />
                                 </SidePanel.Content>
                               )}
@@ -283,12 +316,14 @@ export function ProductsListSection({
                           </SidePanel.Root>
                         </div>
                         {/* Desktop: show / hide the sidebar, last in the group. */}
-                        <div className="hidden @3xl:block">
-                          <FiltersToggle
-                            hideLabel={hideFiltersLabel}
-                            showLabel={showFiltersLabel}
-                          />
-                        </div>
+                        {!hideFilters && (
+                          <div className="hidden @3xl:block">
+                            <FiltersToggle
+                              hideLabel={hideFiltersLabel}
+                              showLabel={showFiltersLabel}
+                            />
+                          </div>
+                        )}
                       </WhenFilters>
                     )}
                   </div>
@@ -308,32 +343,37 @@ export function ProductsListSection({
                     paginationInfo={paginationInfo}
                     rangeFilterApplyLabel={rangeFilterApplyLabel}
                     resetFiltersLabel={resetFiltersLabel}
+                    resetHref={resetFiltersHref}
                   />
                 </FiltersAside>
               </WhenFilters>
             )}
 
             <div className="min-w-0 flex-1 group-has-[[data-pending]]/products-list-section:animate-pulse">
-              <ProductList
-                addToCartAction={addToCartAction}
-                compareHref={compareHref}
-                compareLabel={compareLabel}
-                compareParamName={compareParamName}
-                compareProducts={compareProducts}
-                density={density}
-                emptyStateSubtitle={emptyStateSubtitle}
-                emptyStateTitle={emptyStateTitle}
-                maxCompareLimitMessage={maxCompareLimitMessage}
-                maxItems={maxItems}
-                placeholderCount={placeholderCount}
-                products={products}
-                quoteHref={quoteHref}
-                removeLabel={removeLabel}
-                savedItems={savedItems}
-                showCompare={showCompare}
-                showRating={showRating}
-                wishlistAction={wishlistAction}
-              />
+              {/* Phones: the grid runs edge to edge (the Nike-style two-up, Arun 4 Dec 2026); the
+                  section's 12px phone gutter (globals.css) stays for the heading, search and filters. */}
+              <div className="max-sm:-mx-3">
+                <ProductList
+                  addToCartAction={addToCartAction}
+                  compareHref={compareHref}
+                  compareLabel={compareLabel}
+                  compareParamName={compareParamName}
+                  compareProducts={compareProducts}
+                  density={density}
+                  emptyStateSubtitle={emptyStateSubtitle}
+                  emptyStateTitle={emptyStateTitle}
+                  maxCompareLimitMessage={maxCompareLimitMessage}
+                  maxItems={maxItems}
+                  placeholderCount={placeholderCount}
+                  products={products}
+                  quoteHref={quoteHref}
+                  removeLabel={removeLabel}
+                  savedItems={savedItems}
+                  showCompare={showCompare}
+                  showRating={showRating}
+                  wishlistAction={wishlistAction}
+                />
+              </div>
 
               {pagination ? (
                 <NumberedPagination info={pagination} />

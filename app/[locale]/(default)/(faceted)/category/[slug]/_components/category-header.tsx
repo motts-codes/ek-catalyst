@@ -137,7 +137,14 @@ function findChild(children: NonNullable<Props['subcategories']>, name: string) 
 }
 
 // Breadcrumb above the header. Small and grey like the PDP's, but at a grey/size that passes AA.
-export function CategoryBreadcrumbs({ breadcrumbs }: { breadcrumbs: Breadcrumb[] }) {
+export function CategoryBreadcrumbs({
+  breadcrumbs,
+  linkCurrent = false,
+}: {
+  breadcrumbs: Breadcrumb[];
+  /** Page 2 onwards: the category's own crumb links back to page 1. */
+  linkCurrent?: boolean;
+}) {
   if (breadcrumbs.length < 2) return null;
 
   return (
@@ -147,6 +154,7 @@ export function CategoryBreadcrumbs({ breadcrumbs }: { breadcrumbs: Breadcrumb[]
         <Breadcrumbs
           breadcrumbs={breadcrumbs}
           className="[&_a]:!text-contrast-500 [&_ol]:!text-[11px] [&_span]:!text-contrast-500 [&_svg]:!text-contrast-400"
+          linkCurrent={linkCurrent}
         />
       </div>
     </div>

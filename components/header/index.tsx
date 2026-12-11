@@ -14,6 +14,7 @@ import { BRAND_LOGO } from '~/lib/brand';
 import { getCartId } from '~/lib/cart';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getDeliveryZip } from '~/lib/delivery/zip';
+import { ESTIMATOR_HREF } from '~/lib/home/home-content';
 import { SiteHeader as HeaderSection } from '~/lib/makeswift/components/site-header';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
 import { AUDIENCE_CTA, getMenu } from '~/lib/navigation/menu-config';
@@ -186,6 +187,12 @@ export const Header = async () => {
           // button — EK red with the dark-red slide-in hover, the same as every other red button.
           <ButtonLink href={AUDIENCE_CTA[audienceMode].href} size="x-small" variant="primary">
             {AUDIENCE_CTA[audienceMode].label}
+          </ButtonLink>
+        ),
+        // Phone menu: the estimator beside the consult button (Arun, 4 Dec 2026).
+        mobileSecondaryCta: (
+          <ButtonLink href={ESTIMATOR_HREF} size="x-small" variant="secondary">
+            Price My Kitchen
           </ButtonLink>
         ),
         logo,

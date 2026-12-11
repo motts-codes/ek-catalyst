@@ -66,6 +66,10 @@ export function parseLineFilters(searchParams: Params): LineFilterSelection {
 export const hasPanelFilters = (sel: LineFilterSelection): boolean =>
   LINE_FILTER_KEYS.some((key) => sel[key].length > 0);
 
+// Values ticked across the panel's groups (the phone Filters button shows this count).
+export const countPanelFilters = (sel: LineFilterSelection): number =>
+  LINE_FILTER_KEYS.reduce((sum, key) => sum + sel[key].length, 0);
+
 export function panelOpen(searchParams: Params, sel: LineFilterSelection): boolean {
   const flag = list(searchParams[FILTER_PANEL_PARAM])[0];
 

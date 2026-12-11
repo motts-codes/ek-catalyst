@@ -16,7 +16,7 @@ export interface LineTab {
 const RED = 'var(--button-primary-background,#d90716)';
 
 const TAB =
-  'inline-flex items-center gap-1 whitespace-nowrap px-0.5 pb-3 pt-2 text-base transition-colors duration-300 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--button-primary-background,#d90716)]';
+  'inline-flex items-center gap-1 whitespace-nowrap px-0.5 pb-3 pt-2 text-base max-sm:text-sm transition-colors duration-300 ease-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--button-primary-background,#d90716)]';
 
 // The tab row, as on the home page's product tabs: one red underline that glides to the selected
 // tab instead of a border that jumps from label to label. The tabs are links (the selection lives
@@ -45,7 +45,7 @@ export function LineTabs({ tabs, selected }: { tabs: LineTab[]; selected: string
 
   return (
     // The row scrolls sideways on phones rather than wrapping.
-    <ul className="relative flex min-w-0 gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <ul className="relative flex min-w-0 gap-6 overflow-x-auto [scrollbar-width:none] max-sm:gap-4 max-sm:pr-10 [&::-webkit-scrollbar]:hidden">
       {tabs.map((tab) => {
         const key = tab.slug ?? 'all';
         const isActive = tab.slug === active;

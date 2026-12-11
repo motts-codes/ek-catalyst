@@ -122,7 +122,8 @@ export function CabinetLines({
           ) : (
             // The grid sizes its columns by its own width, so they adapt as the sidebar slides.
             <div className="min-w-0 flex-1 @container">
-              <div className="grid grid-cols-1 gap-6 @xl:grid-cols-2 @4xl:grid-cols-3">
+              {/* Phones: the product grid's two-up, edge to edge (trial, Arun 4 Dec 2026). */}
+              <div className="grid grid-cols-1 gap-6 @xl:grid-cols-2 @4xl:grid-cols-3 max-sm:-mx-1.5 max-sm:grid-cols-2 max-sm:gap-x-2 max-sm:gap-y-4">
                 {lines.map((line) => (
                   <CabinetLineCard key={line.entityId} line={line} />
                 ))}
@@ -138,12 +139,12 @@ export function CabinetLines({
 // Exported so other sections (e.g. the home page's best-sellers grid) can reuse the exact card.
 export function CabinetLineCard({ line }: { line: CabinetLine }) {
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-contrast-100 bg-white transition-[transform,box-shadow] duration-300 ease-out @container hover:-translate-y-1 hover:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.3)]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-contrast-100 bg-white transition-[transform,box-shadow] duration-300 ease-out @container hover:-translate-y-1 hover:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.3)] max-sm:rounded-lg">
       {/* Image (whole card links to the category page). Neutral placeholder when the category has no
           image (Avon/Dover currently don't). */}
       <Link
         aria-label={line.name}
-        className="relative block aspect-[16/11] overflow-hidden bg-contrast-100"
+        className="relative block aspect-[16/11] overflow-hidden bg-contrast-100 max-sm:aspect-[4/3]"
         href={line.href}
       >
         {line.image ? (
@@ -182,20 +183,23 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col p-6">
+      {/* Phones: half the side padding (Arun, 4 Dec 2026). */}
+      <div className="flex flex-1 flex-col p-6 max-sm:px-3 max-sm:py-3">
         {/* Door style in black, the single finish in brand red, all caps; no red on multi-colour
             collections (their dots and count carry the colours). */}
         {/* Name on the left; on a per-finish (Prism) collection the finishes sit on the right as a
             row of dots with the count beneath. The row keeps one height on every card so the price
             strips line up across a row. */}
-        <div className="flex min-h-[2.25rem] items-start justify-between gap-3">
-          <h2 className="font-heading text-[23px] font-bold uppercase leading-tight">
+        {/* Phones (narrow two-up cards): the finish dots + count drop under the name instead of
+            fighting it for the width (Arun, 4 Dec 2026). */}
+        <div className="flex min-h-[2.25rem] items-start justify-between gap-3 max-sm:min-h-0 max-sm:flex-col max-sm:gap-1">
+          <h2 className="font-heading text-[23px] font-bold uppercase leading-tight max-sm:text-[15px]">
             <Link className="transition-colors hover:text-contrast-500" href={line.href}>
               <LineName doorStyle={line.doorStyle ?? line.name} finish={line.finish} />
             </Link>
           </h2>
           {line.finishSwatches != null && line.finishSwatches.length > 1 && (
-            <div className="flex shrink-0 flex-col items-end gap-1 pt-0.5">
+            <div className="flex shrink-0 flex-col items-end gap-1 pt-0.5 max-sm:flex-row max-sm:items-center max-sm:gap-2 max-sm:pt-0">
               {/* At most eight dots (the Euro Value lines run to 52 colours); the count below
                   carries the real number. */}
               <span aria-hidden className="flex items-center -space-x-1">
@@ -208,8 +212,10 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
                   />
                 ))}
               </span>
-              <span className="text-[11px] font-semibold tracking-wide text-[#6b6b6b]">
-                Choose from {line.finishSwatches.length} colors
+              <span className="whitespace-nowrap text-[11px] font-semibold tracking-wide text-[#6b6b6b]">
+                {/* Phones: just "9 colors" beside the dots. */}
+                <span className="max-sm:hidden">Choose from </span>
+                {line.finishSwatches.length} colors
               </span>
             </div>
           )}
@@ -223,14 +229,14 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
             {/* A quiet eyebrow, 9px on purpose: it repeats on every card and only labels the price
                 (Arun's call, 26 Nov 2026, after EK's audit flagged the size; the finance line beside
                 it is smaller still and was not raised). */}
-            <p className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-[#6b6b6b]">
+            <p className="mt-1 text-[9px] font-semibold uppercase tracking-wider text-[#6b6b6b] max-sm:mt-1.5 max-sm:text-[8px]">
               10x10 Kitchen starting
             </p>
             {/* Two cells: the price (and was-price) on the left; on the right the finance line and
                 the ship line, stacked and left-aligned. Stacks top/bottom on narrow screens. */}
-            <div className="mt-1.5 grid grid-cols-1 rounded-xl border border-[#fcb6bb] bg-[#fdf8f8] text-[#404040] @[26rem]:grid-cols-[1fr_auto]">
+            <div className="mt-1.5 grid grid-cols-1 rounded-xl border border-[#fcb6bb] bg-[#fdf8f8] text-[#404040] @[26rem]:grid-cols-[1fr_auto] max-sm:mt-1 max-sm:rounded-lg max-sm:[--amount-cents-scale:0.85] max-sm:[--amount-scale:0.75]">
               {line.price != null && line.price !== '' && (
-                <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 px-[13px] py-3">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 px-[13px] py-3 max-sm:px-1.5 max-sm:py-2">
                   <span className="font-heading font-bold leading-none text-[var(--button-primary-background,#d90716)]">
                     <Amount
                       cents={17}
@@ -252,9 +258,10 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
                   )}
                 </div>
               )}
-              <div className="flex flex-col justify-center gap-1.5 border-t border-[#fcb6bb] px-[13px] py-2.5 @[26rem]:border-l @[26rem]:border-t-0 @[26rem]:px-4">
+              {/* Phones (two-up cards): stacked and compact; labels may wrap. */}
+              <div className="flex flex-col justify-center gap-1.5 border-t border-[#fcb6bb] px-[13px] py-2.5 @[26rem]:border-l @[26rem]:border-t-0 @[26rem]:px-4 max-sm:gap-1 max-sm:px-1.5 max-sm:py-2">
                 {line.emiText != null && line.emiText !== '' && (
-                  <div className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium leading-none">
+                  <div className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium leading-none max-sm:whitespace-normal max-sm:leading-snug">
                     <WalletMinimal
                       aria-hidden
                       className="shrink-0 text-[var(--button-primary-background,#d90716)]"
@@ -265,7 +272,7 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
                   </div>
                 )}
                 {line.deliveryTime != null && line.deliveryTime !== '' && (
-                  <div className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium leading-none">
+                  <div className="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium leading-none max-sm:whitespace-normal max-sm:leading-snug">
                     <Truck
                       aria-hidden
                       className="shrink-0 text-[var(--button-primary-background,#d90716)]"
@@ -282,7 +289,7 @@ export function CabinetLineCard({ line }: { line: CabinetLine }) {
 
         {/* CTAs pinned to the card bottom so they align across the row. Shop is the brand red;
             Order sample is outlined black and fills black on hover (the same slide as every button). */}
-        <div className="mt-auto flex flex-wrap gap-2 pt-5">
+        <div className="mt-auto flex flex-wrap gap-2 pt-5 max-sm:gap-1.5 max-sm:pt-3 max-sm:[&>a]:w-full max-sm:[&>a]:justify-center">
           <ButtonLink href={line.href} shape="pill" size="small" variant="primary">
             Shop Now
           </ButtonLink>
@@ -327,19 +334,23 @@ export function Amount({
 
   const [, sym, dollars, cent, suffix] = match;
   const piece = clsx('leading-none', strike && 'line-through');
+  // A wrapper may set --amount-scale (the phone price box uses 0.75) and, for the raised cents,
+  // --amount-cents-scale on top of it; both default to 1.
+  const scaled = (px: number, extra = '') => `calc(${px}px * var(--amount-scale, 1)${extra})`;
+  const centsScaled = (px: number) => scaled(px, ' * var(--amount-cents-scale, 1)');
 
   return (
     <span aria-label={formatted} className="inline-flex items-start">
       {Boolean(sym) && (
-        <span className={piece} style={{ fontSize: symbol }}>
+        <span className={piece} style={{ fontSize: scaled(symbol) }}>
           {sym}
         </span>
       )}
-      <span className={piece} style={{ fontSize: whole }}>
+      <span className={piece} style={{ fontSize: scaled(whole) }}>
         {dollars}
       </span>
       {Boolean(cent) && (
-        <span className={piece} style={{ fontSize: cents }}>
+        <span className={piece} style={{ fontSize: centsScaled(cents) }}>
           {cent}
         </span>
       )}
@@ -387,14 +398,17 @@ export function Finance({
   const suffix = rawSuffix.replace(/\/month\b/i, '/month');
 
   return (
-    <span className="inline-flex items-baseline gap-1">
-      {Boolean(label) && <span>{label}</span>}
+    <span className="inline-flex flex-wrap items-baseline gap-1">
+      {/* Phones (two-up cards): the wallet icon carries the meaning, so just the amount. */}
+      {Boolean(label) && <span className="whitespace-nowrap max-sm:hidden">{label}</span>}
       {/* Baseline-aligned with the label; only the dollar sign sits up at the top. */}
       <span aria-label={`$${amount ?? ''}${suffix}`} className="inline-flex items-baseline">
-        <span className="self-start leading-none" style={{ fontSize: symbol }}>
+        {/* Raised small dollar sign on desktop; on phones it runs inline at the amount's size. */}
+        <span className="self-start leading-none max-sm:hidden" style={{ fontSize: symbol }}>
           $
         </span>
         <span className="leading-none" style={{ fontSize: whole }}>
+          <span className="sm:hidden">$</span>
           {amount}
           {suffix}
         </span>

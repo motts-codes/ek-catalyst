@@ -188,15 +188,16 @@ export function ProductDetail<F extends Field>({
 }: ProductDetailProps<F>) {
   return (
     <section className="@container">
-      <div className="group/product-detail mx-auto w-full max-w-screen-2xl px-6 pb-24 pt-[15px] @xl:px-9 @xl:pb-14 @4xl:px-14 @4xl:pb-20">
+      <div className="group/product-detail mx-auto w-full max-w-screen-2xl px-6 pb-24 pt-[15px] @xl:px-9 @xl:pb-14 @4xl:px-14 @4xl:pb-20 max-sm:pb-4 max-sm:pt-2">
         {breadcrumbs && (
           // Smaller gap below the breadcrumb on mobile (name sits right below it there); larger on
           // desktop where the gap separates the breadcrumb from the gallery/details row. Halved
-          // at every size on 10 Dec 2026 (was mb-4 / @2xl:mb-16): it read as empty.
-          <div className="group/breadcrumbs mb-2 @2xl:mb-8">
+          // at every size on 10 Dec 2026 (was mb-4 / @2xl:mb-16 / max-sm:mb-2): it read as empty.
+          // Phones: one line that scrolls sideways instead of wrapping to three (Arun, 4 Dec 2026).
+          <div className="group/breadcrumbs mb-2 @2xl:mb-8 max-sm:mb-1">
             <Breadcrumbs
               breadcrumbs={breadcrumbs}
-              className="[&_a:hover_span]:!text-foreground [&_a]:!text-contrast-500 [&_ol]:!text-[11px] [&_span]:!text-contrast-500 [&_svg]:!text-contrast-400"
+              className="[&_a:hover_span]:!text-foreground [&_a]:!text-contrast-500 max-sm:[&_li]:shrink-0 max-sm:[&_ol::-webkit-scrollbar]:hidden [&_ol]:!text-[11px] max-sm:[&_ol]:flex-nowrap max-sm:[&_ol]:overflow-x-auto max-sm:[&_ol]:whitespace-nowrap max-sm:[&_ol]:[scrollbar-width:none] [&_span]:!text-contrast-500 [&_svg]:!text-contrast-400"
             />
           </div>
         )}
@@ -205,16 +206,16 @@ export function ProductDetail<F extends Field>({
             product && (
               <div
                 className={clsx(
-                  'grid grid-cols-1 items-stretch gap-x-8 gap-y-8 @5xl:gap-x-12',
+                  'grid grid-cols-1 items-stretch gap-x-8 gap-y-8 @5xl:gap-x-12 max-sm:gap-y-3',
                   quoteOnly
                     ? '@2xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
                     : '@2xl:grid-cols-[minmax(0,8fr)_minmax(0,17fr)]',
                 )}
               >
-                {/* Mobile gallery: shown FIRST (image above all details). Forced to a shorter 4:3
-                    frame so it isn't full-width-tall on phones. Hidden at @2xl where the gallery
-                    lives in its own grid column instead. */}
-                <div className="group/product-gallery -mt-1 mb-2 @2xl:hidden [&_.aspect-square]:!aspect-[4/3]">
+                {/* Mobile gallery: shown FIRST (image above all details), a square frame with the
+                    photo fitted inside (Arun, 4 Dec 2026; was a shorter 4:3). Hidden at @2xl where
+                    the gallery lives in its own grid column instead. */}
+                <div className="group/product-gallery -mt-1 mb-2 @2xl:hidden max-sm:mb-0">
                   <Stream fallback={<ProductGallerySkeleton />} value={product.images}>
                     {(imagesData) => (
                       <ProductGallery
@@ -314,7 +315,7 @@ export function ProductDetail<F extends Field>({
                                       ))}
                                     </div>
                                   )}
-                                  <h1 className="mb-0 pb-0 font-[family-name:var(--product-detail-title-font-family,var(--font-family-heading))] text-lg font-semibold leading-tight @xl:text-2xl @4xl:text-[1.65rem]">
+                                  <h1 className="mb-0 pb-0 font-[family-name:var(--product-detail-title-font-family,var(--font-family-heading))] text-lg font-semibold leading-tight @xl:text-2xl @4xl:text-[1.65rem] max-sm:text-[22px]">
                                     {product.title}
                                   </h1>
                                   {/* Always rendered and height-reserved (min-h-[1lh]) even when
@@ -329,7 +330,7 @@ export function ProductDetail<F extends Field>({
                                     (product.subtitleHref ? (
                                       <Link
                                         className={clsx(
-                                          'mt-1 inline-block font-[family-name:var(--product-detail-subtitle-font-family,var(--font-family-mono))] text-[10px] uppercase text-contrast-400',
+                                          'mt-1 inline-block font-[family-name:var(--product-detail-subtitle-font-family,var(--font-family-mono))] text-[10px] uppercase text-contrast-400 max-sm:text-xs',
                                           // Same animated red-underline hover as breadcrumbs / trust links.
                                           animatedUnderlineClassName,
                                         )}
@@ -338,7 +339,7 @@ export function ProductDetail<F extends Field>({
                                         Shop {product.subtitle}
                                       </Link>
                                     ) : (
-                                      <p className="mt-1 font-[family-name:var(--product-detail-subtitle-font-family,var(--font-family-mono))] text-[10px] uppercase text-contrast-400">
+                                      <p className="mt-1 font-[family-name:var(--product-detail-subtitle-font-family,var(--font-family-mono))] text-[10px] uppercase text-contrast-400 max-sm:text-xs">
                                         {product.subtitle}
                                       </p>
                                     ))}
@@ -378,7 +379,7 @@ export function ProductDetail<F extends Field>({
                                 // reviews yet the score and "No reviews" are dropped and the
                                 // five empty stars + "Write a Review" together open the review
                                 // form (RateTrigger).
-                                <div className="group/product-rating flex items-center gap-2 [&_span.text-contrast-500]:!text-contrast-400 [&_svg_path]:[stroke-opacity:1]">
+                                <div className="group/product-rating flex items-center gap-2 max-sm:[&_a]:!text-xs max-sm:[&_button]:!text-xs [&_span.text-contrast-500]:!text-contrast-400 max-sm:[&_span]:!text-xs [&_svg_path]:[stroke-opacity:1]">
                                   <Stream
                                     fallback={<RatingSkeleton />}
                                     value={Streamable.all([
@@ -431,7 +432,10 @@ export function ProductDetail<F extends Field>({
                                   {(price) => (
                                     <span className="flex flex-wrap items-baseline gap-x-2">
                                       <PriceLabel
-                                        className="mb-2 mt-5 text-2xl @xl:text-3xl"
+                                        // text-2xl at every size: the digits render at 1.5em (36px), which
+                                        // already leads the 24-26px title; @xl:text-3xl made them 45px
+                                        // (Arun, 4 Dec 2026).
+                                        className="mb-0 mt-5 text-2xl max-sm:mt-2"
                                         price={price ?? ''}
                                         showSavings
                                       />
@@ -460,7 +464,9 @@ export function ProductDetail<F extends Field>({
                               )}
                               {/* ~20px above the divider (price) and ~20px below it to the first option
                                   group, matching the gap between option groups. */}
-                              <hr className="mb-4 mt-3 w-full border-t border-[hsl(var(--product-detail-divider))]" />
+                              {/* The digits' text box carries ~7px of unused descent, so the rule sits closer to the price
+                                  than to the About label in box terms; on the page the two gaps then read the same. */}
+                              <hr className="mb-4 mt-2 w-full border-t border-[hsl(var(--product-detail-divider))] max-sm:mb-2 max-sm:mt-1" />
                               {/* Mobile gallery moved to the top of the grid (image-first layout);
                                   it no longer renders here between price and summary. */}
                               <div className="group/product-summary">
