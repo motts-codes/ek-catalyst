@@ -10,7 +10,9 @@ import { getCartId } from '~/lib/cart';
 import { describeShippingOption } from '~/lib/cart/shipping-option-label';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { LINE_NAME_SEPARATOR } from '~/lib/custom-doors/line-item';
+import { applyDeliveryZipToCart } from '~/lib/delivery/delivery-zip-action';
 import { getDeliveryZip } from '~/lib/delivery/zip';
+import { formatDeliveryZip } from '~/lib/delivery/zip-shared';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { Slot } from '~/lib/makeswift/slot';
 import { pageMeta } from '~/lib/seo/page-meta';
@@ -23,7 +25,6 @@ import { updateLineItem } from './_actions/update-line-item';
 import { updateShippingInfo } from './_actions/update-shipping-info';
 import { CartViewed } from './_components/cart-viewed';
 import { CheckoutPreconnect } from './_components/checkout-preconnect';
-import { ShippingAutoEstimate } from './_components/shipping-auto-estimate';
 import { getCart } from './page-data';
 
 interface Props {
@@ -341,6 +342,23 @@ export default async function Cart({ params }: Props) {
     savedAddress && !savedAddress.stateOrProvinceCode && deliveryZip?.state,
   );
   const needsEstimate = Boolean(deliveryZip) && (!savedAddress || staleAddress);
+  // The quote runs from the shipping form on mount, with the checkout this render already has so
+  // it skips a second cart read. Bound here: the form only sees a zero-argument action.
+  const autoEstimate =
+    needsEstimate && deliveryZip && checkout?.entityId
+      ? {
+          label: t('CheckoutSummary.Shipping.estimating', {
+            place: formatDeliveryZip(deliveryZip),
+          }),
+          run: applyDeliveryZipToCart.bind(null, deliveryZip, {
+            checkoutEntityId: checkout.entityId,
+            consignmentEntityId: shippingConsignment?.entityId ?? null,
+            lineItems: [...cart.lineItems.physicalItems, ...cart.lineItems.digitalItems].map(
+              (item) => ({ lineItemEntityId: item.entityId, quantity: item.quantity }),
+            ),
+          }),
+        }
+      : undefined;
 
   const showShippingForm =
     shippingConsignment?.address && !shippingConsignment.selectedShippingOption;
@@ -350,7 +368,6 @@ export default async function Cart({ params }: Props) {
   return (
     <>
       <Slot label="Cart top content" snapshotId="cart-top-content" />
-      {needsEstimate && deliveryZip ? <ShippingAutoEstimate value={deliveryZip} /> : null}
       <CartAnalyticsProvider data={Streamable.from(() => getAnalyticsData(cartId))}>
         {checkoutUrl ? <CheckoutPreconnect url={checkoutUrl} /> : null}
         <CartComponent
@@ -523,6 +540,7 @@ export default async function Cart({ params }: Props) {
             updateShippingLabel: t('CheckoutSummary.Shipping.updateShipping'),
             addShippingLabel: t('CheckoutSummary.Shipping.addShipping'),
             noShippingOptionsLabel: t('CheckoutSummary.Shipping.noShippingOptions'),
+            autoEstimate,
           }}
           summaryTitle={t('CheckoutSummary.title')}
           title={t('heading')}
