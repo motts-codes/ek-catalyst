@@ -12,7 +12,7 @@ Changes, in modifier order:
     characters, required
   - NEW custom-order acknowledgment checkbox, required
   - custom field __price_unit = "door" so the price reads "$20.26 / door"
-  - height opens on 30" (Arun, 11 Dec 2026): with the old 4" default the "doors need
+  - height opens on 6" (Arun, 11 Dec 2026): with the old 4" default the "doors need
     5 1/2 in." rule would have greyed out Flat Door on a fresh page
 
 Dry run by default: prints every write. `--apply` sends them. Safe to re-run: existing
@@ -39,7 +39,7 @@ PLAN = [
     {'name': 'Color', 'sort': 10},
     {'name': 'Door width (inches)', 'sort': 11},
     {'name': 'Door width fraction', 'sort': 12, 'type': 'dropdown'},
-    {'name': 'Door height (inches)', 'sort': 13, 'default': '30"'},
+    {'name': 'Door height (inches)', 'sort': 13, 'default': '6"'},
     {'name': 'Door height fraction', 'sort': 14, 'type': 'dropdown'},
     {'name': 'Please write the size again to confirm (width then height)', 'sort': 15, 'required': True},
     {'name': 'Bore for concealed hinges', 'sort': 16},

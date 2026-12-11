@@ -78364,3 +78364,5 @@
 {"at": "2026-12-11T08:56:39.284750+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179661/values/1187902", "body": {"is_default": true}, "result_ids": [1187902]}
 {"at": "2026-12-11T08:58:09.646198+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179660", "body": {"type": "dropdown"}, "result_ids": [179660]}
 {"at": "2026-12-11T08:58:11.411045+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662", "body": {"type": "dropdown"}, "result_ids": [179662]}
+{"at": "2026-12-11T09:42:40.339288+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179661/values/1187902", "body": {"is_default": false}, "result_ids": [1187902]}
+{"at": "2026-12-11T09:42:42.675714+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179661/values/1187878", "body": {"is_default": true}, "result_ids": [1187878]}
