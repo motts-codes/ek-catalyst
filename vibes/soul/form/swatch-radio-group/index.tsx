@@ -79,8 +79,15 @@ export const SwatchRadioGroup = React.forwardRef<
     const [hovered, setHovered] = React.useState<string | null>(null);
     const selectedValue = rest.value ?? rest.defaultValue;
     const shownValue = hovered ?? selectedValue;
-    const shownLabel = options.find((o) => o.value === shownValue)?.label;
+    const shownOption = options.find((o) => o.value === shownValue);
+    const shownLabel = shownOption?.label;
     const previewing = hovered != null && hovered !== selectedValue;
+
+    // Texture swatches (wood grains, Egger laminates) are unreadable at chip size, so the group
+    // shows the hovered or selected one large in a tile beside the chips, and each chip carries
+    // a hover card with the same texture on pointer devices. BigCommerce keeps swatch images at
+    // 150 px, so that is the ceiling. Plain colour swatches keep the bare chip row.
+    const hasImages = options.some((option) => option.type === 'image');
 
     return (
       <div className={clsx('space-y-2', className)}>
@@ -100,86 +107,110 @@ export const SwatchRadioGroup = React.forwardRef<
             )}
           </Label>
         )}
-        <RadioGroupPrimitive.Root
-          {...rest}
-          aria-labelledby={id}
-          className="flex flex-wrap gap-1"
-          onMouseLeave={() => setHovered(null)}
-          ref={ref}
-          required={required}
-        >
-          {options.map((option) => (
-            <RadioGroupPrimitive.Item
-              aria-label={option.label}
-              className={clsx(
-                'group relative box-content h-8 w-8 rounded-full border p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--swatch-radio-group-focus,hsl(var(--primary)))] data-[disabled]:pointer-events-none [&:disabled>.disabled-icon]:grid',
-                {
-                  light:
-                    'hover:border-[var(--swatch-radio-group-light-unchecked-border-hover,hsl(var(--contrast-200)))] data-[state=checked]:border-[var(--swatch-radio-group-light-checked-border,hsl(var(--foreground)))]',
-                  dark: 'hover:border-[var(--swatch-radio-group-dark-unchecked-border-hover,hsl(var(--contrast-400)))] data-[state=checked]:border-[var(--swatch-radio-group-dark-checked-border,hsl(var(--background)))]',
-                }[colorScheme],
-                {
-                  light:
-                    errors && errors.length > 0
-                      ? 'border-[var(--swatch-radio-group-light-border-error,hsl(var(--error)))] disabled:border-[var(--swatch-radio-group-light-disabled-border,transparent)]'
-                      : 'border-[var(--swatch-radio-group-light-unchecked-border,transparent)]',
-                  dark:
-                    errors && errors.length > 0
-                      ? 'border-[var(--swatch-radio-group-dark-border-error,hsl(var(--error)))] disabled:border-[var(--swatch-radio-group-dark-disabled-border,transparent)]'
-                      : 'border-[var(--swatch-radio-group-dark-unchecked-border,transparent)]',
-                }[colorScheme],
-              )}
-              disabled={option.disabled}
-              key={option.value}
-              onBlur={() => setHovered(null)}
-              onFocus={() => setHovered(option.value)}
-              onMouseEnter={() => {
-                setHovered(option.value);
-                onOptionMouseEnter?.(option.value);
-              }}
-              title={option.label}
-              value={option.value}
-            >
-              {option.type === 'color' ? (
-                <span
+        <div className={clsx(hasImages && 'flex items-start gap-3')}>
+          {hasImages && <FinishTile colorScheme={colorScheme} option={shownOption} />}
+          <RadioGroupPrimitive.Root
+            {...rest}
+            aria-labelledby={id}
+            className="flex min-w-0 flex-1 flex-wrap gap-1"
+            onMouseLeave={() => setHovered(null)}
+            ref={ref}
+            required={required}
+          >
+            {options.map((option) => (
+              <RadioGroupPrimitive.Item
+                aria-label={option.label}
+                className={clsx(
+                  'group relative box-content h-8 w-8 rounded-full border p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--swatch-radio-group-focus,hsl(var(--primary)))] data-[disabled]:pointer-events-none [&:disabled>.disabled-icon]:grid',
+                  {
+                    light:
+                      'hover:border-[var(--swatch-radio-group-light-unchecked-border-hover,hsl(var(--contrast-200)))] data-[state=checked]:border-[var(--swatch-radio-group-light-checked-border,hsl(var(--foreground)))]',
+                    dark: 'hover:border-[var(--swatch-radio-group-dark-unchecked-border-hover,hsl(var(--contrast-400)))] data-[state=checked]:border-[var(--swatch-radio-group-dark-checked-border,hsl(var(--background)))]',
+                  }[colorScheme],
+                  {
+                    light:
+                      errors && errors.length > 0
+                        ? 'border-[var(--swatch-radio-group-light-border-error,hsl(var(--error)))] disabled:border-[var(--swatch-radio-group-light-disabled-border,transparent)]'
+                        : 'border-[var(--swatch-radio-group-light-unchecked-border,transparent)]',
+                    dark:
+                      errors && errors.length > 0
+                        ? 'border-[var(--swatch-radio-group-dark-border-error,hsl(var(--error)))] disabled:border-[var(--swatch-radio-group-dark-disabled-border,transparent)]'
+                        : 'border-[var(--swatch-radio-group-dark-unchecked-border,transparent)]',
+                  }[colorScheme],
+                )}
+                disabled={option.disabled}
+                key={option.value}
+                onBlur={() => setHovered(null)}
+                onFocus={() => setHovered(option.value)}
+                onMouseEnter={() => {
+                  setHovered(option.value);
+                  onOptionMouseEnter?.(option.value);
+                }}
+                title={option.label}
+                value={option.value}
+              >
+                {option.type === 'color' ? (
+                  <span
+                    className={clsx(
+                      'block size-full rounded-full border group-disabled:opacity-20',
+                      {
+                        light:
+                          'border-[var(--swatch-radio-group-light-option-border,hsl(var(--foreground)/10%))]',
+                        dark: 'border-[var(--swatch-radio-group-dark-option-border,hsl(var(--background)/10%))]',
+                      }[colorScheme],
+                    )}
+                    style={{ backgroundColor: option.color }}
+                  />
+                ) : (
+                  <span
+                    className={clsx(
+                      'relative block size-full overflow-hidden rounded-full border',
+                      {
+                        light:
+                          'border-[var(--swatch-radio-group-light-option-border,hsl(var(--foreground)/10%))]',
+                        dark: 'border-[var(--swatch-radio-group-dark-option-border,hsl(var(--background)/10%))]',
+                      }[colorScheme],
+                    )}
+                  >
+                    <Image alt={option.image.alt} height={40} src={option.image.src} width={40} />
+                  </span>
+                )}
+                {option.type === 'image' && (
+                  <span
+                    aria-hidden
+                    className={clsx(
+                      'pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-36 -translate-x-1/2 flex-col gap-1.5 rounded-lg border p-1.5 shadow-lg [@media(hover:hover)]:group-hover:flex [@media(hover:hover)]:group-focus-visible:flex',
+                      {
+                        light: 'border-contrast-200 bg-background text-foreground',
+                        dark: 'border-contrast-400 bg-foreground text-background',
+                      }[colorScheme],
+                    )}
+                  >
+                    <Image
+                      alt=""
+                      className="aspect-square w-full rounded-md object-cover"
+                      height={150}
+                      src={option.image.src}
+                      width={150}
+                    />
+                    <span className="truncate text-center text-xs font-medium">{option.label}</span>
+                  </span>
+                )}
+                <div
                   className={clsx(
-                    'block size-full rounded-full border group-disabled:opacity-20',
+                    'disabled-icon absolute inset-0 hidden place-content-center',
                     {
-                      light:
-                        'border-[var(--swatch-radio-group-light-option-border,hsl(var(--foreground)/10%))]',
-                      dark: 'border-[var(--swatch-radio-group-dark-option-border,hsl(var(--background)/10%))]',
-                    }[colorScheme],
-                  )}
-                  style={{ backgroundColor: option.color }}
-                />
-              ) : (
-                <span
-                  className={clsx(
-                    'relative block size-full overflow-hidden rounded-full border',
-                    {
-                      light:
-                        'border-[var(--swatch-radio-group-light-option-border,hsl(var(--foreground)/10%))]',
-                      dark: 'border-[var(--swatch-radio-group-dark-option-border,hsl(var(--background)/10%))]',
+                      light: 'text-[var(--swatch-radio-group-light-icon,hsl(var(--foreground)))]',
+                      dark: 'text-[var(--swatch-radio-group-dark-icon,hsl(var(--background)))]',
                     }[colorScheme],
                   )}
                 >
-                  <Image alt={option.image.alt} height={40} src={option.image.src} width={40} />
-                </span>
-              )}
-              <div
-                className={clsx(
-                  'disabled-icon absolute inset-0 hidden place-content-center',
-                  {
-                    light: 'text-[var(--swatch-radio-group-light-icon,hsl(var(--foreground)))]',
-                    dark: 'text-[var(--swatch-radio-group-dark-icon,hsl(var(--background)))]',
-                  }[colorScheme],
-                )}
-              >
-                <X size={16} strokeWidth={1.5} />
-              </div>
-            </RadioGroupPrimitive.Item>
-          ))}
-        </RadioGroupPrimitive.Root>
+                  <X size={16} strokeWidth={1.5} />
+                </div>
+              </RadioGroupPrimitive.Item>
+            ))}
+          </RadioGroupPrimitive.Root>
+        </div>
         {errors?.map((error) => (
           <FieldError key={error}>{error}</FieldError>
         ))}
@@ -189,3 +220,37 @@ export const SwatchRadioGroup = React.forwardRef<
 );
 
 SwatchRadioGroup.displayName = 'SwatchRadioGroup';
+
+// The large preview beside the chips: the hovered or selected swatch at roughly three times chip
+// size. Image swatches show the texture; a colour swatch in a mixed group shows its flat colour.
+function FinishTile({
+  colorScheme,
+  option,
+}: {
+  colorScheme: 'light' | 'dark';
+  option: SwatchOption | undefined;
+}) {
+  return (
+    <span
+      className={clsx(
+        'relative block size-24 shrink-0 overflow-hidden rounded-lg border',
+        {
+          light:
+            'border-[var(--swatch-radio-group-light-option-border,hsl(var(--foreground)/10%))]',
+          dark: 'border-[var(--swatch-radio-group-dark-option-border,hsl(var(--background)/10%))]',
+        }[colorScheme],
+      )}
+      style={option?.type === 'color' ? { backgroundColor: option.color } : undefined}
+    >
+      {option?.type === 'image' && (
+        <Image
+          alt={option.image.alt}
+          className="size-full object-cover"
+          height={150}
+          src={option.image.src}
+          width={150}
+        />
+      )}
+    </span>
+  );
+}
