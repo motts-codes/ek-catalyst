@@ -40,6 +40,7 @@ import { ProductDetail } from '~/lib/makeswift/components/product-detail';
 import { splitAboutRows } from '~/lib/products/about-rows';
 import { splitDescriptionSpecs } from '~/lib/products/description-specs';
 import { getOptionPriceAdjusters, PriceAdjustment } from '~/lib/products/option-price-adjusters';
+import { optionRulesFor } from '~/lib/products/option-rules';
 import { optionValueImagesFor } from '~/lib/products/option-value-images';
 import { getRecaptchaSiteKey } from '~/lib/recaptcha';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
@@ -143,8 +144,13 @@ function defaultOptionSelections(product: ProductForDefaults, chosen: Selection[
 
     if (picked) return [picked];
 
+    // A variant option opens on its first value so the page shows a real variant. A modifier
+    // (a question on the custom door) opens on its BigCommerce default only: with none set,
+    // the shopper has to answer, as on BigCommerce's own storefront.
     const values = 'values' in option ? removeEdgesAndNodes(option.values) : [];
-    const value = values.find((candidate) => candidate.isDefault) ?? values[0];
+    const value =
+      values.find((candidate) => candidate.isDefault) ??
+      ('isVariantOption' in option && option.isVariantOption ? values[0] : undefined);
 
     return value ? [{ optionEntityId: option.entityId, valueEntityId: value.entityId }] : [];
   });
@@ -334,6 +340,9 @@ export default async function Product({ params, searchParams }: Props) {
   // colour chips: picking a colour there swaps the kitchen photo. Everything else gets the
   // swatch hover card and touch tile.
   const isCabinetProduct = categoryPaths.some((path) => path?.startsWith('/cabinets'));
+  // Show / require / disable rules between the product's options (the custom door;
+  // lib/products/option-rules).
+  const optionRules = optionRulesFor(productId);
   // First trust-block row (e.g. "Ships Next Day", "2 Day Pickup"): the store's "Shipping" custom
   // field, else the category default (lib/delivery/delivery-message). Absent -> "Shipping policy".
   const deliveryMessage = deliveryMessageFor(
@@ -946,6 +955,7 @@ export default async function Product({ params, searchParams }: Props) {
                 labels,
                 optionValueImagesFor(productId),
                 !isCabinetProduct,
+                optionRules?.rules,
               ),
             ),
             defaultSelections,

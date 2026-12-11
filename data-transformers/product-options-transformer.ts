@@ -2,8 +2,9 @@ import { removeEdgesAndNodes } from '@bigcommerce/catalyst-client';
 import { ResultOf } from 'gql.tada';
 import { getTranslations } from 'next-intl/server';
 
-import { Field } from '@/vibes/soul/sections/product-detail/schema';
+import { Field, FieldRule } from '@/vibes/soul/sections/product-detail/schema';
 import { ProductOptionsFragment } from '~/app/[locale]/(default)/product/[slug]/page-data';
+import { OptionRuleSpec } from '~/lib/products/option-rules';
 import { OptionValueImages } from '~/lib/products/option-value-images';
 
 // The live store names every cabinet add-on pick list "Modifiers" (BigCommerce's own word for
@@ -88,6 +89,91 @@ const rectangleBoxesField = (
   };
 };
 
+// The number a measurement label stands for: `5"` -> 5, `7/16"` -> 0.4375, `0` -> 0.
+function measurement(label: string): number {
+  const text = label.replace(/["\s]/g, '');
+  const fraction = /^(\d+)\/(\d+)$/.exec(text);
+
+  if (fraction) return Number(fraction[1]) / Number(fraction[2]);
+
+  const number = Number(text);
+
+  return Number.isNaN(number) ? 0 : number;
+}
+
+// Resolve the per-product rules (display names, value labels) to the fields' names and option
+// values, and attach each to its field. A rule naming an option the product no longer has is
+// dropped; a value label that no longer matches resolves to nothing, which keeps the rule inert.
+function attachRules(fields: Field[], rules: OptionRuleSpec[]): Field[] {
+  if (rules.length === 0) return fields;
+
+  const byLabel = new Map(fields.map((field) => [field.label, field]));
+  const valueIds = (optionName: string, labels: string[] | undefined) => {
+    const field = byLabel.get(optionName);
+
+    if (!field || !('options' in field) || labels == null) return undefined;
+
+    return field.options
+      .filter((option) => labels.includes(option.label))
+      .map((option) => option.value);
+  };
+  const condition = (spec: OptionRuleSpec['showWhen']) => {
+    const field = spec && byLabel.get(spec.option);
+
+    if (!spec || !field) return undefined;
+
+    return {
+      field: field.name,
+      valueIn: valueIds(spec.option, spec.valueIn),
+      valueNotIn: valueIds(spec.option, spec.valueNotIn),
+    };
+  };
+  const measures = (optionNames: string[]) =>
+    optionNames.flatMap((optionName) => {
+      const field = byLabel.get(optionName);
+
+      if (!field || !('options' in field)) return [];
+
+      const numbers: Record<string, number> = {};
+
+      field.options.forEach((option) => {
+        numbers[option.value] = measurement(option.label);
+      });
+
+      return [{ field: field.name, numbers }];
+    });
+
+  const ruleFor = new Map<string, FieldRule>();
+
+  rules.forEach((spec) => {
+    const field = byLabel.get(spec.option);
+
+    if (!field) return;
+
+    const rule: FieldRule = { ...ruleFor.get(field.name) };
+
+    if (spec.showWhen) rule.showWhen = condition(spec.showWhen);
+    if (spec.requiredWhenShown) rule.requiredWhenShown = true;
+
+    if (spec.disableValues) {
+      rule.disableValues = {
+        values: valueIds(spec.option, spec.disableValues.values) ?? [],
+        whenSumOf: measures(spec.disableValues.whenSumOf),
+        isBelow: spec.disableValues.isBelow,
+        note: spec.disableValues.note,
+      };
+    }
+
+    ruleFor.set(field.name, rule);
+  });
+
+  return fields.map((field) => {
+    const rule = ruleFor.get(field.name);
+
+    return rule ? { ...field, rule } : field;
+  });
+}
+
 export const productOptionsTransformer = async (
   productOptions: ResultOf<typeof ProductOptionsFragment>['productOptions'],
   priceLabels: OptionPriceLabels = new Map(),
@@ -95,7 +181,9 @@ export const productOptionsTransformer = async (
   // Swatch chips get a hover card and a large touch tile (off for cabinets, whose colour
   // choice already swaps the kitchen photo).
   swatchPreview = false,
-) => {
+  // Show / require / disable rules between this product's options (lib/products/option-rules).
+  rules: OptionRuleSpec[] = [],
+): Promise<Field[]> => {
   const t = await getTranslations('Product.ProductDetails');
   const priceAdjustment = (valueId: number) => priceLabels.get(valueId);
   // Pictures for a rectangles option's values, only when every value has one.
@@ -107,7 +195,7 @@ export const productOptionsTransformer = async (
     return images;
   };
 
-  return removeEdgesAndNodes(productOptions)
+  const fields = removeEdgesAndNodes(productOptions)
     .map<Field | null>((option) => {
       if (option.__typename === 'MultipleChoiceOption') {
         const values = removeEdgesAndNodes(option.values);
@@ -307,4 +395,6 @@ export const productOptionsTransformer = async (
       return null;
     })
     .filter((field) => field !== null);
+
+  return attachRules(fields, rules);
 };

@@ -49,6 +49,7 @@ const MultipleChoiceFieldFragment = graphql(
       displayName
       displayStyle
       isRequired
+      isVariantOption
       values(first: 50) {
         pageInfo {
           hasNextPage
