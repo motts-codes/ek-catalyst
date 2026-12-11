@@ -57,6 +57,17 @@ action like any multiple-choice option. Pictures: EK renders (10 Dec 2026) padde
 at `public/images/custom-doors/option-flat-door.webp` / `option-flat-drawer.webp` (originals in
 `design-assets/`). To give another product's rectangles option pictures, add it to the same map.
 
+## Large swatch preview (hover card + touch tile)
+
+The 12 Egger colours are swatch values with texture images (BigCommerce stores them at
+150 px, requested at that size in `page-data.ts`). Chips are too small to read a grain, so
+`SwatchRadioGroup` with `preview` shows each swatch large: on pointer devices a hover card
+above the chip (swatch + name, keyboard focus too); on touch devices a 96 px tile beside the
+chips showing the selected one. The flag comes from `productOptionsTransformer` and is on for
+every product except those under the Cabinets category trail (cabinets and door samples), where
+choosing a colour already swaps the kitchen photo and the bare hex chips stay (11 Dec 2026).
+Flat hex swatches (closets, appliances) get the same card with a solid colour block.
+
 ## Feature rows and "How to order" steps
 
 The PDP section under Product Information comes from the `features/grid` metafield on product

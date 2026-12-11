@@ -1083,6 +1083,7 @@ function FormField({
           onOptionMouseEnter={handleOnOptionMouseEnter}
           onValueChange={handleChange}
           options={field.options}
+          preview={field.preview}
           required={formField.required}
           value={controls.value ?? ''}
         />

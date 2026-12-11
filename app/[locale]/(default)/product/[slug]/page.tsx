@@ -330,6 +330,10 @@ export default async function Product({ params, searchParams }: Props) {
     removeEdgesAndNodes(category.breadcrumbs).map((crumb) => crumb.path),
   );
   const quoteOnly = isQuotedCountertop(categoryPaths, customField('__quote_only'));
+  // Cabinet products (and door samples, which sit under the Cabinets trail) keep the bare
+  // colour chips: picking a colour there swaps the kitchen photo. Everything else gets the
+  // swatch hover card and touch tile.
+  const isCabinetProduct = categoryPaths.some((path) => path?.startsWith('/cabinets'));
   // First trust-block row (e.g. "Ships Next Day", "2 Day Pickup"): the store's "Shipping" custom
   // field, else the category default (lib/delivery/delivery-message). Absent -> "Shipping policy".
   const deliveryMessage = deliveryMessageFor(
@@ -941,6 +945,7 @@ export default async function Product({ params, searchParams }: Props) {
                 baseProduct.productOptions,
                 labels,
                 optionValueImagesFor(productId),
+                !isCabinetProduct,
               ),
             ),
             defaultSelections,

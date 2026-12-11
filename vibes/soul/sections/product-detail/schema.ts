@@ -77,6 +77,8 @@ type SwatchRadioField = {
   type: 'swatch-radio-group';
   defaultValue?: string;
   options: SwatchRadioFieldOption[];
+  // Hover card per chip + large tile on touch devices (see SwatchRadioGroup).
+  preview?: boolean;
 } & FormField;
 
 type CardRadioField = {
