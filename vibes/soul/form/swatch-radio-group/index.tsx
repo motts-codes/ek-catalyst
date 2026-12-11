@@ -47,6 +47,9 @@ type SwatchOption =
  *  }
  * ```
  */
+// Width of the hover card in px (w-36); the clamp that keeps it inside the chip row needs it.
+const HOVER_CARD_WIDTH = 144;
+
 export const SwatchRadioGroup = React.forwardRef<
   React.ComponentRef<typeof RadioGroupPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root> & {
@@ -79,6 +82,18 @@ export const SwatchRadioGroup = React.forwardRef<
     // name you can only learn by clicking (which changes the variant) is no help. The group is
     // controlled, so the current value arrives via `rest.value` (falls back to defaultValue).
     const [hovered, setHovered] = React.useState<string | null>(null);
+    // Where the hover card sits: measured from the hovered chip, clamped to the chip row so it
+    // never pokes past the column edge on narrow windows.
+    const [cardLeft, setCardLeft] = React.useState(0);
+    const [cardTop, setCardTop] = React.useState(0);
+    const showCardAt = (chip: HTMLElement) => {
+      const row = chip.offsetParent;
+      const rowWidth = row instanceof HTMLElement ? row.clientWidth : HOVER_CARD_WIDTH;
+      const centred = chip.offsetLeft + chip.offsetWidth / 2 - HOVER_CARD_WIDTH / 2;
+
+      setCardLeft(Math.max(0, Math.min(centred, rowWidth - HOVER_CARD_WIDTH)));
+      setCardTop(chip.offsetTop);
+    };
     const selectedValue = rest.value ?? rest.defaultValue;
     const shownValue = hovered ?? selectedValue;
     const shownOption = options.find((o) => o.value === shownValue);
@@ -86,10 +101,11 @@ export const SwatchRadioGroup = React.forwardRef<
     const previewing = hovered != null && hovered !== selectedValue;
 
     // With `preview`, swatches are also shown large: chips are too small to read a texture
-    // (wood grains, Egger laminates) or judge a colour. On pointer devices each chip carries a
-    // hover card with the swatch and its name; touch devices have no hover, so they get the
-    // selected one in a tile beside the chips instead. BigCommerce keeps swatch images at
-    // 150 px, so that is the ceiling.
+    // (wood grains, Egger laminates) or judge a colour. On pointer devices one hover card
+    // (swatch + name) floats above the hovered or focused chip; touch devices have no hover,
+    // so they get the selected one in a tile beside the chips instead. BigCommerce keeps
+    // swatch images at 150 px, so that is the ceiling.
+    const hoveredOption = preview ? options.find((o) => o.value === hovered) : undefined;
 
     return (
       <div className={clsx('space-y-2', className)}>
@@ -114,7 +130,7 @@ export const SwatchRadioGroup = React.forwardRef<
           <RadioGroupPrimitive.Root
             {...rest}
             aria-labelledby={id}
-            className="flex min-w-0 flex-1 flex-wrap gap-1"
+            className="relative flex min-w-0 flex-1 flex-wrap gap-1"
             onMouseLeave={() => setHovered(null)}
             ref={ref}
             required={required}
@@ -143,8 +159,12 @@ export const SwatchRadioGroup = React.forwardRef<
                 disabled={option.disabled}
                 key={option.value}
                 onBlur={() => setHovered(null)}
-                onFocus={() => setHovered(option.value)}
-                onMouseEnter={() => {
+                onFocus={(event) => {
+                  showCardAt(event.currentTarget);
+                  setHovered(option.value);
+                }}
+                onMouseEnter={(event) => {
+                  showCardAt(event.currentTarget);
                   setHovered(option.value);
                   onOptionMouseEnter?.(option.value);
                 }}
@@ -177,34 +197,6 @@ export const SwatchRadioGroup = React.forwardRef<
                     <Image alt={option.image.alt} height={40} src={option.image.src} width={40} />
                   </span>
                 )}
-                {preview && (
-                  <span
-                    aria-hidden
-                    className={clsx(
-                      'pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-36 -translate-x-1/2 flex-col gap-1.5 rounded-lg border p-1.5 shadow-lg [@media(hover:hover)]:group-hover:flex [@media(hover:hover)]:group-focus-visible:flex',
-                      {
-                        light: 'border-contrast-200 bg-background text-foreground',
-                        dark: 'border-contrast-400 bg-foreground text-background',
-                      }[colorScheme],
-                    )}
-                  >
-                    {option.type === 'image' ? (
-                      <Image
-                        alt=""
-                        className="aspect-square w-full rounded-md object-cover"
-                        height={150}
-                        src={option.image.src}
-                        width={150}
-                      />
-                    ) : (
-                      <span
-                        className="block aspect-square w-full rounded-md border border-[var(--swatch-radio-group-light-option-border,hsl(var(--foreground)/10%))]"
-                        style={{ backgroundColor: option.color }}
-                      />
-                    )}
-                    <span className="truncate text-center text-xs font-medium">{option.label}</span>
-                  </span>
-                )}
                 <div
                   className={clsx(
                     'disabled-icon absolute inset-0 hidden place-content-center',
@@ -218,6 +210,14 @@ export const SwatchRadioGroup = React.forwardRef<
                 </div>
               </RadioGroupPrimitive.Item>
             ))}
+            {hoveredOption && (
+              <HoverCard
+                colorScheme={colorScheme}
+                left={cardLeft}
+                option={hoveredOption}
+                top={cardTop}
+              />
+            )}
           </RadioGroupPrimitive.Root>
         </div>
         {errors?.map((error) => (
@@ -229,6 +229,50 @@ export const SwatchRadioGroup = React.forwardRef<
 );
 
 SwatchRadioGroup.displayName = 'SwatchRadioGroup';
+
+// The hover card: the swatch at 150 px with its name, floating above the hovered chip. Only on
+// devices that can hover; touch devices use the tile instead.
+function HoverCard({
+  colorScheme,
+  left,
+  option,
+  top,
+}: {
+  colorScheme: 'light' | 'dark';
+  left: number;
+  option: SwatchOption;
+  top: number;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={clsx(
+        'pointer-events-none absolute z-10 hidden w-36 -translate-y-full flex-col gap-1.5 rounded-lg border p-1.5 shadow-lg [@media(hover:hover)]:flex',
+        {
+          light: 'border-contrast-200 bg-background text-foreground',
+          dark: 'border-contrast-400 bg-foreground text-background',
+        }[colorScheme],
+      )}
+      style={{ left, top: top - 8 }}
+    >
+      {option.type === 'image' ? (
+        <Image
+          alt=""
+          className="aspect-square w-full rounded-md object-cover"
+          height={150}
+          src={option.image.src}
+          width={150}
+        />
+      ) : (
+        <span
+          className="block aspect-square w-full rounded-md border border-[var(--swatch-radio-group-light-option-border,hsl(var(--foreground)/10%))]"
+          style={{ backgroundColor: option.color }}
+        />
+      )}
+      <span className="truncate text-center text-xs font-medium">{option.label}</span>
+    </span>
+  );
+}
 
 // The large preview beside the chips on touch devices (hidden where hover works, the hover card
 // covers that): the selected swatch at roughly three times chip size. Image swatches show the
