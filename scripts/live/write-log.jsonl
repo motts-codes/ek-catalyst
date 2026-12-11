@@ -78366,3 +78366,5 @@
 {"at": "2026-12-11T08:58:11.411045+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179662", "body": {"type": "dropdown"}, "result_ids": [179662]}
 {"at": "2026-12-11T09:42:40.339288+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179661/values/1187902", "body": {"is_default": false}, "result_ids": [1187902]}
 {"at": "2026-12-11T09:42:42.675714+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179661/values/1187878", "body": {"is_default": true}, "result_ids": [1187878]}
+{"at": "2026-12-11T10:49:57.042170+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179668", "body": {"display_name": "Your contact details: name, phone and email of the person ordering"}, "result_ids": [179668]}
+{"at": "2026-12-11T10:49:57.856556+00:00", "method": "PUT", "path": "/v3/catalog/products/75051/modifiers/179669", "body": {"display_name": "Delivery contact for the freight carrier: name, phone and delivery address"}, "result_ids": [179669]}
