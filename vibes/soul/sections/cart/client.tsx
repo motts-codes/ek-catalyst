@@ -157,6 +157,7 @@ interface Shipping {
   addShippingLabel?: string;
   showShippingForm?: boolean;
   noShippingOptionsLabel?: string;
+  autoEstimate?: { label: string; run: () => Promise<boolean> };
 }
 
 export interface CartProps<LineItem extends CartLineItem> {

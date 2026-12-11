@@ -18,6 +18,7 @@ import { Input } from '@/vibes/soul/form/input';
 import { Label } from '@/vibes/soul/form/label';
 import { RadioGroup } from '@/vibes/soul/form/radio-group';
 import { Button } from '@/vibes/soul/primitives/button';
+import { useRouter } from '~/i18n/routing';
 
 import { shippingActionFormDataSchema } from '../schema';
 
@@ -68,6 +69,82 @@ interface Props {
   addShippingLabel?: string;
   showShippingForm?: boolean;
   noShippingOptionsLabel?: string;
+  // Quote the visitor's remembered ZIP on mount. `label` shows in place of "Add" while it runs
+  // ("Estimating for Bristol, CT 06010…"); `run` resolves true once the cart has options, and the
+  // page refreshes to show them. On false or an error the plain "Add" comes back.
+  autoEstimate?: { label: string; run: () => Promise<boolean> };
+}
+
+// One quote per ZIP per tab, shared across mounts. The form can mount twice on a cart load (the
+// summary re-renders once the page's streamed data lands), and a second instance must join the
+// quote already in flight instead of starting another.
+const quotesInFlight = new Map<string, Promise<boolean>>();
+
+// Runs the remembered-ZIP quote once on mount. Returns its label while it's in flight; the page
+// refreshes when it lands, and a failed quote just hands the row back to the plain "Add" button.
+function useAutoEstimate(autoEstimate: Props['autoEstimate']): string | null {
+  const router = useRouter();
+  const [estimating, setEstimating] = useState(autoEstimate != null);
+
+  useEffect(() => {
+    if (!autoEstimate) return;
+
+    const key = autoEstimate.label;
+    const inFlight = quotesInFlight.get(key);
+
+    if (inFlight) {
+      // Whoever started it refreshes the page; this instance only needs to know about a failure.
+      inFlight
+        .then((ok) => {
+          if (!ok) setEstimating(false);
+        })
+        .catch(() => setEstimating(false));
+
+      return;
+    }
+
+    const quote = autoEstimate.run().finally(() => quotesInFlight.delete(key));
+
+    quotesInFlight.set(key, quote);
+
+    quote
+      .then((ok) => {
+        if (ok) router.refresh();
+        else setEstimating(false);
+      })
+      .catch(() => setEstimating(false));
+  }, [autoEstimate, router]);
+
+  return estimating && autoEstimate ? autoEstimate.label : null;
+}
+
+// The right-hand side of the Shipping row before an option is chosen: the "Add" button, or the
+// pulsing "Estimating for …" line while the remembered ZIP is being quoted.
+function AddOrEstimating({
+  addLabel,
+  estimatingLabel,
+  onAdd,
+}: {
+  addLabel: string;
+  estimatingLabel: string | null;
+  onAdd: () => void;
+}) {
+  if (estimatingLabel !== null) {
+    return (
+      <span aria-live="polite" className="animate-pulse text-contrast-400">
+        {estimatingLabel}
+      </span>
+    );
+  }
+
+  return (
+    <button
+      className="font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-focus,hsl(var(--primary)))] focus-visible:ring-offset-2"
+      onClick={onAdd}
+    >
+      {addLabel}
+    </button>
+  );
 }
 
 // "Bristol, CT 06010", or the ZIP alone when the town isn't known.
@@ -103,8 +180,11 @@ export function ShippingForm({
   addShippingLabel = 'Add shipping',
   showShippingForm = false,
   noShippingOptionsLabel = 'There are no shipping options available for your address',
+  autoEstimate,
 }: Props) {
   const t = useTranslations('Cart.CheckoutSummary.Shipping');
+  const estimatingLabel = useAutoEstimate(autoEstimate);
+
   const schema = shippingActionFormDataSchema({ required_error: t('zipRequired') });
   const [showForms, setShowForms] = useState(showShippingForm);
   const [showAddressForm, setShowAddressForm] = useState(!address);
@@ -188,12 +268,11 @@ export function ShippingForm({
             <span>{state.shippingOption.price}</span>
           ) : (
             !showForms && (
-              <button
-                className="font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-focus,hsl(var(--primary)))] focus-visible:ring-offset-2"
-                onClick={() => setShowForms(!showForms)}
-              >
-                {addLabel}
-              </button>
+              <AddOrEstimating
+                addLabel={addLabel}
+                estimatingLabel={estimatingLabel}
+                onAdd={() => setShowForms(true)}
+              />
             )
           )}
         </div>

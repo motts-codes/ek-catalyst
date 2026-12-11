@@ -2,7 +2,10 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { estimateShippingByZip } from '~/app/[locale]/(default)/cart/_actions/estimate-shipping-by-zip';
+import {
+  estimateShippingByZip,
+  KnownCheckout,
+} from '~/app/[locale]/(default)/cart/_actions/estimate-shipping-by-zip';
 import { getCartId } from '~/lib/cart';
 
 import { resolveZip } from './resolve-zip';
@@ -48,14 +51,18 @@ export async function saveDeliveryZip({ zip, town, state }: Input): Promise<Save
   return { ok: true, value, label: formatDeliveryZip(value) };
 }
 
-// The cart page calls this on load when a ZIP is known but the cart has no estimate yet.
-export async function applyDeliveryZipToCart(value: DeliveryZip): Promise<boolean> {
+// The cart page calls this on load when a ZIP is known but the cart has no estimate yet. It passes
+// the checkout it rendered from, so the quote skips re-reading the cart.
+export async function applyDeliveryZipToCart(
+  value: DeliveryZip,
+  known?: KnownCheckout,
+): Promise<boolean> {
   const cartId = await getCartId();
 
   if (!cartId) return false;
 
   try {
-    const options = await estimateShippingByZip(cartId, value);
+    const options = await estimateShippingByZip(cartId, value, known);
 
     return options !== null;
   } catch (error) {

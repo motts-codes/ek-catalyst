@@ -488,7 +488,8 @@
         "zipCode": "ZIP code",
         "zipRequired": "Enter a 5-digit ZIP code",
         "zipHint": "We ship within the US. Your ZIP code is all we need for an estimate.",
-        "estimateNote": "Estimated. Confirmed at checkout."
+        "estimateNote": "Estimated. Confirmed at checkout.",
+        "estimating": "Estimating for {place}…"
       },
       "offersAndRewards": "Offers & rewards"
     },
