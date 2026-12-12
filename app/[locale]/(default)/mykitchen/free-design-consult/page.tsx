@@ -128,7 +128,7 @@ const FIELDS: Array<Field | Field[]> = [
   {
     type: 'slot-grid',
     name: 'time',
-    label: 'An open time (ET)',
+    label: 'An open time (live from the calendar, ET)',
     optionsFrom: ['showroom', 'appointmentDate'],
     designerField: 'designer',
   },

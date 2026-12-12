@@ -50,7 +50,7 @@ function fields(showroom: string | undefined): Array<Field | Field[]> {
     {
       type: 'slot-grid',
       name: 'time',
-      label: 'Pick an open time (ET, each slot is about 90 minutes)',
+      label: 'Pick an open time (live from the calendar, ET)',
       required: true,
       requiredMessage: 'Please pick an open time',
       optionsFrom: ['showroom', 'appointmentDate'],
