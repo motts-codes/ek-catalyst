@@ -8,6 +8,7 @@ import {
   type OptionsLoader,
 } from '@/vibes/soul/form/dynamic-form';
 import { type Field } from '@/vibes/soul/form/dynamic-form/schema';
+import { StarCheck } from '@/vibes/soul/primitives/icons/star-check';
 import { homeHeadingClassName } from '@/vibes/soul/sections/home-section';
 import { Image } from '~/components/image';
 
@@ -15,9 +16,13 @@ interface Props<F extends Field> {
   /** Anchor id for in-page jump links. */
   id?: string;
   kicker?: string;
+  /** The kicker is the page's h1 (the card opens the page); the title becomes a plain line. */
+  kickerIsHeading?: boolean;
   title: string;
   /** One short line under the title. */
   description?: string;
+  /** Short promises under the description, each with a red star-check ("No deposit"). */
+  points?: string[];
   /** A small brand-red line under the description (the commercial form's five-state footprint). */
   note?: string;
   action: DynamicFormAction<F>;
@@ -46,8 +51,10 @@ interface Props<F extends Field> {
 export function LeadFormCard<F extends Field>({
   id,
   kicker,
+  kickerIsHeading = false,
   title,
   description,
+  points = [],
   note,
   action,
   fields,
@@ -60,6 +67,9 @@ export function LeadFormCard<F extends Field>({
   spacing = 'default',
   optionLoaders,
 }: Props<F>) {
+  const KickerTag = kickerIsHeading ? 'h1' : 'p';
+  const TitleTag = kickerIsHeading ? 'p' : 'h2';
+
   return (
     <section className="scroll-mt-24 @container" id={id}>
       <div
@@ -94,11 +104,11 @@ export function LeadFormCard<F extends Field>({
               className={clsx('w-full', image != null ? 'mx-auto max-w-lg' : 'mx-auto max-w-2xl')}
             >
               {Boolean(kicker) && (
-                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)]">
+                <KickerTag className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)]">
                   {kicker}
-                </p>
+                </KickerTag>
               )}
-              <h2 className={homeHeadingClassName}>{title}</h2>
+              <TitleTag className={homeHeadingClassName}>{title}</TitleTag>
               {Boolean(description) && (
                 <p className="mt-2 text-sm leading-relaxed text-contrast-500 @xl:text-base">
                   {description}
@@ -108,6 +118,20 @@ export function LeadFormCard<F extends Field>({
                 <p className="mt-2 text-xs font-semibold leading-relaxed text-[var(--button-primary-background,#d90716)]">
                   {note}
                 </p>
+              )}
+              {points.length > 0 && (
+                <ul className="mt-4 grid w-fit max-w-full gap-x-8 gap-y-2 @md:grid-cols-[max-content_max-content]">
+                  {points.map((point) => (
+                    <li className="inline-flex items-center gap-2 text-sm font-medium" key={point}>
+                      <StarCheck
+                        aria-hidden
+                        className="shrink-0 text-[var(--button-primary-background,#d90716)]"
+                        size={18}
+                      />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
               )}
               {/* Compact inputs with the site's pink hairline (#fcb6bb) instead of the grey default.
                   The wrapper is its own container so paired fields stack when the card is narrow. */}
