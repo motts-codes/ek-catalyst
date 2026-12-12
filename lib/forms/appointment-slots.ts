@@ -133,7 +133,7 @@ export async function loadConsultSlots(values: Record<string, string>): Promise<
           .filter((slot) => slot.designers.some((d) => d.userId === designer.userId))
           .map(asOption),
       ),
-      note: 'Live availability. Each consult runs about 90 minutes.',
+      // No note once the times are up: the field label already says they are live.
     };
   } catch {
     return {
