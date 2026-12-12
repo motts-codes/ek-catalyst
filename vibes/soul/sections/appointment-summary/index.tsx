@@ -44,17 +44,20 @@ export function AppointmentSummary({
   note,
   calendar,
   actions = [],
+  headingLevel = 'h2',
 }: {
   kicker?: string;
   title: string;
+  /** `h1` when the panel is the first thing on the page. */
+  headingLevel?: 'h1' | 'h2';
   rows: SummaryRow[];
   note?: string;
   calendar?: CalendarLinks;
   actions?: PageAction[];
 }) {
   return (
-    <HomeSection compact>
-      <RedBox kicker={kicker} title={title}>
+    <HomeSection compact={headingLevel !== 'h1'} openTop={headingLevel === 'h1'}>
+      <RedBox headingLevel={headingLevel} kicker={kicker} title={title}>
         <div className="grid gap-10 @3xl:grid-cols-[3fr_2fr] @3xl:gap-14">
           <div>
             <dl className="divide-y divide-white/15">

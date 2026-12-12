@@ -3,6 +3,7 @@ import { setRequestLocale } from 'next-intl/server';
 
 import { AppointmentSummary, SummaryRow } from '@/vibes/soul/sections/appointment-summary';
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
+import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { PageHero } from '@/vibes/soul/sections/page-kit';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { designerDisplayName, DESIGNERS_BY_SHOWROOM } from '~/lib/appointment/api';
@@ -17,6 +18,9 @@ import { directionsHref, getShowroom, showroomHref, VIRTUAL_CONSULT } from '~/li
 import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/book/confirmed', { robots: { index: false } });
+
+const THANKS =
+  "Thanks. Your Project Manager will confirm the day and time by text and email within 1 business day, and you'll get a reminder the day before. Bring a photo of your kitchen and rough measurements if you have them, or nothing at all; either way you'll leave with an itemized quote.";
 
 // "Dan Czernicki" from the API name the lead carries; the name as given when it is not on the list.
 function designerLabel(showroomSlug: string, apiName: string): string {
@@ -102,14 +106,15 @@ function summaryFor(receipt: AppointmentReceipt | null) {
     <AppointmentSummary
       actions={actions}
       calendar={calendar}
-      kicker="Requested for"
+      headingLevel="h1"
+      kicker="Showroom appointment"
       note={
         window
           ? 'Hold the day now. The entry is easy to move if your Project Manager suggests a different time.'
           : 'Your Project Manager will suggest a day and time when they call.'
       }
       rows={rows}
-      title="Your appointment at a glance"
+      title="Your appointment is requested"
     />
   );
 }
@@ -129,17 +134,21 @@ export default async function BookConfirmed({ params }: { params: Promise<{ loca
           { label: 'Appointment requested', href: '/book/confirmed' },
         ]}
       />
-      <PageHero
-        actions={[
-          { label: 'How to measure', href: '/resources/measuring-guide', primary: true },
-          { label: 'Showroom directions', href: '/showrooms' },
-        ]}
-        description="Thanks. Your Project Manager will confirm the day and time by text and email within 1 business day, and you'll get a reminder the day before. Bring a photo of your kitchen and rough measurements if you have them, or nothing at all; either way you'll leave with an itemized quote."
-        kicker="Showroom appointment"
-        textOnly
-        title="Your appointment is requested"
-      />
-      {summary}
+      {summary ?? (
+        <PageHero
+          description={THANKS}
+          kicker="Showroom appointment"
+          textOnly
+          title="Your appointment is requested"
+        />
+      )}
+      {summary != null && (
+        <HomeSection tightTop>
+          <p className="max-w-3xl text-sm leading-relaxed text-contrast-500 @xl:text-base">
+            {THANKS}
+          </p>
+        </HomeSection>
+      )}
       <CardsRow
         cards={[
           {
