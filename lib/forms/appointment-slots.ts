@@ -2,7 +2,7 @@
 
 import {
   type Designer,
-  designerFirstName,
+  designerDisplayName,
   DESIGNERS_BY_SHOWROOM,
   fetchShowroomSlots,
   isAppointmentApiConfigured,
@@ -86,7 +86,7 @@ const asOption = (slot: ShowroomSlot): LoadedOption => ({ label: slot.label, val
 
 const columnsFor = (designers: Designer[], slotsOf: (designer: Designer) => LoadedOption[]) =>
   designers.map((designer) => ({
-    label: designerFirstName(designer),
+    label: designerDisplayName(designer),
     value: designer.name,
     options: slotsOf(designer),
   }));

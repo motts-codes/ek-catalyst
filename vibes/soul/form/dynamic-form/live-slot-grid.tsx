@@ -111,7 +111,7 @@ export function LiveSlotGrid({
             columns.map((column) => (
               <span
                 aria-hidden
-                className="truncate px-1 text-sm font-medium text-foreground"
+                className="px-1 py-1.5 text-sm font-bold leading-tight text-primary"
                 key={column.value}
               >
                 {column.label}
