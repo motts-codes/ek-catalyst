@@ -177,7 +177,7 @@ export async function submitDesignLead<F extends Field>(
   formData: FormData,
 ) {
   return submitLead(
-    { form: 'free-design', confirmPath: '/mykitchen/free-design-consult/confirmed' },
+    { form: 'free-design', confirmPath: '/mykitchen/free-design-consult/confirmed', receipt: true },
     args,
     prevState,
     formData,
