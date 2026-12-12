@@ -1,5 +1,6 @@
 // The six Connecticut showrooms. Addresses, phones and hours from expresskitchens.com/showrooms;
-// Project Manager names from Arun, 29 Oct 2026 (bios still to come for all but Lanaisha).
+// Project Manager names from Arun, 29 Oct 2026 (bios still to come for all but Lanaisha);
+// who sits where follows EK's PM list of 11 Dec 2026, which matches expresskitchens.com.
 
 export interface Hours {
   days: string;
@@ -117,30 +118,36 @@ export const SHOWROOMS: Showroom[] = [
     ],
     seoClosing:
       'Visit Express Kitchens in Brookfield, CT, to explore our range of kitchen cabinets, countertops and appliances.',
-    pm: pmNamed('brookfield', 'Dan Czernicki', {
-      phone: '(203) 826-8812',
-      email: 'dczernicki@expresskitchens.com',
+    pm: pmNamed('brookfield', 'Staci Caporuscio', {
+      phone: '(203) 951-3575',
+      email: 'SCaporuscio@expresskitchens.com',
       intro:
-        "Hi, I'm Dan. I've been designing kitchens with Express Kitchens for over 6 years, and I listen more than I talk.",
-      bio: "Put your trust in me and I'll plan a kitchen built around your space, your family and how you live.",
+        "Hi, I'm Staci. I've been a kitchen designer for almost 15 years, 6 of them with Express Kitchens.",
+      bio: "I've worked in several of our showrooms, and the kitchen really is the heart of the home, so helping customers get the one they want never gets old.",
       steps: [
-        { title: 'Understand your needs', description: 'Your needs come first, always.' },
         {
-          title: 'Plan the cabinets',
-          description: 'Built around your space, your family and your life.',
+          title: 'Listen to what you want',
+          description: 'What would make you happiest in your kitchen? I listen to every word.',
         },
         {
-          title: 'Choose your finish',
-          description: 'From open-plan islands to traditional details, in person.',
+          title: 'Plan the best kitchen for you',
+          description: "Everything you've told me, within your budget.",
+        },
+        {
+          title: 'Choose your style',
+          description: 'Every door style and color we make, in person.',
         },
         {
           title: 'Check every detail',
           description: 'Every cabinet and measurement, before you order.',
         },
-        { title: 'Stay with you', description: "I'm here to help, even after your kitchen is in." },
+        {
+          title: 'Stay with you',
+          description: "I'll work closely with you right through to the final result.",
+        },
       ],
       offDuty:
-        "When I'm not at the showroom, I'm hiking with my dog, fishing, paddleboarding or longboarding.",
+        "When I'm not at the showroom, I'm with my family, playing tennis, or skiing when there's snow.",
     }),
   },
   {
@@ -272,36 +279,38 @@ export const SHOWROOMS: Showroom[] = [
       'Guilford',
     ],
     seoClosing: "We're conveniently located right across from Party City on Boston Post Road.",
-    pm: pmNamed('orange', 'Staci Caporuscio', {
-      email: 'SCaporuscio@expresskitchens.com',
+    pm: pmNamed('orange', 'Dan Czernicki', {
+      phone: '(203) 826-8812',
+      email: 'dczernicki@expresskitchens.com',
       intro:
-        "Hi, I'm Staci. I've been a kitchen designer for almost 15 years, 6 of them with Express Kitchens.",
-      bio: "I've worked in several of our showrooms, and the kitchen really is the heart of the home, so helping customers get the one they want never gets old.",
+        "Hi, I'm Dan. I've been designing kitchens with Express Kitchens for over 6 years, and I listen more than I talk.",
+      bio: "Put your trust in me and I'll plan a kitchen built around your space, your family and how you live.",
       steps: [
+        { title: 'Understand your needs', description: 'Your needs come first, always.' },
         {
-          title: 'Listen to what you want',
-          description: 'What would make you happiest in your kitchen? I listen to every word.',
+          title: 'Plan the cabinets',
+          description: 'Built around your space, your family and your life.',
         },
         {
-          title: 'Plan the best kitchen for you',
-          description: "Everything you've told me, within your budget.",
-        },
-        {
-          title: 'Choose your style',
-          description: 'Every door style and color we make, in person.',
+          title: 'Choose your finish',
+          description: 'From open-plan islands to traditional details, in person.',
         },
         {
           title: 'Check every detail',
           description: 'Every cabinet and measurement, before you order.',
         },
-        {
-          title: 'Stay with you',
-          description: "I'll work closely with you right through to the final result.",
-        },
+        { title: 'Stay with you', description: "I'm here to help, even after your kitchen is in." },
       ],
       offDuty:
-        "When I'm not at the showroom, I'm with my family, playing tennis, or skiing when there's snow.",
+        "When I'm not at the showroom, I'm hiking with my dog, fishing, paddleboarding or longboarding.",
     }),
+    // No headshot yet: the live site's photo is a PNG still to be approved and converted.
+    secondPm: {
+      name: 'Gregory Louis',
+      role: 'Project Manager & Design Consultant',
+      phone: '(203) 951-3548',
+      email: 'glouis@expresskitchens.com',
+    },
   },
   {
     slug: 'stamford',
