@@ -4,7 +4,6 @@ import { setRequestLocale } from 'next-intl/server';
 import { type Field } from '@/vibes/soul/form/dynamic-form/schema';
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { LeadFormCard } from '@/vibes/soul/sections/lead-form-card';
-import { PageHero } from '@/vibes/soul/sections/page-kit';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { loadConsultSlots } from '~/lib/forms/appointment-slots';
 import { contactRows, SHOWROOM_OPTIONS } from '~/lib/forms/fields';
@@ -112,27 +111,13 @@ export default async function Book({
           { label: 'Book an appointment', href: '/book' },
         ]}
       />
-      <PageHero
-        actions={[{ label: 'Pick a time', href: '#book', primary: true }]}
-        chipStyle="checks"
-        chips={['60–90 minutes', 'No deposit', 'No obligation', 'Confirmed within 1 business day']}
-        description={
-          chosen
-            ? `Book time with ${chosenPm ?? (chosen.secondPm ? `${chosen.pm.name} or ${chosen.secondPm.name}` : chosen.pm.name)} at our ${chosen.name} showroom. You'll walk the displays together, plan the room and leave with an itemized quote. It takes about an hour and a half, there's no deposit, and you're under no obligation to buy.`
-            : "Every showroom has a Project Manager who plans and prices your kitchen with you. Pick the showroom, a day and a time that suit you, and you'll walk the displays together, plan the room and leave with an itemized quote. It takes about an hour and a half, there's no deposit, and you're under no obligation to buy."
-        }
-        image={{
-          src: '/images/book/hero-door-samples-table.jpg',
-          alt: 'A designer in a red top and a customer at a table, comparing door samples in white, sage, navy and walnut',
-        }}
-        imageStyle="plain"
-        kicker="Schedule a showroom appointment"
-        kickerIsHeading
-        title={chosen ? `Book a visit to ${chosen.name}` : 'Sit down with a designer, in person'}
-      />
       <LeadFormCard
         action={submitBookingLead}
-        description="Your Project Manager confirms by text and email within 1 business day. Times are Eastern."
+        description={`${
+          chosen
+            ? `Book time with ${chosenPm ?? (chosen.secondPm ? `${chosen.pm.name} or ${chosen.secondPm.name}` : chosen.pm.name)} at our ${chosen.name} showroom. `
+            : ''
+        }Your Project Manager confirms by text and email within 1 business day. Times are Eastern.`}
         fields={fields(chosen?.slug)}
         fine={
           <>
@@ -146,17 +131,19 @@ export default async function Book({
           src: '/images/showrooms/book.webp',
           alt: 'A showroom aisle between a marble waterfall island and a navy island, display kitchens beyond',
         }}
-        kicker="Your appointment"
+        imagePriority
+        kicker="Schedule a showroom appointment"
+        kickerIsHeading
         linkedDefaults={chosen ? ['showroom'] : undefined}
         optionLoaders={{ time: loadConsultSlots }}
-        spacing="tight"
+        points={['60–90 minutes', 'No deposit', 'No obligation', 'Confirmed within 1 business day']}
         steps={[
           { title: 'Where', names: ['showroom', 'format'] },
           { title: 'When', names: ['appointmentDate', 'time', 'designer'] },
           { title: 'About you', names: ['name', 'email', 'phone', 'zip', 'rooms', 'notes'] },
         ]}
         submitLabel="Book my appointment"
-        title="Pick a day and a time"
+        title={chosen ? `Book a visit to ${chosen.name}` : 'Pick a day and a time'}
       />
       <CardsRow
         cards={[
