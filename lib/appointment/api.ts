@@ -18,9 +18,20 @@ export interface Designer {
   shortName?: string;
 }
 
-// "Chris", "Dan": the name the visitor sees on the showroom page and in the slot grid.
+// "Chris", "Dan": the first name the showroom pages use.
 export const designerFirstName = (designer: Designer) =>
   designer.shortName ?? designer.name.split(' ')[0] ?? designer.name;
+
+// "Chris Jones", "Dan Czernicki": the full name as the showroom pages print it, for the slot
+// grid headers. The lead still carries `name` as EK's scheduler knows it.
+export const designerDisplayName = (designer: Designer) => {
+  if (!designer.shortName) return designer.name;
+
+  const words = designer.name.split(' ');
+  const lastName = words[words.length - 1] ?? '';
+
+  return `${designer.shortName} ${lastName}`.trim();
+};
 
 // Project Manager ids per showroom, from EK's list of 11 Dec 2026 (PM name, branch, UserID).
 // The API's own /store answer for each id agreed with this list on that day, and the showroom

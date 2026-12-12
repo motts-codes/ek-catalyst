@@ -18,6 +18,7 @@ import {
 import { leadWebhookUrls, postLeadWebhooks } from '../leads/webhook';
 
 import { guardForm } from './anti-spam';
+import { setAppointmentReceipt } from './appointment-receipt';
 
 // One server action for every lead form on the site (design consult, contact, quotes, Pro
 // Program, referrals…). Validates against the form's own field schema, then hands off.
@@ -30,6 +31,8 @@ interface LeadMeta {
   form: string;
   /** Where to send the visitor after a valid submission. */
   confirmPath: string;
+  /** Carry the showroom, designer and slot to the confirmation page (booking forms). */
+  receipt?: boolean;
 }
 
 // Fan-out: every configured channel gets the lead (webhooks such as Pabbly → monday.com and a
@@ -144,12 +147,11 @@ async function submitLead<F extends Field>(
     return { lastResult: submission.reply() };
   }
 
-  await deliverLead(
-    meta.form,
-    withoutHiddenFields(fields, submission.value),
-    extractTracking(formData),
-    optionLabels,
-  );
+  const value = withoutHiddenFields(fields, submission.value);
+
+  await deliverLead(meta.form, value, extractTracking(formData), optionLabels);
+
+  if (meta.receipt) await setAppointmentReceipt(value);
 
   return redirect({ href: meta.confirmPath, locale: await getLocale() });
 }
@@ -219,7 +221,12 @@ export async function submitMultifamilyLead<F extends Field>(...a: LeadArgs<F>) 
 }
 
 export async function submitBookingLead<F extends Field>(...a: LeadArgs<F>) {
-  return submitLead({ form: 'booking', confirmPath: '/book/confirmed' }, a[0], a[1], a[2]);
+  return submitLead(
+    { form: 'booking', confirmPath: '/book/confirmed', receipt: true },
+    a[0],
+    a[1],
+    a[2],
+  );
 }
 
 export async function submitQuoteLead<F extends Field>(...a: LeadArgs<F>) {

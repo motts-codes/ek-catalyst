@@ -83,6 +83,15 @@ phone, product, rooms, scope, showroom, smsConsent, sqft, squares, time, timelin
 topic, type, zip`, plus the two synthetic keys `form` and `source`. (`days` was retired on
 11 Dec 2026 when the consult form moved to a real day and slot.)
 
+## Booking confirmation page
+
+`/book/confirmed` repeats what was just requested (showroom + address or "Video call", Project
+Manager, day, slot) and offers "Add to Google Calendar" and a `.ics` download, both in Eastern time.
+The details travel in a half-hour `ek_booking` cookie (`lib/forms/appointment-receipt.ts`, set by the
+booking action; showroom slug, format, date, slot, designer only, nothing personal). Without the
+cookie (a bookmark, a reload later) the page shows the generic thank-you only. Calendar helpers:
+`lib/appointment/calendar.ts`.
+
 ## Live time slots (Appointment API)
 
 The consult and booking forms' `time` field is a live slot grid: `lib/forms/appointment-slots.ts` (a server
