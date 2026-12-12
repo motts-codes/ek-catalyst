@@ -128,8 +128,8 @@ export default async function Book({
         }
         id="book"
         image={{
-          src: '/images/showrooms/book.webp',
-          alt: 'A showroom aisle between a marble waterfall island and a navy island, display kitchens beyond',
+          src: '/images/book/hero-door-samples-table.jpg',
+          alt: 'A designer in a red top and a customer at a table, comparing door samples in white, sage, navy and walnut',
         }}
         imagePriority
         kicker="Schedule a showroom appointment"
