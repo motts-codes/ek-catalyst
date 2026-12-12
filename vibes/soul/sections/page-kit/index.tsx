@@ -44,6 +44,7 @@ export function RedBox({
   media,
   size = 'default',
   tone = 'red',
+  headingLevel = 'h2',
   className,
 }: {
   kicker?: string;
@@ -51,6 +52,8 @@ export function RedBox({
   children: ReactNode;
   /** `black`: the same panel on near-black (#141414) instead of brand red, copy still white. */
   tone?: 'red' | 'black';
+  /** `h1` when the panel opens the page (a confirmation page with nothing above it). */
+  headingLevel?: 'h1' | 'h2';
   /**
    * A photo (or its placeholder) on the right of the panel, the copy on the left. `bleed`
    * (default) runs the photo to the panel's edges; `enclosed` keeps it inside the panel padding
@@ -66,6 +69,7 @@ export function RedBox({
   size?: 'default' | 'tall';
   className?: string;
 }) {
+  const Heading = headingLevel;
   const copy = (
     <>
       {(Boolean(kicker) || Boolean(title)) && (
@@ -75,7 +79,7 @@ export function RedBox({
               {kicker}
             </p>
           )}
-          {Boolean(title) && <h2 className={homeHeadingClassName}>{title}</h2>}
+          {Boolean(title) && <Heading className={homeHeadingClassName}>{title}</Heading>}
         </div>
       )}
       {children}
