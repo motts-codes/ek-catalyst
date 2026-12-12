@@ -1,22 +1,33 @@
 'use server';
 
 import {
+  type Designer,
+  designerFirstName,
   DESIGNERS_BY_SHOWROOM,
   fetchShowroomSlots,
   isAppointmentApiConfigured,
   ISO_DATE,
+  type ShowroomSlot,
 } from '~/lib/appointment/api';
 
 // Live time slots for the consult forms: the open 90-minute slots of the chosen showroom's
-// designers on the chosen day, from EK's Appointment API. Called from the browser as the visitor
+// designers on the chosen day, from EK's Appointment API, as one merged list (`options`) and one
+// column per designer (`columns`, for the slot grid). Called from the browser as the visitor
 // picks a showroom and a day (DynamicForm `optionLoaders`), so it answers quickly with a note
 // while either is still missing, and never throws: a failure reads as "no times", and the visitor
 // can still send the request and settle the time with the designer.
 
+interface LoadedOption {
+  label: string;
+  value: string;
+}
+
 export interface LoadedOptions {
-  options: Array<{ label: string; value: string }>;
+  options: LoadedOption[];
   /** A short line under the field: why there are no options yet, or what the list shows. */
   note?: string;
+  /** One column per designer: header, the designer's name as the lead carries it, their slots. */
+  columns?: Array<{ label: string; value: string; options: LoadedOption[] }>;
 }
 
 // The slots every showroom runs when the API cannot be asked (no key in this environment).
@@ -40,6 +51,16 @@ function daysFromToday(date: string): number {
   return Math.round((target - today) / 86400000);
 }
 
+// The field's value is the slot's label, so a lead reads "9:00 AM – 10:30 AM ET".
+const asOption = (slot: ShowroomSlot): LoadedOption => ({ label: slot.label, value: slot.label });
+
+const columnsFor = (designers: Designer[], slotsOf: (designer: Designer) => LoadedOption[]) =>
+  designers.map((designer) => ({
+    label: designerFirstName(designer),
+    value: designer.name,
+    options: slotsOf(designer),
+  }));
+
 export async function loadConsultSlots(values: Record<string, string>): Promise<LoadedOptions> {
   const showroom = values.showroom?.trim() ?? '';
   const date = values.appointmentDate?.trim() ?? '';
@@ -59,8 +80,10 @@ export async function loadConsultSlots(values: Record<string, string>): Promise<
     return { options: [], note: 'Pick a day within the next few months.' };
   }
 
+  const designers = DESIGNERS_BY_SHOWROOM[showroom] ?? [];
+
   if (!isAppointmentApiConfigured()) {
-    return { options: GENERIC_SLOTS };
+    return { options: GENERIC_SLOTS, columns: columnsFor(designers, () => GENERIC_SLOTS) };
   }
 
   try {
@@ -74,7 +97,12 @@ export async function loadConsultSlots(values: Record<string, string>): Promise<
     }
 
     return {
-      options: slots.map((slot) => ({ label: slot.label, value: slot.label })),
+      options: slots.map(asOption),
+      columns: columnsFor(designers, (designer) =>
+        slots
+          .filter((slot) => slot.designers.some((d) => d.userId === designer.userId))
+          .map(asOption),
+      ),
       note: 'Live availability. Each consult runs about 90 minutes.',
     };
   } catch {

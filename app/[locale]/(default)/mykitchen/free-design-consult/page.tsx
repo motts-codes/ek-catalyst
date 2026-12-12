@@ -25,7 +25,7 @@ const HOW_IT_WORKS = [
   {
     title: 'We get back to you within 1 business day.',
     description:
-      'Pick an open time as you request, or leave it to us: a designer confirms the time and how you’d like to meet.',
+      'Pick an open time with the designer you’d like, or leave it to us: a designer confirms the time and how you’d like to meet.',
   },
   {
     title: 'You go through it together.',
@@ -117,23 +117,22 @@ const FIELDS: Array<Field | Field[]> = [
     options: SHOWROOM_OPTIONS,
   },
   // A real day and a real open slot, from EK's appointment calendar (lib/forms/appointment-slots.ts):
-  // the list follows the showroom and the day. Both optional: the designer can also set the time.
-  [
-    {
-      type: 'date',
-      name: 'appointmentDate',
-      label: 'A day that suits you',
-      minDate: 'today',
-    },
-    {
-      type: 'select',
-      name: 'time',
-      label: 'An open time (ET)',
-      placeholder: 'Pick a time',
-      options: [],
-      optionsFrom: ['showroom', 'appointmentDate'],
-    },
-  ],
+  // the grid follows the showroom and the day, one column per designer, and picking a cell also
+  // names the designer. Both optional: the designer can also set the time.
+  {
+    type: 'date',
+    name: 'appointmentDate',
+    label: 'A day that suits you',
+    minDate: 'today',
+  },
+  {
+    type: 'slot-grid',
+    name: 'time',
+    label: 'An open time (ET)',
+    optionsFrom: ['showroom', 'appointmentDate'],
+    designerField: 'designer',
+  },
+  { type: 'hidden', name: 'designer' },
 ];
 
 const PRO_FIELDS: Array<Field | Field[]> = [
@@ -213,7 +212,10 @@ export default async function FreeDesign({ params }: { params: Promise<{ locale:
         steps={[
           { title: 'Your kitchen', names: ['layout', 'island'] },
           { title: 'Details', names: ['timing', 'budget', 'notes'] },
-          { title: 'How to meet', names: ['format', 'showroom', 'appointmentDate', 'time'] },
+          {
+            title: 'How to meet',
+            names: ['format', 'showroom', 'appointmentDate', 'time', 'designer'],
+          },
           { title: 'About you', names: ['name', 'email', 'phone', 'zip', 'company'] },
         ]}
         submitLabel="Request my free consult"

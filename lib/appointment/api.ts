@@ -12,15 +12,22 @@ const BASE =
 
 export interface Designer {
   userId: number;
+  /** As EK's scheduler knows them; this is what a lead carries. */
   name: string;
+  /** The first name the showroom pages use, when it differs from the first word of `name`. */
+  shortName?: string;
 }
+
+// "Chris", "Dan": the name the visitor sees on the showroom page and in the slot grid.
+export const designerFirstName = (designer: Designer) =>
+  designer.shortName ?? designer.name.split(' ')[0] ?? designer.name;
 
 // Project Manager ids per showroom, from EK's list of 11 Dec 2026 (PM name, branch, UserID).
 // The API's own /store answer for each id agreed with this list on that day, and the showroom
 // pages (lib/pages/showrooms.ts) follow the same list since 12 Dec 2026.
 export const DESIGNERS_BY_SHOWROOM: Record<string, Designer[]> = {
   newington: [
-    { userId: 32785, name: 'Christopher L Jones' },
+    { userId: 32785, name: 'Christopher L Jones', shortName: 'Chris' },
     { userId: 68574, name: 'Ulrike Robinson' },
   ],
   bristol: [
@@ -29,7 +36,7 @@ export const DESIGNERS_BY_SHOWROOM: Record<string, Designer[]> = {
   ],
   orange: [
     { userId: 79936, name: 'Gregory Louis' },
-    { userId: 31420, name: 'Daniel A Czernicki' },
+    { userId: 31420, name: 'Daniel A Czernicki', shortName: 'Dan' },
   ],
   brookfield: [{ userId: 77989, name: 'Staci Caporuscio' }],
   'new-london': [{ userId: 77988, name: 'Lanaisha Rodrigues' }],

@@ -47,6 +47,7 @@ import { TrackingFields } from '@/vibes/soul/form/tracking-fields';
 import { Button, ButtonProps } from '@/vibes/soul/primitives/button';
 
 import { LiveSelect, type OptionsLoader } from './live-select';
+import { LiveSlotGrid } from './live-slot-grid';
 import { formatUsPhone } from './phone';
 import { requiredMessageFor } from './required-message';
 import {
@@ -669,11 +670,13 @@ export function DynamicForm<F extends Field>({
     return formFields[field.showWhen.field]?.value !== field.showWhen.equals;
   };
   const fieldClass = (field: F) => clsx(stepClass(field.name), hiddenBy(field) && 'hidden');
-  // For a select with `optionsFrom`: its loader and the current values of the fields it follows.
+  // For a select or slot grid with `optionsFrom`: its loader and the current values of the
+  // fields it follows.
   const liveOptionsFor = (field: F) => {
     const loader = optionLoaders?.[field.name];
 
-    if (field.type !== 'select' || field.optionsFrom == null || loader == null) return undefined;
+    if (field.type !== 'select' && field.type !== 'slot-grid') return undefined;
+    if (field.optionsFrom == null || loader == null) return undefined;
 
     const dependencies = Object.fromEntries(
       field.optionsFrom.map((name) => {
@@ -685,6 +688,9 @@ export function DynamicForm<F extends Field>({
 
     return { loader, dependencies };
   };
+  // A slot grid writes the designer of the chosen slot into a second, hidden field.
+  const designerFieldFor = (field: F) =>
+    field.type === 'slot-grid' ? formFields[field.designerField] : undefined;
 
   return (
     <FormProvider context={form.context}>
@@ -745,6 +751,7 @@ export function DynamicForm<F extends Field>({
 
                     return (
                       <DynamicFormField
+                        designerFormField={designerFieldFor(f)}
                         field={f}
                         formField={groupFormField}
                         key={groupFormField.id}
@@ -763,6 +770,7 @@ export function DynamicForm<F extends Field>({
             return (
               <div className={fieldClass(field)} key={formField.id}>
                 <DynamicFormField
+                  designerFormField={designerFieldFor(field)}
                   field={field}
                   formField={formField}
                   liveOptions={liveOptionsFor(field)}
@@ -862,16 +870,40 @@ function SubmitButton({
 }
 
 function DynamicFormField({
+  designerFormField,
   field,
   formField,
   liveOptions,
 }: {
+  /** For a slot grid: the hidden field that takes the designer of the chosen slot. */
+  designerFormField?: FieldMetadata<string | string[] | number | boolean | Date | undefined>;
   field: Field;
   formField: FieldMetadata<string | string[] | number | boolean | Date | undefined>;
-  /** Set for a select whose options follow other fields (see `optionLoaders`). */
+  /** Set for a select or slot grid whose options follow other fields (see `optionLoaders`). */
   liveOptions?: { loader: OptionsLoader; dependencies: Record<string, string> };
 }) {
   const controls = useInputControl(formField);
+
+  if (field.type === 'slot-grid') {
+    // Without a loader or its designer field the grid has nothing to show.
+    if (liveOptions == null || designerFormField == null) return null;
+
+    return (
+      <LiveSlotGrid
+        dependencies={liveOptions.dependencies}
+        designerFormField={designerFormField}
+        errors={formField.errors}
+        key={field.name}
+        label={field.label}
+        loader={liveOptions.loader}
+        onBlur={controls.blur}
+        onFocus={controls.focus}
+        onValueChange={controls.change}
+        required={formField.required}
+        value={typeof controls.value === 'string' ? controls.value : ''}
+      />
+    );
+  }
 
   if (field.type === 'select' && liveOptions != null) {
     return (
