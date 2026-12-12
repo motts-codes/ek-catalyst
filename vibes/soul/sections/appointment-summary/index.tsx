@@ -4,6 +4,7 @@ import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { RedBox } from '@/vibes/soul/sections/page-kit';
 import { Actions, type PageAction } from '@/vibes/soul/sections/page-kit/actions';
+import { Image } from '~/components/image';
 
 // The appointment the visitor just asked for, repeated on the confirmation page: the details as
 // a list with icons on the left, the two ways to put it in a calendar on the right. Presentation
@@ -45,11 +46,14 @@ export function AppointmentSummary({
   calendar,
   actions = [],
   headingLevel = 'h2',
+  illustration,
 }: {
   kicker?: string;
   title: string;
   /** `h1` when the panel is the first thing on the page. */
   headingLevel?: 'h1' | 'h2';
+  /** A decorative picture under the calendar buttons (the calendar-and-clock render). */
+  illustration?: { src: string; width: number; height: number };
   rows: SummaryRow[];
   note?: string;
   calendar?: CalendarLinks;
@@ -120,6 +124,16 @@ export function AppointmentSummary({
                   </span>
                 </ButtonLink>
               </div>
+              {illustration != null && (
+                <Image
+                  alt=""
+                  aria-hidden
+                  className="mt-8 hidden w-44 max-w-full drop-shadow-[0_18px_30px_rgba(0,0,0,0.25)] @3xl:block @5xl:w-52"
+                  height={illustration.height}
+                  src={illustration.src}
+                  width={illustration.width}
+                />
+              )}
             </div>
           )}
         </div>
