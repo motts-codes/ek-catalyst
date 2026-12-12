@@ -85,6 +85,9 @@ export function LiveSlotGrid({
   };
 
   const showHeaders = columns.some((column) => column.label !== '');
+  // One designer: the pills wrap three or four across under the name instead of one tall column.
+  // Two or more: one column each so the same time reads side by side.
+  const single = columns.length === 1;
   let note = state.note;
 
   if (state.loading && rows.length === 0) note = 'Loading open times…';
@@ -104,14 +107,21 @@ export function LiveSlotGrid({
           onFocus={onFocus}
           onValueChange={pick}
           required={required}
-          style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}
+          style={{
+            gridTemplateColumns: single
+              ? 'repeat(auto-fill, minmax(9.5rem, 1fr))'
+              : `repeat(${columns.length}, minmax(0, 1fr))`,
+          }}
           value={picked}
         >
           {showHeaders &&
             columns.map((column) => (
               <span
                 aria-hidden
-                className="px-1 py-1.5 text-sm font-bold leading-tight text-primary"
+                className={clsx(
+                  'px-1 py-1.5 text-sm font-bold leading-tight text-primary',
+                  single && 'col-span-full',
+                )}
                 key={column.value}
               >
                 {column.label}
