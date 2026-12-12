@@ -304,13 +304,10 @@ export const SHOWROOMS: Showroom[] = [
       offDuty:
         "When I'm not at the showroom, I'm hiking with my dog, fishing, paddleboarding or longboarding.",
     }),
-    // No headshot yet: the live site's photo is a PNG still to be approved and converted.
-    secondPm: {
-      name: 'Gregory Louis',
-      role: 'Project Manager & Design Consultant',
+    secondPm: pmNamed('orange', 'Gregory Louis', {
       phone: '(203) 951-3548',
       email: 'glouis@expresskitchens.com',
-    },
+    }),
   },
   {
     slug: 'stamford',
