@@ -2,9 +2,9 @@ import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
-import { PageHero } from '@/vibes/soul/sections/page-kit';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
-import { SAMPLES_HREF } from '~/lib/home/home-content';
+import { AppointmentConfirmed } from '~/components/appointment-confirmed';
+import { readAppointmentReceipt } from '~/lib/forms/appointment-receipt';
 import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/mykitchen/free-design-consult/confirmed', {
@@ -20,6 +20,8 @@ export default async function FreeDesignConfirmed({
 
   setRequestLocale(locale);
 
+  const receipt = await readAppointmentReceipt();
+
   return (
     <>
       <PageBreadcrumbs
@@ -28,20 +30,7 @@ export default async function FreeDesignConfirmed({
           { label: 'Requested', href: '/mykitchen/free-design-consult/confirmed' },
         ]}
       />
-      <PageHero
-        actions={[
-          { label: 'Order free samples', href: SAMPLES_HREF, primary: true },
-          {
-            label: 'See our best-selling kitchens',
-            href: '/inspiration/best-sellers',
-            style: 'outline',
-          },
-        ]}
-        description="Thank you. A designer will call you within 1 business day to confirm the day, the time and the way you'd like to meet. Until then, there's nothing you need to do. Bring a photo of the room, rough measurements if you have them, or nothing at all."
-        kicker="Request received"
-        textOnly
-        title="Your consult is on its way"
-      />
+      <AppointmentConfirmed kind="consult" receipt={receipt} />
       <CardsRow
         cards={[
           {
