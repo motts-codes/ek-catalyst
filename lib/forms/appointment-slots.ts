@@ -7,6 +7,7 @@ import {
   fetchShowroomSlots,
   isAppointmentApiConfigured,
   ISO_DATE,
+  minutesOf,
   type ShowroomSlot,
 } from '~/lib/appointment/api';
 
@@ -51,6 +52,35 @@ function daysFromToday(date: string): number {
   return Math.round((target - today) / 86400000);
 }
 
+// The showroom clock: today's date and the minutes since midnight, US Eastern.
+function easternNow(): { date: string; minutes: number } {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).formatToParts(new Date());
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '00';
+
+  return {
+    date: `${get('year')}-${get('month')}-${get('day')}`,
+    minutes: Number(get('hour')) * 60 + Number(get('minute')),
+  };
+}
+
+// Slots that have already started today are no use to anyone: the API lists them until the day
+// ends, so they are dropped here.
+function notYetStarted(slots: ShowroomSlot[], date: string): ShowroomSlot[] {
+  const now = easternNow();
+
+  if (date !== now.date) return slots;
+
+  return slots.filter((slot) => minutesOf(slot.value.split('-')[0] ?? '') > now.minutes);
+}
+
 // The field's value is the slot's label, so a lead reads "9:00 AM – 10:30 AM ET".
 const asOption = (slot: ShowroomSlot): LoadedOption => ({ label: slot.label, value: slot.label });
 
@@ -87,7 +117,7 @@ export async function loadConsultSlots(values: Record<string, string>): Promise<
   }
 
   try {
-    const slots = await fetchShowroomSlots(showroom, date);
+    const slots = notYetStarted(await fetchShowroomSlots(showroom, date), date);
 
     if (slots.length === 0) {
       return {

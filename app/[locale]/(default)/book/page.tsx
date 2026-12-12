@@ -6,44 +6,19 @@ import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { LeadFormCard } from '@/vibes/soul/sections/lead-form-card';
 import { PageHero } from '@/vibes/soul/sections/page-kit';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
+import { loadConsultSlots } from '~/lib/forms/appointment-slots';
 import { contactRows, SHOWROOM_OPTIONS } from '~/lib/forms/fields';
 import { submitBookingLead } from '~/lib/forms/submit-lead';
-import { getShowroom, SHOWROOMS } from '~/lib/pages/showrooms';
+import { getShowroom } from '~/lib/pages/showrooms';
 import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/book');
 
-// Appointment slots are 90 minutes, from opening to the last slot that finishes by 6 PM.
-const TIME_OPTIONS = ['9:00 AM', '10:30 AM', '12:00 PM', '1:30 PM', '3:00 PM', '4:30 PM'].map(
-  (t) => ({ label: `${t} ET`, value: t }),
-);
-
-// Showrooms with two Project Managers get a "who would you like to meet?" choice that appears
-// only while that showroom is selected. `preferred` (from a "Book with Chris" link) preselects
-// that person; otherwise the first PM is selected. There is no "no preference": the
-// appointment API books against one designer, so the visitor picks one of the two.
-const pmFieldName = (slug: string) => `pm-${slug}`;
-
-function pmChoices(preferred?: { showroom: string; pm: string }): Field[] {
-  return SHOWROOMS.filter((s) => s.secondPm != null).map((s) => ({
-    type: 'radio-group',
-    name: pmFieldName(s.slug),
-    label: `Who would you like to meet at ${s.name}?`,
-    options: [
-      { label: s.pm.name, value: s.pm.name },
-      { label: s.secondPm?.name ?? '', value: s.secondPm?.name ?? '' },
-    ],
-    defaultValue: preferred?.showroom === s.slug ? preferred.pm : s.pm.name,
-    showWhen: { field: 'showroom', equals: s.slug },
-  }));
-}
-
-const PM_CHOICES = pmChoices();
-
-function fields(
-  showroom: string | undefined,
-  preferred?: { showroom: string; pm: string },
-): Array<Field | Field[]> {
+// The showroom first, then a day and a live open slot (lib/forms/appointment-slots.ts): the
+// grid follows the showroom and the day, one column per Project Manager, and picking a cell
+// names the Project Manager too. There is no "no preference" here: the appointment API books
+// against one designer, so the visitor picks a cell.
+function fields(showroom: string | undefined): Array<Field | Field[]> {
   return [
     {
       type: 'select',
@@ -53,7 +28,6 @@ function fields(
       options: SHOWROOM_OPTIONS,
       defaultValue: showroom,
     },
-    ...pmChoices(preferred),
     {
       type: 'radio-group',
       name: 'format',
@@ -75,12 +49,15 @@ function fields(
       minDate: 'today',
     },
     {
-      type: 'select',
+      type: 'slot-grid',
       name: 'time',
-      label: 'Pick a time (each slot is 90 minutes)',
+      label: 'Pick an open time (ET, each slot is about 90 minutes)',
       required: true,
-      options: TIME_OPTIONS,
+      requiredMessage: 'Please pick an open time',
+      optionsFrom: ['showroom', 'appointmentDate'],
+      designerField: 'designer',
     },
+    { type: 'hidden', name: 'designer' },
     ...contactRows(),
     {
       type: 'checkbox-group',
@@ -105,7 +82,8 @@ function fields(
 }
 
 // One form in three steps: where (showroom, how you'd like to meet), when (date, time), then your
-// details. The showroom is preselected when you arrive from a showroom page.
+// details. The showroom is preselected when you arrive from a showroom page; a "Book with Dan"
+// link also names Dan in the intro, and his column is right there in the grid.
 export default async function Book({
   params,
   searchParams,
@@ -118,13 +96,13 @@ export default async function Book({
   setRequestLocale(locale);
 
   const chosen = showroom ? getShowroom(showroom) : undefined;
-  // The Project Manager named in the link, if they really work at the chosen showroom and the
-  // form has a choice to make there (one-PM showrooms have no such field).
+  // The Project Manager named in the link, if they really work at the chosen showroom.
   const chosenPm =
-    chosen?.secondPm != null && pm != null && [chosen.pm.name, chosen.secondPm.name].includes(pm)
+    chosen != null &&
+    pm != null &&
+    [chosen.pm.name, chosen.secondPm?.name].filter((name) => name != null).includes(pm)
       ? pm
       : undefined;
-  const preferred = chosen && chosenPm ? { showroom: chosen.slug, pm: chosenPm } : undefined;
 
   return (
     <>
@@ -155,11 +133,12 @@ export default async function Book({
       <LeadFormCard
         action={submitBookingLead}
         description="Your Project Manager confirms by text and email within 1 business day. Times are Eastern."
-        fields={fields(chosen?.slug, preferred)}
+        fields={fields(chosen?.slug)}
         fine={
           <>
-            Showrooms are closed on Sundays, and some on Mondays. If the slot you choose turns out
-            to be taken, your Project Manager will offer the nearest one when they confirm.
+            The times shown are live from each Project Manager's calendar. Showrooms are closed on
+            Sundays, and some on Mondays. If the slot you choose is taken before we confirm, your
+            Project Manager will offer the nearest one.
           </>
         }
         id="book"
@@ -168,13 +147,12 @@ export default async function Book({
           alt: 'A showroom aisle between a marble waterfall island and a navy island, display kitchens beyond',
         }}
         kicker="Your appointment"
-        linkedDefaults={
-          chosen ? ['showroom', ...(preferred ? [pmFieldName(chosen.slug)] : [])] : undefined
-        }
+        linkedDefaults={chosen ? ['showroom'] : undefined}
+        optionLoaders={{ time: loadConsultSlots }}
         spacing="tight"
         steps={[
-          { title: 'Where', names: ['showroom', ...PM_CHOICES.map((f) => f.name), 'format'] },
-          { title: 'When', names: ['appointmentDate', 'time'] },
+          { title: 'Where', names: ['showroom', 'format'] },
+          { title: 'When', names: ['appointmentDate', 'time', 'designer'] },
           { title: 'About you', names: ['name', 'email', 'phone', 'zip', 'rooms', 'notes'] },
         ]}
         submitLabel="Book my appointment"
