@@ -130,6 +130,7 @@ export default async function Book({
         image={{
           src: '/images/book/hero-door-samples-table.jpg',
           alt: 'A designer in a red top and a customer at a table, comparing door samples in white, sage, navy and walnut',
+          fit: 'contain',
         }}
         imagePriority
         kicker="Schedule a showroom appointment"
@@ -137,6 +138,7 @@ export default async function Book({
         linkedDefaults={chosen ? ['showroom'] : undefined}
         optionLoaders={{ time: loadConsultSlots }}
         points={['60–90 minutes', 'No deposit', 'No obligation', 'Confirmed within 1 business day']}
+        spacing="snug"
         steps={[
           { title: 'Where', names: ['showroom', 'format'] },
           { title: 'When', names: ['appointmentDate', 'time', 'designer'] },
