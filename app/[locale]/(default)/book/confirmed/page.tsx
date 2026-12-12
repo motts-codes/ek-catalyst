@@ -39,6 +39,14 @@ function summaryFor(receipt: AppointmentReceipt | null) {
   const window = appointmentWindow(receipt.appointmentDate, receipt.time);
   const rows: SummaryRow[] = [];
 
+  if (receipt.designer) {
+    rows.push({
+      icon: 'person',
+      label: 'Project Manager',
+      value: designerLabel(receipt.showroom, receipt.designer),
+    });
+  }
+
   if (showroom) {
     rows.push(
       video
@@ -57,16 +65,8 @@ function summaryFor(receipt: AppointmentReceipt | null) {
     );
   }
 
-  if (receipt.designer) {
-    rows.push({
-      icon: 'person',
-      label: 'Project Manager',
-      value: designerLabel(receipt.showroom, receipt.designer),
-    });
-  }
-
   if (window) {
-    rows.push({ icon: 'day', label: 'Day', value: longEasternDate(window.start) });
+    rows.push({ icon: 'day', label: 'Date', value: longEasternDate(window.start) });
     rows.push({ icon: 'time', label: 'Time', value: receipt.time });
   }
 
