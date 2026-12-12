@@ -29,8 +29,11 @@ interface Props<F extends Field> {
   /** Fields, or rows of fields rendered side by side. */
   fields: Array<F | F[]>;
   submitLabel?: string;
-  /** Photo for the left half of the card. Without one the form sits centred on its own. */
-  image?: { src: string; alt: string };
+  /**
+   * Photo for the left half of the card. Without one the form sits centred on its own. `contain`
+   * shows the whole picture on white (a studio shot) instead of cropping it to the column.
+   */
+  image?: { src: string; alt: string; fit?: 'cover' | 'contain' };
   /** The card opens the page (no hero above): its photo loads eagerly with high priority. */
   imagePriority?: boolean;
   /** Small print under the button; defaults to the privacy line. */
@@ -39,8 +42,11 @@ interface Props<F extends Field> {
   steps?: FormStep[];
   /** Fields whose default came from the link the visitor arrived by (see DynamicForm). */
   linkedDefaults?: string[];
-  /** `tight` trims the space above the card (when a hero sits directly above it). */
-  spacing?: 'default' | 'tight';
+  /**
+   * `tight` trims the space above the card (when a hero sits directly above it); `snug` leaves a
+   * little (when only the breadcrumbs sit above it).
+   */
+  spacing?: 'default' | 'tight' | 'snug';
   /** Live option lists by field name, for selects with `optionsFrom` (see DynamicForm). */
   optionLoaders?: Record<string, OptionsLoader>;
 }
@@ -75,7 +81,11 @@ export function LeadFormCard<F extends Field>({
       <div
         className={clsx(
           'mx-auto max-w-screen-2xl px-6 pb-14 @xl:px-9 @xl:pb-16 @4xl:px-14 @4xl:pb-20',
-          spacing === 'tight' ? 'pt-2 @xl:pt-4' : 'pt-14 @xl:pt-16 @4xl:pt-20',
+          {
+            default: 'pt-14 @xl:pt-16 @4xl:pt-20',
+            tight: 'pt-2 @xl:pt-4',
+            snug: 'pt-5 @xl:pt-6',
+          }[spacing],
         )}
       >
         <div
@@ -86,10 +96,15 @@ export function LeadFormCard<F extends Field>({
         >
           {image != null && (
             <div className="relative hidden p-4 @3xl:block @4xl:p-5">
-              <div className="relative h-full min-h-[560px] overflow-hidden rounded-[1.5rem] bg-contrast-100">
+              <div
+                className={clsx(
+                  'relative h-full min-h-[560px] overflow-hidden rounded-[1.5rem]',
+                  image.fit === 'contain' ? 'bg-white' : 'bg-contrast-100',
+                )}
+              >
                 <Image
                   alt={image.alt}
-                  className="object-cover"
+                  className={image.fit === 'contain' ? 'object-contain' : 'object-cover'}
                   fetchPriority={imagePriority ? 'high' : undefined}
                   fill
                   preload={imagePriority}
