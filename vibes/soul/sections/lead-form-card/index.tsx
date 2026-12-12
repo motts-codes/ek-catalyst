@@ -116,7 +116,10 @@ export function LeadFormCard<F extends Field>({
           )}
           <div className="flex items-center px-6 py-10 @xl:px-10 @3xl:py-14 @4xl:px-16">
             <div
-              className={clsx('w-full', image != null ? 'mx-auto max-w-lg' : 'mx-auto max-w-2xl')}
+              className={clsx(
+                'group/card w-full',
+                image != null ? 'mx-auto max-w-lg' : 'mx-auto max-w-2xl',
+              )}
             >
               {Boolean(kicker) && (
                 <KickerTag className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)]">
@@ -135,7 +138,9 @@ export function LeadFormCard<F extends Field>({
                 </p>
               )}
               {points.length > 0 && (
-                <ul className="mt-4 grid w-fit max-w-full gap-x-8 gap-y-2 @md:grid-cols-[max-content_max-content]">
+                // On a stepped form the promises step aside for the last step (the visitor's
+                // details), so the card stays short where it matters.
+                <ul className="mt-4 grid w-fit max-w-full gap-x-8 gap-y-2 group-has-[li[aria-current=step]:last-child]/card:hidden @md:grid-cols-[max-content_max-content]">
                   {points.map((point) => (
                     <li className="inline-flex items-center gap-2 text-sm font-medium" key={point}>
                       <StarCheck
