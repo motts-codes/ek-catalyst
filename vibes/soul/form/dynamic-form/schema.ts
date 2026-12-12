@@ -59,6 +59,19 @@ type SelectField = {
   optionsFrom?: string[];
 } & FormField;
 
+/**
+ * Open appointment slots as a grid: one column per designer, one row per start time, each open
+ * cell a radio. Picking a cell sets this field to the slot and `designerField` (a hidden field in
+ * the same form) to the designer. Options always come from `optionLoaders[name]`, asked again
+ * whenever one of `optionsFrom` changes; the loader answers `columns`.
+ */
+type SlotGridField = {
+  type: 'slot-grid';
+  optionsFrom: string[];
+  designerField: string;
+  defaultValue?: string;
+} & FormField;
+
 type CheckboxField = {
   type: 'checkbox';
   defaultValue?: string;
@@ -199,6 +212,7 @@ export type Field =
   | PictureRadioField
   | ButtonRadioField
   | SelectField
+  | SlotGridField
   | PasswordField
   | ConfirmPasswordField
   | EmailInputField
