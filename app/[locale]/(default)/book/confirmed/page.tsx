@@ -107,6 +107,7 @@ function summaryFor(receipt: AppointmentReceipt | null) {
       actions={actions}
       calendar={calendar}
       headingLevel="h1"
+      illustration={{ src: '/images/book/calendar-check.webp', width: 640, height: 617 }}
       kicker="Showroom appointment"
       note={
         window
