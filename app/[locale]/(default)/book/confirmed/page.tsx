@@ -38,21 +38,32 @@ function summaryFor(receipt: AppointmentReceipt | null) {
   if (showroom) {
     rows.push(
       video
-        ? { label: 'Format', value: 'Video call', detail: `With our ${showroom.name} team` }
-        : { label: 'Showroom', value: `${showroom.name} showroom`, detail: showroom.address },
+        ? {
+            icon: 'video',
+            label: 'Format',
+            value: 'Video call',
+            detail: `With our ${showroom.name} team`,
+          }
+        : {
+            icon: 'showroom',
+            label: 'Showroom',
+            value: `${showroom.name} showroom`,
+            detail: showroom.address,
+          },
     );
   }
 
   if (receipt.designer) {
     rows.push({
+      icon: 'person',
       label: 'Project Manager',
       value: designerLabel(receipt.showroom, receipt.designer),
     });
   }
 
   if (window) {
-    rows.push({ label: 'Day', value: longEasternDate(window.start) });
-    rows.push({ label: 'Time', value: receipt.time });
+    rows.push({ icon: 'day', label: 'Day', value: longEasternDate(window.start) });
+    rows.push({ icon: 'time', label: 'Time', value: receipt.time });
   }
 
   if (rows.length === 0) return null;
@@ -94,7 +105,7 @@ function summaryFor(receipt: AppointmentReceipt | null) {
       kicker="Requested for"
       note={
         window
-          ? 'Add it to your calendar now so the day is held; the entry can be moved if your Project Manager suggests a different time.'
+          ? 'Hold the day now. The entry is easy to move if your Project Manager suggests a different time.'
           : 'Your Project Manager will suggest a day and time when they call.'
       }
       rows={rows}
