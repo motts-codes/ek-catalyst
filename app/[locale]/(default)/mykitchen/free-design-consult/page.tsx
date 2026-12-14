@@ -50,6 +50,7 @@ const FIELDS: Array<Field | Field[]> = [
       ...SHAPES.map((shape) => ({
         value: shape.id,
         label: shape.label,
+        // Decorative: the option's label names the layout the sketch shows.
         image: { src: shape.image.src, alt: '' },
       })),
       { value: 'unsure', label: 'Not sure yet' },

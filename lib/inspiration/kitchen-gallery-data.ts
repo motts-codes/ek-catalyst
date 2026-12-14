@@ -79,7 +79,7 @@ function allKitchens(
             id: String(line.entityId),
             ref: collectionRef(line.entityId),
             name: line.name,
-            image: { src, alt: `${line.name} kitchen` },
+            image: { src, alt: `Kitchen with ${line.name} cabinets` },
           },
         ]
       : [];
@@ -145,7 +145,10 @@ export function resolveGalleryColumns(
                   finishTypes: [],
                   colorCount: 0,
                   href: slot.href || '/cabinets/assembled-cabinets',
-                  image: { src: slot.src, alt: slot.name ? `${slot.name} kitchen` : 'A kitchen' },
+                  image: {
+                    src: slot.src,
+                    alt: slot.name ? `Kitchen with ${slot.name} cabinets` : 'A kitchen',
+                  },
                 },
               ]
             : [];

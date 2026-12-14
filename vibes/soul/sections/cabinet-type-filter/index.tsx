@@ -62,6 +62,7 @@ export function CabinetTypeFilter({
                   href={hrefFor(type.value)}
                   scroll={false}
                 >
+                  {/* Decorative: the label beneath names the cabinet type. */}
                   <Image
                     alt=""
                     className={clsx(

@@ -12,6 +12,7 @@ import { collectionProgramPath } from './collection-url';
 import { doorHasOwnMargin } from './door-photo';
 import { shortCollectionName } from './collection-name';
 import { isPerFinish, LISTING_FINISHES } from './finish-mode';
+import { collectionImageAlt } from './image-alt';
 import {
   sampleForFinish,
   sampleHrefFor,
@@ -323,6 +324,11 @@ function parseJson<T>(value: string | undefined): T | undefined {
   }
 }
 
+// Which photo the card's cover is, for its alt text.
+function cardCoverKind(cover: string | undefined, named: { kitchen?: string }): 'kitchen' | 'door' {
+  return cover != null && cover === named.kitchen ? 'kitchen' : 'door';
+}
+
 // Audience-aware card imagery. Gallery order is [door-sample, …, kitchen] (image 1 = door sample,
 // last image = kitchen). Homeowners get the aspirational kitchen as the cover with the door sample
 // revealed on hover; contractors get the door sample straight up with no hover flourish.
@@ -501,8 +507,14 @@ export const getCabinetLines = cache(async (program: CabinetProgram): Promise<Ca
       });
       const { cover, hover, containCover } = pickCardImages(named, audience);
       const mainSrc = cover ?? child.image?.url; // fall back to native BC category image
-      const image = mainSrc ? { src: mainSrc, alt: child.name } : undefined;
-      const hoverImage = hover ? { src: hover, alt: `${child.name} door sample` } : undefined;
+      // The cover is the kitchen (homeowners) or the door sample (pros, or no kitchen photo);
+      // the hover image, when there is one, is the door sample.
+      const altFor = (kind: 'kitchen' | 'door') =>
+        collectionImageAlt({ collection: child.name, finish: named.finish, kind });
+      const image = mainSrc
+        ? { src: mainSrc, alt: altFor(cardCoverKind(cover, named)) }
+        : undefined;
+      const hoverImage = hover ? { src: hover, alt: altFor('door') } : undefined;
 
       // Filter-panel facets: colours (see CabinetLineFacets), construction, style, finish types.
       const colorIds = spec?.color_ids ?? [];

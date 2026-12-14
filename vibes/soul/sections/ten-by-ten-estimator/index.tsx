@@ -739,6 +739,7 @@ function PictureChoice({
       >
         <span className={clsx('relative block w-full bg-[#f6f6f8]', aspect)}>
           {picture ? (
+            // Decorative: the option's label beneath names what the picture shows.
             <Image
               alt=""
               className={clsx(
@@ -1125,6 +1126,7 @@ function ResultStep({
               <PickRow edit={() => w.go(3)} label="Door style" value={w.door ?? 'Not chosen yet'}>
                 {door ? (
                   <span className="relative size-9 shrink-0 overflow-hidden rounded-lg border border-contrast-100 bg-[#f6f6f8]">
+                    {/* Decorative: the row's value text names the pick. */}
                     <Image
                       alt=""
                       className="object-contain p-0.5"
@@ -1139,6 +1141,7 @@ function ResultStep({
               <PickRow edit={() => w.go(4)} label="Color" value={colorLabel(w)}>
                 {finishDoor ? (
                   <span className="relative size-9 shrink-0 overflow-hidden rounded-lg border border-contrast-100 bg-[#f6f6f8]">
+                    {/* Decorative: the row's value text names the pick. */}
                     <Image
                       alt=""
                       className="object-contain p-0.5"
@@ -1160,6 +1163,7 @@ function ResultStep({
                 ) : null}
                 {!hex && w.colorMode === 'single' && door ? (
                   <span className="relative size-9 shrink-0 overflow-hidden rounded-full border border-contrast-100 bg-[#f6f6f8]">
+                    {/* Decorative: the row's value text names the colour. */}
                     <Image
                       alt=""
                       className="object-cover"

@@ -11,6 +11,7 @@ import { SamplesCallout } from '@/vibes/soul/sections/samples-callout';
 import { StoryBand } from '@/vibes/soul/sections/story-band';
 import { locales } from '~/i18n/locales';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
+import { collectionImageAlt } from '~/lib/cabinets/image-alt';
 import { LINE_CARDS, LINE_SAMPLE_COLLECTIONS } from '~/lib/cabinets/cabinets-hub-content';
 import { ASSEMBLED_BUILD_BLOCK } from '~/lib/cabinets/program-content';
 import { HERO_OFFERS, PRO_CATEGORY_TILES } from '~/lib/home/home-content';
@@ -67,7 +68,16 @@ export default async function Pro({ params }: Props) {
     const named = lines.find((candidate) => candidate.name === pick?.name);
     const byFinish = pick?.finish ? named?.finishKitchens?.[pick.finish] : undefined;
     const image =
-      (byFinish && named ? { src: byFinish, alt: `${named.name} ${pick?.finish}` } : undefined) ??
+      (byFinish && named
+        ? {
+            src: byFinish,
+            alt: collectionImageAlt({
+              collection: named.name,
+              finish: pick?.finish,
+              kind: 'kitchen',
+            }),
+          }
+        : undefined) ??
       kitchenOf(named) ??
       lines
         .map(kitchenOf)

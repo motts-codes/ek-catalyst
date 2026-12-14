@@ -20,6 +20,7 @@ export function VideoTile({ video }: { video: Video & { youtubeId: string } }) {
         type="button"
       >
         <span className="relative block aspect-video overflow-hidden rounded-2xl bg-contrast-100">
+          {/* Decorative: YouTube's thumbnail; the title beneath names the video. */}
           <Image
             alt=""
             className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"

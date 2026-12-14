@@ -256,6 +256,7 @@ function HoverCard({
       style={{ left, top: top - 8 }}
     >
       {option.type === 'image' ? (
+        // Decorative: a hover preview of the swatch whose label the radio already carries.
         <Image
           alt=""
           className="aspect-square w-full rounded-md object-cover"

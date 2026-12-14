@@ -397,7 +397,7 @@ export const singleProductCardTransformer = (
     image:
       preferred?.image ??
       (product.defaultImage
-        ? { src: product.defaultImage.url, alt: product.defaultImage.altText }
+        ? { src: product.defaultImage.url, alt: product.defaultImage.altText || product.name }
         : undefined),
     hoverImage: getHoverImage(product),
     price: pricesTransformer(product, format, taxDisplay),

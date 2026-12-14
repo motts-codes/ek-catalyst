@@ -214,6 +214,7 @@ function Tile({
       tabIndex={duplicate ? -1 : 0}
       type="button"
     >
+      {/* Decorative here: the button's aria-label names the kitchen. */}
       <Image
         alt=""
         className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"

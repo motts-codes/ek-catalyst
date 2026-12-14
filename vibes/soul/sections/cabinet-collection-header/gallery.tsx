@@ -6,6 +6,7 @@ import { useCollectionFinish } from '@/vibes/soul/sections/cabinet-finish/contex
 import { ImageLightbox, ZoomableSlide } from '@/vibes/soul/sections/product-detail/image-zoom';
 import { Image } from '~/components/image';
 import { doorHasOwnMargin } from '~/lib/cabinets/door-photo';
+import { collectionImageAlt, collectionImageKindFromSrc } from '~/lib/cabinets/image-alt';
 
 // Collection image gallery for the header: a large main image + a thumbnail strip. images[0] is the
 // initial main image; a thumbnail swaps it on click, and on hover the way the product page's
@@ -16,9 +17,12 @@ export function Gallery({
   doorImages = [],
   kitchenImages = [],
   photosByFinish = {},
+  selectedFinish,
 }: {
   images: string[];
   name: string;
+  /** The finish the page opened on (per-finish collections), named in the alt text. */
+  selectedFinish?: string;
   /** Door-sample photos: tight crops of a door, shown contained with generous padding. */
   doorImages?: string[];
   /** Kitchen photos: the only images that fill (cover) the frame. Anything else — spec sheets,
@@ -129,6 +133,22 @@ export function Gallery({
     return 'object-contain';
   };
 
+  // What each photo shows, for its alt text: the named kitchen/door slots first, then the file
+  // name (construction diagram, features chart, specifications sheet); the finish is the one that
+  // owns the photo, else the page's.
+  const altOf = (src: string | undefined) => {
+    const kind = kindOf(src);
+    const owner = Object.entries(photosByFinish).find(
+      ([, p]) => p.kitchen === src || p.door === src,
+    )?.[0];
+
+    return collectionImageAlt({
+      collection: name,
+      finish: owner ?? page?.selected ?? selectedFinish,
+      kind: kind === 'other' ? collectionImageKindFromSrc(src) : kind,
+    });
+  };
+
   return (
     <div>
       <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-[#FAFAFA]">
@@ -136,7 +156,7 @@ export function Gallery({
           // The page's largest image: fetched eagerly and first (preload + high priority) rather
           // than lazily, so the hero is painted before the thumbnails and the grid below it.
           <ZoomableSlide
-            alt={name}
+            alt={altOf(main)}
             fit={fitClass(main).startsWith('object-cover') ? 'cover' : 'contain'}
             imageClassName={`bg-[#FAFAFA] ${fitClass(main).replace(/object-\w+\s?/, '')}`}
             onOpen={() => setViewerOpen(true)}
@@ -148,7 +168,7 @@ export function Gallery({
         )}
       </div>
       <ImageLightbox
-        images={shown.map((src, i) => ({ src, alt: `${name} ${i + 1}` }))}
+        images={shown.map((src) => ({ src, alt: altOf(src) }))}
         index={active}
         onIndexChange={choose}
         onOpenChange={setViewerOpen}
@@ -160,8 +180,8 @@ export function Gallery({
         <div className="mt-3 flex flex-wrap gap-2">
           {shown.map((src, i) => (
             <button
-              aria-label={`View image ${i + 1}`}
-              // Thin brand-red outline on the active thumbnail with 2px of white inside it — the
+              aria-pressed={i === active}
+              // The thumbnail's alt text names the button (what the photo shows). Thin brand-red outline on the active thumbnail with 2px of white inside it — the
               // same treatment as the PDP gallery and the finish swatches.
               className={`size-16 rounded-xl border p-[2px] transition-colors ${
                 i === active
@@ -182,7 +202,7 @@ export function Gallery({
             >
               <span className="relative block size-full overflow-hidden rounded-[10px] bg-[#FAFAFA]">
                 <Image
-                  alt={`${name} ${i + 1}`}
+                  alt={altOf(src)}
                   className={`size-full ${fitClass(src, true)}`}
                   height={128}
                   sizes="64px"
