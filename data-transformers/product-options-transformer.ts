@@ -50,8 +50,13 @@ interface ChoiceOption {
   entityId: number;
 }
 
+// Text choices with more values than this become a dropdown: a 24-width closet unit as pills
+// is a wall of buttons, as a select it is one line. Swatches and picture tiles are not counted.
+const MAX_PILL_VALUES = 7;
+
 // A BigCommerce "rectangles" option: picture tiles when every value has a picture in the
-// per-product map, text pills (with any price add-on) otherwise.
+// per-product map, text pills (with any price add-on) otherwise, a dropdown past
+// MAX_PILL_VALUES.
 const rectangleBoxesField = (
   option: ChoiceOption,
   values: ChoiceValue[],
@@ -78,15 +83,15 @@ const rectangleBoxesField = (
     };
   }
 
-  return {
-    ...base,
-    type: 'button-radio-group',
-    options: values.map((value) => ({
-      label: value.label,
-      value: value.entityId.toString(),
-      priceAdjustment: priceAdjustment(value.entityId),
-    })),
-  };
+  const options = values.map((value) => ({
+    label: value.label,
+    value: value.entityId.toString(),
+    priceAdjustment: priceAdjustment(value.entityId),
+  }));
+
+  if (values.length > MAX_PILL_VALUES) return { ...base, type: 'select', options };
+
+  return { ...base, type: 'button-radio-group', options };
 };
 
 // The number a measurement label stands for: `5"` -> 5, `7/16"` -> 0.4375, `0` -> 0.
@@ -273,7 +278,7 @@ export const productOptionsTransformer = async (
           case 'RadioButtons': {
             return {
               persist: true,
-              type: 'radio-group',
+              type: values.length > MAX_PILL_VALUES ? 'select' : 'radio-group',
               label: option.displayName,
               required: option.isRequired,
               name: option.entityId.toString(),
