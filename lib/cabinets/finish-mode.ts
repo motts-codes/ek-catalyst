@@ -15,3 +15,9 @@ export function isPerFinish(
     }),
   );
 }
+
+// The colour every per-finish (Prism) card shows on a listing, in order of preference: the first
+// of these that the collection has photos for. One colour across the seven door styles, so the
+// row reads as door styles (what it is) rather than as colour options (what visitors took the
+// mixed colours for, Arun, 14 Dec 2026). Chantilly and Painted White are on every Prism line.
+export const LISTING_FINISHES = ['Chantilly', 'Painted White', 'Painted Stratus'];
