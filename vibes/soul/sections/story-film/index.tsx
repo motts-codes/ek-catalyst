@@ -158,7 +158,7 @@ export function StoryFilm({
             controls={started}
             playsInline
             poster={video.poster}
-            preload="metadata"
+            preload="none"
             ref={videoRef}
           >
             {video.webm ? <source src={video.webm} type="video/webm" /> : null}
