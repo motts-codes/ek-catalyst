@@ -21,6 +21,7 @@ import {
   materialFromCategoryPaths,
 } from '~/lib/countertops/quote-form';
 import { deliveryMessageFor } from '~/lib/delivery/delivery-message';
+import { cardDefaultColorForPaths } from '~/lib/products/card-default-color';
 
 import { pricesTransformer, TaxDisplay } from './prices-transformer';
 
@@ -384,7 +385,10 @@ export const singleProductCardTransformer = (
   taxDisplay?: TaxDisplay | null,
   preferredColor?: string,
 ): Product => {
-  const preferred = preferredColorVariant(product, preferredColor);
+  const preferred = preferredColorVariant(
+    product,
+    preferredColor ?? cardDefaultColorForPaths(categoryPaths(product)),
+  );
 
   return {
     id: product.entityId.toString(),
@@ -441,7 +445,8 @@ export const productCardTransformer = (
   outOfStockMessage?: string,
   showBackorderMessage?: boolean,
   taxDisplay?: TaxDisplay | null,
-  /** A colour every card should show when the product has it (lib/products/card-default-color.ts). */
+  /** A colour every card should show when the product has it; by default the product's own
+   *  category decides (lib/products/card-default-color.ts). */
   preferredColor?: string,
 ): Product[] => {
   return products.map((product) =>
