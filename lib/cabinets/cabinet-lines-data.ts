@@ -11,7 +11,7 @@ import { getAudienceMode } from '~/lib/navigation/audience-mode';
 import { collectionProgramPath } from './collection-url';
 import { doorHasOwnMargin } from './door-photo';
 import { shortCollectionName } from './collection-name';
-import { isPerFinish } from './finish-mode';
+import { isPerFinish, LISTING_FINISHES } from './finish-mode';
 import {
   sampleForFinish,
   sampleHrefFor,
@@ -355,16 +355,19 @@ function collectionCardPhotos({
   gallery,
   byFinish,
   defaultColor,
+  preferredFinishes = [],
 }: {
   mediaValue: (key: string) => string | undefined;
   gallery: string[];
   byFinish: Record<string, FinishPhotos>;
   defaultColor?: string;
+  /** Colours to show before the collection's own default (LISTING_FINISHES on per-finish cards). */
+  preferredFinishes?: string[];
 }): { door?: string; kitchen?: string; finish?: string } {
+  const hasPhotos = (n: string) => Boolean(byFinish[n]?.kitchen_image || byFinish[n]?.door_image);
   const finishName =
-    defaultColor && byFinish[defaultColor]
-      ? defaultColor
-      : Object.keys(byFinish).find((n) => byFinish[n]?.kitchen_image || byFinish[n]?.door_image);
+    preferredFinishes.find(hasPhotos) ??
+    (defaultColor && byFinish[defaultColor] ? defaultColor : Object.keys(byFinish).find(hasPhotos));
   const finishEntry = finishName ? byFinish[finishName] : undefined;
   const hasNamedSlots = Boolean(mediaValue('door_image') || mediaValue('kitchen_image'));
   const legacyKitchen = !hasNamedSlots && gallery.length > 1 ? gallery.at(-1) : undefined;
@@ -489,7 +492,13 @@ export const getCabinetLines = cache(async (program: CabinetProgram): Promise<Ca
       const defaultColor = spec?.default_color_id
         ? names.colors.get(spec.default_color_id)
         : undefined;
-      const named = collectionCardPhotos({ mediaValue, gallery, byFinish, defaultColor });
+      const named = collectionCardPhotos({
+        mediaValue,
+        gallery,
+        byFinish,
+        defaultColor,
+        preferredFinishes: perFinish ? LISTING_FINISHES : [],
+      });
       const { cover, hover, containCover } = pickCardImages(named, audience);
       const mainSrc = cover ?? child.image?.url; // fall back to native BC category image
       const image = mainSrc ? { src: mainSrc, alt: child.name } : undefined;
