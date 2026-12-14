@@ -70,7 +70,6 @@ import { isCountertopPath, QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form'
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { Slot } from '~/lib/makeswift/slot';
-import { cardDefaultColorFor } from '~/lib/products/card-default-color';
 import {
   KIND_PARAM,
   sampleKindCategoryIds,
@@ -893,7 +892,6 @@ export default async function Category(props: Props) {
       showOutOfStockMessage ? defaultOutOfStockMessage : undefined,
       showBackorderMessage,
       taxDisplay,
-      cardDefaultColorFor(categoryId),
     );
   });
 

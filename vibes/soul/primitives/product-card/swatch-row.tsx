@@ -22,7 +22,7 @@ export function SwatchRow({
     <div className="flex min-w-0 flex-col gap-1">
       <div
         aria-label={option.name}
-        className="flex min-w-0 snap-x items-center gap-1 overflow-x-auto py-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto py-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         role="radiogroup"
       >
         {swatches.map((swatch) => {
