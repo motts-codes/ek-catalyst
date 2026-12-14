@@ -17,13 +17,14 @@ import { Compare } from './compare';
 import { DeliveryLine } from './delivery-line';
 import { FinishAddToCart, FinishPill } from './finish-pill';
 import {
+  cardColorOption,
   cardSwatchOption,
   cardVariantSetup,
   colorSwatchOption,
   optionsCtaLabel,
   type RequiredOption,
 } from './options';
-import { SwatchAddToCart } from './options-cta';
+import { SwatchAddToCart, SwatchViewOptions } from './options-cta';
 import {
   CardImage,
   CardLink,
@@ -137,7 +138,6 @@ function CardHeart({
   );
 }
 
-// eslint-disable-next-line valid-jsdoc
 /**
  * This component supports various CSS variables for theming. Here's a comprehensive list, along
  * with their default values:
@@ -546,6 +546,19 @@ export function CardCta({
 
   if (swatchOption != null && addToCartAction != null) {
     return <SwatchAddToCart action={addToCartAction} id={id} option={swatchOption} />;
+  }
+
+  // Size and colour (closet units): the colours still show, and the link carries the pick.
+  const colorAmongOthers = cardColorOption(requiredOptions);
+
+  if (colorAmongOthers != null) {
+    return (
+      <SwatchViewOptions
+        href={href}
+        label={optionsCtaLabel(requiredOptions)}
+        option={colorAmongOthers}
+      />
+    );
   }
 
   return <ViewOptionsCta href={href} label={optionsCtaLabel(requiredOptions)} />;
