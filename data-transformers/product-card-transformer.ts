@@ -323,7 +323,7 @@ const normaliseLabel = (text: string) => text.trim().toLowerCase().replace(/\s+/
 const preferredColorVariant = (
   product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
   color: string | undefined,
-): { image: { src: string; alt: string }; href: string } | undefined => {
+): { image: { src: string; alt: string }; href: string; valueId: number } | undefined => {
   if (color == null || !('productOptions' in product) || !('variants' in product)) return undefined;
 
   const wanted = normaliseLabel(color);
@@ -352,8 +352,29 @@ const preferredColorVariant = (
   return {
     image: { src: variant.defaultImage.url, alt: variant.defaultImage.altText || product.name },
     href: `${product.path}?${match.option.entityId}=${match.value.entityId}`,
+    valueId: match.value.entityId,
   };
 };
+
+// The card's swatch row starts on the listing's preferred colour: that value becomes the
+// option's default for the card (the product's own default stays as BigCommerce has it).
+const withPreferredDefault = (
+  options: RequiredOption[] | undefined,
+  valueId: number | undefined,
+): RequiredOption[] | undefined =>
+  valueId == null
+    ? options
+    : options?.map((option) =>
+        option.swatches?.some((swatch) => swatch.id === valueId)
+          ? {
+              ...option,
+              swatches: option.swatches.map((swatch) => ({
+                ...swatch,
+                isDefault: swatch.id === valueId,
+              })),
+            }
+          : option,
+      );
 
 export const singleProductCardTransformer = (
   product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
@@ -396,7 +417,7 @@ export const singleProductCardTransformer = (
       'productOptions' in product
         ? removeEdgesAndNodes(product.productOptions).some((o) => o.isRequired)
         : undefined,
-    requiredOptions: getRequiredOptions(product),
+    requiredOptions: withPreferredDefault(getRequiredOptions(product), preferred?.valueId),
     cardVariants: getCardVariants(
       product,
       getRequiredOptions(product)?.find((option) => option.swatches != null)?.id,

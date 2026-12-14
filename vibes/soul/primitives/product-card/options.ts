@@ -13,8 +13,8 @@ export interface RequiredOption {
   }>;
 }
 
-// Up to this many swatches fit on a card; beyond it the shopper chooses on the product page.
-const MAX_CARD_SWATCHES = 6;
+// A swatch row scrolls sideways past the card's width (SwatchRow), so any number of colours
+// fits on a card (Arun, 14 Dec 2026: show the colours, scroll when there are many).
 
 const SIZE_WORDS = /\b(width|height|size|length|depth)\b/i;
 
@@ -36,16 +36,26 @@ export function optionsCtaLabel(options: RequiredOption[] | undefined): string {
   return only.length <= 14 ? `Choose ${only.toLowerCase()}` : 'Choose options';
 }
 
-// A single small swatch option can be chosen on the card itself: the swatches sit above
+// A single swatch option can be chosen on the card itself: the swatches sit above
 // "Add to Cart", the first (or default) one preselected, so a colour pick is one click and the
 // add is the next, with no product page in between.
 export function cardSwatchOption(options: RequiredOption[] | undefined): RequiredOption | null {
   if (options?.length !== 1) return null;
 
   const [option] = options;
-  const count = option?.swatches?.length ?? 0;
 
-  return option != null && count >= 2 && count <= MAX_CARD_SWATCHES ? option : null;
+  return option != null && (option.swatches?.length ?? 0) >= 2 ? option : null;
+}
+
+// The one swatch option of a product that also needs other choices (a closet unit's Size and
+// Color): its colours still show on the card, a pick swaps the photo, and "Choose options"
+// opens the product page on that colour. Null when there is no, or more than one, swatch option.
+export function cardColorOption(options: RequiredOption[] | undefined): RequiredOption | null {
+  if (options == null || options.length < 2) return null;
+
+  const swatchOptions = options.filter((option) => (option.swatches?.length ?? 0) >= 2);
+
+  return swatchOptions.length === 1 ? (swatchOptions[0] ?? null) : null;
 }
 
 // What the card's variant provider starts from: the small-swatch option's default (or first)
@@ -58,10 +68,11 @@ export function cardVariantSetup(options: RequiredOption[] | undefined): {
 } {
   const small = cardSwatchOption(options);
   const color = colorSwatchOption(options);
+  const onCard = small ?? cardColorOption(options);
 
   return {
-    initial: small?.swatches?.find((s) => s.isDefault)?.id ?? small?.swatches?.[0]?.id,
-    optionId: (small ?? color)?.id,
+    initial: onCard?.swatches?.find((s) => s.isDefault)?.id ?? onCard?.swatches?.[0]?.id,
+    optionId: (onCard ?? color)?.id,
     finishOption: color ?? undefined,
   };
 }
