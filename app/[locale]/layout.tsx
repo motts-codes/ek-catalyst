@@ -22,6 +22,7 @@ import { AnalyticsProvider } from '~/components/analytics/provider';
 import { ConsentManager } from '~/components/consent-manager';
 import { ScriptsFragment } from '~/components/consent-manager/scripts-fragment';
 import { ContainerQueryPolyfill } from '~/components/polyfills/container-query';
+import { ReveChat } from '~/components/revechat';
 import { SiteSchema } from '~/components/seo/site-schema';
 import { scriptsTransformer } from '~/data-transformers/scripts-transformer';
 import { routing } from '~/i18n/routing';
@@ -201,6 +202,7 @@ export default async function RootLayout({ params, children }: Props) {
           <SiteSchema />
           <VercelComponents />
           <ContainerQueryPolyfill />
+          <ReveChat />
         </body>
       </html>
     </MakeswiftProvider>
