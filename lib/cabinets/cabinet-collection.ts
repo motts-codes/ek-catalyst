@@ -18,7 +18,7 @@ import { getAudienceMode } from '~/lib/navigation/audience-mode';
 
 import { type CabinetProgram, CABINETS_CATEGORY_ID } from './cabinet-lines-data';
 import { shortCollectionName } from './collection-name';
-import { isPerFinish } from './finish-mode';
+import { isPerFinish, LISTING_FINISHES } from './finish-mode';
 import {
   sampleForFinish,
   sampleHrefFor,
@@ -522,14 +522,19 @@ const cabinetFinishSetup = cache(
     const colors = (spec?.color_ids ?? [])
       .map((id) => attributes.colors.find((c) => c.id === id))
       .filter((c): c is ColorOption => c != null);
+    const perFinish = isPerFinish(byFinish);
+    const names = colors.map((c) => c.name);
+    // A per-finish (Prism) collection opens on the colour its listing card shows, so every door
+    // style lands on the same colour (LISTING_FINISHES); the collection's own default, then its
+    // first colour, otherwise.
+    const sharedName = perFinish ? LISTING_FINISHES.find((n) => names.includes(n)) : undefined;
     const defaultName =
-      colors.find((c) => c.id === spec?.default_color_id)?.name ?? colors[0]?.name ?? null;
+      sharedName ??
+      colors.find((c) => c.id === spec?.default_color_id)?.name ??
+      colors[0]?.name ??
+      null;
 
-    return {
-      names: colors.map((c) => c.name),
-      defaultName,
-      perFinish: isPerFinish(byFinish),
-    };
+    return { names, defaultName, perFinish };
   },
 );
 
