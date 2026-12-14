@@ -313,20 +313,67 @@ const getCardVariants = (
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 };
 
+const normaliseLabel = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ');
+
+// The variant whose colour value is labelled `color` (a listing's preferred card colour,
+// lib/products/card-default-color.ts): its photo for the card and the option/value pair for the
+// product link, so the product page opens on the same colour. Undefined when the product has no
+// such value or no variant with a photo for it among the first 50; the card then keeps its
+// default photo and plain link.
+const preferredColorVariant = (
+  product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
+  color: string | undefined,
+): { image: { src: string; alt: string }; href: string } | undefined => {
+  if (color == null || !('productOptions' in product) || !('variants' in product)) return undefined;
+
+  const wanted = normaliseLabel(color);
+  const match = removeEdgesAndNodes(product.productOptions)
+    .filter((option) => /colou?r/i.test(option.displayName) && 'values' in option)
+    .flatMap((option) =>
+      'values' in option
+        ? removeEdgesAndNodes(option.values).map((value) => ({ option, value }))
+        : [],
+    )
+    .find(({ value }) => normaliseLabel(value.label) === wanted);
+
+  if (match == null) return undefined;
+
+  const variant = removeEdgesAndNodes(product.variants).find(
+    (v) =>
+      'options' in v &&
+      v.defaultImage != null &&
+      removeEdgesAndNodes(v.options).some((o) =>
+        removeEdgesAndNodes(o.values).some((value) => value.entityId === match.value.entityId),
+      ),
+  );
+
+  if (variant?.defaultImage == null) return undefined;
+
+  return {
+    image: { src: variant.defaultImage.url, alt: variant.defaultImage.altText || product.name },
+    href: `${product.path}?${match.option.entityId}=${match.value.entityId}`,
+  };
+};
+
 export const singleProductCardTransformer = (
   product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
   format: ExistingResultType<typeof getFormatter>,
   outOfStockMessage?: string,
   showBackorderMessage?: boolean,
   taxDisplay?: TaxDisplay | null,
+  preferredColor?: string,
 ): Product => {
+  const preferred = preferredColorVariant(product, preferredColor);
+
   return {
     id: product.entityId.toString(),
     title: product.name,
-    href: product.path,
-    image: product.defaultImage
-      ? { src: product.defaultImage.url, alt: product.defaultImage.altText }
-      : undefined,
+    href: preferred?.href ?? product.path,
+    image:
+      preferred?.image ??
+      (product.defaultImage
+        ? { src: product.defaultImage.url, alt: product.defaultImage.altText }
+        : undefined),
     hoverImage: getHoverImage(product),
     price: pricesTransformer(product, format, taxDisplay),
     subtitle: product.brand?.name ?? undefined,
@@ -373,6 +420,8 @@ export const productCardTransformer = (
   outOfStockMessage?: string,
   showBackorderMessage?: boolean,
   taxDisplay?: TaxDisplay | null,
+  /** A colour every card should show when the product has it (lib/products/card-default-color.ts). */
+  preferredColor?: string,
 ): Product[] => {
   return products.map((product) =>
     singleProductCardTransformer(
@@ -381,6 +430,7 @@ export const productCardTransformer = (
       outOfStockMessage,
       showBackorderMessage,
       taxDisplay,
+      preferredColor,
     ),
   );
 };
