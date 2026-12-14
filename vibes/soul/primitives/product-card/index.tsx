@@ -555,7 +555,8 @@ export function CardCta({
     return (
       <SwatchViewOptions
         href={href}
-        label={optionsCtaLabel(requiredOptions)}
+        // The colour is chosen on the card, so the link names what is left ("Choose size").
+        label={optionsCtaLabel(requiredOptions?.filter((o) => o.id !== colorAmongOthers.id))}
         option={colorAmongOthers}
       />
     );
