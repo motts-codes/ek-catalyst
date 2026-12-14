@@ -19,7 +19,7 @@ export function SwatchRow({
   const current = swatches.find((swatch) => swatch.id === selected);
 
   return (
-    <div className="flex min-w-0 items-center gap-1">
+    <div className="flex min-w-0 flex-col gap-1">
       <div
         aria-label={option.name}
         className="flex min-w-0 snap-x items-center gap-1 overflow-x-auto py-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -60,9 +60,8 @@ export function SwatchRow({
         })}
       </div>
       {current != null && (
-        <span className="ml-1 hidden max-w-[40%] shrink-0 truncate text-xs text-contrast-500 @[14rem]:inline">
-          {current.label}
-        </span>
+        // The chosen colour's name on its own line, so the row keeps its full width for dots.
+        <span className="truncate text-xs text-contrast-500">{current.label}</span>
       )}
     </div>
   );
