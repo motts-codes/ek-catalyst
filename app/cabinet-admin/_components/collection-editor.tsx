@@ -690,6 +690,7 @@ function FinishPhotosEditor({
           <div className="rounded-lg border border-gray-200 p-3" key={c.id}>
             <div className="mb-2 flex items-center gap-3">
               {kitchen.trim() !== '' && validateUrl(kitchen) == null ? (
+                // Decorative: a thumbnail of the URL typed beside it.
                 // eslint-disable-next-line @next/next/no-img-element
                 <img alt="" className="h-12 w-16 shrink-0 rounded object-cover" src={kitchen} />
               ) : (

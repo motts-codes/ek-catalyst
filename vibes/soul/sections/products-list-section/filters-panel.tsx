@@ -264,6 +264,7 @@ function LinkSwatch({ swatch }: { swatch: { image?: string; color?: string } }) 
   if (swatch.image) {
     return (
       <span className={clsx(frame, 'relative')}>
+        {/* Decorative: the colour's name is the option label. */}
         <Image alt="" className="object-cover" fill sizes="16px" src={swatch.image} />
       </span>
     );

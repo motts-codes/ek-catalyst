@@ -436,8 +436,9 @@ function MenuTile({
     >
       <span className="relative block aspect-square overflow-hidden rounded-lg bg-[var(--nav-tile-background,hsl(var(--contrast-100)))] ring-1 ring-[hsl(var(--foreground)/6%)] transition-[transform,box-shadow] duration-300 ease-out group-hover/tile:-translate-y-0.5 group-hover/tile:shadow-[0_14px_28px_-16px_rgb(0_0_0/0.35)]">
         {image ? (
+          // Decorative: the label beneath names the tile, so the picture adds nothing a reader needs.
           <Image
-            alt={image.alt}
+            alt=""
             className="object-cover transition-transform duration-500 ease-out group-hover/tile:scale-105"
             fill
             // The tiles are tiny (2–10 KB); load them with the page so the menu opens complete.
@@ -1032,6 +1033,7 @@ export const Navigation = forwardRef(function Navigation<S extends SearchResult>
                   href={logoHref}
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
+                  {/* Decorative: the link's aria-label names it. */}
                   <Image alt="" height={24} src="/images/brand/ek-mark.svg" width={24} />
                 </Link>
                 <button

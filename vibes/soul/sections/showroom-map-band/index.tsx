@@ -249,6 +249,7 @@ function MapPanel({
           <span className="flex shrink-0 flex-col -space-y-4">
             {team.map((pm, index) =>
               pm.photo ? (
+                // Decorative: the managers are named in the link text.
                 <Image
                   alt=""
                   className={clsx(

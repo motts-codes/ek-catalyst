@@ -90,6 +90,7 @@ export default async function MeasuringGuide({ params }: { params: Promise<{ loc
         ]}
       />
       <CardsRow
+        // Decorative images: each card's title names the tool.
         cards={[
           {
             title: 'Tape measure',

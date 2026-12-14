@@ -385,6 +385,7 @@ export function CabinetCollectionHeader({
                   kitchenImages={data.kitchenImages}
                   name={data.name}
                   photosByFinish={data.photosByFinish}
+                  selectedFinish={data.selectedFinish}
                 />
               ) : (
                 <div className="flex aspect-[4/3] items-center justify-center rounded-3xl bg-contrast-100 p-6 text-center text-2xl font-bold tracking-tighter text-foreground/10">

@@ -11,6 +11,7 @@ import { StoryBand } from '@/vibes/soul/sections/story-band';
 import { BreadcrumbSchema } from '~/components/seo/breadcrumb-schema';
 import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
+import { collectionImageAlt } from '~/lib/cabinets/image-alt';
 import {
   ACCESSORIES_BAND,
   ASSEMBLED_LISTING_HREF,
@@ -65,7 +66,10 @@ export default async function CabinetsHub({ params }: Props) {
     const byFinish = pick?.finish ? line?.finishKitchens?.[pick.finish] : undefined;
 
     return byFinish && line
-      ? { src: byFinish, alt: `${line.name} ${pick?.finish}` }
+      ? {
+          src: byFinish,
+          alt: collectionImageAlt({ collection: line.name, finish: pick?.finish, kind: 'kitchen' }),
+        }
       : kitchenOf(line);
   };
 

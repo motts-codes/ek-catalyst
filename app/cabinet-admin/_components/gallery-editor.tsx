@@ -168,6 +168,7 @@ export function GalleryEditor({
                         {r + 1}
                       </span>
                       {preview ? (
+                        // Decorative: a thumbnail of the URL typed beside it.
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           alt=""
