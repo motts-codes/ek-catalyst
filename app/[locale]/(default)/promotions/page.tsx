@@ -67,7 +67,7 @@ const OFFERS: OfferStackItem[] = [
     },
   },
   {
-    title: 'First 2 door samples free',
+    title: 'First 2 quarter-door samples free',
     description:
       'Hold the real door before you choose. Any collection, code FREESAMPLES at checkout, and the samples are yours to keep.',
     ends: DEC,
@@ -76,7 +76,7 @@ const OFFERS: OfferStackItem[] = [
       src: `${BANNERS}/free-samples-dec26.webp`,
       width: 2079,
       height: 756,
-      alt: 'Cabinet door samples. Quality you can hold before you choose. Your first 2 samples are free with code FREESAMPLES. Valid through December 31, 2026.',
+      alt: 'Cabinet door samples. Quality you can hold before you choose. Your first 2 quarter-door samples are free with code FREESAMPLES. Valid through December 31, 2026.',
     },
   },
   {

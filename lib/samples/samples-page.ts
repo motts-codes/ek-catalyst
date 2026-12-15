@@ -85,7 +85,7 @@ export const SAMPLES_HERO = {
   kicker: 'Door samples',
   title: 'Hold the real door before you choose it',
   description:
-    "Screens get colors wrong. We'll mail you a real piece of the door, in the real finish, to hold up in your own kitchen. Your first two are free with code FREESAMPLES.",
+    "Screens get colors wrong. We'll mail you a real piece of the door, in the real finish, to hold up in your own kitchen. Your first two quarter-door samples are free with code FREESAMPLES.",
   image: {
     src: '/images/pages/samples/hero-door-samples-table-2.jpg',
     alt: 'A designer in a red top and a customer at a table, comparing door samples in white, sage, navy and walnut',

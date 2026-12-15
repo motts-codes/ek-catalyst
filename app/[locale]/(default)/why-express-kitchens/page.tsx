@@ -201,7 +201,7 @@ export default async function WhyExpressKitchens({
           ['!Showrooms you can visit', '✓ Six in CT', 'No', '✓', 'Some'],
           ['!Price shown on every collection', '✓', '✓', 'No', 'No'],
           ['!Free design help', '✓', 'Online only', '✓', '✓'],
-          ['!Free door samples', '✓ First two', 'Paid', 'No', 'No'],
+          ['!Free quarter-door samples', '✓ First two', 'Paid', 'No', 'No'],
           ['!RTA and assembled, your choice', '✓', 'RTA only', 'Assembled only', 'Assembled only'],
           ['!Price match guarantee', '✓ In our showrooms', 'Some', '✓', 'No'],
         ]}
