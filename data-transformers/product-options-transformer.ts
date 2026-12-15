@@ -208,8 +208,7 @@ export const productOptionsTransformer = async (
   productOptions: ResultOf<typeof ProductOptionsFragment>['productOptions'],
   priceLabels: OptionPriceLabels = new Map(),
   valueImages: OptionValueImages = {},
-  // Swatch chips get a hover card and a large touch tile (off for cabinets, whose colour
-  // choice already swaps the kitchen photo).
+  // Swatch chips get a hover card and a large touch tile (on for every PDP, cabinets included).
   swatchPreview = false,
   // Show / require / disable rules between this product's options (lib/products/option-rules).
   rules: OptionRuleSpec[] = [],
