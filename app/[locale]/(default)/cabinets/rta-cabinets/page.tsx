@@ -39,7 +39,7 @@ interface Props {
 export const metadata: Metadata = codePageMeta('/cabinets/rta-cabinets', {
   title: 'RTA Kitchen Cabinets',
   description:
-    'Ready-to-assemble kitchen cabinets at a lower price, shipped flat in about two weeks. Shaker, modern and traditional doors, all-plywood boxes, first two door samples free.',
+    'Ready-to-assemble kitchen cabinets at a lower price, shipped flat in about two weeks. Shaker, modern and traditional doors, all-plywood boxes, first two quarter-door samples free.',
 });
 
 // RTA (ready-to-assemble) cabinet lines landing page — same view as the Assembled page, driven by

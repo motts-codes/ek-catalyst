@@ -30,11 +30,11 @@ export default async function FreeSamplesOffer({
         actions={[{ label: 'Order your samples', href: '/samples', primary: true }]}
         banner={{
           src: '/images/offers/banners/free-samples-dec26.webp',
-          alt: 'Cabinet door samples. Quality you can hold before you choose. Your first 2 samples are free with code FREESAMPLES. Valid through December 31, 2026.',
+          alt: 'Cabinet door samples. Quality you can hold before you choose. Your first 2 quarter-door samples are free with code FREESAMPLES. Valid through December 31, 2026.',
         }}
         details={{
           rows: [
-            ['You get', 'Your first 2 door samples free'],
+            ['You get', 'Your first 2 quarter-door samples free'],
             ['Code', 'FREESAMPLES, at checkout'],
             ['From', 'Any cabinet collection'],
             ['Shipping', 'Free on a samples-only order'],
@@ -67,7 +67,7 @@ export default async function FreeSamplesOffer({
           "Samples ship to the 48 contiguous states. They're yours to keep, and there's nothing to return.",
           'Valid on orders placed by December 31, 2026. Express Kitchens may change or end the offer at any time. Orders already placed are honored.',
         ]}
-        title="Your first 2 door samples are free with code FREESAMPLES"
+        title="Your first 2 quarter-door samples are free with code FREESAMPLES"
       />
     </>
   );

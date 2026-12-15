@@ -275,7 +275,7 @@ export default async function FreeDesign({ params }: { params: Promise<{ locale:
       <HomeSection compact>
         <SamplesCallout
           cta={{ label: 'Order free samples', href: SAMPLES_HREF }}
-          description="Your first two door samples are free with the code FREESAMPLES. Order now and they'll arrive before your consult."
+          description="Your first two quarter-door samples are free with the code FREESAMPLES. Order now and they'll arrive before your consult."
           video={SAMPLES_VIDEO}
         />
       </HomeSection>
