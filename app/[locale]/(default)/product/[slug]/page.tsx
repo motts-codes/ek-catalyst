@@ -336,10 +336,6 @@ export default async function Product({ params, searchParams }: Props) {
     removeEdgesAndNodes(category.breadcrumbs).map((crumb) => crumb.path),
   );
   const quoteOnly = isQuotedCountertop(categoryPaths, customField('__quote_only'));
-  // Cabinet products (and door samples, which sit under the Cabinets trail) keep the bare
-  // colour chips: picking a colour there swaps the kitchen photo. Everything else gets the
-  // swatch hover card and touch tile.
-  const isCabinetProduct = categoryPaths.some((path) => path?.startsWith('/cabinets'));
   // Show / require / disable rules between the product's options (the custom door;
   // lib/products/option-rules).
   const optionRules = optionRulesFor(productId);
@@ -954,7 +950,9 @@ export default async function Product({ params, searchParams }: Props) {
                 baseProduct.productOptions,
                 labels,
                 optionValueImagesFor(productId),
-                !isCabinetProduct,
+                // Every PDP gets the swatch hover card / touch tile (cabinets included, since
+                // 15 Dec 2026); only cabinet collection pages keep their own swatch behaviour.
+                true,
                 optionRules?.rules,
               ),
             ),
