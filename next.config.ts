@@ -165,6 +165,13 @@ export default async (): Promise<NextConfig> => {
         value: `<https://${url}>; rel=preconnect`,
       }));
 
+      // SITE_NOINDEX=true keeps a production deployment out of search indexes before go-live
+      // (the robots meta tag in app/[locale]/layout.tsx is the other half).
+      const noindex =
+        process.env.SITE_NOINDEX === 'true'
+          ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
+          : [];
+
       return [
         {
           source: '/(.*)',
@@ -173,6 +180,7 @@ export default async (): Promise<NextConfig> => {
               key: 'Content-Security-Policy',
               value: cspHeader.replace(/\n/g, ''),
             },
+            ...noindex,
             // Standard hardening set (EK security audit, 27 Nov 2026).
             // Browsers ignore X-Frame-Options when CSP frame-ancestors is present (above), so the
             // Makeswift builder keeps working; this only covers very old browsers.
