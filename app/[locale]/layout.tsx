@@ -94,8 +94,12 @@ export async function generateMetadata(): Promise<Metadata> {
   // Keep every non-production deployment (preview + local) out of search indexes with an explicit
   // `noindex, nofollow` robots meta tag. This is belt-and-suspenders alongside Vercel's
   // `X-Robots-Tag: noindex` header on previews — but it's also visible in View Source and travels
-  // with the HTML. Production (VERCEL_ENV === 'production') stays indexable.
-  const isProduction = process.env.VERCEL_ENV === 'production';
+  // with the HTML. Production (VERCEL_ENV === 'production') stays indexable, unless
+  // SITE_NOINDEX=true: set on the Vercel production environment while it serves the *.vercel.app
+  // URL ahead of go-live (BigCommerce checkout links back to it), removed once the real domain is
+  // attached. next.config.ts sends the matching X-Robots-Tag header.
+  const isProduction =
+    process.env.VERCEL_ENV === 'production' && process.env.SITE_NOINDEX !== 'true';
 
   return {
     metadataBase: baseUrl,
