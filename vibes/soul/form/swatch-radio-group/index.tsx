@@ -270,7 +270,10 @@ function HoverCard({
           style={{ backgroundColor: option.color }}
         />
       )}
-      <span className="truncate text-center text-xs font-medium">{option.label}</span>
+      {/* Wraps rather than truncates: Egger names ("H1386 ST40 Brown Casella Oak") run long. */}
+      <span className="break-words text-center text-xs font-medium leading-snug">
+        {option.label}
+      </span>
     </span>
   );
 }
