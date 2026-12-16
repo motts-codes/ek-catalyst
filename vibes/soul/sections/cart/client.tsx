@@ -8,6 +8,7 @@ import {
   ComponentPropsWithoutRef,
   startTransition,
   useActionState,
+  useCallback,
   useEffect,
   useMemo,
   useOptimistic,
@@ -62,6 +63,10 @@ export interface CartLineItem {
   sku?: string;
   /** quantity × price, shown on desktop next to the counter. */
   lineTotal?: string;
+  /** What one unit is charged at (after product-level discounts). With `currencyCode`, lets the
+   * line total and the subtotal follow the counter instantly, before the server confirms. */
+  unitPrice?: number;
+  currencyCode?: string;
   /** Product page link with the current options pre-selected, to change size/colour in place. */
   changeHref?: string;
   quantity: number;
@@ -85,6 +90,8 @@ export interface CartGiftCertificateLineItem extends CartLineItem {
 export interface CartSummaryItem {
   label: string;
   value: string;
+  /** Marks the Subtotal row, which follows the counters instantly when prices are numeric. */
+  kind?: 'subtotal';
 }
 
 export interface CartState<LineItem extends CartLineItem> {
@@ -98,6 +105,9 @@ export interface Cart<LineItem extends CartLineItem> {
   /** Shown under the shipping block rather than among summaryItems. */
   tax?: CartSummaryItem;
   total: string;
+  /** Numeric twins of the Subtotal row and `total`, for the instant estimate while a change saves. */
+  subtotalValue?: number;
+  totalValue?: number;
   totalLabel?: string;
   totalSubtitle?: string;
 }
@@ -412,10 +422,56 @@ export function CartClient<LineItem extends CartLineItem>({
     },
   );
 
-  const optimisticQuantity = useMemo(
-    () => optimisticLineItems.reduce((total, item) => total + item.quantity, 0),
-    [optimisticLineItems],
+  // Quantities the counters show but have not sent yet (a click lands here first, the cart is
+  // told after a short pause). Counts and money below follow these, so every click shows at once.
+  const [drafts, setDrafts] = useState<Record<string, number>>({});
+  const effectiveQuantity = useCallback(
+    (item: CartLineItem) => drafts[item.id] ?? item.quantity,
+    [drafts],
   );
+
+  const optimisticQuantity = useMemo(
+    () => optimisticLineItems.reduce((total, item) => total + effectiveQuantity(item), 0),
+    [optimisticLineItems, effectiveQuantity],
+  );
+
+  // Instant money: Σ unit price × shown quantity, when every line carries a numeric price. The
+  // server's figures replace it once the change lands (tier pricing, coupons, tax may differ).
+  const estimate = useMemo(() => {
+    const currency = optimisticLineItems[0]?.currencyCode;
+
+    if (!currency || optimisticLineItems.some((item) => item.unitPrice == null)) return null;
+
+    const subtotal = optimisticLineItems.reduce(
+      (sum, item) => sum + (item.unitPrice ?? 0) * effectiveQuantity(item),
+      0,
+    );
+
+    return { subtotal, currency };
+  }, [optimisticLineItems, effectiveQuantity]);
+
+  const estimated = (kind: 'subtotal' | 'total'): string | null => {
+    if (!estimate || cart.subtotalValue == null) return null;
+
+    const value =
+      kind === 'subtotal'
+        ? estimate.subtotal
+        : (cart.totalValue ?? cart.subtotalValue) + (estimate.subtotal - cart.subtotalValue);
+
+    return formatMoney(value, estimate.currency);
+  };
+
+  // A summary figure: the instant estimate when there is one, a skeleton while the server
+  // confirms a change, else the confirmed value.
+  const money = (instant: string | null, confirmed: string) => {
+    if (instant != null) return <dd className="tabular-nums">{instant}</dd>;
+
+    if (isLineItemActionPending) {
+      return <Skeleton.Text characterCount={8} className="animate-pulse rounded-md" />;
+    }
+
+    return <dd>{confirmed}</dd>;
+  };
 
   if (optimisticQuantity === 0) {
     return <CartEmptyState {...emptyState} />;
@@ -453,10 +509,9 @@ export function CartClient<LineItem extends CartLineItem>({
                     key={index}
                   >
                     <dt>{summaryItem.label}</dt>
-                    {isLineItemActionPending ? (
-                      <Skeleton.Text characterCount={8} className="animate-pulse rounded-md" />
-                    ) : (
-                      <dd>{summaryItem.value}</dd>
+                    {money(
+                      summaryItem.kind === 'subtotal' ? estimated('subtotal') : null,
+                      summaryItem.value,
                     )}
                   </div>
                 ))}
@@ -516,11 +571,7 @@ export function CartClient<LineItem extends CartLineItem>({
               <div className="border-t border-[var(--cart-border,hsl(var(--contrast-100)))] py-4">
                 <div className="flex justify-between text-base font-bold">
                   <dt>{cart.totalLabel ?? 'Total'}</dt>
-                  {isLineItemActionPending ? (
-                    <Skeleton.Text characterCount={8} className="animate-pulse rounded-md" />
-                  ) : (
-                    <dd>{cart.total}</dd>
-                  )}
+                  {money(estimated('total'), cart.total)}
                 </div>
                 {cart.totalSubtitle != null && (
                   <div className="mt-1 flex justify-end text-sm font-normal opacity-70">
@@ -620,10 +671,28 @@ export function CartClient<LineItem extends CartLineItem>({
                       deleteLabel={deleteLineItemLabel}
                       incrementLabel={incrementLineItemLabel}
                       lineItem={lineItem}
+                      onDraftChange={(quantity) =>
+                        setDrafts((prev) =>
+                          prev[lineItem.id] === quantity
+                            ? prev
+                            : { ...prev, [lineItem.id]: quantity },
+                        )
+                      }
                       onSubmit={(formData) => {
+                        // Tells the server whether a shipping option is chosen, so it can skip
+                        // the remember/restore round trips when there is nothing to keep.
+                        formData.set('keepShipping', shipping?.shippingOption ? '1' : '0');
+
                         startTransition(() => {
                           formAction(formData);
                           setOptimisticLineItems(formData);
+
+                          // The analytics event wants the delta, not the new quantity. It gets its
+                          // own copy: React reads `formData` lazily for the optimistic update, so
+                          // mutating it here made the line briefly show the delta as its quantity.
+                          const analytics = new FormData();
+
+                          formData.forEach((value, key) => analytics.set(key, value));
 
                           const intent = formData.get('intent');
 
@@ -631,29 +700,29 @@ export function CartClient<LineItem extends CartLineItem>({
                             const next = Number(formData.get('quantity'));
                             const delta = next - lineItem.quantity;
 
-                            formData.set('quantity', Math.abs(delta).toString());
+                            analytics.set('quantity', Math.abs(delta).toString());
 
-                            if (delta > 0) events.onAddToCart?.(formData);
-                            if (delta < 0) events.onRemoveFromCart?.(formData);
+                            if (delta > 0) events.onAddToCart?.(analytics);
+                            if (delta < 0) events.onRemoveFromCart?.(analytics);
                           }
 
                           if (intent === 'increment') {
-                            formData.set('quantity', '1');
+                            analytics.set('quantity', '1');
 
-                            events.onAddToCart?.(formData);
+                            events.onAddToCart?.(analytics);
                           }
 
                           if (intent === 'decrement') {
-                            formData.set('quantity', '1');
+                            analytics.set('quantity', '1');
 
-                            events.onRemoveFromCart?.(formData);
+                            events.onRemoveFromCart?.(analytics);
                           }
 
                           if (intent === 'delete') {
                             toastRemoved(lineItem);
-                            formData.set('quantity', lineItem.quantity.toString());
+                            analytics.set('quantity', lineItem.quantity.toString());
 
-                            events.onRemoveFromCart?.(formData);
+                            events.onRemoveFromCart?.(analytics);
                           }
                         });
                       }}
@@ -671,13 +740,20 @@ export function CartClient<LineItem extends CartLineItem>({
   );
 }
 
+// Same shape as the server's formatter (en, currency style) so the estimate and the confirmed
+// figure look identical.
+function formatMoney(value: number, currency: string): string {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(value);
+}
+
 // How long the counter waits after the last click or keystroke before it sends the new quantity.
-const QUANTITY_SETTLE_MS = 500;
+const QUANTITY_SETTLE_MS = 300;
 
 function CounterForm({
   lineItem,
   action,
   onSubmit,
+  onDraftChange,
   pending,
   incrementLabel = 'Increase count',
   decrementLabel = 'Decrease count',
@@ -691,6 +767,8 @@ function CounterForm({
   quantityLabel?: string;
   action: (payload: FormData) => void;
   onSubmit: (formData: FormData) => void;
+  /** The quantity the box shows right now (valid numbers only), for the cart's instant totals. */
+  onDraftChange?: (quantity: number) => void;
   /** A cart update is in flight (the draft is not re-synced from the line until it lands). */
   pending: boolean;
 }) {
@@ -704,15 +782,24 @@ function CounterForm({
   const dirty = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  const onDraftChangeRef = useRef(onDraftChange);
+
+  onDraftChangeRef.current = onDraftChange;
+
   const setDraft = (value: string) => {
     draftRef.current = value;
     setDraftState(value);
+
+    const shown = Number.parseInt(value, 10);
+
+    if (Number.isInteger(shown) && shown >= 1) onDraftChangeRef.current?.(shown);
   };
 
   useEffect(() => {
     if (!dirty.current && !pending) {
       draftRef.current = String(lineItem.quantity);
       setDraftState(draftRef.current);
+      onDraftChangeRef.current?.(lineItem.quantity);
     }
   }, [lineItem.quantity, pending]);
 
@@ -921,7 +1008,9 @@ function CounterForm({
         </div>
         {lineItem.lineTotal ? (
           <span className="hidden text-right text-sm font-semibold tabular-nums @xl:block">
-            {lineItem.lineTotal}
+            {lineItem.unitPrice != null && lineItem.currencyCode
+              ? formatMoney(lineItem.unitPrice * current, lineItem.currencyCode)
+              : lineItem.lineTotal}
           </span>
         ) : null}
       </div>

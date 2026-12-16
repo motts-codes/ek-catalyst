@@ -32,9 +32,13 @@ type UpdateCartLineItemInput = Variables['input'];
 
 interface UpdateProductQuantityParams extends CartLineItemInput {
   lineItemEntityId: UpdateCartLineItemInput['lineItemEntityId'];
+  // False when the cart page knows no shipping option is selected: skips the two extra cart
+  // reads that remember and restore it (about half the round trip). Defaults to the safe side.
+  keepShippingOption?: boolean;
 }
 
 export const updateQuantity = async ({
+  keepShippingOption = true,
   lineItemEntityId,
   productEntityId,
   quantity,
@@ -62,7 +66,7 @@ export const updateQuantity = async ({
   }
 
   // Keep the shipping option the visitor already chose across the quantity change.
-  const keptShippingOption = await rememberShippingOption(cartId);
+  const keptShippingOption = keepShippingOption ? await rememberShippingOption(cartId) : null;
 
   const cartLineItemData = Object.assign(
     { quantity, productEntityId },

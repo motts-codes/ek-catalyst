@@ -47,6 +47,9 @@ function lineItemDetails(
       style: 'currency',
       currency: item.extendedSalePrice.currencyCode,
     }),
+    // Per-unit charged price (discounts included), for the cart's instant totals.
+    unitPrice: item.quantity > 0 ? item.extendedSalePrice.value / item.quantity : undefined,
+    currencyCode: item.extendedSalePrice.currencyCode,
     changeHref: changeOptionsHref(item),
   };
 }
@@ -176,6 +179,8 @@ export default async function Cart({ params }: Props) {
           style: 'currency',
           currency: item.amount.currencyCode,
         }),
+        unitPrice: item.amount.value,
+        currencyCode: item.amount.currencyCode,
         sender: item.sender,
         recipient: item.recipient,
         message: item.message,
@@ -295,6 +300,8 @@ export default async function Cart({ params }: Props) {
         style: 'currency',
         currency: item.listPrice.currencyCode,
       }),
+      unitPrice: item.quantity > 0 ? item.extendedListPrice.value / item.quantity : undefined,
+      currencyCode: item.extendedListPrice.currencyCode,
       lineTotal: format.number(item.extendedListPrice.value, {
         style: 'currency',
         currency: item.extendedListPrice.currencyCode,
@@ -381,6 +388,8 @@ export default async function Cart({ params }: Props) {
               style: 'currency',
               currency: cart.currencyCode,
             }),
+            subtotalValue: checkout?.subtotal?.value ?? 0,
+            totalValue: checkout?.grandTotal?.value ?? 0,
             totalLabel: t('CheckoutSummary.total'),
             totalSubtitle:
               taxIncluded && checkout?.taxTotal
@@ -393,6 +402,7 @@ export default async function Cart({ params }: Props) {
                 : undefined,
             summaryItems: [
               {
+                kind: 'subtotal' as const,
                 label: t('CheckoutSummary.subTotal'),
                 value: format.number(checkout?.subtotal?.value ?? 0, {
                   style: 'currency',
