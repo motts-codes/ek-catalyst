@@ -15,7 +15,10 @@ after "Recalculate now" in the cabinet admin. Nothing is typed in by hand any mo
 
 A 10×10 is 13 cabinets (12 codes, W2130 twice), identical for every door style:
 
-`B12, B15, B18, SB36B, BLB42/45-L, BF3, W1230, W2130 ×2, W3930, WDC2430, W3012B, W3315B`
+`B12, B15, B18, SB36B, BLB42/45-L, BF3, W1230, W2130 ×2, W3630B, WDC2430, W3012B, W3315B`
+
+(16 Dec 2026: EK swapped the 39" wall cabinet W3930 for the 36" W3630B across every door style;
+the workbook `EK_10x10_Pricing_AllPrograms_W3630B.xlsx` carries the re-pulled SalesPrice.)
 
 Every cabinet collection sells these under the same codes; the live SKU reads `<CODE> - <SUFFIX>`
 and the suffix names the program, door and colour (`B18 - AVON`, `B18 - AVON WHITE RTA`,
@@ -65,13 +68,15 @@ Consumers:
 
 ## The workbook table (`lib/estimator/ten-by-ten-prices.ts`)
 
-EK's workbook `EK_10x10_Pricing_AllPrograms.xlsx` (Oct 2026) is still generated into this file by
+EK's workbook `EK_10x10_Pricing_AllPrograms_W3630B.xlsx` (Dec 2026) is still generated into this file by
 `scripts/build-ten-by-ten-prices.py` and kept for three reasons: the Euro Max Custom prices, the
 fallback above, and the "workbook" column on the admin tab. `scripts/verify-ten-by-ten-live.py`
 sums the live catalog per set (read-only REST) and compares it with the workbook row by row;
-on 7 Dec 2026 91 of the 101 shared sets matched to the cent, the rest explained by the workbook
-borrowing Mero's W3930 for Derry/Dublin and a stale Northampton row. Run it after a catalog change
-to see what moved.
+on 16 Dec 2026 (W3630B workbook) every active set matched to the cent except Dover Caramel RTA,
+whose hidden SB36B is priced 407.62 live against 370.57 in the workbook. Run it after a catalog
+change to see what moved. The generator reads either workbook layout (Oct 2026 quantity row, or
+Dec 2026 with W2130 doubled inside the SUM formula) and normalises the Dec naming back to the
+site's: Star rows keep the single standard finish, Prism doors drop the "Prism " prefix.
 
 ## The picks
 
@@ -114,7 +119,7 @@ when a sale lowers it. The "from $X" badge on each line card is the lowest `curr
 ## What the 10×10 is
 
 13 cabinets, about 20 linear feet: three base cabinets (12", 15", 18"), a 36" sink base, a blind
-corner base, four wall cabinets (12", two 21", 39"), a diagonal corner wall, two bridge cabinets
+corner base, four wall cabinets (12", two 21", 36"), a diagonal corner wall, two bridge cabinets
 (over the hood and the fridge) and a 3" filler. `TEN_BY_TEN_CABINETS` lists these on the page.
 
 ## Fine print

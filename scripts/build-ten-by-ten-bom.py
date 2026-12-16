@@ -46,7 +46,7 @@ OUT_JSON = os.path.join(ROOT, "lib", "estimator", "ten-by-ten-bom.json")
 BOM = OrderedDict(
     [
         ("B12", 1), ("B15", 1), ("B18", 1), ("SB36B", 1), ("BLB42/45-L", 1), ("BF3", 1),
-        ("W1230", 1), ("W2130", 2), ("W3930", 1), ("WDC2430", 1), ("W3012B", 1), ("W3315B", 1),
+        ("W1230", 1), ("W2130", 2), ("W3630B", 1), ("WDC2430", 1), ("W3012B", 1), ("W3315B", 1),
     ]
 )
 SINGLE_FINISH = "Standard finish (single color)"

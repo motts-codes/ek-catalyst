@@ -306,9 +306,9 @@ export const TEN_BY_TEN_CABINETS: TenByTenCabinet[] = [
     ),
   },
   {
-    label: 'Four wall cabinets (12", 21" × 2, 39")',
+    label: 'Four wall cabinets (12", 21" × 2, 36")',
     qty: 4,
-    image: cabinetPhoto('wall-cabinets', 'The 39-inch, 12-inch and two 21-inch wall cabinets'),
+    image: cabinetPhoto('wall-cabinets', 'The 36-inch, 12-inch and two 21-inch wall cabinets'),
   },
   {
     label: 'A diagonal corner wall cabinet',
