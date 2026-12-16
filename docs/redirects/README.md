@@ -74,8 +74,21 @@ so `/cabinets/assembled/avon/` is 308'd by Next to the slash-less form and then 
 proxy to `/cabinets/assembled-cabinets/avon`. Rollback: `--delete-mine --apply` (the site had no
 redirects before this import).
 
-**Open:** the Stencil site carries 13,227 redirects of its own (12,227 to products, 684 manual,
-290 to tree-1 categories, 20 pages, 5 posts, 1 brand), dumped read-only to
-`scripts/live/backups/stencil-redirects-20261216.json`. None apply to the Catalyst site. They
-are old product/category URLs from earlier renames and need copying with translated targets
-before go-live (decision pending, 16 Dec 2026).
+## 16 Dec 2026: the Stencil site's own redirects, copied
+
+The Stencil site (BC site 1000) carried 13,227 redirects of its own, built up over years of
+product and category renames (12,227 to products, 684 manual, 290 to tree-1 categories, 20 pages,
+5 posts, 1 brand). None applied to the Catalyst site. `scripts/live/copy-stencil-redirects.py`
+(dump at `scripts/live/backups/stencil-redirects-20261216.json`, untracked) translated and wrote
+them: products / posts / brands keep the entity target (store-wide ids; dead ids are skipped),
+categories go through the category map above, pages become their URL (web pages belong to the
+Stencil channel), and manual URLs are followed through the Stencil map's own chains and then the
+category map so the final target is a path on the new site. A short override table covers old
+destinations with no page here (showrooms, inspiration, commercial, trade windows, ships-next-day).
+
+Result: **13,327 redirects on the Catalyst site** (201 from the go-live map + the copy). Not
+written: 16 rows aimed at `review` categories, 16 that resolved to themselves, 11 whose
+destination 404s on the new site (dead products, hidden Bath subs, `/career`, `/wren-rescue`),
+36 that BigCommerce refused because the product already lives at that path, 1 external, 1 dead
+product. Re-run the script after the review rows are decided; it skips what is already there.
+Rollback for everything on the site: `import-redirects.py --delete-mine --apply`.
