@@ -9,7 +9,8 @@ import 'server-only';
 //   LEAD_WEBHOOK_URLS  comma-separated; every form posts here (e.g. the Google Sheet logger).
 //   LEAD_WEBHOOK_MAP   JSON {"<form>":"<url>"}: one Pabbly workflow per form, keyed by the form
 //                      id the server action passes (contact, free-design, booking, quote,
-//                      siding-quote, industry, multifamily, support, return-authorization).
+//                      siding-quote, industry, multifamily, support, return-authorization,
+//                      clearance).
 // A form posts the same payload to the shared URLs plus its own; one failing does not stop the
 // others.
 
