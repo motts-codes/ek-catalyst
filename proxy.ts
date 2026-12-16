@@ -5,9 +5,13 @@ import { withChannelId } from './proxies/with-channel-id';
 import { withGraphqlProxy } from './proxies/with-graphql-proxy';
 import { withIntl } from './proxies/with-intl';
 import { withMakeswift } from './proxies/with-makeswift';
+import { withPreviewGate } from './proxies/with-preview-gate';
 import { withRoutes } from './proxies/with-routes';
 
 export const proxy = composeProxies(
+  // First: on preview deployments with PREVIEW_PASSWORD set, nothing below runs until the
+  // visitor has entered the password (see proxies/with-preview-gate.ts).
+  withPreviewGate,
   withAuth,
   withMakeswift,
   withIntl,
