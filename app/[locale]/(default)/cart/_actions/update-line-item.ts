@@ -109,6 +109,9 @@ export const updateLineItem = async (
   }
 
   const cartLineItem = prevState.lineItems.find((item) => item.id === submission.value.id);
+  // Set by the cart page: '0' when no shipping option is selected, so the quantity update can
+  // skip the remember/restore reads. Anything else keeps the safe default.
+  const keepShippingOption = formData.get('keepShipping') !== '0';
 
   if (!cartLineItem) {
     return {
@@ -132,6 +135,7 @@ export const updateLineItem = async (
 
       try {
         await updateQuantity({
+          keepShippingOption,
           lineItemEntityId: cartLineItem.id,
           productEntityId: cartLineItem.productEntityId,
           variantEntityId: cartLineItem.variantEntityId,
@@ -173,6 +177,7 @@ export const updateLineItem = async (
 
       try {
         await updateQuantity({
+          keepShippingOption,
           lineItemEntityId: cartLineItem.id,
           productEntityId: cartLineItem.productEntityId,
           variantEntityId: cartLineItem.variantEntityId,
@@ -215,6 +220,7 @@ export const updateLineItem = async (
 
       try {
         await updateQuantity({
+          keepShippingOption,
           lineItemEntityId: cartLineItem.id,
           productEntityId: cartLineItem.productEntityId,
           variantEntityId: cartLineItem.variantEntityId,
