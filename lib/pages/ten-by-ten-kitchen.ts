@@ -48,7 +48,7 @@ export const TEN_BY_TEN_MAP_ITEMS = [
   { n: 5, label: 'Blind corner base cabinet' },
   { n: 6, label: '12" wall cabinet' },
   { n: 7, label: '21" wall cabinet (two of them)' },
-  { n: 8, label: '39" wall cabinet' },
+  { n: 8, label: '36" wall cabinet' },
   { n: 9, label: 'Diagonal corner wall cabinet' },
   { n: 10, label: 'Bridge cabinet over the range hood' },
   { n: 11, label: 'Bridge cabinet over the fridge' },
