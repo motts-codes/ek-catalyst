@@ -25,6 +25,7 @@ import urllib.request
 LIVE_STORE_HASH = 'dsdbflh9ev'
 TREE_ID = 3
 TREE_NAME = 'EK Catalyst Live'
+CATALYST_SITE_ID = 1012  # site of the Catalyst channel; the Stencil channel's site is 1000 and is never written
 CHANNEL_ID = 1908757
 LOG_PATH = os.path.join(os.path.dirname(__file__), '..', 'live', 'write-log.jsonl')
 
@@ -49,7 +50,7 @@ class Guard:
                  allow_product_seo: bool = False, allow_program_field: bool = False,
                  allow_channel_facets: bool = False, allow_finish_values: set | None = None,
                  allow_featured: bool = False, allow_new_product: bool = False,
-                 owned_products: set | None = None):
+                 owned_products: set | None = None, allow_redirects: bool = False):
         # allow_product_seo: opt-in for scripts/live/update-product-meta.py only. Product SEO
         # fields (page_title / meta_description) are store-wide, so this is the one sanctioned
         # edit of existing product data (Arun, 27 Nov 2026: SEO team's meta sheet).
@@ -80,6 +81,10 @@ class Guard:
         # (Arun, 9 Dec 2026: the custom slab door product).
         self.allow_new_product = allow_new_product
         self.owned_products: set[int] = set(int(i) for i in (owned_products or ()))
+        # allow_redirects: opt-in for scripts/live/import-redirects.py only. 301 redirects are
+        # per site, so writes are limited to the Catalyst channel's site (CATALYST_SITE_ID);
+        # the Stencil site's 13k redirects are read, never written (Arun, 16 Dec 2026: go-live).
+        self.allow_redirects = allow_redirects
         env = _load_env(env_file)
         self.hash = env.get('BIGCOMMERCE_STORE_HASH')
         if self.hash != LIVE_STORE_HASH:
@@ -306,6 +311,33 @@ class Guard:
                 if pids and all(i in self.owned_products for i in pids) and qs.get('channel_id:in') == ['1']:
                     return  # take the default Stencil channel off our own new product
                 raise GuardRefused(f'channel-assignment DELETE allowed only for owned products on channel 1, got {qs}')
+
+        if route == '/v3/storefront/redirects' and self.allow_redirects:
+            if method == 'PUT':
+                if not isinstance(body, list) or not body or len(body) > 50:
+                    raise GuardRefused('redirect PUT needs a list of 1-50 items')
+                for item in body:
+                    if not isinstance(item, dict) or int(item.get('site_id', -1)) != CATALYST_SITE_ID:
+                        raise GuardRefused(f'redirect must target site {CATALYST_SITE_ID}: {item}')
+                    fp = item.get('from_path')
+                    if not isinstance(fp, str) or not fp.startswith('/'):
+                        raise GuardRefused(f'redirect from_path must be a path: {item}')
+                    to = item.get('to')
+                    if not isinstance(to, dict) or to.get('type') not in ('url', 'product', 'category', 'page', 'post', 'brand'):
+                        raise GuardRefused(f'redirect "to" type not allowed: {item}')
+                    if to['type'] == 'url':
+                        u = to.get('url', '')
+                        ok = u.startswith('/') and not u.startswith('//')
+                        ok = ok or u.startswith('https://expresskitchens.com/') or u.startswith('https://www.expresskitchens.com/')
+                        if not ok:
+                            raise GuardRefused(f'redirect url target must be a site path: {item}')
+                    elif not isinstance(to.get('entity_id'), int):
+                        raise GuardRefused(f'redirect entity target needs an integer entity_id: {item}')
+                return
+            if method == 'DELETE':
+                if qs.get('site_id') != [str(CATALYST_SITE_ID)] or not qs.get('id:in'):
+                    raise GuardRefused(f'redirect DELETE must name site_id={CATALYST_SITE_ID} and id:in, got {qs}')
+                return
 
         raise GuardRefused(f'{method} {path} is not an allowed live-store write')
 

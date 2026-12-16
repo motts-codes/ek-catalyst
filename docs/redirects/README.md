@@ -60,3 +60,22 @@ Cabinet collections now live at `/cabinets/assembled-cabinets/<slug>` and
 CSVs was rewritten to the matching path (130 rows), so the old `/cabinets/assembled/avon/` goes
 straight to `/cabinets/assembled-cabinets/avon`. The Google Sheet copy still shows the old form
 until it is refreshed.
+
+## 16 Dec 2026: imported into the Catalyst site
+
+`scripts/live/import-redirects.py --apply` wrote 201 manual (URL) redirects to the Catalyst
+channel's site (BC site 1012): the 186 `redirect` rows of `category-redirects.csv` plus the 15
+rows of `other-redirects.csv` (`/shop-all` goes to `/cabinets`, the hand row wins). The 22
+`review` rows are **not** imported; re-run with `--include-review` once the SEO team decides, or
+edit the CSV first. Every destination answered 200 on the production alias before the write.
+
+Verified on the storefront: BigCommerce matches the old path with or without the trailing slash,
+so `/cabinets/assembled/avon/` is 308'd by Next to the slash-less form and then 301'd by the
+proxy to `/cabinets/assembled-cabinets/avon`. Rollback: `--delete-mine --apply` (the site had no
+redirects before this import).
+
+**Open:** the Stencil site carries 13,227 redirects of its own (12,227 to products, 684 manual,
+290 to tree-1 categories, 20 pages, 5 posts, 1 brand), dumped read-only to
+`scripts/live/backups/stencil-redirects-20261216.json`. None apply to the Catalyst site. They
+are old product/category URLs from earlier renames and need copying with translated targets
+before go-live (decision pending, 16 Dec 2026).
