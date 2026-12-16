@@ -158,6 +158,20 @@ async function submitLead<F extends Field>(
 
 // Named actions per form (server actions must be plain exported async functions; binding meta
 // in a page component trips the no-bind lint rule).
+// The clearance page's "Ask about a set" form (one of a kind floor models; EK calls back).
+export async function submitClearanceLead<F extends Field>(
+  args: DynamicFormActionArgs<F>,
+  prevState: { lastResult: SubmissionResult | null },
+  formData: FormData,
+) {
+  return submitLead(
+    { form: 'clearance', confirmPath: '/contact/confirmed' },
+    args,
+    prevState,
+    formData,
+  );
+}
+
 export async function submitContactLead<F extends Field>(
   args: DynamicFormActionArgs<F>,
   prevState: { lastResult: SubmissionResult | null },
