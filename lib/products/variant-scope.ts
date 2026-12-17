@@ -10,8 +10,7 @@ export interface VariantScope {
   value: string;
 }
 
-const DOOR_CORE_PATH =
-  /^\/doors\/interior-doors\/(?:slab-doors|pre-hung-doors)\/(hollow-core|solid-core)\/?$/;
+const DOOR_CORE_PATH = /^\/doors\/(?:slab-doors|pre-hung-doors)\/(hollow-core|solid-core)\/?$/;
 
 const CORE_LABEL: Record<string, string> = {
   'hollow-core': 'Hollow Core',
