@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { StarCheck } from '@/vibes/soul/primitives/icons/star-check';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
+import { OUTLINE_BUTTON } from '@/vibes/soul/sections/page-kit';
 
 import { ImageSlideshow, type SlidePhoto } from './image-slideshow';
 
@@ -78,7 +79,7 @@ export function ClearanceSets({
                 )}
               </div>
               <p className="mt-5 flex flex-wrap items-baseline gap-x-2.5">
-                <span className="font-heading text-2xl font-bold tracking-tight @xl:text-3xl">
+                <span className="font-heading text-2xl font-bold tracking-tight text-primary @xl:text-3xl">
                   {set.price}
                 </span>
                 {set.priceNote != null && (
@@ -88,7 +89,13 @@ export function ClearanceSets({
               <p className="mt-1.5 text-xs text-contrast-400">{disclaimer}</p>
               {set.askHref != null && (
                 <div className="mt-5">
-                  <ButtonLink href={set.askHref} shape="pill" size="small" variant="primary">
+                  <ButtonLink
+                    className={OUTLINE_BUTTON}
+                    href={set.askHref}
+                    shape="pill"
+                    size="small"
+                    variant="ghost"
+                  >
                     Ask about this set
                   </ButtonLink>
                 </div>
