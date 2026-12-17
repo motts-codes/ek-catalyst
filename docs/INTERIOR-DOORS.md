@@ -61,8 +61,8 @@ $91 / $131 solid).
   card transformer, which then prices each card from that core's variants, preselects the core in
   the card's option picker and links to the PDP with `?<optionId>=<valueId>` so it opens on that
   core. Fire-rated pages need no scope (separate products).
-- Listing copy and tiles: `lib/category/category-content.ts`. /doors: Slab / Pre-Hung tiles
-  + "Shop by style" tiles that search the listing by style name (`?term=`). Build pages: core tiles
+- Listing copy and tiles: `lib/category/category-content.ts`. /doors: Slab / Pre-Hung tiles only
+  (no style tiles: BigCommerce search is too loose, "2-Panel" returns every door, verified 17 Dec). Build pages: core tiles
   (BC children) + style tiles to the products. Core pages: style tiles to the products with the core
   preselected (option and value ids are listed in `DOOR_STYLES`). Doors are pickup only
   (`PICKUP_ONLY_PREFIXES` in lib/delivery/delivery-message.ts).
@@ -84,10 +84,8 @@ $91 / $131 solid).
 2. ~~Category Access~~ all door categories ticked by Arun 17 Dec 2026.
 3. Confirm the 24 in. / 28 in. variants and the 5-Panel line are not for sale (or fix their prices
    and ask us to show them: delete the product's entry in hidden-variants.ts).
-4. After both flips: check `/doors?term=1-Panel%20Shaker` narrows to the two
-   1-Panel products only (if BigCommerce search is looser, switch the parent-page style tiles to
-   product links like the build pages), and that a Solid Core card opens the PDP on Solid Core at
-   the solid-core price.
+4. Verified 17 Dec 2026: a Solid Core card opens the PDP on Solid Core at $89 / $139; hidden 24 in.
+   sizes are absent from the PDP.
 
 ## Custom Door
 
