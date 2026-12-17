@@ -39,6 +39,7 @@ import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { ProductDetail } from '~/lib/makeswift/components/product-detail';
 import { splitAboutRows } from '~/lib/products/about-rows';
 import { splitDescriptionSpecs } from '~/lib/products/description-specs';
+import { hiddenVariantSkus, pruneHiddenVariants } from '~/lib/products/hidden-variants';
 import { getOptionPriceAdjusters, PriceAdjustment } from '~/lib/products/option-price-adjusters';
 import { optionRulesFor } from '~/lib/products/option-rules';
 import { optionValueImagesFor } from '~/lib/products/option-value-images';
@@ -249,10 +250,13 @@ export default async function Product({ params, searchParams }: Props) {
 
   const productId = Number(slug);
 
-  const [{ product: baseProduct, settings }, recaptchaSiteKey] = await Promise.all([
+  const [{ product: fullProduct, settings }, recaptchaSiteKey] = await Promise.all([
     getProduct(productId, customerAccessToken),
     getRecaptchaSiteKey(),
   ]);
+  // Without the variants this storefront does not sell (lib/products/hidden-variants.ts).
+  const baseProduct = pruneHiddenVariants(fullProduct, productId);
+  const hiddenSkus = hiddenVariantSkus(productId);
 
   const reviewsEnabled = Boolean(settings?.reviews.enabled && !settings.display.showProductRating);
   const showRating = Boolean(settings?.reviews.enabled && settings.display.showProductRating);
@@ -454,7 +458,9 @@ export default async function Product({ params, searchParams }: Props) {
   // one: single-variant products keep the plain Product record.
   const streamableSchemaVariants = Streamable.from(async () =>
     removeEdgesAndNodes(baseProduct.variants).length > 1
-      ? getProductVariantsForSchema(productId, customerAccessToken)
+      ? (await getProductVariantsForSchema(productId, customerAccessToken)).filter(
+          (variant) => !hiddenSkus.has(variant.sku),
+        )
       : [],
   );
 

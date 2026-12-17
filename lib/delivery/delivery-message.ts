@@ -13,7 +13,7 @@ export const isShippingField = (name: string) =>
 export const PICKUP_LABEL = '2 Day Pickup';
 
 // Windows and appliances are collected from Bristol, never shipped.
-const PICKUP_ONLY_PREFIXES = ['/appliances', '/windows'];
+const PICKUP_ONLY_PREFIXES = ['/appliances', '/windows', '/doors'];
 
 const underPrefix = (path: string | null | undefined, prefix: string) =>
   path != null && (path === prefix || path.startsWith(`${prefix}/`));

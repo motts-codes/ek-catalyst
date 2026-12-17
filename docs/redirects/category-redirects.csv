@@ -201,10 +201,10 @@ old_url,new_url,status,live_id,live_category,live_visible,products_total,product
 /closet/couture-rta/,/closets/couture-rta,redirect,675,Closet > Couture Rta,yes,12,12,897,Couture RTA,"explicit, confirmed by mirrored products",
 /closet/viva-rta/,/closets/viva-rta,redirect,674,Closet > Viva Rta,yes,12,12,898,Viva RTA,"explicit, confirmed by mirrored products",
 /doors/,/doors,unchanged,665,Doors,no,0,0,,,explicit,Doors is a code page (no category tree)
-/doors/interior-doors/,/doors,redirect,666,Doors > Interior Doors,no,0,0,,,explicit,Interior Doors (hidden) -> Doors page
-/doors/interior-doors/fire-rated-doors/,/doors,redirect,669,Doors > Interior Doors > Fire-Rated Doors,no,2,0,,,explicit,Fire-Rated Doors (hidden) -> Doors page
-/doors/interior-doors/pre-hung-doors/,/doors,redirect,667,Doors > Interior Doors > Pre-Hung Doors,no,7,0,,,explicit,Pre-Hung Doors (hidden) -> Doors page
-/doors/interior-doors/slab-doors/,/doors,review,668,Doors > Interior Doors > Slab Doors,no,7,1,,,explicit,DECIDE: Slab Doors is visible on live (1 product) -> Doors page
+/doors/interior-doors/,/doors/interior-doors,unchanged,666,Doors > Interior Doors,no,0,0,899,Doors > Interior Doors,explicit,Tree-3 category created 17 Dec 2026 (same URL); the /doors redirect was deleted from site 1012 the same day
+/doors/interior-doors/fire-rated-doors/,/doors/interior-doors/fire-rated-doors,unchanged,669,Doors > Interior Doors > Fire-Rated Doors,no,2,0,902,Doors > Interior Doors > Fire-Rated Doors,explicit,Tree-3 category created 17 Dec 2026 (same URL); the /doors redirect was deleted from site 1012 the same day
+/doors/interior-doors/pre-hung-doors/,/doors/interior-doors/pre-hung-doors,unchanged,667,Doors > Interior Doors > Pre-Hung Doors,no,7,0,900,Doors > Interior Doors > Pre-Hung Doors,explicit,Tree-3 category created 17 Dec 2026 (same URL); the /doors redirect was deleted from site 1012 the same day
+/doors/interior-doors/slab-doors/,/doors/interior-doors/slab-doors,unchanged,668,Doors > Interior Doors > Slab Doors,no,7,1,901,Doors > Interior Doors > Slab Doors,explicit,Tree-3 category created 17 Dec 2026 (same URL); the /doors redirect was deleted from site 1012 the same day
 /doors/door-hardware/,/doors,redirect,671,Doors > Door Hardware,no,3,0,,,explicit,Door Hardware (hidden) -> Doors page
 /doors/door-frames-jambs/,/doors,redirect,670,Doors > Door Frames & Jambs,no,1,0,,,explicit,Door Frames & Jambs (hidden) -> Doors page
 /doors/trim-moulding/,/doors,redirect,672,Doors > Trim & Moulding,no,2,0,,,explicit,Trim & Moulding (hidden) -> Doors page

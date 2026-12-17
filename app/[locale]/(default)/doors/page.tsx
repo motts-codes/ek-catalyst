@@ -16,7 +16,7 @@ import { codePageMeta } from '~/lib/seo/social';
 export const metadata: Metadata = codePageMeta('/doors', {
   title: 'Interior Doors in Stock: Slab & Prehung',
   description:
-    'Hollow core, solid core and fire-rated interior doors, as slabs, slab and jamb, or prehung. Primed and paint-ready, in stock for pickup in Bristol, CT.',
+    'Hollow core, solid core and fire-rated interior doors, as a slab or pre-hung. Primed and paint-ready, in stock for pickup in Bristol, CT, from $59.',
 });
 
 export default async function Doors({ params }: { params: Promise<{ locale: string }> }) {
@@ -48,31 +48,35 @@ export default async function Doors({ params }: { params: Promise<{ locale: stri
           { icon: 'returns', label: 'Easy returns' },
         ]}
       />
+      {/* The three BigCommerce door types under Interior Doors (tree-3 899, docs/INTERIOR-DOORS.md). */}
       <SubcategoryTiles
         items={[
           {
-            name: 'Slab',
-            href: '#products',
-            image: { src: '/images/pages/doors/slab.jpg', alt: 'A plain white slab interior door' },
-          },
-          {
-            name: 'Slab + jamb',
-            href: '#products',
+            name: 'Pre-hung',
+            href: '/doors/interior-doors/pre-hung-doors',
             image: {
-              src: '/images/pages/doors/slab-jamb.jpg',
-              alt: 'A white slab door hung in its jamb',
+              src: '/images/nav/doors-pre-hung.webp',
+              alt: 'A white six-panel interior door',
             },
           },
           {
-            name: 'Prehung',
-            href: '#products',
+            name: 'Slab',
+            href: '/doors/interior-doors/slab-doors',
             image: {
-              src: '/images/pages/doors/prehung.jpg',
-              alt: 'A white prehung door unit with jamb and hinges',
+              src: '/images/nav/doors-slab.webp',
+              alt: 'A white one-panel shaker door slab',
+            },
+          },
+          {
+            name: 'Fire-rated',
+            href: '/doors/interior-doors/fire-rated-doors',
+            image: {
+              src: '/images/nav/doors-fire-rated.webp',
+              alt: 'A white six-panel fire-rated door',
             },
           },
         ]}
-        title="Interior doors"
+        title="Shop by door type"
       />
       <CardsRow
         cards={[
@@ -112,32 +116,29 @@ export default async function Doors({ params }: { params: Promise<{ locale: stri
         title="Three cores"
       />
       <SubcategoryTiles
-        items={['1-panel', '2-panel', '3-panel', '5-panel', '6-panel'].map((name) => ({
-          name,
-          href: '#products',
+        items={[
+          ['1-Panel Shaker', '1-panel-shaker'],
+          ['2-Panel Square', '2-panel-square'],
+          ['2-Panel Shaker', '2-panel-shaker'],
+          ['3-Panel Craftsman', '3-panel-craftsman'],
+          ['6-Panel', '6-panel'],
+        ].map(([name, file]) => ({
+          name: name ?? '',
+          href: `/doors/interior-doors?term=${encodeURIComponent(name ?? '')}`,
           image: {
-            src: `/images/pages/doors/panel-${name.split('-')[0]}.jpg`,
-            alt: `A white ${name} interior door`,
+            src: `/images/category/tiles/doors-style-${file}.webp`,
+            alt: `A white ${(name ?? '').toLowerCase()} interior door`,
           },
         }))}
-        title="By number of panels"
+        title="Shop by style"
       />
-      <SubcategoryTiles
-        items={['18 × 80', '24 × 80', '28 × 80', '30 × 80', '32 × 80', '36 × 80'].map((name) => ({
-          name: `${name} in.`,
-          href: '#products',
-        }))}
-        title="Shop popular sizes"
-      />
-      <div id="products" />
       <ClosingBand
-        description="Door products will appear here as the category is set up in the store. Until then, call us to order."
-        phone={null}
-        primary={{ label: 'Call 860-247-1000', href: 'tel:+18602471000' }}
+        description="Pick the core, the style and the size, choose left- or right-hand, and collect from Bristol. Not sure which door you need? Call and we will talk it through."
+        primary={{ label: 'Shop all interior doors', href: '/doors/interior-doors' }}
         secondary={{ label: 'Free design consult', href: FREE_DESIGN_HREF }}
         showrooms={SHOWROOMS}
         tint
-        title="Order by phone for now"
+        title="Ready to order?"
       />
     </>
   );

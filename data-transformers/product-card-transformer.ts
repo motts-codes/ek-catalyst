@@ -22,6 +22,7 @@ import {
 } from '~/lib/countertops/quote-form';
 import { deliveryMessageFor } from '~/lib/delivery/delivery-message';
 import { cardDefaultColorForPaths } from '~/lib/products/card-default-color';
+import { hiddenVariantSkus } from '~/lib/products/hidden-variants';
 
 import { pricesTransformer, TaxDisplay } from './prices-transformer';
 
@@ -377,6 +378,59 @@ const withPreferredDefault = (
           : option,
       );
 
+// The card price. A product with variants this storefront does not sell
+// (lib/products/hidden-variants.ts) is priced from the variants that remain, so a hidden
+// cheaper size does not set the "from" price.
+const cardPrice = (
+  product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
+  format: ExistingResultType<typeof getFormatter>,
+  taxDisplay?: TaxDisplay | null,
+): Price | undefined => {
+  const hidden = hiddenVariantSkus(product.entityId);
+  const inc = product.pricesIncludingTax;
+  const ex = product.pricesExcludingTax;
+
+  if (hidden.size === 0 || !('variants' in product) || !inc || !ex) {
+    return pricesTransformer(product, format, taxDisplay);
+  }
+
+  const priced = removeEdgesAndNodes(product.variants).flatMap((variant) => {
+    const vInc = variant.variantPricesIncludingTax;
+    const vEx = variant.variantPricesExcludingTax;
+
+    return !hidden.has(variant.sku) && vInc && vEx ? [{ inc: vInc, ex: vEx }] : [];
+  });
+
+  if (priced.length === 0) return pricesTransformer(product, format, taxDisplay);
+
+  const byPrice = [...priced].sort((a, b) => a.inc.price.value - b.inc.price.value);
+  const low = byPrice[0];
+  const high = byPrice[byPrice.length - 1];
+
+  if (!low || !high) return pricesTransformer(product, format, taxDisplay);
+
+  return pricesTransformer(
+    {
+      pricesIncludingTax: {
+        ...inc,
+        price: low.inc.price,
+        basePrice: low.inc.basePrice,
+        salePrice: low.inc.salePrice,
+        priceRange: { min: low.inc.price, max: high.inc.price },
+      },
+      pricesExcludingTax: {
+        ...ex,
+        price: low.ex.price,
+        basePrice: low.ex.basePrice,
+        salePrice: low.ex.salePrice,
+        priceRange: { min: low.ex.price, max: high.ex.price },
+      },
+    },
+    format,
+    taxDisplay,
+  );
+};
+
 export const singleProductCardTransformer = (
   product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
   format: ExistingResultType<typeof getFormatter>,
@@ -400,7 +454,7 @@ export const singleProductCardTransformer = (
         ? { src: product.defaultImage.url, alt: product.defaultImage.altText || product.name }
         : undefined),
     hoverImage: getHoverImage(product),
-    price: pricesTransformer(product, format, taxDisplay),
+    price: cardPrice(product, format, taxDisplay),
     subtitle: product.brand?.name ?? undefined,
     sku: getCabinetSku(product),
     badges: getCardBadges(product),
