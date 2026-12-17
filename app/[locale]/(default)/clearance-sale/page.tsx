@@ -5,6 +5,7 @@ import { type Field } from '@/vibes/soul/form/dynamic-form/schema';
 import { CabinetFaq } from '@/vibes/soul/sections/cabinet-faq';
 import { ClearanceSets } from '@/vibes/soul/sections/clearance-sets';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
+import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { LeadFormCard } from '@/vibes/soul/sections/lead-form-card';
 import { Actions, PageHero, RedBox } from '@/vibes/soul/sections/page-kit';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
@@ -84,27 +85,29 @@ export default async function Clearance({
         kickerIsHeading
         title="Floor-model and overstock sets, up to 70% off"
       />
-      <RedBox
-        kicker="Limited stock"
-        title="Save up to 70% off display kitchens, vanities and cabinet sets"
-      >
-        <p className="max-w-2xl text-sm leading-relaxed text-white/90 @xl:text-base">
-          While supplies last. Every set here is one of a kind, so once it sells it is gone. Call
-          first to check it is still on the floor, then come and see it at the Bristol factory
-          outlet.
-        </p>
-        <Actions
-          actions={[
-            { label: `Call ${CLEARANCE_PHONE}`, href: CLEARANCE_PHONE_HREF, primary: true },
-            {
-              label: 'Visit the factory outlet',
-              href: 'https://expresskitchensfactoryoutlet.com/',
-            },
-          ]}
-          className="mt-6"
-          onRed
-        />
-      </RedBox>
+      <HomeSection compact>
+        <RedBox
+          kicker="Limited stock"
+          title="Save up to 70% off display kitchens, vanities and cabinet sets"
+        >
+          <p className="max-w-2xl text-sm leading-relaxed text-white/90 @xl:text-base">
+            While supplies last. Every set here is one of a kind, so once it sells it is gone. Call
+            first to check it is still on the floor, then come and see it at the Bristol factory
+            outlet.
+          </p>
+          <Actions
+            actions={[
+              { label: `Call ${CLEARANCE_PHONE}`, href: CLEARANCE_PHONE_HREF, primary: true },
+              {
+                label: 'Visit the factory outlet',
+                href: 'https://expresskitchensfactoryoutlet.com/',
+              },
+            ]}
+            className="mt-6"
+            onRed
+          />
+        </RedBox>
+      </HomeSection>
       <ClearanceSets
         description={`${CLEARANCE_SETS.length} sets, each one of a kind. Prices are for the cabinets shown unless the listing says otherwise.`}
         disclaimer={CLEARANCE_DISCLAIMER}
