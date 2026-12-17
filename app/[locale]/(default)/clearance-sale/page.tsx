@@ -113,8 +113,6 @@ export default async function Clearance({
         disclaimer={CLEARANCE_DISCLAIMER}
         id="sets"
         kicker="What's on the floor"
-        phone={CLEARANCE_PHONE}
-        phoneHref={CLEARANCE_PHONE_HREF}
         sets={CLEARANCE_SETS.map((s, i) => ({ ...s, askHref: askHref(i) }))}
         title="Sets available now"
       />
