@@ -7,10 +7,8 @@ import {
   CategoryPoints,
   SubcategoryTiles,
 } from '@/vibes/soul/sections/category-hero';
-import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { CODE_PAGE_HERO_IMAGES } from '~/lib/category/category-content';
-import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import { codePageMeta } from '~/lib/seo/social';
 
 export const metadata: Metadata = codePageMeta('/doors', {
@@ -123,14 +121,6 @@ export default async function Doors({ params }: { params: Promise<{ locale: stri
           },
         }))}
         title="Shop by style"
-      />
-      <ClosingBand
-        description="Pick the core, the style and the size, choose left- or right-hand, and collect from Bristol. Not sure which door you need? Call and we will talk it through."
-        primary={{ label: 'Shop all interior doors', href: '/doors/interior-doors' }}
-        secondary={{ label: 'Free design consult', href: FREE_DESIGN_HREF }}
-        showrooms={SHOWROOMS}
-        tint
-        title="Ready to order?"
       />
     </>
   );
