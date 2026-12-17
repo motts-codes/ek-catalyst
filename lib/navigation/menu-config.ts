@@ -102,6 +102,23 @@ const menu: MenuItem[] = [
         ],
       },
       {
+        // Cut-to-size cabinet doors and drawer fronts (live product 75051): its own box under
+        // Cabinet Hardware so it sits above Sale in the Kitchen menu (Arun, 17 Dec 2026). The
+        // same link stays under Building Materials > Doors.
+        label: 'Custom Door',
+        href: '/custom-cut-to-size-cabinet-doors-drawer-fronts',
+        links: [
+          {
+            label: 'Cut-to-Size Doors & Drawer Fronts',
+            href: '/custom-cut-to-size-cabinet-doors-drawer-fronts',
+            image: nav(
+              'custom-door-3',
+              'A tall oak slab door beside two oak drawer fronts with black pulls and a tape measure',
+            ),
+          },
+        ],
+      },
+      {
         // Countertops: no Add to Cart — customers request a quote (form) or phone to order.
         // EK supplies only; it does not fit or install.
         label: 'Countertops',
