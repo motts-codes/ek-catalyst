@@ -48,7 +48,7 @@ export default async function Doors({ params }: { params: Promise<{ locale: stri
           { icon: 'returns', label: 'Easy returns' },
         ]}
       />
-      {/* The three BigCommerce door types under Interior Doors (tree-3 899, docs/INTERIOR-DOORS.md). */}
+      {/* The two builds under Interior Doors (tree-3 901 / 900, docs/INTERIOR-DOORS.md); each splits by core. */}
       <SubcategoryTiles
         items={[
           {
@@ -67,16 +67,8 @@ export default async function Doors({ params }: { params: Promise<{ locale: stri
               alt: 'A white one-panel shaker door slab',
             },
           },
-          {
-            name: 'Fire-rated',
-            href: '/doors/interior-doors/fire-rated-doors',
-            image: {
-              src: '/images/nav/doors-fire-rated.webp',
-              alt: 'A white six-panel fire-rated door',
-            },
-          },
         ]}
-        title="Shop by door type"
+        title="Slab or pre-hung?"
       />
       <CardsRow
         cards={[

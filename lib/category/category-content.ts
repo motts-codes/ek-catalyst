@@ -197,69 +197,161 @@ const WINDOW_TYPE_TILES: SubcategoryOverride[] = [
   },
 ];
 
-// Interior doors (tree-3 899–902, docs/INTERIOR-DOORS.md). The three door types are the
-// BigCommerce children. The five styles: on a type page each style is one product, so the tile
-// goes straight to it; on the Interior Doors page (both builds) it searches the listing by the
+// Interior doors (tree 3: Interior Doors 899 › Slab Doors 901 / Pre-Hung Doors 900, each with
+// Hollow Core / Solid Core / Fire-Rated children; docs/INTERIOR-DOORS.md). Build and core tiles
+// are the BigCommerce children. The five styles are one product each per build: on a build or
+// core page the style tile goes straight to the product (with the core preselected on a core
+// page); on the Interior Doors page, which spans both builds, it searches the listing by the
 // style name the product names carry ("Style / Design" is not an enabled facet).
 const DOOR_TYPE_TILES: SubcategoryOverride[] = [
-  {
-    name: 'Pre-Hung Doors',
-    fallbackHref: '/doors/interior-doors/pre-hung-doors',
-    image: navImage('doors-pre-hung', 'A white six-panel interior door'),
-  },
   {
     name: 'Slab Doors',
     fallbackHref: '/doors/interior-doors/slab-doors',
     image: navImage('doors-slab', 'A white one-panel shaker door slab'),
   },
   {
-    name: 'Fire-Rated Doors',
-    fallbackHref: '/doors/interior-doors/fire-rated-doors',
-    image: navImage('doors-fire-rated', 'A white six-panel fire-rated door'),
+    name: 'Pre-Hung Doors',
+    fallbackHref: '/doors/interior-doors/pre-hung-doors',
+    image: navImage('doors-pre-hung', 'A white six-panel interior door'),
   },
 ];
 
-// Style, tile image, slab product URL, pre-hung product URL (live products 74949–74960).
-const DOOR_STYLES: Array<[string, string, string, string]> = [
-  [
-    '1-Panel Shaker',
-    'doors-style-1-panel-shaker',
-    '/kbp-1-panel-shaker-primed-molded-composite-interior-door-slab/',
-    '/kbp-1-panel-shaker-interior-door-master/',
-  ],
-  [
-    '2-Panel Square',
-    'doors-style-2-panel-square',
-    '/kbp-2-panel-square-primed-molded-composite-interior-door-slab/',
-    '/kbp-2-panel-square-primed-molded-composite-interior-door-prehung/',
-  ],
-  [
-    '2-Panel Shaker',
-    'doors-style-2-panel-shaker',
-    '/kbp-2-panel-shaker-primed-molded-composite-interior-door-slab/',
-    '/kbp-2-panel-shaker-primed-molded-composite-interior-door-prehung/',
-  ],
-  [
-    '3-Panel Craftsman',
-    'doors-style-3-panel-craftsman',
-    '/kbp-3-panel-craftsman-primed-molded-composite-interior-door-slab/',
-    '/kbp-3-panel-craftsman-primed-molded-composite-interior-door-prehung/',
-  ],
-  [
-    '6-Panel',
-    'doors-style-6-panel',
-    '/kbp-6-panel-primed-molded-composite-interior-door-slab/',
-    '/kbp-6-panel-primed-molded-composite-interior-door-prehung/',
-  ],
+const doorImage = (file: string, alt: string) => ({ src: `/images/pages/doors/${file}.jpg`, alt });
+
+// Hollow / Solid / Fire-Rated under a build page; the names match the BigCommerce children.
+const doorCoreTiles = (base: string): SubcategoryOverride[] => [
+  {
+    name: 'Hollow Core',
+    fallbackHref: `${base}/hollow-core`,
+    image: doorImage('hollow-core', 'A hollow-core door with its honeycomb core shown'),
+  },
+  {
+    name: 'Solid Core',
+    fallbackHref: `${base}/solid-core`,
+    image: doorImage('solid-core', 'A solid-core door with its dense core shown'),
+  },
+  {
+    name: 'Fire-Rated',
+    fallbackHref: `${base}/fire-rated`,
+    image: doorImage('fire-rated', 'A fire-rated door in a steel frame at a garage entry'),
+  },
 ];
 
-const doorStyleTiles = (href: (style: (typeof DOOR_STYLES)[number]) => string) => ({
+type DoorCore = 'Hollow Core' | 'Solid Core';
+
+// One door product: its URL plus the "Choose Your Core" option id and the value id per core it
+// is made in, so a core page can open the PDP on that core (`?<optionId>=<valueId>`).
+interface DoorProduct {
+  url: string;
+  option: number;
+  cores: Partial<Record<DoorCore, number>>;
+}
+
+interface DoorStyle {
+  name: string;
+  file: string;
+  slab: DoorProduct;
+  preHung: DoorProduct;
+}
+
+// Live products 74949–74960 (slab / pre-hung per style), ids read 17 Dec 2026.
+const DOOR_STYLES: DoorStyle[] = [
+  {
+    name: '1-Panel Shaker',
+    file: 'doors-style-1-panel-shaker',
+    slab: {
+      url: '/kbp-1-panel-shaker-primed-molded-composite-interior-door-slab/',
+      option: 179548,
+      cores: { 'Hollow Core': 1186826, 'Solid Core': 1186829 },
+    },
+    preHung: {
+      url: '/kbp-1-panel-shaker-interior-door-master/',
+      option: 179553,
+      cores: { 'Hollow Core': 1186842, 'Solid Core': 1186844 },
+    },
+  },
+  {
+    name: '2-Panel Square',
+    file: 'doors-style-2-panel-square',
+    slab: {
+      url: '/kbp-2-panel-square-primed-molded-composite-interior-door-slab/',
+      option: 179556,
+      cores: { 'Hollow Core': 1186851 },
+    },
+    preHung: {
+      url: '/kbp-2-panel-square-primed-molded-composite-interior-door-prehung/',
+      option: 179559,
+      cores: { 'Hollow Core': 1186857 },
+    },
+  },
+  {
+    name: '2-Panel Shaker',
+    file: 'doors-style-2-panel-shaker',
+    slab: {
+      url: '/kbp-2-panel-shaker-primed-molded-composite-interior-door-slab/',
+      option: 179562,
+      cores: { 'Hollow Core': 1186863, 'Solid Core': 1186864 },
+    },
+    preHung: {
+      url: '/kbp-2-panel-shaker-primed-molded-composite-interior-door-prehung/',
+      option: 179565,
+      cores: { 'Hollow Core': 1186872, 'Solid Core': 1186873 },
+    },
+  },
+  {
+    name: '3-Panel Craftsman',
+    file: 'doors-style-3-panel-craftsman',
+    slab: {
+      url: '/kbp-3-panel-craftsman-primed-molded-composite-interior-door-slab/',
+      option: 179568,
+      cores: { 'Solid Core': 1186881 },
+    },
+    preHung: {
+      url: '/kbp-3-panel-craftsman-primed-molded-composite-interior-door-prehung/',
+      option: 179571,
+      cores: { 'Solid Core': 1186887 },
+    },
+  },
+  {
+    name: '6-Panel',
+    file: 'doors-style-6-panel',
+    slab: {
+      url: '/kbp-6-panel-primed-molded-composite-interior-door-slab/',
+      option: 179580,
+      cores: { 'Hollow Core': 1186905, 'Solid Core': 1186906 },
+    },
+    preHung: {
+      url: '/kbp-6-panel-primed-molded-composite-interior-door-prehung/',
+      option: 179583,
+      cores: { 'Hollow Core': 1186915, 'Solid Core': 1186916 },
+    },
+  },
+];
+
+const doorStyleTile = (style: DoorStyle, href: string): SubcategoryOverride => ({
+  name: style.name,
+  fallbackHref: href,
+  image: tileImage(style.file, `A white ${style.name.toLowerCase()} interior door`),
+});
+
+// Every style, linked by the caller (the Interior Doors page searches, a build page opens the
+// product).
+const doorStyleGroup = (href: (style: DoorStyle) => string) => ({
   title: 'Shop by style',
-  items: DOOR_STYLES.map((style) => ({
-    name: style[0],
-    fallbackHref: href(style),
-    image: tileImage(style[1], `A white ${style[0].toLowerCase()} interior door`),
-  })),
+  items: DOOR_STYLES.map((style) => doorStyleTile(style, href(style))),
+});
+
+// The styles made in one core, each opening its product on that core.
+const doorCoreStyleGroup = (build: 'slab' | 'preHung', core: DoorCore) => ({
+  title: 'Shop by style',
+  items: DOOR_STYLES.flatMap((style) => {
+    const product = style[build];
+    const valueId = product.cores[core];
+
+    return valueId == null
+      ? []
+      : [doorStyleTile(style, `${product.url}?${product.option}=${valueId}`)];
+  }),
 });
 
 const DOOR_POINTS: CategoryPoint[] = [
@@ -478,30 +570,68 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
     heading: 'Interior doors that fit the first time',
     lede: 'Primed molded composite doors as a slab or pre-hung, in hollow core, solid core and 20-minute fire-rated builds. Every size left- or right-hand, from $59.',
     imageLabel: 'A white shaker interior door in a hallway',
-    subTitle: 'Shop by door type',
+    subTitle: 'Slab or pre-hung?',
     subcategories: DOOR_TYPE_TILES,
     tileGroups: [
-      doorStyleTiles((style) => `/doors/interior-doors?term=${encodeURIComponent(style[0])}`),
+      doorStyleGroup((style) => `/doors/interior-doors?term=${encodeURIComponent(style.name)}`),
     ],
+    points: DOOR_POINTS,
+    fine: undefined,
+  },
+  '/doors/interior-doors/slab-doors': {
+    lede: 'The door only, pre-bored for a lockset, to hang in your existing jamb. Hollow core $59, solid core $89, fire-rated $219.',
+    imageLabel: 'A white interior door slab leaning on a wall',
+    subTitle: 'Shop by core',
+    subcategories: doorCoreTiles('/doors/interior-doors/slab-doors'),
+    tileGroups: [doorStyleGroup((style) => style.slab.url)],
     points: DOOR_POINTS,
     fine: undefined,
   },
   '/doors/interior-doors/pre-hung-doors': {
     lede: 'Hung in an assembled 4-9/16 in. jamb, ready to set in the opening. Hollow core $99, solid core $139, fire-rated $399.',
     imageLabel: 'A pre-hung white interior door in its jamb',
-    tileGroups: [doorStyleTiles((style) => style[3])],
+    subTitle: 'Shop by core',
+    subcategories: doorCoreTiles('/doors/interior-doors/pre-hung-doors'),
+    tileGroups: [doorStyleGroup((style) => style.preHung.url)],
     points: DOOR_POINTS,
     fine: undefined,
   },
-  '/doors/interior-doors/slab-doors': {
-    lede: 'Pre-bored for a lockset, to hang in your existing jamb. Hollow core $59, solid core $89, fire-rated $219.',
-    imageLabel: 'A white interior door slab leaning on a wall',
-    tileGroups: [doorStyleTiles((style) => style[2])],
+  '/doors/interior-doors/slab-doors/hollow-core': {
+    lede: 'Light and affordable, the standard for bedrooms, closets and most rooms. Every hollow core slab is $59, in four styles and six widths.',
+    imageLabel: 'A hollow-core door slab',
+    tileGroups: [doorCoreStyleGroup('slab', 'Hollow Core')],
     points: DOOR_POINTS,
     fine: undefined,
   },
-  '/doors/interior-doors/fire-rated-doors': {
-    lede: 'Primed 6-panel doors with a 20-minute fire rating for the house-to-garage opening, as a slab ($219) or pre-hung in a knock-down jamb ($399). 32 in. and 36 in.',
+  '/doors/interior-doors/slab-doors/solid-core': {
+    lede: 'Dense for sound control and a solid feel, for bedrooms, baths and offices. Every solid core slab is $89, in four styles.',
+    imageLabel: 'A solid-core door slab',
+    tileGroups: [doorCoreStyleGroup('slab', 'Solid Core')],
+    points: DOOR_POINTS,
+    fine: undefined,
+  },
+  '/doors/interior-doors/slab-doors/fire-rated': {
+    lede: 'Primed 6-panel slabs with a 20-minute fire rating for the house-to-garage opening. 32 in. and 36 in., left- or right-hand, $219.',
+    imageLabel: 'A white six-panel fire-rated door at a garage entry',
+    points: DOOR_POINTS,
+    fine: undefined,
+  },
+  '/doors/interior-doors/pre-hung-doors/hollow-core': {
+    lede: 'Light and affordable, the standard for bedrooms, closets and most rooms. Every hollow core pre-hung door is $99, in four styles and six widths.',
+    imageLabel: 'A hollow-core pre-hung door',
+    tileGroups: [doorCoreStyleGroup('preHung', 'Hollow Core')],
+    points: DOOR_POINTS,
+    fine: undefined,
+  },
+  '/doors/interior-doors/pre-hung-doors/solid-core': {
+    lede: 'Dense for sound control and a solid feel, for bedrooms, baths and offices. Every solid core pre-hung door is $139, in four styles.',
+    imageLabel: 'A solid-core pre-hung door',
+    tileGroups: [doorCoreStyleGroup('preHung', 'Solid Core')],
+    points: DOOR_POINTS,
+    fine: undefined,
+  },
+  '/doors/interior-doors/pre-hung-doors/fire-rated': {
+    lede: 'Primed 6-panel doors with a 20-minute fire rating, pre-hung in a knock-down jamb for the house-to-garage opening. 32 in. and 36 in., $399.',
     imageLabel: 'A white six-panel fire-rated door at a garage entry',
     points: DOOR_POINTS,
     fine: undefined,
@@ -855,9 +985,32 @@ const HERO_IMAGES: Record<string, { src: string; alt: string }> = {
   '/countertops': heroImage('cat-countertops', 'A stone countertop on an island'),
   '/doors': heroImage('cat-doors', 'An interior door in a hallway'),
   '/doors/interior-doors': heroImage('cat-doors', 'An interior door in a hallway'),
-  '/doors/interior-doors/pre-hung-doors': heroImage('cat-doors', 'An interior door in a hallway'),
   '/doors/interior-doors/slab-doors': heroImage('cat-doors', 'An interior door in a hallway'),
-  '/doors/interior-doors/fire-rated-doors': heroImage('cat-doors', 'An interior door in a hallway'),
+  '/doors/interior-doors/pre-hung-doors': heroImage('cat-doors', 'An interior door in a hallway'),
+  '/doors/interior-doors/slab-doors/hollow-core': heroImage(
+    'cat-doors',
+    'An interior door in a hallway',
+  ),
+  '/doors/interior-doors/slab-doors/solid-core': heroImage(
+    'cat-doors',
+    'An interior door in a hallway',
+  ),
+  '/doors/interior-doors/slab-doors/fire-rated': heroImage(
+    'cat-doors',
+    'An interior door in a hallway',
+  ),
+  '/doors/interior-doors/pre-hung-doors/hollow-core': heroImage(
+    'cat-doors',
+    'An interior door in a hallway',
+  ),
+  '/doors/interior-doors/pre-hung-doors/solid-core': heroImage(
+    'cat-doors',
+    'An interior door in a hallway',
+  ),
+  '/doors/interior-doors/pre-hung-doors/fire-rated': heroImage(
+    'cat-doors',
+    'An interior door in a hallway',
+  ),
   '/siding': heroImage('cat-siding', 'Siding on a house exterior'),
   '/sinks-faucets': heroImage('cat-sinks-faucets', 'A kitchen sink with a pull-down faucet'),
   '/windows': heroImage('cat-windows', 'Windows in a bright room'),

@@ -393,36 +393,17 @@ const menu: MenuItem[] = [
         label: 'Doors',
         href: '/doors',
         links: [
-          { label: 'All Doors', href: '/doors', image: nav('doors', 'Entry door') },
-          // Interior doors = tree-3 899 and its three children (docs/INTERIOR-DOORS.md).
-          {
-            label: 'Interior Doors',
-            href: '/doors/interior-doors',
-            image: nav('doors-interior', 'A white two-panel shaker interior door'),
-          },
-          {
-            label: 'Pre-Hung Doors',
-            href: '/doors/interior-doors/pre-hung-doors',
-            image: nav('doors-pre-hung', 'A white six-panel interior door'),
-          },
+          // Interior doors, by build (tree-3 901 / 900, docs/INTERIOR-DOORS.md). Each page then
+          // splits by core: hollow, solid, fire-rated. Custom Door lives in the Kitchen menu.
           {
             label: 'Slab Doors',
             href: '/doors/interior-doors/slab-doors',
             image: nav('doors-slab', 'A white one-panel shaker door slab'),
           },
           {
-            label: 'Fire-Rated Doors',
-            href: '/doors/interior-doors/fire-rated-doors',
-            image: nav('doors-fire-rated', 'A white six-panel fire-rated door'),
-          },
-          // Straight to the cut-to-size product (75051), not its one-product category.
-          {
-            label: 'Custom Door',
-            href: '/custom-cut-to-size-cabinet-doors-drawer-fronts',
-            image: nav(
-              'custom-door-3',
-              'A tall oak slab door beside two oak drawer fronts with black pulls and a tape measure',
-            ),
+            label: 'Pre-Hung Doors',
+            href: '/doors/interior-doors/pre-hung-doors',
+            image: nav('doors-pre-hung', 'A white six-panel interior door'),
           },
         ],
       },

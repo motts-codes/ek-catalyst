@@ -23,6 +23,7 @@ import {
 import { deliveryMessageFor } from '~/lib/delivery/delivery-message';
 import { cardDefaultColorForPaths } from '~/lib/products/card-default-color';
 import { hiddenVariantSkus } from '~/lib/products/hidden-variants';
+import { type VariantScope } from '~/lib/products/variant-scope';
 
 import { pricesTransformer, TaxDisplay } from './prices-transformer';
 
@@ -378,27 +379,70 @@ const withPreferredDefault = (
           : option,
       );
 
+// A listing's variant scope (lib/products/variant-scope.ts) resolved to this product's option and
+// value ids; undefined when the product has no such option or value.
+interface ScopedValue {
+  optionId: number;
+  valueId: number;
+}
+
+const resolveScope = (
+  product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
+  scope: VariantScope | undefined,
+): ScopedValue | undefined => {
+  if (!scope || !('productOptions' in product)) return undefined;
+
+  const option = removeEdgesAndNodes(product.productOptions).find(
+    (candidate) => candidate.displayName === scope.option,
+  );
+
+  if (!option || !('values' in option)) return undefined;
+
+  const value = removeEdgesAndNodes(option.values).find((v) => v.label === scope.value);
+
+  return value ? { optionId: option.entityId, valueId: value.entityId } : undefined;
+};
+
+// Whether a card-fragment variant is composed with the scoped option value.
+const variantHasValue = (
+  variant: {
+    options: {
+      edges: Array<{
+        node: { entityId: number; values: { edges: Array<{ node: { entityId: number } }> | null } };
+      }> | null;
+    };
+  },
+  scoped: ScopedValue,
+) =>
+  removeEdgesAndNodes(variant.options).some(
+    (option) =>
+      option.entityId === scoped.optionId &&
+      removeEdgesAndNodes(option.values).some((value) => value.entityId === scoped.valueId),
+  );
+
 // The card price. A product with variants this storefront does not sell
-// (lib/products/hidden-variants.ts) is priced from the variants that remain, so a hidden
-// cheaper size does not set the "from" price.
+// (lib/products/hidden-variants.ts), or a listing scoped to one option value, is priced from the
+// variants that remain, so a hidden cheaper size or the other core does not set the "from" price.
 const cardPrice = (
   product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
   format: ExistingResultType<typeof getFormatter>,
-  taxDisplay?: TaxDisplay | null,
+  taxDisplay: TaxDisplay | null | undefined,
+  scoped: ScopedValue | undefined,
 ): Price | undefined => {
   const hidden = hiddenVariantSkus(product.entityId);
   const inc = product.pricesIncludingTax;
   const ex = product.pricesExcludingTax;
 
-  if (hidden.size === 0 || !('variants' in product) || !inc || !ex) {
+  if ((hidden.size === 0 && !scoped) || !('variants' in product) || !inc || !ex) {
     return pricesTransformer(product, format, taxDisplay);
   }
 
   const priced = removeEdgesAndNodes(product.variants).flatMap((variant) => {
     const vInc = variant.variantPricesIncludingTax;
     const vEx = variant.variantPricesExcludingTax;
+    const inScope = !scoped || variantHasValue(variant, scoped);
 
-    return !hidden.has(variant.sku) && vInc && vEx ? [{ inc: vInc, ex: vEx }] : [];
+    return inScope && !hidden.has(variant.sku) && vInc && vEx ? [{ inc: vInc, ex: vEx }] : [];
   });
 
   if (priced.length === 0) return pricesTransformer(product, format, taxDisplay);
@@ -438,23 +482,27 @@ export const singleProductCardTransformer = (
   showBackorderMessage?: boolean,
   taxDisplay?: TaxDisplay | null,
   preferredColor?: string,
+  scope?: VariantScope,
 ): Product => {
   const preferred = preferredColorVariant(
     product,
     preferredColor ?? cardDefaultColorForPaths(categoryPaths(product)),
   );
+  const scoped = resolveScope(product, scope);
+  // The PDP reads `?<optionId>=<valueId>` as a preselection, so the scoped card opens on its core.
+  const scopedHref = scoped ? `${product.path}?${scoped.optionId}=${scoped.valueId}` : undefined;
 
   return {
     id: product.entityId.toString(),
     title: product.name,
-    href: preferred?.href ?? product.path,
+    href: preferred?.href ?? scopedHref ?? product.path,
     image:
       preferred?.image ??
       (product.defaultImage
         ? { src: product.defaultImage.url, alt: product.defaultImage.altText || product.name }
         : undefined),
     hoverImage: getHoverImage(product),
-    price: cardPrice(product, format, taxDisplay),
+    price: cardPrice(product, format, taxDisplay, scoped),
     subtitle: product.brand?.name ?? undefined,
     sku: getCabinetSku(product),
     badges: getCardBadges(product),
@@ -475,7 +523,10 @@ export const singleProductCardTransformer = (
       'productOptions' in product
         ? removeEdgesAndNodes(product.productOptions).some((o) => o.isRequired)
         : undefined,
-    requiredOptions: withPreferredDefault(getRequiredOptions(product), preferred?.valueId),
+    requiredOptions: withPreferredDefault(
+      getRequiredOptions(product),
+      preferred?.valueId ?? scoped?.valueId,
+    ),
     cardVariants: getCardVariants(
       product,
       getRequiredOptions(product)?.find((option) => option.swatches != null)?.id,
@@ -502,6 +553,8 @@ export const productCardTransformer = (
   /** A colour every card should show when the product has it; by default the product's own
    *  category decides (lib/products/card-default-color.ts). */
   preferredColor?: string,
+  /** The one option value this listing stands for (lib/products/variant-scope.ts). */
+  scope?: VariantScope,
 ): Product[] => {
   return products.map((product) =>
     singleProductCardTransformer(
@@ -511,6 +564,7 @@ export const productCardTransformer = (
       showBackorderMessage,
       taxDisplay,
       preferredColor,
+      scope,
     ),
   );
 };
