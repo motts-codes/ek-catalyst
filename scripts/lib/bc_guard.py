@@ -50,7 +50,8 @@ class Guard:
                  allow_product_seo: bool = False, allow_program_field: bool = False,
                  allow_channel_facets: bool = False, allow_finish_values: set | None = None,
                  allow_featured: bool = False, allow_new_product: bool = False,
-                 owned_products: set | None = None, allow_redirects: bool = False):
+                 owned_products: set | None = None, allow_redirects: bool = False,
+                 allow_availability_on: set | None = None):
         # allow_product_seo: opt-in for scripts/live/update-product-meta.py only. Product SEO
         # fields (page_title / meta_description) are store-wide, so this is the one sanctioned
         # edit of existing product data (Arun, 27 Nov 2026: SEO team's meta sheet).
@@ -85,6 +86,12 @@ class Guard:
         # per site, so writes are limited to the Catalyst channel's site (CATALYST_SITE_ID);
         # the Stencil site's 13k redirects are read, never written (Arun, 16 Dec 2026: go-live).
         self.allow_redirects = allow_redirects
+        # allow_availability_on: opt-in for scripts/live/set-door-availability.py only. Lets a
+        # product in this id set take {"availability": "available", "inventory_tracking": "none"}
+        # and nothing else. Store-wide fields on existing products, sanctioned by Arun on 17 Dec
+        # 2026 for the 12 KBP interior doors (docs/INTERIOR-DOORS.md), whose variant-level stock
+        # sat at zero and blocked the cart on both sites.
+        self.allow_availability_on = set(allow_availability_on or ())
         env = _load_env(env_file)
         self.hash = env.get('BIGCOMMERCE_STORE_HASH')
         if self.hash != LIVE_STORE_HASH:
@@ -265,6 +272,10 @@ class Guard:
         if m and method == 'PUT' and self.allow_featured:
             if not isinstance(body, dict) or set(body) != {'is_featured'} or not isinstance(body['is_featured'], bool):
                 raise GuardRefused(f'product {m.group(1)}: only {{"is_featured": true|false}} may be sent, got {body}')
+            return
+        if m and method == 'PUT' and int(m.group(1)) in self.allow_availability_on:
+            if body != {'availability': 'available', 'inventory_tracking': 'none'}:
+                raise GuardRefused(f'product {m.group(1)}: only availability=available + inventory_tracking=none may be sent, got {body}')
             return
         if m and method == 'PUT' and self.allow_product_seo and body and \
                 set(body.keys()) <= {'page_title', 'meta_description'}:

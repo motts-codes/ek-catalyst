@@ -76,9 +76,11 @@ $91 / $131 solid).
 
 ## Still owed (store side, EK or Arun in the control panel)
 
-1. **Unhide the 12 products.** `is_visible` is store-wide, so they also appear on the Stencil
-   site (whose door categories are hidden). Until then the Storefront API returns nothing and every
-   Catalyst door page is empty.
+1. ~~Unhide the 12 products~~ done by EK 17 Dec 2026. The same day, on Arun's word, the 12 products
+   were set to availability **available** and inventory tracking **none**
+   (`scripts/live/set-door-availability.py`, Guard opt-in `allow_availability_on`): EK's variant-level
+   stock sat at zero and four products were Disabled, so cards read "Call to order". Store-wide
+   fields; the Stencil side never listed these doors.
 2. **Category Access**: tick 899, 900, 901, 902 (done 17 Dec) and the core categories 903, 904, 905, 906, 907 for Retail (7) and Guest (41), or those pages 404.
 3. Confirm the 24 in. / 28 in. variants and the 5-Panel line are not for sale (or fix their prices
    and ask us to show them: delete the product's entry in hidden-variants.ts).
