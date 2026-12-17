@@ -115,6 +115,8 @@ export default async function Clearance({
         sets={CLEARANCE_SETS.map((s, i) => ({ ...s, askHref: askHref(i) }))}
         title="Sets available now"
       />
+      {/* Keyed on the chosen set: "Ask about this set" is a soft navigation on this same page, and
+          the form only reads its defaults on mount, so a new ?set= has to remount it. */}
       <LeadFormCard
         action={submitClearanceLead}
         description="Tell us which set caught your eye and we'll call you back within 24 hours to confirm it is still available and agree the final price."
@@ -124,6 +126,7 @@ export default async function Clearance({
           src: '/images/pages/clearance/26-mocha-shaker-7ft.webp',
           alt: 'A 7-foot mocha shaker cabinet set on the clearance floor',
         }}
+        key={chosenSet ?? 'none'}
         kicker="Ask about a set"
         linkedDefaults={chosenSet ? ['set'] : undefined}
         points={['One call back, no sales follow-up', 'Sold as is, so ask us anything first']}
