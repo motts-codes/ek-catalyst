@@ -398,12 +398,12 @@ const menu: MenuItem[] = [
           {
             label: 'Slab Doors',
             href: '/doors/interior-doors/slab-doors',
-            image: nav('doors-slab', 'A white one-panel shaker door slab'),
+            image: nav('doors-slab', 'A white two-panel door slab, standing on its own'),
           },
           {
             label: 'Pre-Hung Doors',
             href: '/doors/interior-doors/pre-hung-doors',
-            image: nav('doors-pre-hung', 'A white six-panel interior door'),
+            image: nav('doors-pre-hung', 'A white two-panel door ajar in its jamb'),
           },
         ],
       },

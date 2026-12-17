@@ -182,7 +182,7 @@ export const CATEGORY_ROWS: FeatureRow[] = [
       {
         name: 'Pre-hung',
         href: '/doors/interior-doors/pre-hung-doors',
-        image: page('doors/prehung.jpg', 'A white prehung door unit with jamb and hinges'),
+        image: page('doors/prehung.jpg', 'A white two-panel door ajar in its jamb'),
       },
       {
         name: 'Fire-rated',

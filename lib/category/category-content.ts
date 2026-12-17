@@ -207,12 +207,12 @@ const DOOR_TYPE_TILES: SubcategoryOverride[] = [
   {
     name: 'Slab Doors',
     fallbackHref: '/doors/interior-doors/slab-doors',
-    image: navImage('doors-slab', 'A white one-panel shaker door slab'),
+    image: navImage('doors-slab', 'A white two-panel door slab, standing on its own'),
   },
   {
     name: 'Pre-Hung Doors',
     fallbackHref: '/doors/interior-doors/pre-hung-doors',
-    image: navImage('doors-pre-hung', 'A white six-panel interior door'),
+    image: navImage('doors-pre-hung', 'A white two-panel door ajar in its jamb'),
   },
 ];
 
