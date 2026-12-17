@@ -319,7 +319,8 @@ const getRouteInfo = async (
 // Paths that are a code page here even though BigCommerce has a route of the same name
 // (/cabinets is also category 804; /doors is also category 896, the parent of Custom Door;
 // /brands is BigCommerce's brand index).
-const CODE_OWNED_PATHS = ['/cabinets', '/doors', '/brands'];
+// /doors became the Doors category page (tree-3 896) on 17 Dec 2026 (docs/INTERIOR-DOORS.md).
+const CODE_OWNED_PATHS = ['/cabinets', '/brands'];
 
 const isCodeOwnedPath = (pathname: string, locale: string) => {
   const path = clearLocaleFromPath(pathname, locale).replace(/\/+$/, '') || '/';

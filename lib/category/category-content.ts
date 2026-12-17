@@ -566,6 +566,19 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
     points: [...PICKUP_POINTS, { icon: 'price', label: 'Priced below retail' }],
     fine: undefined,
   },
+  // The Doors category page (tree-3 896; the code hub it replaced lived at app/…/doors until
+  // 17 Dec 2026). Lists the 12 interior door products; Custom Door (895) is reached from the
+  // Kitchen menu and the product itself.
+  '/doors': {
+    heading: 'Doors that fit, the first time',
+    lede: 'Interior doors in stock in Bristol: hollow core, solid core and 20-minute fire-rated, as a slab or pre-hung, every size left- or right-hand, from $59. Measure, order and collect without waiting weeks.',
+    imageLabel: 'A white shaker interior door in a hallway',
+    subTitle: 'Slab or pre-hung?',
+    subcategories: DOOR_TYPE_TILES,
+    tileGroups: [doorStyleGroup((style) => `/doors?term=${encodeURIComponent(style.name)}`)],
+    points: DOOR_POINTS,
+    fine: undefined,
+  },
   '/doors/interior-doors': {
     heading: 'Interior doors that fit the first time',
     lede: 'Primed molded composite doors as a slab or pre-hung, in hollow core, solid core and 20-minute fire-rated builds. Every size left- or right-hand, from $59.',
