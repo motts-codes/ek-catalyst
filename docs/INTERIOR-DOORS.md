@@ -67,9 +67,9 @@ $91 / $131 solid).
   preselected (option and value ids are listed in `DOOR_STYLES`). Doors are pickup only
   (`PICKUP_ONLY_PREFIXES` in lib/delivery/delivery-message.ts).
 - Nav: Building Materials › Doors lists Slab Doors and Pre-Hung Doors only; Custom Door sits in the
-  Kitchen menu above Sale (lib/navigation/menu-config.ts). `/doors` stays the code hub
-  (app/[locale]/(default)/doors) with the two build tiles, the core cards and the style tiles;
-  Building Materials tiles link to the categories.
+  Kitchen menu above Sale (lib/navigation/menu-config.ts). `/doors` is the Doors category page
+  (896; `/doors` left `CODE_OWNED_PATHS` on 17 Dec 2026 and the code hub was deleted): hero, build
+  tiles, style tiles and the 12 products. Building Materials tiles link to the categories.
 - Images: nav tiles `public/images/nav/doors-*.webp` and style tiles
   `public/images/category/tiles/doors-style-*.webp` are EK's own product renders, resized; core
   tiles reuse `public/images/pages/doors/*.jpg`.
