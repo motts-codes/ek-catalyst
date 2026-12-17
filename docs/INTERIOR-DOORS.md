@@ -29,28 +29,28 @@ $91 / $131 solid).
 ## Where
 
 - Tree 3 (Arun, 17 Dec 2026: "Slab vs Prehung, and under each Hollow core, Solid core and
-  Fire-rated"):
+  Fire-rated", then "make Doors as Interior Doors … as main level"):
 
   ```
-  Doors 896
-  └─ Interior Doors 899            /doors/interior-doors/
-     ├─ Slab Doors 901             /doors/interior-doors/slab-doors/
-     │  ├─ Hollow Core 903         …/slab-doors/hollow-core/      74949 74951 74953 74959
-     │  ├─ Solid Core 904          …/slab-doors/solid-core/       74949 74953 74955 74959
-     │  └─ Fire-Rated 902          …/slab-doors/fire-rated/       74961
-     └─ Pre-Hung Doors 900         /doors/interior-doors/pre-hung-doors/
-        ├─ Hollow Core 905         …/pre-hung-doors/hollow-core/  74950 74952 74954 74960
-        ├─ Solid Core 906          …/pre-hung-doors/solid-core/   74950 74954 74956 74960
-        └─ Fire-Rated 907          …/pre-hung-doors/fire-rated/   74962
+  Interior Doors 896               /doors/            (was "Doors"; Interior Doors 899 deleted)
+  ├─ Slab Doors 901                /doors/slab-doors/
+  │  ├─ Hollow Core 903            …/hollow-core/      74949 74951 74953 74959
+  │  ├─ Solid Core 904             …/solid-core/       74949 74953 74955 74959
+  │  └─ Fire-Rated 902             …/fire-rated/       74961
+  └─ Pre-Hung Doors 900            /doors/pre-hung-doors/
+     ├─ Hollow Core 905            …/hollow-core/      74950 74952 74954 74960
+     ├─ Solid Core 906             …/solid-core/       74950 74954 74956 74960
+     └─ Fire-Rated 907             …/fire-rated/       74962
+  Custom Door 895                  /custom-door/      75051 (top level, see below)
   ```
 
-  A product made in both cores sits in both core categories. Every product also carries 896, 899
-  and its build category, plus the Catalyst channel. 902 started life as Interior Doors ›
-  Fire-Rated Doors (`/doors/interior-doors/fire-rated-doors/`, both FR products); it was moved
-  under Slab and the old URL redirects to the new one (Catalyst site 1012). Scripts:
-  `scripts/live/assign-tree1-products.py --parent 666 --parent3 899 --also-parent --product …`
-  (the 12 ids) for the first mirror, then `scripts/live/assign-door-cores.py` for the core filing,
-  the 902 move and its redirect (dry-run default, re-runnable).
+  A product made in both cores sits in both core categories. Every product also carries 896 and
+  its build category, plus the Catalyst channel. Interim URLs from earlier the same day
+  (`/doors/interior-doors/…`, `/doors/interior-doors/fire-rated-doors/`) redirect on the Catalyst
+  site 1012. Scripts, in order: `scripts/live/assign-tree1-products.py --parent 666 --parent3 899
+  --also-parent --product …` (first mirror), `scripts/live/assign-door-cores.py` (core filing, 902
+  move), `scripts/live/flatten-door-tree.py` (one level, rename, redirects, 899 deleted); all
+  dry-run by default.
 - Hidden variants: `lib/products/hidden-variants.ts`. The PDP drops the variants and any option
   value only they used (`pruneHiddenVariants`, applied once in the product page; `sku` was added to
   the PDP variants query for it); the schema variants are filtered the same way; the product card
@@ -61,15 +61,15 @@ $91 / $131 solid).
   card transformer, which then prices each card from that core's variants, preselects the core in
   the card's option picker and links to the PDP with `?<optionId>=<valueId>` so it opens on that
   core. Fire-rated pages need no scope (separate products).
-- Listing copy and tiles: `lib/category/category-content.ts`. Interior Doors: Slab / Pre-Hung tiles
+- Listing copy and tiles: `lib/category/category-content.ts`. /doors: Slab / Pre-Hung tiles
   + "Shop by style" tiles that search the listing by style name (`?term=`). Build pages: core tiles
   (BC children) + style tiles to the products. Core pages: style tiles to the products with the core
   preselected (option and value ids are listed in `DOOR_STYLES`). Doors are pickup only
   (`PICKUP_ONLY_PREFIXES` in lib/delivery/delivery-message.ts).
 - Nav: Building Materials › Doors lists Slab Doors and Pre-Hung Doors only; Custom Door sits in the
-  Kitchen menu above Sale (lib/navigation/menu-config.ts). `/doors` is the Doors category page
-  (896; `/doors` left `CODE_OWNED_PATHS` on 17 Dec 2026 and the code hub was deleted): hero, build
-  tiles, style tiles and the 12 products. Building Materials tiles link to the categories.
+  Kitchen menu above Sale (lib/navigation/menu-config.ts). `/doors` is the Interior Doors category page
+  (896; `/doors` left `CODE_OWNED_PATHS` on 17 Dec 2026 and the code hub was deleted): red hero,
+  Slab / Pre-Hung tiles, style tiles and the 12 products. Building Materials tiles link to the categories.
 - Images: nav tiles `public/images/nav/doors-*.webp` and style tiles
   `public/images/category/tiles/doors-style-*.webp` are EK's own product renders, resized; core
   tiles reuse `public/images/pages/doors/*.jpg`.
@@ -81,10 +81,10 @@ $91 / $131 solid).
    (`scripts/live/set-door-availability.py`, Guard opt-in `allow_availability_on`): EK's variant-level
    stock sat at zero and four products were Disabled, so cards read "Call to order". Store-wide
    fields; the Stencil side never listed these doors.
-2. **Category Access**: tick 899, 900, 901, 902 (done 17 Dec) and the core categories 903, 904, 905, 906, 907 for Retail (7) and Guest (41), or those pages 404.
+2. ~~Category Access~~ all door categories ticked by Arun 17 Dec 2026.
 3. Confirm the 24 in. / 28 in. variants and the 5-Panel line are not for sale (or fix their prices
    and ask us to show them: delete the product's entry in hidden-variants.ts).
-4. After both flips: check `/doors/interior-doors?term=1-Panel%20Shaker` narrows to the two
+4. After both flips: check `/doors?term=1-Panel%20Shaker` narrows to the two
    1-Panel products only (if BigCommerce search is looser, switch the parent-page style tiles to
    product links like the build pages), and that a Solid Core card opens the PDP on Solid Core at
    the solid-core price.

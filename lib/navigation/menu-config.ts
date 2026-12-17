@@ -397,12 +397,12 @@ const menu: MenuItem[] = [
           // splits by core: hollow, solid, fire-rated. Custom Door lives in the Kitchen menu.
           {
             label: 'Slab Doors',
-            href: '/doors/interior-doors/slab-doors',
+            href: '/doors/slab-doors',
             image: nav('doors-slab-2', 'A white two-panel door slab, standing on its own'),
           },
           {
             label: 'Pre-Hung Doors',
-            href: '/doors/interior-doors/pre-hung-doors',
+            href: '/doors/pre-hung-doors',
             image: nav('doors-pre-hung-2', 'A white two-panel door ajar in its jamb'),
           },
         ],

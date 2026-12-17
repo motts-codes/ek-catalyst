@@ -206,12 +206,12 @@ const WINDOW_TYPE_TILES: SubcategoryOverride[] = [
 const DOOR_TYPE_TILES: SubcategoryOverride[] = [
   {
     name: 'Slab Doors',
-    fallbackHref: '/doors/interior-doors/slab-doors',
+    fallbackHref: '/doors/slab-doors',
     image: navImage('doors-slab-2', 'A white two-panel door slab, standing on its own'),
   },
   {
     name: 'Pre-Hung Doors',
-    fallbackHref: '/doors/interior-doors/pre-hung-doors',
+    fallbackHref: '/doors/pre-hung-doors',
     image: navImage('doors-pre-hung-2', 'A white two-panel door ajar in its jamb'),
   },
 ];
@@ -566,12 +566,11 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
     points: [...PICKUP_POINTS, { icon: 'price', label: 'Priced below retail' }],
     fine: undefined,
   },
-  // The Doors category page (tree-3 896; the code hub it replaced lived at app/…/doors until
-  // 17 Dec 2026). Lists the 12 interior door products; Custom Door (895) is reached from the
-  // Kitchen menu and the product itself.
+  // Interior Doors (tree-3 896, renamed from "Doors" 17 Dec 2026): the one door landing page,
+  // with Slab / Pre-Hung straight beneath it (docs/INTERIOR-DOORS.md).
   '/doors': {
-    heading: 'Doors that fit, the first time',
-    lede: 'Interior doors in stock in Bristol: hollow core, solid core and 20-minute fire-rated, as a slab or pre-hung, every size left- or right-hand, from $59. Measure, order and collect without waiting weeks.',
+    heading: 'Interior doors that fit the first time',
+    lede: 'Primed molded composite doors as a slab or pre-hung, in hollow core, solid core and 20-minute fire-rated builds. Every size left- or right-hand, from $59.',
     imageLabel: 'A white shaker interior door in a hallway',
     subTitle: 'Slab or pre-hung?',
     subcategories: DOOR_TYPE_TILES,
@@ -579,71 +578,59 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
     points: DOOR_POINTS,
     fine: undefined,
   },
-  '/doors/interior-doors': {
-    heading: 'Interior doors that fit the first time',
-    lede: 'Primed molded composite doors as a slab or pre-hung, in hollow core, solid core and 20-minute fire-rated builds. Every size left- or right-hand, from $59.',
-    imageLabel: 'A white shaker interior door in a hallway',
-    subTitle: 'Slab or pre-hung?',
-    subcategories: DOOR_TYPE_TILES,
-    tileGroups: [
-      doorStyleGroup((style) => `/doors/interior-doors?term=${encodeURIComponent(style.name)}`),
-    ],
-    points: DOOR_POINTS,
-    fine: undefined,
-  },
-  '/doors/interior-doors/slab-doors': {
+  '/doors/slab-doors': {
     lede: 'The door only, pre-bored for a lockset, to hang in your existing jamb. Hollow core $59, solid core $89, fire-rated $219.',
     imageLabel: 'A white interior door slab leaning on a wall',
     subTitle: 'Shop by core',
-    subcategories: doorCoreTiles('/doors/interior-doors/slab-doors'),
+    subcategories: doorCoreTiles('/doors/slab-doors'),
     tileGroups: [doorStyleGroup((style) => style.slab.url)],
     points: DOOR_POINTS,
     fine: undefined,
   },
-  '/doors/interior-doors/pre-hung-doors': {
+  '/doors/pre-hung-doors': {
     lede: 'Hung in an assembled 4-9/16 in. jamb, ready to set in the opening. Hollow core $99, solid core $139, fire-rated $399.',
     imageLabel: 'A pre-hung white interior door in its jamb',
     subTitle: 'Shop by core',
-    subcategories: doorCoreTiles('/doors/interior-doors/pre-hung-doors'),
+    subcategories: doorCoreTiles('/doors/pre-hung-doors'),
     tileGroups: [doorStyleGroup((style) => style.preHung.url)],
     points: DOOR_POINTS,
     fine: undefined,
   },
-  '/doors/interior-doors/slab-doors/hollow-core': {
+  '/doors/slab-doors/hollow-core': {
     lede: 'Light and affordable, the standard for bedrooms, closets and most rooms. Every hollow core slab is $59, in four styles and six widths.',
     imageLabel: 'A hollow-core door slab',
     tileGroups: [doorCoreStyleGroup('slab', 'Hollow Core')],
     points: DOOR_POINTS,
     fine: undefined,
   },
-  '/doors/interior-doors/slab-doors/solid-core': {
+  '/doors/slab-doors/solid-core': {
     lede: 'Dense for sound control and a solid feel, for bedrooms, baths and offices. Every solid core slab is $89, in four styles.',
     imageLabel: 'A solid-core door slab',
     tileGroups: [doorCoreStyleGroup('slab', 'Solid Core')],
     points: DOOR_POINTS,
     fine: undefined,
   },
-  '/doors/interior-doors/slab-doors/fire-rated': {
+  '/doors/slab-doors/fire-rated': {
     lede: 'Primed 6-panel slabs with a 20-minute fire rating for the house-to-garage opening. 32 in. and 36 in., left- or right-hand, $219.',
     imageLabel: 'A white six-panel fire-rated door at a garage entry',
     points: DOOR_POINTS,
     fine: undefined,
   },
-  '/doors/interior-doors/pre-hung-doors/hollow-core': {
+  '/doors/pre-hung-doors/hollow-core': {
     lede: 'Light and affordable, the standard for bedrooms, closets and most rooms. Every hollow core pre-hung door is $99, in four styles and six widths.',
     imageLabel: 'A hollow-core pre-hung door',
     tileGroups: [doorCoreStyleGroup('preHung', 'Hollow Core')],
     points: DOOR_POINTS,
     fine: undefined,
   },
-  '/doors/interior-doors/pre-hung-doors/solid-core': {
+  '/doors/pre-hung-doors/solid-core': {
     lede: 'Dense for sound control and a solid feel, for bedrooms, baths and offices. Every solid core pre-hung door is $139, in four styles.',
     imageLabel: 'A solid-core pre-hung door',
     tileGroups: [doorCoreStyleGroup('preHung', 'Solid Core')],
     points: DOOR_POINTS,
     fine: undefined,
   },
-  '/doors/interior-doors/pre-hung-doors/fire-rated': {
+  '/doors/pre-hung-doors/fire-rated': {
     lede: 'Primed 6-panel doors with a 20-minute fire rating, pre-hung in a knock-down jamb for the house-to-garage opening. 32 in. and 36 in., $399.',
     imageLabel: 'A white six-panel fire-rated door at a garage entry',
     points: DOOR_POINTS,
@@ -997,33 +984,14 @@ const HERO_IMAGES: Record<string, { src: string; alt: string }> = {
   ),
   '/countertops': heroImage('cat-countertops', 'A stone countertop on an island'),
   '/doors': heroImage('cat-doors', 'An interior door in a hallway'),
-  '/doors/interior-doors': heroImage('cat-doors', 'An interior door in a hallway'),
-  '/doors/interior-doors/slab-doors': heroImage('cat-doors', 'An interior door in a hallway'),
-  '/doors/interior-doors/pre-hung-doors': heroImage('cat-doors', 'An interior door in a hallway'),
-  '/doors/interior-doors/slab-doors/hollow-core': heroImage(
-    'cat-doors',
-    'An interior door in a hallway',
-  ),
-  '/doors/interior-doors/slab-doors/solid-core': heroImage(
-    'cat-doors',
-    'An interior door in a hallway',
-  ),
-  '/doors/interior-doors/slab-doors/fire-rated': heroImage(
-    'cat-doors',
-    'An interior door in a hallway',
-  ),
-  '/doors/interior-doors/pre-hung-doors/hollow-core': heroImage(
-    'cat-doors',
-    'An interior door in a hallway',
-  ),
-  '/doors/interior-doors/pre-hung-doors/solid-core': heroImage(
-    'cat-doors',
-    'An interior door in a hallway',
-  ),
-  '/doors/interior-doors/pre-hung-doors/fire-rated': heroImage(
-    'cat-doors',
-    'An interior door in a hallway',
-  ),
+  '/doors/slab-doors': heroImage('cat-doors', 'An interior door in a hallway'),
+  '/doors/pre-hung-doors': heroImage('cat-doors', 'An interior door in a hallway'),
+  '/doors/slab-doors/hollow-core': heroImage('cat-doors', 'An interior door in a hallway'),
+  '/doors/slab-doors/solid-core': heroImage('cat-doors', 'An interior door in a hallway'),
+  '/doors/slab-doors/fire-rated': heroImage('cat-doors', 'An interior door in a hallway'),
+  '/doors/pre-hung-doors/hollow-core': heroImage('cat-doors', 'An interior door in a hallway'),
+  '/doors/pre-hung-doors/solid-core': heroImage('cat-doors', 'An interior door in a hallway'),
+  '/doors/pre-hung-doors/fire-rated': heroImage('cat-doors', 'An interior door in a hallway'),
   '/siding': heroImage('cat-siding', 'Siding on a house exterior'),
   '/sinks-faucets': heroImage('cat-sinks-faucets', 'A kitchen sink with a pull-down faucet'),
   '/windows': heroImage('cat-windows', 'Windows in a bright room'),
