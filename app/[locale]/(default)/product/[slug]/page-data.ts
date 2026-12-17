@@ -269,11 +269,13 @@ const ProductQuery = graphql(
             }
           }
           # All variants with the option values that compose each one — used to build the
-          # width->available-heights map for dependent option filtering (e.g. Windows).
+          # width->available-heights map for dependent option filtering (e.g. Windows). The sku
+          # lets lib/products/hidden-variants.ts drop variants this storefront does not sell.
           variants(first: 250) {
             edges {
               node {
                 entityId
+                sku
                 isPurchasable
                 productOptions {
                   edges {

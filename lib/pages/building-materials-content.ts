@@ -171,26 +171,26 @@ export const CATEGORY_ROWS: FeatureRow[] = [
     tiles: [
       {
         name: 'Hollow core',
-        href: '/doors',
+        href: '/doors/interior-doors',
         image: page('doors/hollow-core.jpg', 'A hollow-core door with its honeycomb core shown'),
       },
       {
         name: 'Solid core',
-        href: '/doors',
+        href: '/doors/interior-doors',
         image: page('doors/solid-core.jpg', 'A solid-core door with its dense core shown'),
       },
       {
         name: 'Pre-hung',
-        href: '/doors',
+        href: '/doors/interior-doors/pre-hung-doors',
         image: page('doors/prehung.jpg', 'A white prehung door unit with jamb and hinges'),
       },
       {
         name: 'Fire-rated',
-        href: '/doors',
+        href: '/doors/interior-doors/fire-rated-doors',
         image: page('doors/fire-rated.jpg', 'A fire-rated door in a steel frame at a garage entry'),
       },
     ],
-    action: { label: 'Shop doors', href: '/doors' },
+    action: { label: 'Shop doors', href: '/doors/interior-doors' },
   },
 ];
 
