@@ -88,9 +88,14 @@ old→new map is `scripts/live/category-id-map.json`. Cabinets parent = **804** 
 | **896** | —          | Doors                       | `/doors/` (code page; category is the Custom Door parent) |
 | **895** | —          | ↳ Custom Door               | `/doors/custom-door/` (product 75051)               |
 | **899** | 666        | ↳ Interior Doors            | `/doors/interior-doors/` (12 KBP products, docs/INTERIOR-DOORS.md) |
-| **900** | 667        | ↳ ↳ Pre-Hung Doors          | `/doors/interior-doors/pre-hung-doors/`             |
 | **901** | 668        | ↳ ↳ Slab Doors              | `/doors/interior-doors/slab-doors/`                 |
-| **902** | 669        | ↳ ↳ Fire-Rated Doors        | `/doors/interior-doors/fire-rated-doors/`           |
+| **903** | —          | ↳ ↳ ↳ Hollow Core           | `/doors/interior-doors/slab-doors/hollow-core/`     |
+| **904** | —          | ↳ ↳ ↳ Solid Core            | `/doors/interior-doors/slab-doors/solid-core/`      |
+| **902** | 669        | ↳ ↳ ↳ Fire-Rated            | `/doors/interior-doors/slab-doors/fire-rated/` (moved from `/doors/interior-doors/fire-rated-doors/` 17 Dec; old path redirects) |
+| **900** | 667        | ↳ ↳ Pre-Hung Doors          | `/doors/interior-doors/pre-hung-doors/`             |
+| **905** | —          | ↳ ↳ ↳ Hollow Core           | `/doors/interior-doors/pre-hung-doors/hollow-core/` |
+| **906** | —          | ↳ ↳ ↳ Solid Core            | `/doors/interior-doors/pre-hung-doors/solid-core/`  |
+| **907** | —          | ↳ ↳ ↳ Fire-Rated            | `/doors/interior-doors/pre-hung-doors/fire-rated/`  |
 | **891** | —          | Samples                     | `/samples/`                                         |
 | **892** | —          | ↳ Quarter Door Samples      | `/samples/quarter-door/`                            |
 | **893** | —          | ↳ Door Samples              | `/samples/door/`                                    |
@@ -112,7 +117,8 @@ old→new map is `scripts/live/category-id-map.json`. Cabinets parent = **804** 
 
 - [ ] Customers > Customer Groups > guest group > Category Access: tick every new category (storefront hides unticked ones).
   - [ ] **Samples 891 + Quarter Door 892 / Door 893 / Door & Drawer 894 (created 1 Dec 2026, top level of tree 3)**: tick all four for Retail (7) and Guest (41). Until then /samples 404s on the storefront. 168 door-sample products (SKU QDS / DS / DFS) assigned via `scripts/live/assign-samples.py`; `faq.list` seeded on 891.
-  - [ ] **Interior Doors 899 + Pre-Hung 900 / Slab 901 / Fire-Rated 902 (17 Dec 2026, under Doors 896)**: tick all four for Retail (7) and Guest (41). 12 KBP door products mirrored from tree-1 666–669 (`--parent 666 --parent3 899 --also-parent --product <12 ids>`); the 5-Panel Shaker pair, jamb kit and hardware were left out on purpose (EK's sheet). All 12 are still **hidden** on the live store; EK has to unhide them before anything shows. Details: docs/INTERIOR-DOORS.md.
+  - [x] **Interior Doors 899 + Pre-Hung 900 / Slab 901 / Fire-Rated 902 (17 Dec 2026, under Doors 896)**: ticked by Arun 17 Dec.
+  - [ ] **Door core categories 903 / 904 (under Slab 901) and 905 / 906 / 907 (under Pre-Hung 900), 17 Dec 2026**: tick all five for Retail (7) and Guest (41). Products filed by `scripts/live/assign-door-cores.py` (a two-core product sits in both core categories); 902 moved under 901 as "Fire-Rated" the same day. 12 KBP door products mirrored from tree-1 666–669 (`--parent 666 --parent3 899 --also-parent --product <12 ids>`); the 5-Panel Shaker pair, jamb kit and hardware were left out on purpose (EK's sheet). All 12 are still **hidden** on the live store; EK has to unhide them before anything shows. Details: docs/INTERIOR-DOORS.md.
   - [x] **Doors 896 + Custom Door 895 (10 Dec 2026, tree-3 top level)**: ticked by Arun 10 Dec; Cabinet Hardware 803 removed from product 75051 the same day (categories [895] only). /doors stays the code page (CODE_OWNED_PATHS in proxies/with-routes.ts).
 - [ ] `CABINETS_CATEGORY_ID=804` in the live/preview environment that points at this store.
 - [x] Metafields: done 8 Nov 2026 with `scripts/live/import-category-metafields.py` (579 category metafields on 804 + 38 collections, same namespaces/keys/permission sets as the sandbox; idempotent re-run reports 0 changes). 38 `content.short_description` values still reference the sandbox image host; re-host before the sandbox is retired. Non-cabinet categories done the same day with `--scope non-cabinets`: 42 metafields (34 `seo.content`, 8 `faq.list`) on 34 categories; `--scope all` dry run reports 0 changes.

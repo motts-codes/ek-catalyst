@@ -186,7 +186,7 @@ export const CATEGORY_ROWS: FeatureRow[] = [
       },
       {
         name: 'Fire-rated',
-        href: '/doors/interior-doors/fire-rated-doors',
+        href: '/doors/interior-doors/slab-doors/fire-rated',
         image: page('doors/fire-rated.jpg', 'A fire-rated door in a steel frame at a garage entry'),
       },
     ],

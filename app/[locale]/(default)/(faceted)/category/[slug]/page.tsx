@@ -70,6 +70,7 @@ import { isCountertopPath, QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form'
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { Slot } from '~/lib/makeswift/slot';
+import { variantScopeForPath } from '~/lib/products/variant-scope';
 import {
   KIND_PARAM,
   sampleKindCategoryIds,
@@ -892,6 +893,9 @@ export default async function Category(props: Props) {
       showOutOfStockMessage ? defaultOutOfStockMessage : undefined,
       showBackorderMessage,
       taxDisplay,
+      undefined,
+      // A core page of the interior doors prices and links each card for that core.
+      variantScopeForPath(category.path),
     );
   });
 
