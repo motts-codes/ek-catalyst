@@ -207,33 +207,37 @@ const DOOR_TYPE_TILES: SubcategoryOverride[] = [
   {
     name: 'Slab Doors',
     fallbackHref: '/doors/slab-doors',
-    image: navImage('doors-slab-2', 'A white two-panel door slab, standing on its own'),
+    image: tileImage('doors-card-slab', 'A white two-panel door slab, standing on its own'),
   },
   {
     name: 'Pre-Hung Doors',
     fallbackHref: '/doors/pre-hung-doors',
-    image: navImage('doors-pre-hung-2', 'A white two-panel door ajar in its jamb'),
+    image: tileImage('doors-card-pre-hung', 'A white two-panel door ajar in its jamb'),
   },
 ];
-
-const doorImage = (file: string, alt: string) => ({ src: `/images/pages/doors/${file}.jpg`, alt });
 
 // Hollow / Solid / Fire-Rated under a build page; the names match the BigCommerce children.
 const doorCoreTiles = (base: string): SubcategoryOverride[] => [
   {
     name: 'Hollow Core',
     fallbackHref: `${base}/hollow-core`,
-    image: doorImage('hollow-core', 'A hollow-core door with its honeycomb core shown'),
+    image: tileImage(
+      'doors-card-hollow-core',
+      'A white door slab with its honeycomb core cut away',
+    ),
   },
   {
     name: 'Solid Core',
     fallbackHref: `${base}/solid-core`,
-    image: doorImage('solid-core', 'A solid-core door with its dense core shown'),
+    image: tileImage('doors-card-solid-core', 'A white door slab with its solid core cut away'),
   },
   {
     name: 'Fire-Rated',
     fallbackHref: `${base}/fire-rated`,
-    image: doorImage('fire-rated', 'A fire-rated door in a steel frame at a garage entry'),
+    image: tileImage(
+      'doors-card-fire-rated',
+      'A white door slab with its fire-rated core cut away',
+    ),
   },
 ];
 
@@ -258,7 +262,7 @@ interface DoorStyle {
 const DOOR_STYLES: DoorStyle[] = [
   {
     name: '1-Panel Shaker',
-    file: 'doors-style-1-panel-shaker',
+    file: 'doors-card-1-panel',
     slab: {
       url: '/kbp-1-panel-shaker-primed-molded-composite-interior-door-slab/',
       option: 179548,
@@ -286,7 +290,7 @@ const DOOR_STYLES: DoorStyle[] = [
   },
   {
     name: '2-Panel Shaker',
-    file: 'doors-style-2-panel-shaker',
+    file: 'doors-card-2-panel',
     slab: {
       url: '/kbp-2-panel-shaker-primed-molded-composite-interior-door-slab/',
       option: 179562,
@@ -300,7 +304,7 @@ const DOOR_STYLES: DoorStyle[] = [
   },
   {
     name: '3-Panel Craftsman',
-    file: 'doors-style-3-panel-craftsman',
+    file: 'doors-card-3-panel',
     slab: {
       url: '/kbp-3-panel-craftsman-primed-molded-composite-interior-door-slab/',
       option: 179568,
@@ -314,7 +318,7 @@ const DOOR_STYLES: DoorStyle[] = [
   },
   {
     name: '6-Panel',
-    file: 'doors-style-6-panel',
+    file: 'doors-card-6-panel',
     slab: {
       url: '/kbp-6-panel-primed-molded-composite-interior-door-slab/',
       option: 179580,

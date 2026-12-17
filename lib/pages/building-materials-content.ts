@@ -20,6 +20,8 @@ export const PHONE_ACTION = { label: 'Call or text 860-247-1000', href: 'tel:860
 
 const nav = (file: string, alt: string) => ({ src: `/images/nav/${file}.webp`, alt });
 const page = (file: string, alt: string) => ({ src: `/images/pages/${file}`, alt });
+// The 4:3 cards shared with the category pages (public/images/category/tiles).
+const tile = (file: string, alt: string) => ({ src: `/images/category/tiles/${file}.webp`, alt });
 
 export const BUILDING_HERO = {
   kicker: 'Building materials',
@@ -172,22 +174,22 @@ export const CATEGORY_ROWS: FeatureRow[] = [
       {
         name: 'Hollow core',
         href: '/doors',
-        image: page('doors/hollow-core.jpg', 'A hollow-core door with its honeycomb core shown'),
+        image: tile('doors-card-hollow-core', 'A white door slab with its honeycomb core cut away'),
       },
       {
         name: 'Solid core',
         href: '/doors',
-        image: page('doors/solid-core.jpg', 'A solid-core door with its dense core shown'),
+        image: tile('doors-card-solid-core', 'A white door slab with its solid core cut away'),
       },
       {
         name: 'Pre-hung',
         href: '/doors/pre-hung-doors',
-        image: page('doors/prehung-2.jpg', 'A white two-panel door ajar in its jamb'),
+        image: tile('doors-card-pre-hung', 'A white two-panel door ajar in its jamb'),
       },
       {
         name: 'Fire-rated',
         href: '/doors/slab-doors/fire-rated',
-        image: page('doors/fire-rated.jpg', 'A fire-rated door in a steel frame at a garage entry'),
+        image: tile('doors-card-fire-rated', 'A white door slab with its fire-rated core cut away'),
       },
     ],
     action: { label: 'Shop doors', href: '/doors' },
