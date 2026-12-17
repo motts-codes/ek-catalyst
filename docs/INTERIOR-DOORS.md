@@ -88,3 +88,10 @@ $91 / $131 solid).
    1-Panel products only (if BigCommerce search is looser, switch the parent-page style tiles to
    product links like the build pages), and that a Solid Core card opens the PDP on Solid Core at
    the solid-core price.
+
+## Custom Door
+
+Custom Door 895 (product 75051) left Doors on 17 Dec 2026 and is a top-level tree-3 category at
+`/custom-door/` (old `/doors/custom-door/` redirects on site 1012). The product is reached from the
+Kitchen menu (Custom Door box above Sale) and its own URL; the PDP breadcrumb reads Home › Custom
+Door. docs/CUSTOM-DOORS.md.

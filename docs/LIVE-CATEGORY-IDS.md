@@ -86,7 +86,7 @@ old→new map is `scripts/live/category-id-map.json`. Cabinets parent = **804** 
 | **838** | 885        | ↳ Kitchen Sinks             | `/sinks-faucets/kitchen-sinks/`                     |
 | **808** | 855        | Windows                     | `/windows/`                                         |
 | **896** | 665        | Doors                       | `/doors/` (category page since 17 Dec 2026; lists the 12 interior doors) |
-| **895** | —          | ↳ Custom Door               | `/doors/custom-door/` (product 75051)               |
+| **895** | —          | Custom Door (top level)     | `/custom-door/` (product 75051; moved out of Doors 17 Dec 2026, old path redirects) |
 | **899** | 666        | ↳ Interior Doors            | `/doors/interior-doors/` (12 KBP products, docs/INTERIOR-DOORS.md) |
 | **901** | 668        | ↳ ↳ Slab Doors              | `/doors/interior-doors/slab-doors/`                 |
 | **903** | —          | ↳ ↳ ↳ Hollow Core           | `/doors/interior-doors/slab-doors/hollow-core/`     |
