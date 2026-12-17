@@ -289,7 +289,7 @@ const DOOR_STYLES: DoorStyle[] = [
   },
   {
     name: '2-Panel Shaker',
-    file: 'doors-style-2-panel-shaker',
+    file: 'doors-card-2-panel-shaker',
     slab: {
       url: '/kbp-2-panel-shaker-primed-molded-composite-interior-door-slab/',
       option: 179562,
