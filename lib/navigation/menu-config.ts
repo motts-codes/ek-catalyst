@@ -109,7 +109,7 @@ const menu: MenuItem[] = [
         href: '/custom-cut-to-size-cabinet-doors-drawer-fronts',
         links: [
           {
-            label: 'Cut-to-Size Doors & Drawer Fronts',
+            label: 'Cut-to-Size Doors',
             href: '/custom-cut-to-size-cabinet-doors-drawer-fronts',
             image: nav(
               'custom-door-3',
