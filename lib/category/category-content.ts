@@ -201,8 +201,7 @@ const WINDOW_TYPE_TILES: SubcategoryOverride[] = [
 // Hollow Core / Solid Core / Fire-Rated children; docs/INTERIOR-DOORS.md). Build and core tiles
 // are the BigCommerce children. The five styles are one product each per build: on a build or
 // core page the style tile goes straight to the product (with the core preselected on a core
-// page); on the Interior Doors page, which spans both builds, it searches the listing by the
-// style name the product names carry ("Style / Design" is not an enabled facet).
+// page). The Interior Doors page spans both builds and has no style tiles.
 const DOOR_TYPE_TILES: SubcategoryOverride[] = [
   {
     name: 'Slab Doors',
@@ -578,7 +577,9 @@ const CATEGORY_CONTENT: Record<string, CategoryContent> = {
     imageLabel: 'A white shaker interior door in a hallway',
     subTitle: 'Slab or pre-hung?',
     subcategories: DOOR_TYPE_TILES,
-    tileGroups: [doorStyleGroup((style) => `/doors?term=${encodeURIComponent(style.name)}`)],
+    // No style tiles here: a style spans two products (slab + pre-hung) and BigCommerce search
+    // is too loose to narrow by style name ("2-Panel" returns every door). The grid below shows
+    // all twelve; the build and core pages carry the style tiles, one product each.
     points: DOOR_POINTS,
     fine: undefined,
   },
