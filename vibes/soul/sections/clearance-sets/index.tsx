@@ -3,7 +3,6 @@ import { clsx } from 'clsx';
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { StarCheck } from '@/vibes/soul/primitives/icons/star-check';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
-import { OUTLINE_BUTTON } from '@/vibes/soul/sections/page-kit';
 
 import { ImageSlideshow, type SlidePhoto } from './image-slideshow';
 
@@ -26,14 +25,13 @@ interface Props {
   sets: ClearanceSetCard[];
   /** The small print under every price. */
   disclaimer: string;
-  phone: string;
-  phoneHref: string;
   tint?: boolean;
 }
 
 // The clearance sets as alternating rows: the photos (a slideshow when there are several) on one
 // side, EK's description and the price on the other, swapping sides down the page so a long
-// list stays easy to scan. Each row ends with the two ways to buy: call, or ask by form.
+// list stays easy to scan. Each row ends with one action, the enquiry form with that set chosen;
+// the phone number lives in the hero and the red box above so the rows stay quiet.
 export function ClearanceSets({
   id,
   kicker,
@@ -41,8 +39,6 @@ export function ClearanceSets({
   description,
   sets,
   disclaimer,
-  phone,
-  phoneHref,
   tint = false,
 }: Props) {
   return (
@@ -90,22 +86,13 @@ export function ClearanceSets({
                 )}
               </p>
               <p className="mt-1.5 text-xs text-contrast-400">{disclaimer}</p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <ButtonLink href={phoneHref} shape="pill" size="small" variant="primary">
-                  Call {phone}
-                </ButtonLink>
-                {set.askHref != null && (
-                  <ButtonLink
-                    className={OUTLINE_BUTTON}
-                    href={set.askHref}
-                    shape="pill"
-                    size="small"
-                    variant="ghost"
-                  >
+              {set.askHref != null && (
+                <div className="mt-5">
+                  <ButtonLink href={set.askHref} shape="pill" size="small" variant="primary">
                     Ask about this set
                   </ButtonLink>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </li>
         ))}
