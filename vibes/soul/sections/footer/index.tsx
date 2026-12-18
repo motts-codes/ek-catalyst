@@ -163,13 +163,23 @@ export const Footer = ({
               <div className="@2xl:col-span-3 @5xl:col-span-1">
                 <div className="@2xl:grid @2xl:grid-cols-2 @2xl:items-start @2xl:gap-8 @5xl:block">
                   <div>
+                    {/* The logo steps up a third on desktop (the client's reference), where the
+                        brand column has the room; phones keep the header's size. */}
                     <Logo
-                      className="flex"
+                      className="flex @5xl:hidden"
                       height={logoHeight}
                       href={logoHref}
                       label={logoLabel}
                       logo={logo}
                       width={logoWidth}
+                    />
+                    <Logo
+                      className="hidden @5xl:flex"
+                      height={Math.round(logoHeight * 1.35)}
+                      href={logoHref}
+                      label={logoLabel}
+                      logo={logo}
+                      width={Math.round(logoWidth * 1.35)}
                     />
                     {Boolean(description) && (
                       <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-contrast-500">
