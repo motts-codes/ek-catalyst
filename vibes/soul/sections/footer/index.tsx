@@ -1,5 +1,6 @@
 import { SubmissionResult } from '@conform-to/react';
 import { clsx } from 'clsx';
+import { Phone, PhoneCall } from 'lucide-react';
 import { ReactNode } from 'react';
 
 import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
@@ -51,11 +52,11 @@ export interface NewsletterBand {
 }
 
 export interface ContactPanel {
-  /** Small line above the number ("Have a question? Call or text us 24/7"). */
+  /** Small line inside the phone pill, above the number ("Have a question? Call or text us 24/7"). */
   title: string;
   phone: { label: string; href: string };
   hoursTitle?: string;
-  /** Small grey line under the hours ("Hours vary by showroom"). */
+  /** Small grey note beside the hours title ("Vary by showroom"). */
   hoursNote?: string;
   hours?: string[];
   showroomsTitle?: string;
@@ -82,7 +83,7 @@ export interface FooterProps {
   newsletter?: NewsletterBand;
   /** One-line brand blurb under the logo. */
   description?: string;
-  /** Call/text · hours · find-a-showroom box under the logo (the pale red panel). */
+  /** Phone pill over a white card with the hours and the showroom picker, under the logo. */
   contactPanel?: ContactPanel;
   /** Privacy · Terms · Accessibility, shown after the copyright in the legal strip. */
   legalLinks?: FooterLink[];
@@ -333,48 +334,73 @@ function SectionLinks({ links, phone = false }: { links: FooterLink[]; phone?: b
   );
 }
 
-// The pale red contact box: "Have a question?" line, the number big, the hours, the showroom picker.
+// The contact box, after the client's mockup: the phone pill (pale red, the phone in a pink disc
+// flush to the left edge; on hover a red fill swipes in, the disc goes dark red, the text reverses
+// to white and the phone turns 25° and rings) sits over the top edge of a white card with a pink
+// hairline, which holds the hours and the showroom picker.
 function ContactBox({ contactPanel }: { contactPanel: ContactPanel }) {
   return (
-    <div className="rounded-2xl bg-[#fdf3f5] p-6 @xl:p-7">
-      <p className="text-sm text-contrast-500">{contactPanel.title}</p>
+    <div className="relative @container">
       <Link
-        className="mt-2 block w-fit whitespace-nowrap rounded-lg font-heading text-[28px] font-bold leading-none tracking-tight text-foreground ring-[var(--footer-focus,hsl(var(--primary)))] ring-offset-2 ring-offset-[#fdf3f5] transition-colors duration-300 hover:text-[var(--button-primary-background,#d90716)] focus-visible:outline-0 focus-visible:ring-2 @xl:text-[32px]"
+        className="group relative isolate z-10 inline-flex h-[64px] max-w-full items-center gap-3 overflow-hidden rounded-full border-[0.5px] border-[#d90716]/50 bg-[#fdf3f5] pr-5 text-foreground ring-[var(--footer-focus,hsl(var(--primary)))] ring-offset-2 transition-colors duration-300 before:absolute before:inset-0 before:-z-10 before:-translate-x-full before:rounded-full before:bg-[var(--button-primary-background,#d90716)] before:transition-transform before:duration-500 before:ease-smooth before:content-[''] hover:border-[var(--button-primary-background,#d90716)] hover:text-white hover:before:translate-x-0 focus-visible:outline-0 focus-visible:ring-2 @[20rem]:h-[72px]"
         href={contactPanel.phone.href}
       >
-        {contactPanel.phone.label}
+        <span className="flex aspect-square h-full shrink-0 items-center justify-center rounded-full bg-[#eea3a8] text-white transition-colors duration-300 group-hover:bg-[#9f3632]">
+          <span className="flex transition-transform duration-300 ease-smooth group-hover:rotate-[25deg]">
+            <Phone aria-hidden className="group-hover:hidden" size={31} strokeWidth={1.75} />
+            <PhoneCall
+              aria-hidden
+              className="hidden group-hover:block group-hover:animate-phone-ring motion-reduce:group-hover:animate-none"
+              size={31}
+              strokeWidth={1.75}
+            />
+          </span>
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="whitespace-nowrap text-[11px] leading-none tracking-tight text-contrast-500 transition-colors group-hover:text-white @[20rem]:text-xs">
+            {contactPanel.title}
+          </span>
+          <span className="mt-2 whitespace-nowrap font-heading text-[24px] font-bold leading-none tracking-tight @[20rem]:mt-2.5 @[20rem]:text-[30px]">
+            {contactPanel.phone.label}
+          </span>
+        </span>
       </Link>
-      {contactPanel.hours && contactPanel.hours.length > 0 && (
-        <div className="mt-5 text-[15px] leading-snug text-contrast-500">
-          {Boolean(contactPanel.hoursTitle) && (
-            <span className="mb-1 block font-semibold text-foreground">
-              {contactPanel.hoursTitle}
-            </span>
-          )}
-          {contactPanel.hours.map((line) => (
-            <span className="block" key={line}>
-              {line}
-            </span>
-          ))}
-          {Boolean(contactPanel.hoursNote) && (
-            <span className="mt-1 block text-sm text-contrast-400">{contactPanel.hoursNote}</span>
-          )}
-        </div>
-      )}
-      {contactPanel.showrooms && contactPanel.showrooms.length > 0 && (
-        <div className="mt-5">
-          {Boolean(contactPanel.showroomsTitle) && (
-            <span className="mb-2.5 block text-[15px] font-semibold text-foreground">
-              {contactPanel.showroomsTitle}
-            </span>
-          )}
-          <ShowroomSelect
-            className="w-full justify-between [--button-ghost-border:hsl(var(--foreground))] hover:[--button-ghost-border:hsl(var(--foreground))]"
-            label="Select showroom"
-            showrooms={contactPanel.showrooms}
-          />
-        </div>
-      )}
+      {/* The card starts under the pill's midline, inset from the disc so the disc overhangs it. */}
+      <div className="-mt-8 ml-3 rounded-2xl border border-[#d90716]/25 bg-white px-6 pb-6 pt-12 @[20rem]:-mt-9 @[20rem]:ml-4 @[20rem]:pt-14">
+        {contactPanel.hours && contactPanel.hours.length > 0 && (
+          <div className="text-[15px] leading-snug text-contrast-500">
+            {Boolean(contactPanel.hoursTitle) && (
+              <span className="mb-1.5 flex flex-wrap items-baseline gap-x-2">
+                <span className="text-base font-semibold text-foreground">
+                  {contactPanel.hoursTitle}
+                </span>
+                {Boolean(contactPanel.hoursNote) && (
+                  <span className="text-sm text-contrast-400">{contactPanel.hoursNote}</span>
+                )}
+              </span>
+            )}
+            {contactPanel.hours.map((line) => (
+              <span className="mt-1 block" key={line}>
+                {line}
+              </span>
+            ))}
+          </div>
+        )}
+        {contactPanel.showrooms && contactPanel.showrooms.length > 0 && (
+          <div className="mt-5">
+            {Boolean(contactPanel.showroomsTitle) && (
+              <span className="mb-2.5 block text-base font-semibold text-foreground">
+                {contactPanel.showroomsTitle}
+              </span>
+            )}
+            <ShowroomSelect
+              className="w-full justify-between"
+              label="Select showroom"
+              showrooms={contactPanel.showrooms}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
