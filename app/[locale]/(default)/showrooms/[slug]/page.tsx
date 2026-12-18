@@ -93,9 +93,8 @@ export default async function ShowroomPage({ params }: Props) {
         type="WebPage"
       />
       <ShowroomSchema showroom={showroom} />
-      {/* The same deep-red panel as the Assembled listing, copy only: the client does not want
-          the showroom photo on the right for now (18 Dec 2026); `showroom.image` stays in the
-          data for when they do. */}
+      {/* The same deep-red panel as the Assembled listing: copy inside the box and, on the
+          right, one of the client's family collages instead of the showroom photo (18 Dec 2026). */}
       <CategoryHero
         actions={[
           { label: 'Book a visit', href: bookHref },
@@ -103,7 +102,8 @@ export default async function ShowroomPage({ params }: Props) {
         ]}
         description={`Walk through full kitchens, hold the doors, and sit down with ${who}, who'll go through your kitchen and price it while you're here. Free, and walk-ins are welcome.`}
         eyebrowSlot={<ShowroomStatusPill hours={showroom.hours} name={showroom.name} />}
-        noMedia
+        image={showroom.heroImage}
+        imageLabel={`${showroom.name} showroom`}
         promises={[
           { icon: 'design', label: 'Free design consult' },
           { icon: 'door', label: 'Full kitchens on display' },

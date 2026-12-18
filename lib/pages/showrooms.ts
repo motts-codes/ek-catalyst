@@ -23,8 +23,10 @@ export interface ProjectManager {
 export interface Showroom {
   slug: string;
   name: string;
-  /** The showroom photo (shared with the home page band). */
+  /** The showroom photo (the home page band and the showrooms index). */
   image: { src: string; alt: string };
+  /** The showroom page's hero photo: one of the client's family collages (18 Dec 2026). */
+  heroImage: { src: string; alt: string };
   address: string;
   /** Geocoded from the address (Mapbox, Oct 2026), for the locator map. */
   coords: { lat: number; lng: number };
@@ -53,6 +55,13 @@ const MON_SAT: Hours[] = [
 ];
 
 // Showroom photos live with the home page band (public/images/home/showrooms) and are reused here.
+// The client's four darkened collages of families in their kitchens (1400×875), in
+// public/images/showrooms, shared round the six showroom pages.
+const heroCollage = (n: 1 | 2 | 3 | 4) => ({
+  src: `/images/showrooms/hero-families-${n}.webp`,
+  alt: 'A collage of families cooking, baking and laughing together in their kitchens',
+});
+
 const showroomImage = (file: string, alt: string) => ({
   src: `/images/home/showrooms/${file}.webp`,
   alt,
@@ -91,6 +100,7 @@ export const SHOWROOMS: Showroom[] = [
   {
     slug: 'brookfield',
     name: 'Brookfield',
+    heroImage: heroCollage(1),
     image: showroomImage(
       'brookfield',
       'Granite and quartz slabs on a white wall beside a quartz sample island',
@@ -153,6 +163,7 @@ export const SHOWROOMS: Showroom[] = [
   {
     slug: 'new-london',
     name: 'New London',
+    heroImage: heroCollage(2),
     image: showroomImage(
       'new-london',
       'Navy and white vanities around a white-brick column, door samples on the wall',
@@ -221,6 +232,7 @@ export const SHOWROOMS: Showroom[] = [
   {
     slug: 'newington',
     name: 'Newington',
+    heroImage: heroCollage(3),
     image: showroomImage(
       'newington',
       'A bright white display kitchen with a grey island and rattan pendants',
@@ -259,6 +271,7 @@ export const SHOWROOMS: Showroom[] = [
   {
     slug: 'orange',
     name: 'Orange',
+    heroImage: heroCollage(4),
     image: showroomImage('orange', 'A row of cabinet vignettes in seven finishes'),
     address: '303 Boston Post Road, Orange, CT 06477',
     coords: { lat: 41.265782, lng: -73.003126 },
@@ -312,6 +325,7 @@ export const SHOWROOMS: Showroom[] = [
   {
     slug: 'stamford',
     name: 'Stamford',
+    heroImage: heroCollage(1),
     image: showroomImage('stamford', 'A wall of handles and knobs above a run of white drawers'),
     address: '1011 Hope Street, Stamford, CT 06907',
     coords: { lat: 41.093579, lng: -73.517536 },
@@ -362,6 +376,7 @@ export const SHOWROOMS: Showroom[] = [
   {
     slug: 'bristol',
     name: 'Bristol',
+    heroImage: heroCollage(2),
     image: showroomImage(
       'bristol',
       'A design table laid with door and countertop samples, a display kitchen behind',
