@@ -267,16 +267,12 @@ export const THREE_WAYS: RowCard[] = [
 // Real Google reviews, chosen for what they answer — the designer, the in-stock promise, the
 // after-sale follow-up, no pressure, budget, the installer.
 // The home reviews band's headline and rating line (ReviewBubbles, the client's 18 Dec 2026
-// reference). The count mirrors the marquee's "4.5 · 360+ Google reviews".
+// reference). The line is the client's wording, 18 Dec 2026.
 export const HOME_REVIEW_HEADLINE: [string, string] = [
   'Read the reviews.',
   'Remodel with confidence.',
 ];
-export const HOME_REVIEW_RATING = {
-  score: '4.5/5',
-  source: 'Google',
-  basedOn: 'Based on 360+ reviews',
-};
+export const HOME_REVIEW_RATING = '5,000+ reviews across Google, BBB, Houzz and more';
 
 // Testimonials from EK's old website (file "EK Testimonials From Old Website", 18 Dec 2026),
 // verbatim; the band clamps long ones and links to /reviews for the rest.
