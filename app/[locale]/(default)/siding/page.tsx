@@ -151,7 +151,7 @@ export default async function Siding({
   const stoneCards: RowCard[] = STONE_STYLES.map((style) => ({
     title: style.name,
     meta: style.sizes,
-    description: `${LEAD_LABELS[style.lead]} lead time${style.specialOrder ? ', special-order style' : ''}. ${style.colors.length} colors.`,
+    description: `${LEAD_LABELS[style.lead]} lead time${style.specialOrder ? ', special-order style' : ''}. ${style.colors.length === STONE_COLORS.length ? 'All five colors.' : 'Four colors, not Winter Valley.'}`,
     ctaLabel: 'Request a quote',
     href: quoteHref(style.name),
     image: IMAGE(style.image, `${style.name} Evolve stone veneer, close up`),
@@ -216,15 +216,18 @@ export default async function Siding({
           ])}
         />
       </HomeSection>
-      <CardsRow
-        cards={stoneCards}
-        columns={5}
+      {/* The flyer's order: the heading and the five colors first, then the styles. The cards
+          sit in a section with no top padding so the two read as one block. */}
+      <HomeSection
+        compact
         description={STONE_NOTE}
         id="stone"
         kicker="Evolve stone veneer"
         title="Stone for the foundation line, the porch, the chimney"
-      />
-      <HomeSection compact tightTop>
+      >
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-contrast-500">
+          Available in five colors
+        </p>
         <ul aria-label="Stone veneer colors" className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
           {STONE_COLORS.map((item) => (
             <li className="inline-flex items-center gap-2.5 font-medium" key={item.name}>
@@ -238,6 +241,7 @@ export default async function Siding({
           ))}
         </ul>
       </HomeSection>
+      <CardsRow cards={stoneCards} className="[&>div]:pt-0" columns={5} />
       <StepsRow
         kicker="How much do you need"
         layout="timeline"
