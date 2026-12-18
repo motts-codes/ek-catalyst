@@ -1,6 +1,7 @@
 import { composeProxies } from './proxies/compose-proxies';
 import { withAnalyticsCookies } from './proxies/with-analytics-cookies';
 import { withAuth } from './proxies/with-auth';
+import { withCanonicalHost } from './proxies/with-canonical-host';
 import { withChannelId } from './proxies/with-channel-id';
 import { withGraphqlProxy } from './proxies/with-graphql-proxy';
 import { withIntl } from './proxies/with-intl';
@@ -12,6 +13,8 @@ export const proxy = composeProxies(
   // First: on preview deployments with PREVIEW_PASSWORD set, nothing below runs until the
   // visitor has entered the password (see proxies/with-preview-gate.ts).
   withPreviewGate,
+  // Production on a *.vercel.app host → the real domain (see proxies/with-canonical-host.ts).
+  withCanonicalHost,
   withAuth,
   withMakeswift,
   withIntl,
