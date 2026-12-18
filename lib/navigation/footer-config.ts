@@ -11,6 +11,7 @@ export const FOOTER_SECTIONS: Section[] = [
     title: 'Shop',
     links: [
       { label: 'Cabinets', href: '/cabinets' },
+      { label: 'Custom Doors', href: '/custom-cut-to-size-cabinet-doors-drawer-fronts' },
       { label: 'Closets', href: '/closets' },
       { label: 'Countertops', href: '/countertops' },
       { label: 'Appliances', href: '/appliances' },
