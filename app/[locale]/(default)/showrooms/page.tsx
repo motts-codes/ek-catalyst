@@ -50,9 +50,10 @@ export default async function Showrooms({ params }: { params: Promise<{ locale: 
         description="Walk through full kitchens, hold the doors, and get your kitchen priced by a designer while you're there. Free, and walk-ins are welcome."
         eyebrow="Six showrooms across Connecticut"
         eyebrowIsHeading
+        // One of the client's family collages, as on the showroom pages (18 Dec 2026).
         image={{
-          src: '/images/showrooms/hero.webp',
-          alt: 'A bright showroom floor with white, sage, navy and oak display kitchens',
+          src: '/images/showrooms/hero-families-3.webp',
+          alt: 'A collage of families cooking, baking and laughing together in their kitchens',
         }}
         promises={[
           { icon: 'design', label: 'Free design consult' },
