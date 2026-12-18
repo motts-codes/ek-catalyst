@@ -51,7 +51,8 @@ class Guard:
                  allow_channel_facets: bool = False, allow_finish_values: set | None = None,
                  allow_featured: bool = False, allow_new_product: bool = False,
                  owned_products: set | None = None, allow_redirects: bool = False,
-                 allow_availability_on: set | None = None, allow_pages: bool = False):
+                 allow_availability_on: set | None = None, allow_pages: bool = False,
+                 allow_channel_unassign_in: set | None = None):
         # allow_product_seo: opt-in for scripts/live/update-product-meta.py only. Product SEO
         # fields (page_title / meta_description) are store-wide, so this is the one sanctioned
         # edit of existing product data (Arun, 27 Nov 2026: SEO team's meta sheet).
@@ -96,6 +97,11 @@ class Guard:
         # Pay Online) may be created, updated and deleted on the CATALYST channel only; a page on
         # the Stencil channel is never written (18 Dec 2026).
         self.allow_pages = allow_pages
+        # allow_channel_unassign_in: opt-in for scripts/live/unassign-channel-products.py only.
+        # Lets products that sit in one of these TREE-3 categories be taken OFF the Catalyst
+        # channel (DELETE channel-assignments, channel 1908757 only). Nothing on the Stencil
+        # channel or the products themselves changes; re-assigning restores them (19 Dec 2026).
+        self.allow_channel_unassign_in = set(allow_channel_unassign_in or ())
         env = _load_env(env_file)
         self.hash = env.get('BIGCOMMERCE_STORE_HASH')
         if self.hash != LIVE_STORE_HASH:
@@ -326,6 +332,20 @@ class Guard:
                 if pids and all(i in self.owned_products for i in pids) and qs.get('channel_id:in') == ['1']:
                     return  # take the default Stencil channel off our own new product
                 raise GuardRefused(f'channel-assignment DELETE allowed only for owned products on channel 1, got {qs}')
+
+        if route == '/v3/catalog/products/channel-assignments' and method == 'DELETE' and self.allow_channel_unassign_in:
+            pids = [int(x) for x in qs.get('product_id:in', [''])[0].split(',') if x]
+            if not pids or qs.get('channel_id:in') != [str(CHANNEL_ID)]:
+                raise GuardRefused(f'channel unassign must name products and channel_id:in={CHANNEL_ID} only, got {qs}')
+            allowed = set()
+            for cid in self.allow_channel_unassign_in:
+                if cid not in self.tree_ids:
+                    raise GuardRefused(f'category {cid} is not a tree-{TREE_ID} category')
+                allowed |= {int(p['id']) for p in self.get_all(f'/v3/catalog/products?categories:in={cid}&limit=250&include_fields=id')}
+            stray = [i for i in pids if i not in allowed]
+            if stray:
+                raise GuardRefused(f'products outside the allowed categories: {stray[:5]}')
+            return
 
         if self.allow_pages and route.startswith('/v3/content/pages'):
             m = re.fullmatch(r'/v3/content/pages/(\d+)', route)
