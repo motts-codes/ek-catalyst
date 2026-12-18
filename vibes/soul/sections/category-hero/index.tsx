@@ -73,6 +73,8 @@ interface HeroProps {
   image?: { src: string; alt: string };
   /** Placeholder label shown until the category has an image. */
   imageLabel?: string;
+  /** No photo column at all: the panel runs full width with just the copy (the showroom pages). */
+  noMedia?: boolean;
   actions?: Array<{ label: string; href: string }>;
   /**
    * Subcategory pages (Granite, Vanity Tops…): about 40% shorter, the heading and a short line,
@@ -207,6 +209,7 @@ export function CategoryHero({
   description,
   image,
   imageLabel,
+  noMedia = false,
   actions = [],
   compact = false,
   tone = 'red',
@@ -226,7 +229,7 @@ export function CategoryHero({
   return (
     <section className={clsx('@container', className)}>
       <div className={clsx(containerClassName, 'pt-3')}>
-        <div className="grid overflow-hidden rounded-3xl @3xl:grid-cols-2">
+        <div className={clsx('grid overflow-hidden rounded-3xl', !noMedia && '@3xl:grid-cols-2')}>
           <div
             className={clsx(
               'flex flex-col justify-center text-white @4xl:px-14',
@@ -293,43 +296,73 @@ export function CategoryHero({
               </div>
             )}
           </div>
-          <div
-            className={clsx(
-              'relative bg-contrast-100',
-              compact && 'min-h-[140px] @3xl:min-h-[190px]',
-              !compact && !tall && 'min-h-[200px] @3xl:min-h-[320px]',
-              !compact && tall && 'min-h-[240px] @3xl:min-h-[400px]',
-            )}
-          >
-            {image ? (
-              <Image
-                alt={image.alt}
-                className="object-cover"
-                fetchPriority="high"
-                fill
-                preload
-                sizes="(min-width: 56rem) 40vw, 100vw"
-                src={image.src}
-              />
-            ) : (
-              <MediaPlaceholder className="absolute inset-0" label={imageLabel ?? title} />
-            )}
-            {imageOverlay != null && (
-              <div
-                className={clsx(
-                  'absolute',
-                  imageOverlayPosition === 'bottom-left'
-                    ? 'bottom-4 left-4 @xl:bottom-5 @xl:left-5'
-                    : 'right-4 top-4 @xl:right-5 @xl:top-5',
-                )}
-              >
-                {imageOverlay}
-              </div>
-            )}
-          </div>
+          {!noMedia && (
+            <HeroMedia
+              compact={compact}
+              image={image}
+              imageLabel={imageLabel ?? title}
+              overlay={imageOverlay}
+              overlayPosition={imageOverlayPosition}
+              tall={tall}
+            />
+          )}
         </div>
       </div>
     </section>
+  );
+}
+
+// The hero's photo column: the image (or its placeholder) with an optional overlay chip.
+function HeroMedia({
+  compact,
+  tall,
+  image,
+  imageLabel,
+  overlay,
+  overlayPosition,
+}: {
+  compact: boolean;
+  tall: boolean;
+  image?: { src: string; alt: string };
+  imageLabel: string;
+  overlay?: ReactNode;
+  overlayPosition: 'top-right' | 'bottom-left';
+}) {
+  return (
+    <div
+      className={clsx(
+        'relative bg-contrast-100',
+        compact && 'min-h-[140px] @3xl:min-h-[190px]',
+        !compact && !tall && 'min-h-[200px] @3xl:min-h-[320px]',
+        !compact && tall && 'min-h-[240px] @3xl:min-h-[400px]',
+      )}
+    >
+      {image ? (
+        <Image
+          alt={image.alt}
+          className="object-cover"
+          fetchPriority="high"
+          fill
+          preload
+          sizes="(min-width: 56rem) 40vw, 100vw"
+          src={image.src}
+        />
+      ) : (
+        <MediaPlaceholder className="absolute inset-0" label={imageLabel} />
+      )}
+      {overlay != null && (
+        <div
+          className={clsx(
+            'absolute',
+            overlayPosition === 'bottom-left'
+              ? 'bottom-4 left-4 @xl:bottom-5 @xl:left-5'
+              : 'right-4 top-4 @xl:right-5 @xl:top-5',
+          )}
+        >
+          {overlay}
+        </div>
+      )}
+    </div>
   );
 }
 
