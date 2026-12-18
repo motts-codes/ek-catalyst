@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { Quote, Star } from 'lucide-react';
+import { Play, Quote, Star } from 'lucide-react';
 
 import {
   Carousel,
@@ -12,6 +12,15 @@ import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { Actions } from '@/vibes/soul/sections/page-kit';
 import { type CustomerReview } from '@/vibes/soul/sections/review-carousel';
 
+import { type VideoTestimonial, VimeoCard } from './vimeo-card';
+
+export type { VideoTestimonial } from './vimeo-card';
+
+/** A written review, or a video testimonial card between them. */
+export type ReviewItem = CustomerReview | VideoTestimonial;
+
+const isVideo = (item: ReviewItem): item is VideoTestimonial => 'kind' in item;
+
 interface Props {
   /** The red eyebrow ("Read the reviews"), as on the other home bands. */
   kicker?: string;
@@ -21,7 +30,7 @@ interface Props {
   description?: string;
   /** The left column's title beside the cards. */
   sideTitle?: string;
-  reviews: CustomerReview[];
+  reviews: ReviewItem[];
   action?: { label: string; href: string };
   className?: string;
   previousLabel?: string;
@@ -56,6 +65,70 @@ function Stars({ count, size = 16 }: { count: number; size?: number }) {
         />
       ))}
     </div>
+  );
+}
+
+function ReviewBubble({ review }: { review: CustomerReview }) {
+  return (
+    <figure className="flex h-full flex-col">
+      <div className="relative flex flex-1 flex-col rounded-2xl border border-[#d90716]/15 bg-white p-6 text-foreground shadow-[0_12px_32px_-24px_rgb(0_0_0/0.25)] @xl:p-7">
+        <blockquote className="line-clamp-6 flex-1 text-[15px] leading-relaxed @xl:text-base">
+          {review.quote}
+        </blockquote>
+        <div className="mt-5">
+          <Stars count={review.stars} />
+        </div>
+        {/* The bubble's tail, pointing at the reviewer. */}
+        <span
+          aria-hidden
+          className="absolute -bottom-2.5 left-8 h-5 w-5 rotate-45 rounded-sm border-b border-r border-[#d90716]/15 bg-white"
+        />
+      </div>
+      <figcaption className="mt-6 flex items-center gap-3 pl-1">
+        <span
+          aria-hidden
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#eea3a8] font-heading text-sm font-bold text-white"
+        >
+          {initials(review.name)}
+        </span>
+        <span className="flex flex-col">
+          <span className="font-semibold leading-tight text-foreground">{review.name}</span>
+          {(Boolean(review.location) || Boolean(review.source)) && (
+            <span className="mt-0.5 text-xs text-contrast-500">
+              {[review.location, review.source].filter(Boolean).join(' · ')}
+            </span>
+          )}
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+// The video testimonial in the row: the player fills a card the height of its neighbours.
+function VideoBubble({ video }: { video: VideoTestimonial }) {
+  return (
+    <figure className="flex h-full flex-col">
+      <div className="relative min-h-[15rem] flex-1 overflow-hidden rounded-2xl border border-[#d90716]/15 bg-black shadow-[0_12px_32px_-24px_rgb(0_0_0/0.25)]">
+        <VimeoCard
+          className="absolute inset-0 block h-full w-full text-left focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+          video={video}
+        />
+      </div>
+      <figcaption className="mt-6 flex items-center gap-3 pl-1">
+        <span
+          aria-hidden
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--button-primary-background,#d90716)] text-white"
+        >
+          <Play className="ml-0.5" fill="currentColor" size={16} strokeWidth={2} />
+        </span>
+        <span className="flex flex-col">
+          <span className="font-semibold leading-tight text-foreground">{video.title}</span>
+          <span className="mt-0.5 text-xs text-contrast-500">
+            Video testimonial{video.duration != null ? ` · ${video.duration}` : ''}
+          </span>
+        </span>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -112,46 +185,14 @@ export function ReviewBubbles({
             </div>
           </div>
 
-          <div className="min-w-0 overflow-hidden">
+          <div className="min-w-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
             <CarouselContent className="-ml-4 pb-2">
-              {reviews.map((review, index) => (
+              {reviews.map((item, index) => (
                 <CarouselItem
                   className="basis-[88%] pl-4 @lg:basis-[52%] @4xl:basis-[44%]"
                   key={index}
                 >
-                  <figure className="flex h-full flex-col">
-                    <div className="relative flex flex-1 flex-col rounded-2xl border border-[#d90716]/15 bg-white p-6 text-foreground shadow-[0_12px_32px_-24px_rgb(0_0_0/0.25)] @xl:p-7">
-                      <blockquote className="line-clamp-6 flex-1 text-[15px] leading-relaxed @xl:text-base">
-                        {review.quote}
-                      </blockquote>
-                      <div className="mt-5">
-                        <Stars count={review.stars} />
-                      </div>
-                      {/* The bubble's tail, pointing at the reviewer. */}
-                      <span
-                        aria-hidden
-                        className="absolute -bottom-2.5 left-8 h-5 w-5 rotate-45 rounded-sm border-b border-r border-[#d90716]/15 bg-white"
-                      />
-                    </div>
-                    <figcaption className="mt-6 flex items-center gap-3 pl-1">
-                      <span
-                        aria-hidden
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#eea3a8] font-heading text-sm font-bold text-white"
-                      >
-                        {initials(review.name)}
-                      </span>
-                      <span className="flex flex-col">
-                        <span className="font-semibold leading-tight text-foreground">
-                          {review.name}
-                        </span>
-                        {(Boolean(review.location) || Boolean(review.source)) && (
-                          <span className="mt-0.5 text-xs text-contrast-500">
-                            {[review.location, review.source].filter(Boolean).join(' · ')}
-                          </span>
-                        )}
-                      </span>
-                    </figcaption>
-                  </figure>
+                  {isVideo(item) ? <VideoBubble video={item} /> : <ReviewBubble review={item} />}
                 </CarouselItem>
               ))}
             </CarouselContent>
