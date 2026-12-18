@@ -8,15 +8,20 @@ import {
 } from 'react';
 
 import { Footer } from '@/vibes/soul/sections/footer';
+import { Footer as LegacyFooter } from '@/vibes/soul/sections/footer-legacy';
 
 import { mergeSections } from '../../utils/merge-sections';
 
 type FooterProps = ComponentPropsWithoutRef<typeof Footer>;
 
 // MakeswiftFooter does not support streamable sections
+export type FooterVariant = 'current' | 'legacy';
+
 type ContextProps = Omit<FooterProps, 'sections' | 'logo'> & {
   logo: Awaited<FooterProps['logo']>;
   sections: Awaited<FooterProps['sections']>;
+  /** `legacy` renders the pre-18 Dec 2026 footer (vibes/soul/sections/footer-legacy). */
+  variant?: FooterVariant;
 };
 
 const PropsContext = createContext<ContextProps>({
@@ -68,11 +73,12 @@ function combineSections(
 }
 
 export const MakeswiftFooter = ({ logo, sections, copyright }: Props) => {
-  const passedProps = useContext(PropsContext);
+  const { variant = 'current', ...passedProps } = useContext(PropsContext);
   const logoObject = logo.src ? { src: logo.src, alt: logo.alt } : passedProps.logo;
+  const Component = variant === 'legacy' ? LegacyFooter : Footer;
 
   return (
-    <Footer
+    <Component
       {...passedProps}
       copyright={copyright ?? passedProps.copyright}
       logo={logo.show ? logoObject : null}

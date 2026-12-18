@@ -1,7 +1,8 @@
-// Footer link columns, per the wireframe. Developer-edited (like menu-config.ts); Makeswift can
-// append links to a column (same title) or add columns via the Site Footer component.
-// A link without `href` renders as a sub-heading inside the column ("Offers", "Industries").
-// `href: '#'` = page not built yet.
+// Footer link columns, per the client's 18 Dec 2026 reference (five columns: Shop, Plan your
+// kitchen, Learn & inspire, Company, Support). Developer-edited (like menu-config.ts); Makeswift
+// can append links to a column (same title) or add columns via the Site Footer component.
+// A link without `href` renders as a red sub-heading inside the column ("Offers", "Industries").
+// `href: '#'` = page not built yet. The previous layout is parked in footer-config-legacy.ts.
 
 import { type Section } from '@/vibes/soul/sections/footer';
 
@@ -19,40 +20,37 @@ export const FOOTER_SECTIONS: Section[] = [
       { label: 'Bath', href: '/bath' },
       { label: 'Cabinet hardware', href: '/cabinet-hardware' },
       { label: 'Sinks & faucets', href: '/sinks-faucets' },
+    ],
+  },
+  {
+    title: 'Plan your kitchen',
+    links: [
+      { label: 'Free design consult', href: '/mykitchen/free-design-consult' },
+      { label: 'Kitchen estimator', href: '/mykitchen/price-my-kitchen' },
+      { label: 'Order samples', href: '/samples' },
+      { label: 'Measuring guide', href: '/resources/measuring-guide' },
+      { label: 'Financing', href: '/financing' },
+      { label: 'Download brochure', href: '#' },
       { label: 'Offers' },
       { label: 'Clearance', href: '/clearance-sale' },
       { label: 'Promotions', href: '/promotions' },
     ],
   },
   {
-    title: 'Inspiration',
-    href: '/inspiration/best-sellers',
+    title: 'Learn & inspire',
     links: [
       { label: 'Best-selling designs', href: '/inspiration/best-sellers' },
       { label: 'Reviews', href: '/reviews' },
       { label: 'Testimonials', href: '/testimonials' },
-    ],
-  },
-  {
-    title: 'Resources',
-    href: '/resources',
-    links: [
-      { label: 'Free design consult', href: '/mykitchen/free-design-consult' },
-      { label: 'Kitchen estimator', href: '/mykitchen/price-my-kitchen' },
       { label: 'Blog', href: '/blog' },
-      { label: 'Order samples', href: '/samples' },
-      { label: 'Financing', href: '/financing' },
-      { label: 'Download brochure', href: '#' },
-      { label: 'Measuring guide', href: '/resources/measuring-guide' },
-      { label: 'What is a 10×10 kitchen', href: '/resources/ten-by-ten-kitchen' },
       { label: 'How-to videos', href: '/resources/how-to-videos' },
+      { label: 'What is a 10×10 kitchen', href: '/resources/ten-by-ten-kitchen' },
       { label: 'Cabinet care', href: '/resources/cabinet-care' },
       { label: 'Cabinet glossary', href: '/help/cabinet-glossary' },
     ],
   },
   {
     title: 'Company',
-    href: '/about-us',
     links: [
       { label: 'About', href: '/about-us' },
       { label: 'Why Express Kitchens', href: '/why-express-kitchens' },
@@ -72,7 +70,6 @@ export const FOOTER_SECTIONS: Section[] = [
   },
   {
     title: 'Support',
-    href: '/support',
     links: [
       { label: 'Contact', href: '/contact' },
       { label: 'FAQ', href: '/faq' },
@@ -93,10 +90,10 @@ export const FOOTER_CONTACT = {
   // One small line above the number band.
   title: 'Have a question? Call or text us 24/7',
   phone: { label: '860-247-1000', href: 'tel:+18602471000' },
-  hoursTitle: 'Working hours',
-  // The small note beside the hours title.
-  hoursNote: 'Vary by showroom',
-  hours: ['Mon – Sat: 9 AM to 6 PM (Eastern)', 'Sunday: Closed'],
+  hoursTitle: undefined,
+  // The small line under the hours.
+  hoursNote: 'Hours vary by showroom',
+  hours: ['Mon – Sat: 9 AM – 6 PM (ET) · Sun: Closed'],
   showroomsTitle: 'Find a showroom',
 };
 
@@ -116,4 +113,4 @@ export const FOOTER_NEWSLETTER = {
 };
 
 export const FOOTER_BRAND_DESCRIPTION =
-  'Express Kitchens excels at delivering affordable kitchen remodeling solutions for residential and commercial clients.';
+  'Affordable kitchen remodeling solutions for residential and commercial clients.';

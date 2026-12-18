@@ -18,13 +18,9 @@ import { subscribe } from '~/components/subscribe/_actions/subscribe';
 import { BRAND_LOGO, BRAND_NAME } from '~/lib/brand';
 import { SHOWROOMS } from '~/lib/home/home-content';
 import { SiteFooter as FooterSection } from '~/lib/makeswift/components/site-footer';
-import {
-  FOOTER_BRAND_DESCRIPTION,
-  FOOTER_CONTACT,
-  FOOTER_LEGAL_LINKS,
-  FOOTER_NEWSLETTER,
-  FOOTER_SECTIONS,
-} from '~/lib/navigation/footer-config';
+import { type FooterVariant } from '~/lib/makeswift/components/site-footer/client';
+import * as current from '~/lib/navigation/footer-config';
+import * as legacy from '~/lib/navigation/footer-config-legacy';
 
 import { FooterFragment } from './fragment';
 
@@ -77,9 +73,20 @@ const getFooterData = cache(async () => {
   return readFragment(FooterFragment, response).site;
 });
 
-// Footer per the wireframe. Link columns come from lib/navigation/footer-config.ts (developer-
-// edited, like the nav); logo and social links come from the BigCommerce store settings; the
-// newsletter form posts to the store's newsletter subscribe mutation.
+// FOOTER_VARIANT=legacy brings back the pre-18 Dec 2026 footer (layout and link columns) with
+// no code change; unset or anything else renders the current design.
+const variant: FooterVariant = process.env.FOOTER_VARIANT === 'legacy' ? 'legacy' : 'current';
+const {
+  FOOTER_BRAND_DESCRIPTION,
+  FOOTER_CONTACT,
+  FOOTER_LEGAL_LINKS,
+  FOOTER_NEWSLETTER,
+  FOOTER_SECTIONS,
+} = variant === 'legacy' ? legacy : current;
+
+// Footer per the client's reference. Link columns come from lib/navigation/footer-config.ts
+// (developer-edited, like the nav); logo and social links come from the BigCommerce store
+// settings; the newsletter form posts to the store's newsletter subscribe mutation.
 export const Footer = async () => {
   const t = await getTranslations('Components.Footer');
   const data = await getFooterData();
@@ -105,7 +112,11 @@ export const Footer = async () => {
         }}
         copyright={copyright}
         description={FOOTER_BRAND_DESCRIPTION}
-        legalLinks={[...FOOTER_LEGAL_LINKS, { label: FOOTER_CONTACT.phone.label }]}
+        legalLinks={
+          variant === 'legacy'
+            ? [...FOOTER_LEGAL_LINKS, { label: FOOTER_CONTACT.phone.label }]
+            : FOOTER_LEGAL_LINKS
+        }
         logo={logo}
         logoHref="/"
         logoLabel={t('home')}
@@ -114,6 +125,7 @@ export const Footer = async () => {
         sections={FOOTER_SECTIONS}
         socialMediaLinks={socialMediaLinks}
         trustBadges={trustBadges}
+        variant={variant}
       />
     </>
   );

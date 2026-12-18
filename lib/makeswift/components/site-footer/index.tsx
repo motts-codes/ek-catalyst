@@ -4,12 +4,13 @@ import { type ComponentPropsWithoutRef } from 'react';
 import { Footer as VibesFooter } from '@/vibes/soul/sections/footer';
 import { getComponentSnapshot } from '~/lib/makeswift/client';
 
-import { PropsContextProvider } from './client';
+import { type FooterVariant, PropsContextProvider } from './client';
 import { COMPONENT_TYPE } from './register';
 
 type Props = ComponentPropsWithoutRef<typeof VibesFooter> & {
   snapshotId?: string;
   label?: string;
+  variant?: FooterVariant;
 };
 
 export const SiteFooter = async ({
