@@ -167,10 +167,6 @@ export default async function Siding({
         ]}
       />
       <CategoryHero
-        actions={[
-          { label: 'Shop in-stock siding', href: '#in-stock' },
-          { label: 'Request a quote', href: '#quote' },
-        ]}
         description="Concord D4 lap siding is on the shelf in Bristol in three colors, ready to pick up within 48 hours. Six more lines in 26 colors, and Evolve stone veneer, come to order."
         image={CODE_PAGE_HERO_IMAGES.siding}
         imageLabel="Clapboard siding on a house, close"
