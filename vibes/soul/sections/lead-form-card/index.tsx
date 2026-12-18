@@ -34,6 +34,8 @@ interface Props<F extends Field> {
    * shows the whole picture on white (a studio shot) instead of cropping it to the column.
    */
   image?: { src: string; alt: string; fit?: 'cover' | 'contain' };
+  /** Photo : form column split; `40/60` gives a long form the wider column so it runs shorter. */
+  imageSplit?: '50/50' | '40/60';
   /** The card opens the page (no hero above): its photo loads eagerly with high priority. */
   imagePriority?: boolean;
   /** Small print under the button; defaults to the privacy line. */
@@ -66,6 +68,7 @@ export function LeadFormCard<F extends Field>({
   fields,
   submitLabel = 'Send',
   image,
+  imageSplit = '50/50',
   imagePriority = false,
   fine = 'Your details stay with us. No spam, ever.',
   steps,
@@ -91,7 +94,8 @@ export function LeadFormCard<F extends Field>({
         <div
           className={clsx(
             'grid overflow-hidden rounded-[2rem] border border-[#fcb6bb] bg-white shadow-[0_24px_60px_-40px_rgb(0_0_0/0.25)]',
-            image != null && '@3xl:grid-cols-2',
+            image != null &&
+              (imageSplit === '40/60' ? '@3xl:grid-cols-[2fr_3fr]' : '@3xl:grid-cols-2'),
           )}
         >
           {image != null && (
@@ -108,7 +112,11 @@ export function LeadFormCard<F extends Field>({
                   fetchPriority={imagePriority ? 'high' : undefined}
                   fill
                   preload={imagePriority}
-                  sizes="(min-width: 64rem) 50vw, 100vw"
+                  sizes={
+                    imageSplit === '40/60'
+                      ? '(min-width: 64rem) 40vw, 100vw'
+                      : '(min-width: 64rem) 50vw, 100vw'
+                  }
                   src={image.src}
                 />
               </div>
@@ -118,7 +126,8 @@ export function LeadFormCard<F extends Field>({
             <div
               className={clsx(
                 'group/card w-full',
-                image != null ? 'mx-auto max-w-lg' : 'mx-auto max-w-2xl',
+                image == null && 'mx-auto max-w-2xl',
+                image != null && (imageSplit === '40/60' ? 'mx-auto max-w-xl' : 'mx-auto max-w-lg'),
               )}
             >
               {Boolean(kicker) && (

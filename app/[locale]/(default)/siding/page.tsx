@@ -254,7 +254,8 @@ export default async function Siding({
         description="Tell us the line, the color and roughly how much, and we'll email a quote. Bring your measurements to Bristol and we'll check the math with you."
         fields={fields(chosenLine, chosenColor)}
         id="quote"
-        image={IMAGE('special-order-coastal-blue', 'Lap vinyl siding in Coastal Blue, close up')}
+        image={CODE_PAGE_HERO_IMAGES.siding}
+        imageSplit="40/60"
         key={`${chosenLine ?? ''}|${chosenColor ?? ''}`}
         kicker="Request a quote"
         linkedDefaults={linked.length > 0 ? linked : undefined}
