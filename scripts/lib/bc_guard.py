@@ -51,7 +51,7 @@ class Guard:
                  allow_channel_facets: bool = False, allow_finish_values: set | None = None,
                  allow_featured: bool = False, allow_new_product: bool = False,
                  owned_products: set | None = None, allow_redirects: bool = False,
-                 allow_availability_on: set | None = None):
+                 allow_availability_on: set | None = None, allow_pages: bool = False):
         # allow_product_seo: opt-in for scripts/live/update-product-meta.py only. Product SEO
         # fields (page_title / meta_description) are store-wide, so this is the one sanctioned
         # edit of existing product data (Arun, 27 Nov 2026: SEO team's meta sheet).
@@ -92,6 +92,10 @@ class Guard:
         # 2026 for the 12 KBP interior doors (docs/INTERIOR-DOORS.md), whose variant-level stock
         # sat at zero and blocked the cart on both sites.
         self.allow_availability_on = set(allow_availability_on or ())
+        # allow_pages: opt-in for scripts/live/copy-web-pages.py only. Web pages (landing pages,
+        # Pay Online) may be created, updated and deleted on the CATALYST channel only; a page on
+        # the Stencil channel is never written (18 Dec 2026).
+        self.allow_pages = allow_pages
         env = _load_env(env_file)
         self.hash = env.get('BIGCOMMERCE_STORE_HASH')
         if self.hash != LIVE_STORE_HASH:
@@ -322,6 +326,21 @@ class Guard:
                 if pids and all(i in self.owned_products for i in pids) and qs.get('channel_id:in') == ['1']:
                     return  # take the default Stencil channel off our own new product
                 raise GuardRefused(f'channel-assignment DELETE allowed only for owned products on channel 1, got {qs}')
+
+        if self.allow_pages and route.startswith('/v3/content/pages'):
+            m = re.fullmatch(r'/v3/content/pages/(\d+)', route)
+            if route == '/v3/content/pages' and method == 'POST':
+                if not isinstance(body, dict) or int(body.get('channel_id', 0)) != CHANNEL_ID:
+                    raise GuardRefused(f'new web page must carry channel_id {CHANNEL_ID}')
+                return
+            if m and method in ('PUT', 'DELETE'):
+                page = self.get(f'/v3/content/pages/{m.group(1)}')['data']
+                if int(page.get('channel_id', 0)) != CHANNEL_ID:
+                    raise GuardRefused(f'web page {m.group(1)} is on channel {page.get("channel_id")}, not the Catalyst channel')
+                if method == 'PUT' and isinstance(body, dict) and 'channel_id' in body and int(body['channel_id']) != CHANNEL_ID:
+                    raise GuardRefused('web page channel_id change refused')
+                return
+            raise GuardRefused(f'web pages: {method} {route} not allowed')
 
         if route == '/v3/storefront/redirects' and self.allow_redirects:
             if method == 'PUT':
