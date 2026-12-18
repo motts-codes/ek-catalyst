@@ -5,7 +5,7 @@
 // special order: shown for information, no price, quoted by form, phone or in store.
 // Swatch hex values were sampled from the flyer and are approximate (the flyer says so too).
 
-export const SIDING_PHONE = { label: 'Call (860) 247-1000, option 2', href: 'tel:8602471000' };
+export const SIDING_PHONE = { label: 'Call (860) 247-1000', href: 'tel:8602471000' };
 export const SIDING_OUTLET = 'Express Kitchens Factory Outlet, 18 Main St, Bristol, CT 06010';
 
 // The in-stock product. The option / value ids let a color tile open the PDP with that color
