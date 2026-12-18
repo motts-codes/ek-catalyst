@@ -12,6 +12,7 @@ import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { Actions } from '@/vibes/soul/sections/page-kit';
 import { type CustomerReview } from '@/vibes/soul/sections/review-carousel';
 
+import { ReviewQuote } from './review-quote';
 import { type VideoTestimonial, VimeoCard } from './vimeo-card';
 
 export type { VideoTestimonial } from './vimeo-card';
@@ -72,9 +73,7 @@ function ReviewBubble({ review }: { review: CustomerReview }) {
   return (
     <figure className="flex h-full flex-col">
       <div className="relative flex flex-1 flex-col rounded-2xl border border-[#d90716]/15 bg-white p-6 text-foreground shadow-[0_12px_32px_-24px_rgb(0_0_0/0.25)] @xl:p-7">
-        <blockquote className="line-clamp-6 flex-1 text-[15px] leading-relaxed @xl:text-base">
-          {review.quote}
-        </blockquote>
+        <ReviewQuote name={review.name} quote={review.quote} stars={review.stars} />
         <div className="mt-5">
           <Stars count={review.stars} />
         </div>
@@ -109,10 +108,7 @@ function VideoBubble({ video }: { video: VideoTestimonial }) {
   return (
     <figure className="flex h-full flex-col">
       <div className="relative min-h-[15rem] flex-1 overflow-hidden rounded-2xl border border-[#d90716]/15 bg-black shadow-[0_12px_32px_-24px_rgb(0_0_0/0.25)]">
-        <VimeoCard
-          className="absolute inset-0 block h-full w-full text-left focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
-          video={video}
-        />
+        <VimeoCard className="absolute inset-0" video={video} />
       </div>
       <figcaption className="mt-6 flex items-center gap-3 pl-1">
         <span
