@@ -64,19 +64,32 @@ export async function fetchStoreSitemap(
   return response.text();
 }
 
-// BigCommerce's brand index (/brands) is a code page here and already listed in pages.xml, so
-// its <url> entry is dropped from the re-hosted brands sitemap rather than listed twice.
-const NO_PAGE_HERE = /<url>\s*<loc>[^<]*\/brands\/?<\/loc>\s*<\/url>/g;
-
 // Every <loc> moved from the store's host to this site's base URL (no trailing slash on base),
 // with the site's trailing-slash rule applied so each entry matches the page's canonical URL.
+// Entries for paths that are code pages here (the home page, /cabinets, /doors, /siding, /samples,
+// the brand index…) are dropped: pages.xml already lists them, and BigCommerce's category or
+// web-page entry for the same URL would be a duplicate.
 export function rehostSitemap(xml: string, baseUrl: string): string {
+  const codePaths = new Set(
+    [...staticPagePaths(), '/brands', '/'].map((path) => canonicalPath(path)),
+  );
+
   return xml
     .replace(
+      /<url>\s*<loc>\s*https?:\/\/[^/<\s]+(\/[^<\s]*)?\s*<\/loc>\s*<\/url>/g,
+      (match, path: string | undefined) => {
+        const canonical = canonicalPath(path ?? '/');
+
+        if (codePaths.has(canonical)) return '';
+
+        return match.replace(/<loc>[^<]*<\/loc>/, `<loc>${baseUrl}${canonical}</loc>`);
+      },
+    )
+    .replace(
+      // Entries with extra tags (lastmod, priority…) are re-hosted the plain way.
       /<loc>\s*https?:\/\/[^/<\s]+(\/[^<\s]*)?\s*<\/loc>/g,
       (_match, path: string | undefined) => `<loc>${baseUrl}${canonicalPath(path ?? '/')}</loc>`,
-    )
-    .replace(NO_PAGE_HERE, '');
+    );
 }
 
 // Code pages that are not in lib/seo/page-meta.ts (their copy lives in the page file).

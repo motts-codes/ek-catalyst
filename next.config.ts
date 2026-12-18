@@ -103,6 +103,13 @@ export default async (): Promise<NextConfig> => {
           destination: `https://${cdnHost}/s-${storeHash}/product_images/:path*`,
           permanent: true,
         },
+        // The first custom-door route (a quote-style form) was superseded by the live product
+        // page on 10 Dec 2026; the old URL goes to the product (route removed 18 Dec 2026).
+        {
+          source: '/custom-doors',
+          destination: '/custom-cut-to-size-cabinet-doors-drawer-fronts',
+          permanent: true,
+        },
         // The About page keeps the live site's URL (/about-us); the build used /about for a while.
         { source: '/about', destination: '/about-us', permanent: true },
         // Pro Program removed at the client's request (8 Nov 2026); the Pro home carries trade info.
