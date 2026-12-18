@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
-import { HomeSection } from '@/vibes/soul/sections/home-section';
-import { PageHero } from '@/vibes/soul/sections/page-kit';
-import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { codePageMeta } from '~/lib/seo/social';
 
 export const metadata: Metadata = codePageMeta('/pay-online', {
@@ -13,9 +10,10 @@ export const metadata: Metadata = codePageMeta('/pay-online', {
   robots: { index: false, follow: false },
 });
 
-// The old site's Pay Online page, kept at the same URL for customers with an invoice link: EK's
-// own payment portal (onlinestore.expresskitchens.com) in two frames, payment details first,
-// then pay-an-invoice, exactly as the Stencil page embedded them.
+// The old site's Pay Online page, kept at the same URL for customers with an invoice link, and
+// shown as it was: the page name, then EK's own payment portal (onlinestore.expresskitchens.com)
+// in two frames, payment details first, then pay-an-invoice. No hero, no extra copy (Arun, 18 Dec
+// 2026).
 const FRAMES = [
   {
     title: 'Payment details',
@@ -33,26 +31,21 @@ export default async function PayOnline({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
 
   return (
-    <>
-      <PageBreadcrumbs breadcrumbs={[{ label: 'Pay online', href: '/pay-online' }]} />
-      <PageHero
-        description="Make a payment on your order or settle an invoice. Payments go straight to our secure portal; have your invoice or order number ready."
-        kicker="Pay online"
-        kickerIsHeading
-        title="Pay your Express Kitchens invoice"
-      />
-      {FRAMES.map((frame) => (
-        <HomeSection compact key={frame.src}>
-          <div className="overflow-hidden rounded-3xl border border-contrast-100 bg-white">
-            <iframe
-              className="block h-[720px] w-full"
-              loading="lazy"
-              src={frame.src}
-              title={frame.title}
-            />
-          </div>
-        </HomeSection>
-      ))}
-    </>
+    <section className="@container">
+      <div className="mx-auto max-w-screen-2xl px-6 py-8 @xl:px-9 @4xl:px-14">
+        <h1 className="mb-6 font-heading text-2xl font-bold leading-tight @xl:text-3xl">
+          Pay Online
+        </h1>
+        {FRAMES.map((frame) => (
+          <iframe
+            className="mb-6 block h-[720px] w-full border-0"
+            key={frame.src}
+            loading="lazy"
+            src={frame.src}
+            title={frame.title}
+          />
+        ))}
+      </div>
+    </section>
   );
 }
