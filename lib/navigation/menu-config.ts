@@ -392,10 +392,10 @@ const menu: MenuItem[] = [
           {
             label: 'Special Order & Stone Veneer',
             href: '/siding#special-order',
-            image: {
-              src: '/images/pages/siding/stone-georgetown-run.webp',
-              alt: 'Georgetown Run stone veneer, close up',
-            },
+            image: nav(
+              'siding-stone-veneer',
+              'A stone veneer panel beside a white siding corner post',
+            ),
           },
         ],
       },
