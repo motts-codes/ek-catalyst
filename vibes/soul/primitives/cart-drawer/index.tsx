@@ -49,11 +49,13 @@ export function CartDrawer({
       }}
       open={data != null}
     >
+      {/* Above the REVE chat launcher (fixed, z-index 2147483645), which otherwise sits over
+          the drawer's buttons while it is open (Arun, 19 Dec 2026). */}
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-foreground/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:fade-in" />
+        <Dialog.Overlay className="fixed inset-0 z-[2147483646] bg-foreground/40 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:fade-in" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-y-0 right-0 z-50 flex w-[26rem] max-w-full flex-col bg-white shadow-2xl duration-300 @container data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
+          className="fixed inset-y-0 right-0 z-[2147483646] flex w-[26rem] max-w-full flex-col bg-white shadow-2xl duration-300 @container data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
           // Radix focuses the dialog on open, so focus can't be the pause signal; a key press
           // inside (Tab, arrows) means someone is using it with the keyboard, and that pauses it.
           onKeyDown={() => setPaused(true)}
