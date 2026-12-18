@@ -142,7 +142,7 @@ export default async function Siding({
     meta: `SKU ${item.sku}`,
     description: `${STOCK_PRODUCT.coverage}. ${STOCK_PRODUCT.packaging}.`,
     price: `${price} / ${STOCK_PRODUCT.unit}`,
-    ctaLabel: 'Buy now',
+    ctaLabel: `Shop ${item.name}`,
     primary: true,
     href: `${productPath}?${STOCK_PRODUCT.colorOptionId}=${item.valueId}`,
     image: IMAGE(item.image, `${STOCK_PRODUCT.name} in ${item.name}, close up`),
