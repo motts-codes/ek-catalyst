@@ -9,6 +9,7 @@ import { type RowCard } from '@/vibes/soul/sections/cards-row';
 import { type CategoryTile } from '@/vibes/soul/sections/category-carousel';
 import { type HeroOffer, type HeroSlide } from '@/vibes/soul/sections/home-hero-split';
 import { type ProgramCard } from '@/vibes/soul/sections/program-cards';
+import { type ReviewItem } from '@/vibes/soul/sections/review-bubbles';
 import { type CustomerReview } from '@/vibes/soul/sections/review-carousel';
 import { type Showroom } from '@/vibes/soul/sections/showroom-band';
 import { type Metric } from '@/vibes/soul/sections/why-us-scroll';
@@ -274,7 +275,7 @@ export const HOME_REVIEW_RATING = '5,000+ reviews across Google, BBB, Houzz and 
 
 // Testimonials from EK's old website (file "EK Testimonials From Old Website", 18 Dec 2026),
 // verbatim; the band clamps long ones and links to /reviews for the rest.
-export const HOME_TESTIMONIALS: CustomerReview[] = [
+export const HOME_TESTIMONIALS: ReviewItem[] = [
   {
     stars: 5,
     quote:
@@ -286,6 +287,16 @@ export const HOME_TESTIMONIALS: CustomerReview[] = [
     quote:
       'This was a great buying experience. Sharmin and Raffi are to be commended for their TOP-NOTCH customer service, professionalism, knowledge, skills and winning personalities. I cannot thank them enough for making our kitchen remodeling experience such a rewarding experience.',
     name: 'Uncle Brad',
+  },
+  {
+    kind: 'video',
+    vimeoId: '949136890',
+    title: 'Happiness is crafted',
+    poster: {
+      src: '/images/home/reviews/happiness-is-crafted.webp',
+      alt: 'A customer in her finished Express Kitchens kitchen',
+    },
+    duration: '0:53',
   },
   {
     stars: 5,
