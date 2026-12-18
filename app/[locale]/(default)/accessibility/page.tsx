@@ -51,7 +51,7 @@ export default async function Accessibility({ params }: { params: Promise<{ loca
           3-business-day reply time. */}
       <CategoryPoints
         points={[
-          { icon: 'tag', label: 'accessibility@expresskitchens.com' },
+          { icon: 'tag', label: 'info@expresskitchens.com' },
           { icon: 'phone', label: 'Call or text 860-247-1000, any time' },
           { icon: 'clock', label: 'We reply within 3 business days' },
         ]}
