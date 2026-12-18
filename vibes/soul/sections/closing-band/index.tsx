@@ -54,7 +54,7 @@ function iconFor({ label, href, icon }: Action): LucideIcon {
 
   if (href.startsWith('tel:') || text.startsWith('call')) return Phone;
   if (/book|consult|design|appointment/.test(text)) return CalendarDays;
-  if (/showroom|visit|outlet|find/.test(text)) return MapPin;
+  if (/showroom|visit|outlet|find|direction/.test(text)) return MapPin;
   if (/measurement|send/.test(text)) return Send;
   if (/message|talk|contact/.test(text)) return MessageSquare;
   if (/price|cost|estimate/.test(text)) return Calculator;
