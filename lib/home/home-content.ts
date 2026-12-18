@@ -268,10 +268,8 @@ export const THREE_WAYS: RowCard[] = [
 // after-sale follow-up, no pressure, budget, the installer.
 // The home reviews band's headline and rating line (ReviewBubbles, the client's 18 Dec 2026
 // reference). The line is the client's wording, 18 Dec 2026.
-export const HOME_REVIEW_HEADLINE: [string, string] = [
-  'Read the reviews.',
-  'Remodel with confidence.',
-];
+export const HOME_REVIEW_KICKER = 'Read the reviews';
+export const HOME_REVIEW_TITLE = 'Remodel with confidence.';
 export const HOME_REVIEW_RATING = '5,000+ reviews across Google, BBB, Houzz and more';
 
 // Testimonials from EK's old website (file "EK Testimonials From Old Website", 18 Dec 2026),
@@ -280,7 +278,7 @@ export const HOME_TESTIMONIALS: CustomerReview[] = [
   {
     stars: 5,
     quote:
-      'Love my choice of Quartz countertops instead of granite. Also love the cabinets still in construction mode but slowly getting there. Love how soft n sophisticated it looks thank Express kitchen for helping me with my choice. Here are pic of the end results.',
+      'Love my choice of Quartz countertops instead of granite. Also love the cabinets still in construction mode but slowly getting there. Love how soft n sophisticated it looks thank Express kitchen for helping me with my choice.',
     name: 'Lopez Lopez',
   },
   {
