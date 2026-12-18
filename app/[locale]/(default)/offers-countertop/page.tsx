@@ -53,7 +53,7 @@ export default async function CountertopOffer({ params }: { params: Promise<{ lo
           },
           {
             q: 'How much do I get if my order is under $5,000?',
-            a: 'On Star purchases of $3,000 to $4,999, you get part of the $500. (EK to confirm the amount.) From $5,000, you get the full $500.',
+            a: 'On Star purchases of $3,000 to $4,999, you get part of the $500. From $5,000, you get the full $500.',
           },
           {
             q: 'How do I use the credit?',
