@@ -4,10 +4,11 @@ import { getFormatter, setRequestLocale } from 'next-intl/server';
 import { type Field } from '@/vibes/soul/form/dynamic-form/schema';
 import { CardsRow, type RowCard } from '@/vibes/soul/sections/cards-row';
 import { CategoryHero, CategoryPoints } from '@/vibes/soul/sections/category-hero';
+import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { MinimalTable } from '@/vibes/soul/sections/delivery-ladder';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { LeadFormCard } from '@/vibes/soul/sections/lead-form-card';
-import { Actions, FinePrint, RedBox, StepsRow } from '@/vibes/soul/sections/page-kit';
+import { FinePrint, StepsRow } from '@/vibes/soul/sections/page-kit';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import {
   type GridColor,
@@ -266,17 +267,14 @@ export default async function Siding({
         submitLabel="Request my quote"
         title="Special-order siding and stone veneer"
       />
-      <HomeSection compact>
-        <RedBox kicker="Rather talk it through?" title="Visit our factory outlet">
-          <Actions
-            actions={[
-              { label: SIDING_PHONE.label, href: SIDING_PHONE.href, primary: true },
-              { label: 'Get directions', href: OUTLET_HREF },
-            ]}
-            onRed
-          />
-        </RedBox>
-      </HomeSection>
+      <ClosingBand
+        description="See the colors on the wall, bring your measurements, and we'll check the math and quote it while you're there."
+        kicker="Rather talk it through?"
+        phone={null}
+        primary={{ label: SIDING_PHONE.label, href: SIDING_PHONE.href }}
+        secondary={{ label: 'Get directions', href: OUTLET_HREF }}
+        title="Visit our factory outlet"
+      />
       <FinePrint variant="plain">{SIDING_FINE_PRINT}</FinePrint>
     </>
   );
