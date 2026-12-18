@@ -227,7 +227,8 @@ export const Footer = ({
                 />
               </div>
               {sections.map(({ title, href, links }, i) => (
-                <div className="hidden @2xl:block" key={i}>
+                // Nudged down so the column titles sit on the logo's midline (desktop only).
+                <div className="hidden @2xl:block @5xl:pt-5" key={i}>
                   {title != null && href != null && href !== '' && (
                     <Link
                       className={clsx(
