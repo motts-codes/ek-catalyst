@@ -235,10 +235,10 @@ export const THREE_WAYS: RowCard[] = [
     href: '/inspiration/best-sellers',
     secondaryLink: { label: 'Order free samples', href: '/samples' },
     image: {
-      src: '/images/home/ways/best-sellers.webp',
-      alt: 'A white shaker kitchen with a dark stone island, in evening light',
+      src: '/images/home/ways/door-samples.webp',
+      alt: 'A homeowner holding a cream and a sage shaker door sample up in her kitchen light',
     },
-    imageLabel: 'A best-selling kitchen',
+    imageLabel: 'Door samples held up in a kitchen',
   },
   {
     title: 'I want a number',
