@@ -43,6 +43,7 @@ import { hiddenVariantSkus, pruneHiddenVariants } from '~/lib/products/hidden-va
 import { getOptionPriceAdjusters, PriceAdjustment } from '~/lib/products/option-price-adjusters';
 import { optionRulesFor } from '~/lib/products/option-rules';
 import { optionValueImagesFor } from '~/lib/products/option-value-images';
+import { hasVariantOnlyGallery } from '~/lib/products/variant-gallery';
 import { getRecaptchaSiteKey } from '~/lib/recaptcha';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
 import { socialMeta } from '~/lib/seo/social';
@@ -496,6 +497,19 @@ export default async function Product({ params, searchParams }: Props) {
         src: image.url,
         alt: image.altText,
       }));
+
+    // One picture per colour (lib/products/variant-gallery): the selected variant's image, which
+    // is not one of the product-level images, is the whole gallery.
+    if (
+      hasVariantOnlyGallery(productId) &&
+      product.defaultImage &&
+      !removeEdgesAndNodes(product.images).some((image) => image.url === product.defaultImage?.url)
+    ) {
+      return {
+        images: [{ src: product.defaultImage.url, alt: product.defaultImage.altText }],
+        pageInfo: { ...product.images.pageInfo, hasNextPage: false },
+      };
+    }
 
     return {
       images: product.defaultImage

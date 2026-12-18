@@ -27,7 +27,7 @@ Siding / Stone Veneer / Notes) and the two-page `EKFO Siding Flyer.pdf`. Not dep
 
 ## Page `/siding` (`app/[locale]/(default)/siding/page.tsx`)
 
-Red hero + points › **In stock now** (three color cards, live price from the catalog with the
+Red hero (no buttons, Arun 18 Dec) + points › **In stock now** (three color cards, live price from the catalog with the
 workbook price as fallback, Buy now → PDP with the color preselected `?182753=<valueId>`) ›
 **Special order** color × line grid (`vibes/soul/sections/siding-color-grid`, the flyer's layout:
 Classic / Premium groups, swatch chips, lead time per cell, eye icon = on the wall in Bristol,
@@ -40,6 +40,13 @@ line select / color / squares / notes) › red box (call option 2, directions) �
 Data lives in `lib/siding/siding-content.ts` (generated from the merged workbook + flyer; the
 flyer gives the "on wall" marks, the workbook which combinations exist and their lead time) and
 `lib/siding/stock-price.ts` (the live price query).
+
+## PDP gallery
+
+BigCommerce lists a variant's own image beside the product-level gallery, so a colour selection
+showed four thumbnails. `lib/products/variant-gallery.ts` opts product 75052 into a one-picture
+gallery: the selected variant's image is the whole gallery (the three product-level images stay
+for cards and search). Add other one-image-per-colour products to the same set.
 
 ## Nav and hubs
 
