@@ -27,6 +27,8 @@ export interface RowCard {
   badge?: string;
   /** A price (or similar) set on the title line, pushed to the right edge ("from $2,800"). */
   price?: string;
+  /** A quieter text link under the button ("Order free samples →"). */
+  secondaryLink?: { label: string; href: string };
 }
 
 interface Props {
@@ -348,10 +350,27 @@ function CardCta({
   }
 
   return (
-    <div className="mt-6">
+    <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
       <ButtonLink href={card.href} shape="pill" size="small" {...ctaProps(card, ctaStyle, surface)}>
         {card.ctaLabel}
       </ButtonLink>
+      {card.secondaryLink != null && (
+        <Link
+          className={clsx(
+            'group/link inline-flex items-center gap-1.5 text-sm font-semibold focus-visible:outline-0 focus-visible:ring-2 focus-visible:ring-primary',
+            reversed ? 'text-white' : 'text-[var(--button-primary-background,#d90716)]',
+          )}
+          href={card.secondaryLink.href}
+        >
+          {card.secondaryLink.label}
+          <ArrowRight
+            aria-hidden
+            className="transition-transform group-hover/link:translate-x-1"
+            size={15}
+            strokeWidth={2.5}
+          />
+        </Link>
+      )}
     </div>
   );
 }

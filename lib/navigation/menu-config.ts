@@ -471,11 +471,8 @@ const menu: MenuItem[] = [
             href: '/mykitchen/price-my-kitchen',
             image: nav('kitchen-estimator', 'The estimator on a phone'),
           },
-          {
-            label: 'Kitchen Visualizer',
-            href: '/mykitchen/visualize-my-kitchen',
-            image: nav('kitchen-visualizer', 'A kitchen on a tablet with color swatches'),
-          },
+          // Kitchen Visualizer (/mykitchen/visualize-my-kitchen) is off the menu at the client's
+          // request (18 Dec 2026); the page stays reachable by URL.
           {
             label: 'Order Samples',
             href: '/samples',

@@ -227,16 +227,18 @@ export const PROGRAM_FOOTNOTE =
 
 export const THREE_WAYS: RowCard[] = [
   {
+    // Client copy, 18 Dec 2026 (replaced the visualizer card).
     title: 'I want to picture it',
     description:
-      'Try door styles and colors on a kitchen like yours, and swap them until it looks right.',
-    ctaLabel: 'Visualize my kitchen',
-    href: '/mykitchen/visualize-my-kitchen',
+      'See the kitchens our customers order most, in every door style and color. Then order free door samples to see the finish in your own light.',
+    ctaLabel: 'See best-selling kitchens',
+    href: '/inspiration/best-sellers',
+    secondaryLink: { label: 'Order free samples', href: '/samples' },
     image: {
-      src: '/images/home/ways/visualizer.webp',
-      alt: 'A homeowner holding a tablet up to her kitchen, trying sage-green doors on it',
+      src: '/images/home/ways/best-sellers.webp',
+      alt: 'A white shaker kitchen with a dark stone island, in evening light',
     },
-    imageLabel: 'A kitchen on a tablet, swapping door colors',
+    imageLabel: 'A best-selling kitchen',
   },
   {
     title: 'I want a number',
