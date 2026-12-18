@@ -12,13 +12,9 @@ export const metadata: Metadata = codePageMeta('/pay-online', {
 
 // The old site's Pay Online page, kept at the same URL for customers with an invoice link, and
 // shown as it was: the page name, then EK's own payment portal (onlinestore.expresskitchens.com)
-// in two frames, payment details first, then pay-an-invoice. No hero, no extra copy (Arun, 18 Dec
-// 2026).
+// pay-an-invoice frame. The old page also embedded PaymentDetailsNew.aspx (a quotation / invoice
+// search); Arun asked for that one not to show (18 Dec 2026). No hero, no extra copy.
 const FRAMES = [
-  {
-    title: 'Payment details',
-    src: 'https://onlinestore.expresskitchens.com/PaymentDetailsNew.aspx',
-  },
   {
     title: 'Pay an invoice online',
     src: 'https://onlinestore.expresskitchens.com/POS/frmPayInvoiceOnline.aspx?src=express',
