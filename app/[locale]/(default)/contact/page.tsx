@@ -17,7 +17,7 @@ export const metadata: Metadata = pageMeta('/contact');
 
 // The customer email is still to be confirmed by EK; support@ is the address the site uses
 // elsewhere (secure shopping).
-const CONTACT_EMAIL = 'support@expresskitchens.com';
+const CONTACT_EMAIL = 'info@expresskitchens.com';
 
 // One row of four: the outlet gets its own card, separate from the showrooms (EK's request).
 const WAYS: RowCard[] = [

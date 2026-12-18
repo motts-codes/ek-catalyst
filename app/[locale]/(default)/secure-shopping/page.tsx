@@ -125,7 +125,7 @@ export default async function SecureShopping({ params }: { params: Promise<{ loc
             },
             {
               q: "What if I see a charge I don't recognize?",
-              a: 'Call 860-247-1000 or email support@expresskitchens.com with the amount and date and we check it against our orders the same day. Your card issuer can also reverse an unauthorized charge.',
+              a: 'Call 860-247-1000 or email info@expresskitchens.com with the amount and date and we check it against our orders the same day. Your card issuer can also reverse an unauthorized charge.',
             },
           ],
         }}

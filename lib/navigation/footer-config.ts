@@ -21,6 +21,7 @@ export const FOOTER_SECTIONS: Section[] = [
       { label: 'Bath', href: '/bath' },
       { label: 'Cabinet hardware', href: '/cabinet-hardware' },
       { label: 'Sinks & faucets', href: '/sinks-faucets' },
+      { label: 'Pay Online', href: '/pay-online' },
     ],
   },
   {
