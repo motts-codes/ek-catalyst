@@ -29,7 +29,6 @@ import {
   SIDING_COLORS,
   SIDING_FINE_PRINT,
   SIDING_LINES,
-  SIDING_OUTLET,
   SIDING_PHONE,
   STOCK_PRODUCT,
   STONE_COLORS,
@@ -264,22 +263,17 @@ export default async function Siding({
         title="Special-order siding and stone veneer"
       />
       <HomeSection compact>
-        <RedBox
-          kicker="Rather talk it through?"
-          title="Call us, or come and see the colors on the wall"
-        >
-          <p className="max-w-2xl text-white/85">{SIDING_OUTLET}</p>
+        <RedBox kicker="Rather talk it through?" title="Visit our factory outlet">
           <Actions
             actions={[
               { label: SIDING_PHONE.label, href: SIDING_PHONE.href, primary: true },
               { label: 'Get directions', href: OUTLET_HREF },
             ]}
-            className="mt-6"
             onRed
           />
         </RedBox>
       </HomeSection>
-      <FinePrint>{SIDING_FINE_PRINT}</FinePrint>
+      <FinePrint variant="plain">{SIDING_FINE_PRINT}</FinePrint>
     </>
   );
 }
