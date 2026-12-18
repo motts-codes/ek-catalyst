@@ -15,8 +15,8 @@ import { type CustomerReview } from '@/vibes/soul/sections/review-carousel';
 interface Props {
   /** Two lines, the second in bold ("Read the reviews." / "Remodel with confidence."). */
   headline: [string, string];
-  /** The rating line under the headline: "4.5/5 · Google · Based on 360+ reviews". */
-  rating?: { score: string; source: string; basedOn: string };
+  /** One line under the headline ("5,000+ reviews across Google, BBB, Houzz and more"). */
+  rating?: string;
   /** The left column's title beside the cards. */
   title?: string;
   reviews: CustomerReview[];
@@ -81,25 +81,23 @@ export function ReviewBubbles({
           <span className="block font-medium">{headline[0]}</span>
           <span className="block font-bold">{headline[1]}</span>
         </h2>
-        {rating && (
-          <p className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-contrast-500 @xl:text-base">
-            <span className="font-semibold text-foreground">{rating.score}</span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-              <Star aria-hidden className="fill-current text-[#f5a623]" size={18} />
-              {rating.source}
-            </span>
-            <span>{rating.basedOn}</span>
+        {Boolean(rating) && (
+          <p className="mt-5 inline-flex items-center justify-center gap-2 text-sm text-contrast-500 @xl:text-base">
+            <Star aria-hidden className="fill-current text-[#f5a623]" size={18} />
+            {rating}
           </p>
         )}
       </div>
 
-      <Carousel className="mt-12 @4xl:mt-16">
+      {/* Overflow is clipped on the cards' own column, so a slide never crosses into the left
+          column over the title. */}
+      <Carousel className="mt-12 @4xl:mt-16" hideOverflow={false}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-8 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] @3xl:gap-10">
           <div className="flex flex-col @3xl:justify-between">
             <div>
               <Quote
                 aria-hidden
-                className="fill-contrast-300 text-contrast-300"
+                className="fill-[var(--button-primary-background,#d90716)] text-[var(--button-primary-background,#d90716)]"
                 size={56}
                 strokeWidth={0}
               />
@@ -121,48 +119,50 @@ export function ReviewBubbles({
             </div>
           </div>
 
-          <CarouselContent className="-ml-4 min-w-0 pb-2">
-            {reviews.map((review, index) => (
-              <CarouselItem
-                className="basis-[88%] pl-4 @lg:basis-[52%] @4xl:basis-[44%]"
-                key={index}
-              >
-                <figure className="flex h-full flex-col">
-                  <div className="relative flex flex-1 flex-col rounded-2xl border border-[#d90716]/15 bg-white p-6 text-foreground shadow-[0_12px_32px_-24px_rgb(0_0_0/0.25)] @xl:p-7">
-                    <blockquote className="line-clamp-6 flex-1 text-[15px] leading-relaxed @xl:text-base">
-                      {review.quote}
-                    </blockquote>
-                    <div className="mt-5">
-                      <Stars count={review.stars} />
+          <div className="min-w-0 overflow-hidden">
+            <CarouselContent className="-ml-4 pb-2">
+              {reviews.map((review, index) => (
+                <CarouselItem
+                  className="basis-[88%] pl-4 @lg:basis-[52%] @4xl:basis-[44%]"
+                  key={index}
+                >
+                  <figure className="flex h-full flex-col">
+                    <div className="relative flex flex-1 flex-col rounded-2xl border border-[#d90716]/15 bg-white p-6 text-foreground shadow-[0_12px_32px_-24px_rgb(0_0_0/0.25)] @xl:p-7">
+                      <blockquote className="line-clamp-6 flex-1 text-[15px] leading-relaxed @xl:text-base">
+                        {review.quote}
+                      </blockquote>
+                      <div className="mt-5">
+                        <Stars count={review.stars} />
+                      </div>
+                      {/* The bubble's tail, pointing at the reviewer. */}
+                      <span
+                        aria-hidden
+                        className="absolute -bottom-2.5 left-8 h-5 w-5 rotate-45 rounded-sm border-b border-r border-[#d90716]/15 bg-white"
+                      />
                     </div>
-                    {/* The bubble's tail, pointing at the reviewer. */}
-                    <span
-                      aria-hidden
-                      className="absolute -bottom-2.5 left-8 h-5 w-5 rotate-45 rounded-sm border-b border-r border-[#d90716]/15 bg-white"
-                    />
-                  </div>
-                  <figcaption className="mt-6 flex items-center gap-3 pl-1">
-                    <span
-                      aria-hidden
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#eea3a8] font-heading text-sm font-bold text-white"
-                    >
-                      {initials(review.name)}
-                    </span>
-                    <span className="flex flex-col">
-                      <span className="font-semibold leading-tight text-foreground">
-                        {review.name}
+                    <figcaption className="mt-6 flex items-center gap-3 pl-1">
+                      <span
+                        aria-hidden
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#eea3a8] font-heading text-sm font-bold text-white"
+                      >
+                        {initials(review.name)}
                       </span>
-                      {(Boolean(review.location) || Boolean(review.source)) && (
-                        <span className="mt-0.5 text-xs text-contrast-500">
-                          {[review.location, review.source].filter(Boolean).join(' · ')}
+                      <span className="flex flex-col">
+                        <span className="font-semibold leading-tight text-foreground">
+                          {review.name}
                         </span>
-                      )}
-                    </span>
-                  </figcaption>
-                </figure>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
+                        {(Boolean(review.location) || Boolean(review.source)) && (
+                          <span className="mt-0.5 text-xs text-contrast-500">
+                            {[review.location, review.source].filter(Boolean).join(' · ')}
+                          </span>
+                        )}
+                      </span>
+                    </figcaption>
+                  </figure>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+          </div>
         </div>
       </Carousel>
 
