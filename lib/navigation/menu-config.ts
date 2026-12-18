@@ -387,7 +387,17 @@ const menu: MenuItem[] = [
       {
         label: 'Siding',
         href: '/siding',
-        links: [{ label: 'All Siding', href: '/siding', image: nav('siding', 'House siding') }],
+        links: [
+          { label: 'In-Stock Siding', href: '/siding', image: nav('siding', 'House siding') },
+          {
+            label: 'Special Order & Stone Veneer',
+            href: '/siding#special-order',
+            image: {
+              src: '/images/pages/siding/stone-georgetown-run.webp',
+              alt: 'Georgetown Run stone veneer, close up',
+            },
+          },
+        ],
       },
       {
         label: 'Doors',
