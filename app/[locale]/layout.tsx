@@ -21,6 +21,7 @@ import { WebAnalyticsFragment } from '~/components/analytics/fragment';
 import { AnalyticsProvider } from '~/components/analytics/provider';
 import { ConsentManager } from '~/components/consent-manager';
 import { ScriptsFragment } from '~/components/consent-manager/scripts-fragment';
+import { GoogleTagManager } from '~/components/google-tag-manager';
 import { ContainerQueryPolyfill } from '~/components/polyfills/container-query';
 import { ReveChat } from '~/components/revechat';
 import { SiteSchema } from '~/components/seo/site-schema';
@@ -200,6 +201,9 @@ export default async function RootLayout({ params, children }: Props) {
                     {children}
                   </Providers>
                 </AnalyticsProvider>
+                {/* EK's GTM container (Ads, second GA4 property, Clarity): consent-gated and
+                    loaded after the page is idle; only where NEXT_PUBLIC_GTM_ID is set. */}
+                <GoogleTagManager containerId={process.env.NEXT_PUBLIC_GTM_ID} />
               </NuqsAdapter>
             </ConsentManager>
           </NextIntlClientProvider>
