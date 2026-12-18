@@ -9,6 +9,7 @@ import { CollectionCarousel } from '@/vibes/soul/sections/collection-carousel';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { ProductTabs } from '@/vibes/soul/sections/product-tabs';
 import { ProgramSplit } from '@/vibes/soul/sections/program-split';
+import { ReviewBubbles } from '@/vibes/soul/sections/review-bubbles';
 import { ReviewMarquee } from '@/vibes/soul/sections/review-marquee';
 import { SamplesCallout } from '@/vibes/soul/sections/samples-callout';
 import { ShowroomMapBand } from '@/vibes/soul/sections/showroom-map-band';
@@ -29,7 +30,10 @@ import {
   FREE_DESIGN_HREF,
   HERO_OFFERS,
   HERO_SLIDES,
+  HOME_REVIEW_HEADLINE,
+  HOME_REVIEW_RATING,
   HOME_REVIEWS,
+  HOME_TESTIMONIALS,
   PROGRAM_CARDS,
   PROGRAM_FOOTNOTE,
   SAMPLES_HREF,
@@ -248,15 +252,24 @@ export default async function Home({ params }: Props) {
         snapshotId="home-three-ways"
       />
 
-      {/* 7 · Reviews */}
+      {/* 7 · Reviews. HOME_REVIEWS_VARIANT=legacy brings back the three-column marquee. */}
       <Slot
         fallback={
-          <ReviewMarquee
-            action={{ label: 'Read all reviews', href: '/reviews' }}
-            reviews={HOME_REVIEWS}
-            summary="4.5 · 360+ Google reviews"
-            tint
-          />
+          process.env.HOME_REVIEWS_VARIANT === 'legacy' ? (
+            <ReviewMarquee
+              action={{ label: 'Read all reviews', href: '/reviews' }}
+              reviews={HOME_REVIEWS}
+              summary="4.5 · 360+ Google reviews"
+              tint
+            />
+          ) : (
+            <ReviewBubbles
+              action={{ label: 'Read all reviews', href: '/reviews' }}
+              headline={HOME_REVIEW_HEADLINE}
+              rating={HOME_REVIEW_RATING}
+              reviews={HOME_TESTIMONIALS}
+            />
+          )
         }
         label="Home reviews"
         snapshotId="home-reviews"
