@@ -57,7 +57,7 @@ function Stars({ count, size = 16 }: { count: number; size?: number }) {
   );
 }
 
-// Reviews on the brand-red band (the client's reference, 18 Dec 2026): a centred two-line
+// Reviews on the light red band (the client's reference, 18 Dec 2026): a centred two-line
 // headline with the rating line, then "What our customers are saying" with the carousel
 // controls on the left and white speech-bubble cards (quote, stars, a tail to the reviewer's
 // initials and name) sliding on the right. Long quotes are clamped; the action leads to the
@@ -75,16 +75,16 @@ export function ReviewBubbles({
   scrollbarLabel = 'Scroll reviews',
 }: Props) {
   return (
-    <HomeSection className={className} tone="red">
+    <HomeSection className={clsx('bg-[#fdf3f5]', className)}>
       <div className="mx-auto max-w-3xl text-center">
-        <h2 className="font-heading text-3xl leading-tight @xl:text-4xl @4xl:text-[44px]">
+        <h2 className="font-heading text-3xl leading-tight text-foreground @xl:text-4xl @4xl:text-[44px]">
           <span className="block font-medium">{headline[0]}</span>
           <span className="block font-bold">{headline[1]}</span>
         </h2>
         {rating && (
-          <p className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-white/90 @xl:text-base">
-            <span className="font-semibold text-white">{rating.score}</span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+          <p className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-contrast-500 @xl:text-base">
+            <span className="font-semibold text-foreground">{rating.score}</span>
+            <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
               <Star aria-hidden className="fill-current text-[#f5a623]" size={18} />
               {rating.source}
             </span>
@@ -99,22 +99,22 @@ export function ReviewBubbles({
             <div>
               <Quote
                 aria-hidden
-                className="fill-white/35 text-white/35"
+                className="fill-contrast-300 text-contrast-300"
                 size={56}
                 strokeWidth={0}
               />
-              <h3 className="mt-6 max-w-xs font-heading text-2xl font-medium leading-tight @xl:text-3xl">
+              <h3 className="mt-6 max-w-xs font-heading text-2xl font-medium leading-tight text-foreground @xl:text-3xl">
                 {title}
               </h3>
             </div>
             <div className="mt-8 flex items-center gap-4 @3xl:mt-10">
               <CarouselScrollbar
                 className="max-w-[12rem]"
-                colorScheme="dark"
+                colorScheme="light"
                 label={scrollbarLabel}
               />
               <CarouselButtons
-                colorScheme="dark"
+                colorScheme="light"
                 nextLabel={nextLabel}
                 previousLabel={previousLabel}
               />
@@ -128,7 +128,7 @@ export function ReviewBubbles({
                 key={index}
               >
                 <figure className="flex h-full flex-col">
-                  <div className="relative flex flex-1 flex-col rounded-2xl bg-white p-6 text-foreground shadow-[0_12px_32px_-20px_rgb(0_0_0/0.4)] @xl:p-7">
+                  <div className="relative flex flex-1 flex-col rounded-2xl border border-[#d90716]/15 bg-white p-6 text-foreground shadow-[0_12px_32px_-24px_rgb(0_0_0/0.25)] @xl:p-7">
                     <blockquote className="line-clamp-6 flex-1 text-[15px] leading-relaxed @xl:text-base">
                       {review.quote}
                     </blockquote>
@@ -138,20 +138,22 @@ export function ReviewBubbles({
                     {/* The bubble's tail, pointing at the reviewer. */}
                     <span
                       aria-hidden
-                      className="absolute -bottom-2.5 left-8 h-5 w-5 rotate-45 rounded-sm bg-white"
+                      className="absolute -bottom-2.5 left-8 h-5 w-5 rotate-45 rounded-sm border-b border-r border-[#d90716]/15 bg-white"
                     />
                   </div>
                   <figcaption className="mt-6 flex items-center gap-3 pl-1">
                     <span
                       aria-hidden
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 font-heading text-sm font-bold text-white ring-1 ring-white/30"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#eea3a8] font-heading text-sm font-bold text-white"
                     >
                       {initials(review.name)}
                     </span>
                     <span className="flex flex-col">
-                      <span className="font-semibold leading-tight">{review.name}</span>
+                      <span className="font-semibold leading-tight text-foreground">
+                        {review.name}
+                      </span>
                       {(Boolean(review.location) || Boolean(review.source)) && (
-                        <span className="mt-0.5 text-xs text-white/80">
+                        <span className="mt-0.5 text-xs text-contrast-500">
                           {[review.location, review.source].filter(Boolean).join(' · ')}
                         </span>
                       )}
@@ -167,8 +169,7 @@ export function ReviewBubbles({
       {action && (
         <Actions
           actions={[{ label: action.label, href: action.href }]}
-          className={clsx('mt-10 justify-center')}
-          onRed
+          className="mt-10 justify-center"
         />
       )}
     </HomeSection>
