@@ -355,7 +355,14 @@ export const withRoutes: ProxyFactory = () => {
       );
       const routeReq = programRoute ? collectionRouteRequest(req, programRoute) : req;
 
-      const { route, status } = await getRouteInfo(routeReq, event, customerAccessToken);
+      let { route, status } = await getRouteInfo(routeReq, event, customerAccessToken);
+
+      // A program URL whose slug is not a collection (an old store URL such as
+      // /cabinets/rta-cabinets/avon-white-rta/) can still carry a BigCommerce redirect registered
+      // against the path as typed; look that up before treating it as not found.
+      if (programRoute && !route?.node && !route?.redirect) {
+        ({ route, status } = await getRouteInfo(req, event, customerAccessToken));
+      }
 
       if (status === 'MAINTENANCE') {
         // 503 status code not working - https://github.com/vercel/next.js/issues/50155
