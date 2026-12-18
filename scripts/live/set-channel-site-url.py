@@ -13,6 +13,15 @@ site, expresskitchens.com). The checkout URL must share the site URL's main doma
     python3 scripts/live/set-channel-site-url.py https://new.expresskitchens.com \
         --checkout-url https://checkout-new.expresskitchens.com            # dry run
     python3 scripts/live/set-channel-site-url.py ... --apply
+Go-live (18 Dec 2026): BigCommerce allows one channel per site URL, so handing the real domain to
+the Catalyst channel means moving the Stencil channel's site URL off it first. That is the ONE
+sanctioned write to the Stencil channel; it needs --release-stencil-to <holding url> (the store's
+default host, https://store-dsdbflh9ev.mybigcommerce.com) and Arun's explicit go-ahead.
+    python3 scripts/live/set-channel-site-url.py https://expresskitchens.com \
+        --checkout-url https://checkout.expresskitchens.com \
+        --release-stencil-to https://store-dsdbflh9ev.mybigcommerce.com --apply
+Rollback: the same script the other way round (Stencil back to https://expresskitchens.com after
+the Catalyst site is set back to its sample-store URL).
 """
 import json
 import sys
@@ -35,7 +44,8 @@ def main() -> None:
     argv = sys.argv[1:]
     apply = '--apply' in argv
     checkout = argv[argv.index('--checkout-url') + 1] if '--checkout-url' in argv else None
-    args = [a for a in argv if not a.startswith('--') and a != checkout]
+    release_to = argv[argv.index('--release-stencil-to') + 1] if '--release-stencil-to' in argv else None
+    args = [a for a in argv if not a.startswith('--') and a not in (checkout, release_to)]
     if len(args) != 1 or not args[0].startswith('https://'):
         sys.exit('usage: set-channel-site-url.py https://host --checkout-url https://host [--apply]')
     new_url = args[0].rstrip('/')
@@ -75,15 +85,28 @@ def main() -> None:
         s = call('GET', f'/channels/{ch}/site')
         return f"channel {ch} ({c.get('name')}, {c.get('platform')}): site {s.get('id')} url {s.get('url')}"
 
+    stencil_site = call('GET', f'/channels/{STENCIL_CHANNEL}/site')
+    stencil_url = (stencil_site.get('url') or '').rstrip('/')
+    if stencil_url == new_url and not release_to:
+        sys.exit(f'the Stencil channel holds {new_url}; pass --release-stencil-to <holding url> to move it first')
+    if release_to and not release_to.startswith('https://'):
+        sys.exit('--release-stencil-to must be an https:// URL')
     print('BEFORE')
-    print('  ', site_line(STENCIL_CHANNEL), '  <- not touched')
+    print('  ', site_line(STENCIL_CHANNEL), '  <- released to', release_to if release_to else 'not touched')
     print('  ', site_line(CATALYST_CHANNEL), '  <- target')
     path = f'/channels/{CATALYST_CHANNEL}/site'
+    if release_to:
+        print('REQUEST 0', 'PUT', f'/channels/{STENCIL_CHANNEL}/site', json.dumps({'url': release_to.rstrip('/')}))
     print('REQUEST 1', 'PUT', path, json.dumps({'url': new_url}))
     print('REQUEST 2', 'PUT', path + '/checkout-url', json.dumps({'url': checkout}))
     if not apply:
         print('DRY RUN: nothing sent. Re-run with --apply.')
         return
+    if release_to:
+        res = call('PUT', f'/channels/{STENCIL_CHANNEL}/site', {'url': release_to.rstrip('/')})
+        print('RESPONSE 0', json.dumps(res)[:300])
+        if 'error' in res:
+            sys.exit('stopping: the Stencil site URL did not move, nothing else changed')
     res = call('PUT', path, {'url': new_url})
     print('RESPONSE 1', json.dumps(res)[:300])
     res = call('PUT', path + '/checkout-url', {'url': checkout})
