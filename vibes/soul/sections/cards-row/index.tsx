@@ -30,6 +30,8 @@ export interface RowCard {
 }
 
 interface Props {
+  /** Anchor id for in-page jump links. */
+  id?: string;
   kicker?: string;
   title?: string;
   description?: string;
@@ -131,6 +133,7 @@ const leadImageProps = (lead: boolean) =>
   lead ? { fetchPriority: 'high' as const, preload: true } : {};
 
 export function CardsRow({
+  id,
   kicker,
   title,
   description,
@@ -198,6 +201,7 @@ export function CardsRow({
       className={className}
       description={description}
       headingLevel={opensPage ? 'h1' : 'h2'}
+      id={id}
       kicker={kicker}
       openTop={opensPage}
       tint={tint}

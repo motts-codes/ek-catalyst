@@ -45,7 +45,7 @@ export const BUILDING_POINTS = {
     { icon: 'stock' as const, label: 'In stock in Bristol' },
     { icon: 'zap' as const, label: 'Windows ready in 2 days' },
     { icon: 'price' as const, label: 'Double hung windows $179.99' },
-    { icon: 'tag' as const, label: 'Siding quoted by the square' },
+    { icon: 'tag' as const, label: 'Siding $99.99 per square' },
   ],
   fine: 'Windows and doors are pickup only, from Bristol.',
 };
@@ -126,38 +126,44 @@ export const CATEGORY_ROWS: FeatureRow[] = [
   },
   {
     kicker: 'Siding',
-    title: 'Curb appeal, priced by the square',
+    title: 'In stock in Bristol, or to order in 26 colors',
     description:
-      'Vinyl clapboard, Dutch lap, board and batten and shake. Send us the size of the house, and we’ll quote it.',
+      'Concord D4 lap siding is on the shelf in three colors at $99.99 per square, ready to pick up within 48 hours. Six more lines, 26 colors and Evolve stone veneer come to order.',
     image: {
       src: '/images/home/categories/siding.webp',
       alt: 'Gray clapboard siding and white trim around a front door',
     },
-    tilesLabel: 'Siding types',
-    tileCtaLabel: 'Quote',
+    tilesLabel: 'Siding',
+    tileCtaLabel: 'See',
     tiles: [
       {
-        name: 'Clapboard',
-        href: '/siding#quote',
-        image: page('siding/clapboard.jpg', 'Clapboard vinyl siding, close up'),
+        name: 'In stock: Concord D4',
+        href: '/siding#in-stock',
+        image: page(
+          'siding/stock-snow-white.webp',
+          'Concord D4 lap siding in Snow White, close up',
+        ),
       },
       {
-        name: 'Dutch lap',
-        href: '/siding#quote',
-        image: page('siding/dutch-lap.jpg', 'Dutch lap vinyl siding, close up'),
+        name: 'Special-order colors',
+        href: '/siding#special-order',
+        image: page(
+          'siding/special-order-coastal-blue.webp',
+          'Lap siding in Coastal Blue, close up',
+        ),
       },
       {
-        name: 'Board and batten',
-        href: '/siding#quote',
-        image: page('siding/board-and-batten.jpg', 'Board and batten vinyl siding, close up'),
+        name: 'Evolve stone veneer',
+        href: '/siding#stone',
+        image: page('siding/stone-georgetown-run.webp', 'Georgetown Run stone veneer, close up'),
       },
       {
-        name: 'Shake',
+        name: 'How much do you need',
         href: '/siding#quote',
-        image: page('siding/shake.jpg', 'Shake vinyl siding, close up'),
+        image: page('siding/stock-sage.webp', 'Concord D4 lap siding in Sage, close up'),
       },
     ],
-    action: { label: 'Get a siding quote', href: '/siding' },
+    action: { label: 'Shop siding', href: '/siding' },
   },
   {
     kicker: 'Interior doors',

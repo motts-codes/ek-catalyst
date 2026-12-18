@@ -320,7 +320,8 @@ const getRouteInfo = async (
 // (/cabinets is also category 804; /doors is also category 896, the parent of Custom Door;
 // /brands is BigCommerce's brand index).
 // /doors became the Doors category page (tree-3 896) on 17 Dec 2026 (docs/INTERIOR-DOORS.md).
-const CODE_OWNED_PATHS = ['/cabinets', '/brands'];
+// /siding is also category 908 (the in-stock Concord D4 product's home); the code page keeps the URL.
+const CODE_OWNED_PATHS = ['/cabinets', '/brands', '/siding'];
 
 const isCodeOwnedPath = (pathname: string, locale: string) => {
   const path = clearLocaleFromPath(pathname, locale).replace(/\/+$/, '') || '/';

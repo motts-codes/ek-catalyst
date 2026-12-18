@@ -1,77 +1,162 @@
 import { Metadata } from 'next';
-import { setRequestLocale } from 'next-intl/server';
+import { getFormatter, setRequestLocale } from 'next-intl/server';
 
 import { type Field } from '@/vibes/soul/form/dynamic-form/schema';
-import {
-  CategoryHero,
-  CategoryPoints,
-  SubcategoryTiles,
-} from '@/vibes/soul/sections/category-hero';
+import { CardsRow, type RowCard } from '@/vibes/soul/sections/cards-row';
+import { CategoryHero, CategoryPoints } from '@/vibes/soul/sections/category-hero';
+import { MinimalTable } from '@/vibes/soul/sections/delivery-ladder';
+import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { LeadFormCard } from '@/vibes/soul/sections/lead-form-card';
+import { Actions, FinePrint, RedBox, StepsRow } from '@/vibes/soul/sections/page-kit';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
+import {
+  type GridColor,
+  type GridGroup,
+  SidingColorGrid,
+} from '@/vibes/soul/sections/siding-color-grid';
 import { CODE_PAGE_HERO_IMAGES } from '~/lib/category/category-content';
 import { ZIP_MESSAGE, ZIP_PATTERN } from '~/lib/forms/fields';
 import { submitSidingQuoteLead } from '~/lib/forms/submit-lead';
+import { OUTLET_HREF } from '~/lib/pages/building-materials-content';
 import { codePageMeta } from '~/lib/seo/social';
+import {
+  COLOR_TIERS,
+  HOW_MUCH_FORMULA,
+  HOW_MUCH_STEPS,
+  LEAD_LABELS,
+  QUOTE_LINE_OPTIONS,
+  quoteHref,
+  SIDING_COLORS,
+  SIDING_FINE_PRINT,
+  SIDING_LINES,
+  SIDING_OUTLET,
+  SIDING_PHONE,
+  STOCK_PRODUCT,
+  STONE_COLORS,
+  STONE_NOTE,
+  STONE_STYLES,
+} from '~/lib/siding/siding-content';
+import { getStockSidingPrice } from '~/lib/siding/stock-price';
 
 export const metadata: Metadata = codePageMeta('/siding', {
   title: 'Vinyl Siding in Connecticut',
   description:
-    'Vinyl clapboard, Dutch lap, board and batten and shake, new at Express Kitchens. Quoted by the square; tell us the elevation and we price it.',
+    'Concord D4 vinyl siding in stock at $99.99 per square in three colors, pick up in Bristol within 48 hours. Six lines in 26 colors and Evolve stone veneer to order.',
 });
 
-const FIELDS: Array<Field | Field[]> = [
-  [
-    { type: 'text', name: 'name', label: 'Your name', required: true },
-    { type: 'email', name: 'email', label: 'Email', required: true },
-  ],
-  [
-    { type: 'tel', name: 'phone', label: 'Phone', required: true },
+const IMAGE = (file: string, alt: string) => ({ src: `/images/pages/siding/${file}.webp`, alt });
+
+function fields(line: string | undefined, color: string | undefined): Array<Field | Field[]> {
+  return [
+    [
+      { type: 'text', name: 'name', label: 'Your name', required: true },
+      { type: 'email', name: 'email', label: 'Email', required: true },
+    ],
+    [
+      { type: 'tel', name: 'phone', label: 'Phone', required: true },
+      {
+        type: 'text',
+        name: 'zip',
+        label: 'ZIP code',
+        pattern: ZIP_PATTERN,
+        patternMessage: ZIP_MESSAGE,
+        required: true,
+      },
+    ],
+    [
+      {
+        type: 'select',
+        name: 'line',
+        label: 'Siding line or stone style',
+        options: QUOTE_LINE_OPTIONS,
+        required: true,
+        defaultValue: line,
+      },
+      { type: 'text', name: 'color', label: 'Color', defaultValue: color },
+    ],
     {
       type: 'text',
-      name: 'zip',
-      label: 'ZIP code',
-      pattern: ZIP_PATTERN,
-      patternMessage: ZIP_MESSAGE,
-      required: true,
+      name: 'squares',
+      label: 'Approximate squares, or the house size',
+      // Free text ("20 squares", "2,000 sq ft"), but it has to carry a number.
+      pattern: String.raw`^[^-]*\d[^-]*$`,
+      patternMessage: 'Please include a number, like 20 squares or 2,000 sq ft',
     },
-  ],
-  {
-    type: 'select',
-    name: 'type',
-    label: 'Siding type',
-    options: [
-      { label: 'Clapboard', value: 'clapboard' },
-      { label: 'Dutch lap', value: 'dutch-lap' },
-      { label: 'Board and batten', value: 'board-batten' },
-      { label: 'Shake', value: 'shake' },
-      { label: 'Not sure yet', value: 'unsure' },
-    ],
-  },
-  {
-    type: 'text',
-    name: 'squares',
-    label: 'Approximate squares, or the house size',
-    // Free text ("20 squares", "2,000 sq ft"), but it has to carry a number.
-    pattern: String.raw`^[^-]*\d[^-]*$`,
-    patternMessage: 'Please include a number, like 20 squares or 2,000 sq ft',
-  },
-  { type: 'textarea', name: 'notes', label: 'Color, timing, anything else' },
-];
+    { type: 'textarea', name: 'notes', label: 'Timing, trim, anything else' },
+  ];
+}
 
-const COLOURS = [
-  { name: 'White', slug: 'white' },
-  { name: 'Gray', slug: 'gray' },
-  { name: 'Sand', slug: 'sand' },
-  { name: 'Charcoal', slug: 'charcoal' },
-  { name: 'Cedar', slug: 'cedar' },
-  { name: 'Navy', slug: 'navy' },
-];
+// The flyer grid, with every cell linking to the pre-filled quote form.
+function colorGroups(): GridGroup[] {
+  const toColor = (color: (typeof SIDING_COLORS)[number]): GridColor => ({
+    name: color.name,
+    hex: color.hex,
+    cells: color.cells.map((cell, index) => {
+      const line = SIDING_LINES[index];
 
-export default async function Siding({ params }: { params: Promise<{ locale: string }> }) {
+      if (cell == null || line == null) return null;
+
+      return {
+        lead: LEAD_LABELS[cell.lead],
+        onWall: cell.onWall,
+        href: quoteHref(line.name, color.name),
+        label: `Request a quote for ${color.name} ${line.name}`,
+      };
+    }),
+  });
+
+  return COLOR_TIERS.map(({ tier, label }) => ({
+    label,
+    colors: SIDING_COLORS.filter((color) => color.tier === tier).map(toColor),
+  }));
+}
+
+export default async function Siding({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ line?: string; color?: string }>;
+}) {
   const { locale } = await params;
+  const { line, color } = await searchParams;
 
   setRequestLocale(locale);
+
+  const format = await getFormatter();
+  const live = await getStockSidingPrice(STOCK_PRODUCT.entityId);
+  const price = format.number(live?.value ?? STOCK_PRODUCT.price, {
+    style: 'currency',
+    currency: live?.currencyCode ?? 'USD',
+  });
+  const productPath = live?.path ?? STOCK_PRODUCT.path;
+
+  const chosenLine = QUOTE_LINE_OPTIONS.some((o) => o.value === line) ? line : undefined;
+  const chosenColor = color?.trim() ? color.trim().slice(0, 60) : undefined;
+  const linked = [chosenLine && 'line', chosenColor && 'color'].filter(
+    (name): name is string => typeof name === 'string',
+  );
+
+  const stockCards: RowCard[] = STOCK_PRODUCT.colors.map((item) => ({
+    title: item.name,
+    meta: `SKU ${item.sku}`,
+    description: `${STOCK_PRODUCT.coverage}. ${STOCK_PRODUCT.packaging}.`,
+    price: `${price} / ${STOCK_PRODUCT.unit}`,
+    ctaLabel: 'Buy now',
+    primary: true,
+    href: `${productPath}?${STOCK_PRODUCT.colorOptionId}=${item.valueId}`,
+    image: IMAGE(item.image, `${STOCK_PRODUCT.name} in ${item.name}, close up`),
+    badge: 'In stock',
+  }));
+
+  const stoneCards: RowCard[] = STONE_STYLES.map((style) => ({
+    title: style.name,
+    meta: style.sizes,
+    description: `${LEAD_LABELS[style.lead]} lead time${style.specialOrder ? ', special-order style' : ''}. ${style.colors.length} colors.`,
+    ctaLabel: 'Request a quote',
+    href: quoteHref(style.name),
+    image: IMAGE(style.image, `${style.name} Evolve stone veneer, close up`),
+  }));
 
   return (
     <>
@@ -82,86 +167,119 @@ export default async function Siding({ params }: { params: Promise<{ locale: str
         ]}
       />
       <CategoryHero
-        description="Vinyl clapboard, Dutch lap, board and batten and shake, quoted by the square from your elevation."
+        actions={[
+          { label: 'Shop in-stock siding', href: '#in-stock' },
+          { label: 'Request a quote', href: '#quote' },
+        ]}
+        description="Concord D4 lap siding is on the shelf in Bristol in three colors, ready to pick up within 48 hours. Six more lines in 26 colors, and Evolve stone veneer, come to order."
         image={CODE_PAGE_HERO_IMAGES.siding}
         imageLabel="Clapboard siding on a house, close"
         title="Vinyl Siding"
       />
       <CategoryPoints
         points={[
-          { icon: 'clock', label: 'Quote back within 24 hours' },
-          { icon: 'stock', label: 'Stock colors kept on hand' },
-          { icon: 'returns', label: 'Free elevation review' },
+          { icon: 'stock', label: 'Concord D4 in stock in Bristol' },
+          { icon: 'price', label: `${price} per square` },
+          { icon: 'clock', label: 'Pick up within 48 hours' },
+          { icon: 'tag', label: 'Special order quoted by email' },
         ]}
       />
-      <SubcategoryTiles
-        items={[
-          {
-            name: 'Clapboard',
-            href: '#quote',
-            image: {
-              src: '/images/pages/siding/clapboard.jpg',
-              alt: 'Clapboard vinyl siding, close up',
-            },
-          },
-          {
-            name: 'Dutch lap',
-            href: '#quote',
-            image: {
-              src: '/images/pages/siding/dutch-lap.jpg',
-              alt: 'Dutch lap vinyl siding, close up',
-            },
-          },
-          {
-            name: 'Board & batten',
-            href: '#quote',
-            image: {
-              src: '/images/pages/siding/board-and-batten.jpg',
-              alt: 'Board & batten vinyl siding, close up',
-            },
-          },
-          {
-            name: 'Shake',
-            href: '#quote',
-            image: { src: '/images/pages/siding/shake.jpg', alt: 'Shake vinyl siding, close up' },
-          },
-          {
-            name: 'Trim & accessories',
-            href: '#quote',
-            image: {
-              src: '/images/pages/siding/trim.jpg',
-              alt: 'Trim & accessories vinyl siding, close up',
-            },
-          },
-        ]}
-        title="Shop by siding type"
+      <CardsRow
+        cards={stockCards}
+        description={`${STOCK_PRODUCT.pickup}. Double 4" lap, .042" thick, light roughsawn texture. Sold by the square (100 sq ft).`}
+        id="in-stock"
+        imagePriority
+        kicker="In stock now"
+        title="Concord D4 lap siding, pick up this week"
       />
-      {/* Swatches are the clapboard texture tinted to each stock colour (scripts: PIL colorize),
-          stand-ins until EK supplies manufacturer swatches. */}
-      <SubcategoryTiles
-        items={COLOURS.map(({ name, slug }) => ({
-          name,
-          href: '#quote',
-          image: {
-            src: `/images/pages/siding/colour-${slug}.jpg`,
-            alt: `${name} clapboard vinyl siding, close up`,
-          },
+      <SidingColorGrid
+        description="Every line and color we can order, with the usual lead time. Tap a cell and we'll quote it; the eye marks colors you can see on the wall in Bristol."
+        groups={colorGroups()}
+        id="special-order"
+        kicker="Special order"
+        legend={`${LEAD_LABELS['2-4']} and ${LEAD_LABELS['4-6']} are typical lead times in weeks. Ask: we confirm availability on your quote. No price online; special-order siding is not returnable.`}
+        lines={SIDING_LINES.map((item) => ({
+          name: item.name,
+          detail: `${item.profile} · ${item.thickness}`,
         }))}
-        title="Shop by color"
+        title="Six lines, 26 colors, to order"
       />
+      <HomeSection compact kicker="The lines" tint title="Profile, thickness and texture">
+        <MinimalTable
+          columns={['Line', 'Profile', 'Thickness', 'Texture']}
+          fit
+          highlight="white"
+          narrow={false}
+          rows={SIDING_LINES.map((item) => [
+            item.name,
+            item.profile,
+            item.thickness,
+            item.texture || '—',
+          ])}
+        />
+      </HomeSection>
+      <CardsRow
+        cards={stoneCards}
+        columns={5}
+        description={STONE_NOTE}
+        id="stone"
+        kicker="Evolve stone veneer"
+        title="Stone for the foundation line, the porch, the chimney"
+      />
+      <HomeSection compact tightTop>
+        <ul aria-label="Stone veneer colors" className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+          {STONE_COLORS.map((item) => (
+            <li className="inline-flex items-center gap-2.5 font-medium" key={item.name}>
+              <span
+                aria-hidden
+                className="inline-block size-6 rounded-full border border-black/10"
+                style={{ backgroundColor: item.hex }}
+              />
+              {item.name}
+            </li>
+          ))}
+        </ul>
+      </HomeSection>
+      <StepsRow
+        kicker="How much do you need"
+        layout="timeline"
+        note={HOW_MUCH_FORMULA}
+        steps={HOW_MUCH_STEPS}
+        tint
+        title="Four steps to the number of squares"
+      />
+      {/* Keyed on the chosen line and color: a grid cell is a soft navigation on this same page,
+          and the form only reads its defaults on mount, so a new query has to remount it. */}
       <LeadFormCard
         action={submitSidingQuoteLead}
-        description="A rough size is fine; we confirm quantities before anything ships."
-        fields={FIELDS}
+        description="Tell us the line, the color and roughly how much, and we'll email a quote. Bring your measurements to Bristol and we'll check the math with you."
+        fields={fields(chosenLine, chosenColor)}
         id="quote"
-        image={{
-          src: '/images/pages/siding/quote-building.jpg',
-          alt: 'Looking up a building clad in grey corrugated metal siding with large windows, against a blue sky',
-        }}
-        kicker="Get a siding quote"
+        image={IMAGE('special-order-coastal-blue', 'Lap vinyl siding in Coastal Blue, close up')}
+        key={`${chosenLine ?? ''}|${chosenColor ?? ''}`}
+        kicker="Request a quote"
+        linkedDefaults={linked.length > 0 ? linked : undefined}
+        points={['Emailed quote, no obligation', 'Special order in 2 to 6 weeks']}
         submitLabel="Request my quote"
-        title="Tell us about the house"
+        title="Special-order siding and stone veneer"
       />
+      <HomeSection compact>
+        <RedBox
+          kicker="Rather talk it through?"
+          title="Call us, or come and see the colors on the wall"
+        >
+          <p className="max-w-2xl text-white/85">{SIDING_OUTLET}</p>
+          <Actions
+            actions={[
+              { label: SIDING_PHONE.label, href: SIDING_PHONE.href, primary: true },
+              { label: 'Get directions', href: OUTLET_HREF },
+            ]}
+            className="mt-6"
+            onRed
+          />
+        </RedBox>
+      </HomeSection>
+      <FinePrint>{SIDING_FINE_PRINT}</FinePrint>
     </>
   );
 }
