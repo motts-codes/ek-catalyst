@@ -55,7 +55,7 @@ export interface ContactPanel {
   title: string;
   phone: { label: string; href: string };
   hoursTitle?: string;
-  /** Small grey line under the hours ("Hours vary by showroom"). */
+  /** Small grey note beside the hours title ("Vary by showroom"). */
   hoursNote?: string;
   hours?: string[];
   showroomsTitle?: string;
@@ -347,18 +347,20 @@ function ContactBox({ contactPanel }: { contactPanel: ContactPanel }) {
       {contactPanel.hours && contactPanel.hours.length > 0 && (
         <div className="mt-5 text-[15px] leading-snug text-contrast-500">
           {Boolean(contactPanel.hoursTitle) && (
-            <span className="mb-1 block font-semibold text-foreground">
-              {contactPanel.hoursTitle}
+            <span className="mb-1 flex flex-wrap items-baseline gap-x-2">
+              <span className="text-base font-semibold text-foreground">
+                {contactPanel.hoursTitle}
+              </span>
+              {Boolean(contactPanel.hoursNote) && (
+                <span className="text-sm text-contrast-400">{contactPanel.hoursNote}</span>
+              )}
             </span>
           )}
           {contactPanel.hours.map((line) => (
-            <span className="block" key={line}>
+            <span className="mt-1 block" key={line}>
               {line}
             </span>
           ))}
-          {Boolean(contactPanel.hoursNote) && (
-            <span className="mt-1 block text-sm text-contrast-400">{contactPanel.hoursNote}</span>
-          )}
         </div>
       )}
       {contactPanel.showrooms && contactPanel.showrooms.length > 0 && (

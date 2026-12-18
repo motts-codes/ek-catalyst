@@ -91,10 +91,10 @@ export const FOOTER_CONTACT = {
   // One small line above the number band.
   title: 'Have a question? Call or text us 24/7',
   phone: { label: '860-247-1000', href: 'tel:+18602471000' },
-  hoursTitle: undefined,
-  // The small line under the hours.
-  hoursNote: 'Hours vary by showroom',
-  hours: ['Mon – Sat: 9 AM – 6 PM (ET) · Sun: Closed'],
+  hoursTitle: 'Working hours',
+  // The small note beside the hours title.
+  hoursNote: 'Vary by showroom',
+  hours: ['Mon – Sat: 9 AM to 6 PM (Eastern)', 'Sunday: Closed'],
   showroomsTitle: 'Find a showroom',
 };
 
