@@ -13,12 +13,14 @@ import { Actions } from '@/vibes/soul/sections/page-kit';
 import { type CustomerReview } from '@/vibes/soul/sections/review-carousel';
 
 interface Props {
-  /** Two lines, the second in bold ("Read the reviews." / "Remodel with confidence."). */
-  headline: [string, string];
-  /** One line under the headline ("5,000+ reviews across Google, BBB, Houzz and more"). */
-  rating?: string;
+  /** The red eyebrow ("Read the reviews"), as on the other home bands. */
+  kicker?: string;
+  /** The headline ("Remodel with confidence."). */
+  title: string;
+  /** The grey line under it ("5,000+ reviews across Google, BBB, Houzz and more"). */
+  description?: string;
   /** The left column's title beside the cards. */
-  title?: string;
+  sideTitle?: string;
   reviews: CustomerReview[];
   action?: { label: string; href: string };
   className?: string;
@@ -57,16 +59,17 @@ function Stars({ count, size = 16 }: { count: number; size?: number }) {
   );
 }
 
-// Reviews on the light red band (the client's reference, 18 Dec 2026): a centred two-line
-// headline with the rating line, then "What our customers are saying" with the carousel
+// Reviews on the light red band (the client's reference, 18 Dec 2026): the home band heading
+// (red eyebrow, headline, grey line), then "What our customers are saying" with the carousel
 // controls on the left and white speech-bubble cards (quote, stars, a tail to the reviewer's
 // initials and name) sliding on the right. Long quotes are clamped; the action leads to the
 // full reviews page. The previous home reviews band (ReviewMarquee) is kept for
 // HOME_REVIEWS_VARIANT=legacy.
 export function ReviewBubbles({
-  headline,
-  rating,
-  title = 'What our customers are saying',
+  kicker,
+  title,
+  description,
+  sideTitle = 'What our customers are saying',
   reviews,
   action,
   className,
@@ -75,23 +78,13 @@ export function ReviewBubbles({
   scrollbarLabel = 'Scroll reviews',
 }: Props) {
   return (
-    <HomeSection className={clsx('bg-[#fdf3f5]', className)}>
-      <div className="mx-auto max-w-3xl text-center">
-        <h2 className="font-heading text-3xl leading-tight text-foreground @xl:text-4xl @4xl:text-[44px]">
-          <span className="block font-medium">{headline[0]}</span>
-          <span className="block font-bold">{headline[1]}</span>
-        </h2>
-        {Boolean(rating) && (
-          <p className="mt-5 inline-flex items-center justify-center gap-2 text-sm text-contrast-500 @xl:text-base">
-            <Star aria-hidden className="fill-current text-[#f5a623]" size={18} />
-            {rating}
-          </p>
-        )}
-      </div>
-
-      {/* Overflow is clipped on the cards' own column, so a slide never crosses into the left
-          column over the title. */}
-      <Carousel className="mt-12 @4xl:mt-16" hideOverflow={false}>
+    <HomeSection
+      className={clsx('bg-[#fdf3f5]', className)}
+      description={description}
+      kicker={kicker}
+      title={title}
+    >
+      <Carousel className="mt-2 @4xl:mt-4" hideOverflow={false}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-8 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] @3xl:gap-10">
           <div className="flex flex-col @3xl:justify-between">
             <div>
@@ -102,7 +95,7 @@ export function ReviewBubbles({
                 strokeWidth={0}
               />
               <h3 className="mt-6 max-w-xs font-heading text-2xl font-medium leading-tight text-foreground @xl:text-3xl">
-                {title}
+                {sideTitle}
               </h3>
             </div>
             <div className="mt-8 flex items-center gap-4 @3xl:mt-10">

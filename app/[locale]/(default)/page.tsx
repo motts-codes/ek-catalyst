@@ -30,8 +30,9 @@ import {
   FREE_DESIGN_HREF,
   HERO_OFFERS,
   HERO_SLIDES,
-  HOME_REVIEW_HEADLINE,
+  HOME_REVIEW_KICKER,
   HOME_REVIEW_RATING,
+  HOME_REVIEW_TITLE,
   HOME_REVIEWS,
   HOME_TESTIMONIALS,
   PROGRAM_CARDS,
@@ -265,9 +266,10 @@ export default async function Home({ params }: Props) {
           ) : (
             <ReviewBubbles
               action={{ label: 'Read all reviews', href: '/reviews' }}
-              headline={HOME_REVIEW_HEADLINE}
-              rating={HOME_REVIEW_RATING}
+              description={HOME_REVIEW_RATING}
+              kicker={HOME_REVIEW_KICKER}
               reviews={HOME_TESTIMONIALS}
+              title={HOME_REVIEW_TITLE}
             />
           )
         }
