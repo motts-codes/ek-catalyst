@@ -63,10 +63,10 @@ export const HERO_SLIDES: HeroSlide[] = [
     imagePosition: 'left',
   },
   {
-    title: 'Made in Connecticut.\nDelivered across the US.',
+    title: 'AI machine planned,\nMade in Connecticut,\nDelivered across the US',
     image: {
-      src: '/images/home/hero/made-in-connecticut.webp',
-      alt: 'Robotic sprayers finishing navy cabinet doors on the factory line',
+      src: '/images/home/hero/machine-planned-connecticut.webp',
+      alt: 'Gray shaker cabinet doors coming off the machining line at the Connecticut factory',
     },
     href: '/cabinets/assembled-cabinets',
     ctaLabel: 'Shop cabinets',
