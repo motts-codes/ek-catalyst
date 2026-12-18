@@ -166,11 +166,14 @@ export default async function Siding({
           { label: 'Siding', href: '/siding' },
         ]}
       />
+      {/* Page name in the eyebrow as the h1, the headline a promise (the Interior Doors format). */}
       <CategoryHero
-        description="Concord D4 lap siding is on the shelf in Bristol in three colors, ready to pick up within 48 hours. Six more lines in 26 colors, and Evolve stone veneer, come to order."
+        description='Double 4" vinyl lap siding in stock in Snow White, Dover Gray and Sage, $99.99 per square, ready to pick up in Bristol within 48 hours. Six more lines in 26 colors and Evolve stone veneer to order.'
+        eyebrow="Vinyl Siding"
+        eyebrowIsHeading
         image={CODE_PAGE_HERO_IMAGES.siding}
         imageLabel="Clapboard siding on a house, close"
-        title="Vinyl Siding"
+        title="Siding you can pick up this week"
       />
       <CategoryPoints
         points={[
