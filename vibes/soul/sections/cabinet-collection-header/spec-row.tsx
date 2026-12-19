@@ -36,12 +36,15 @@ export function AccordionRow({
   title,
   aside,
   children,
+  defaultOpen = false,
 }: {
   title: string;
   aside?: React.ReactNode;
   children: React.ReactNode;
+  /** Start expanded (the Offers row, so the deals show without a click). */
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const panelId = useId();
 
   return (
@@ -241,7 +244,7 @@ export function OffersRow({ offers }: { offers: CollectionOffer[] }) {
   if (offers.length === 0) return null;
 
   return (
-    <AccordionRow title="Offers">
+    <AccordionRow defaultOpen title="Offers">
       <div className={HEADER_COPY_CLASS}>
         <ul>
           {offers.map((offer) => (
