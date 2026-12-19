@@ -92,7 +92,7 @@ export const SITEMAP: SitemapGroup[] = [
       { label: 'Price match guarantee', href: '/price-match-guarantee' },
       { label: 'Secure shopping', href: '/secure-shopping' },
       { label: 'Accessibility', href: '/accessibility' },
-      { label: 'Privacy', href: '/privacy' },
+      { label: 'Privacy Policy', href: '/privacy-policy' },
       { label: 'Terms', href: '/terms' },
     ],
   },

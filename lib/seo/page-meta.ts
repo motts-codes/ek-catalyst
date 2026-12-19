@@ -230,7 +230,7 @@ export const PAGE_META = {
     description:
       'Find answers to 76 frequently asked questions about cabinet construction, ordering, design services, shipping, installation, returns and warranties.',
   },
-  '/privacy': {
+  '/privacy-policy': {
     title: 'Privacy Policy | Express Kitchens',
     description:
       'Learn how Express Kitchens collects, uses and protects your personal information when you browse, create an account or make a purchase online.',

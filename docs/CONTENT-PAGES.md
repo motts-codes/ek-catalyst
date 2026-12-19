@@ -111,7 +111,7 @@ or data from BigCommerce · **[X]** = page still has placeholders the business m
 | Price match guarantee | http://localhost:3000/price-match-guarantee | form |
 | Secure shopping | http://localhost:3000/secure-shopping | |
 | Accessibility | http://localhost:3000/accessibility | |
-| Privacy | http://localhost:3000/privacy | |
+| Privacy | http://localhost:3000/privacy-policy | |
 | Terms | http://localhost:3000/terms | |
 | Sitemap | http://localhost:3000/sitemap | Human-readable, every page |
 

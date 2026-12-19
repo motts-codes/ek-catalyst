@@ -1126,7 +1126,7 @@ export function FormCard({ children, after }: { children: ReactNode; after?: Rea
       {after}
       <p className="mt-5 text-center text-xs text-contrast-500">
         *Your details stay with us. No spam, ever.{' '}
-        <Link className="underline underline-offset-4" href="/privacy">
+        <Link className="underline underline-offset-4" href="/privacy-policy">
           View our privacy policy
         </Link>
       </p>

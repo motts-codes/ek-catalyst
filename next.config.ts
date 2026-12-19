@@ -114,6 +114,8 @@ export default async (): Promise<NextConfig> => {
         { source: '/about', destination: '/about-us', permanent: true },
         // The placeholder Sale page was removed on 19 Dec 2026; Promotions carries the offers.
         { source: '/sale', destination: '/promotions', permanent: true },
+        // Stencil's privacy URL is the canonical one; the short /privacy route was renamed 20 Dec 2026.
+        { source: '/privacy', destination: '/privacy-policy', permanent: true },
         // Pro Program removed at the client's request (8 Nov 2026); the Pro home carries trade info.
         { source: '/pro-program', destination: '/pro', permanent: true },
         { source: '/pro-program/confirmed', destination: '/pro', permanent: true },

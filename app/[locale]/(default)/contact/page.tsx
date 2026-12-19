@@ -135,7 +135,7 @@ export default async function Contact({ params }: { params: Promise<{ locale: st
               Terms
             </Link>{' '}
             and{' '}
-            <Link className="underline" href="/privacy">
+            <Link className="underline" href="/privacy-policy">
               Privacy Policy
             </Link>
             , and to be contacted using the details you&apos;ve given.

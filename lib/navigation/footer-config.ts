@@ -102,7 +102,7 @@ export const FOOTER_CONTACT = {
 };
 
 export const FOOTER_LEGAL_LINKS = [
-  { label: 'Privacy', href: '/privacy' },
+  { label: 'Privacy Policy', href: '/privacy-policy' },
   { label: 'Terms', href: '/terms' },
   { label: 'Accessibility', href: '/accessibility' },
   { label: 'Sitemap', href: '/sitemap' },

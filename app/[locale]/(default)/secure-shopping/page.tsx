@@ -86,7 +86,7 @@ export default async function SecureShopping({ params }: { params: Promise<{ loc
             description:
               "We use your name, address and contact details to fulfil your order, tell you when it ships and, if you've opted in, send you offers. We don't sell your information. The privacy policy sets out exactly what is collected and why.",
             ctaLabel: 'Read the privacy policy',
-            href: '/privacy',
+            href: '/privacy-policy',
             image: {
               src: '/images/pages/secure-shopping/checkout-on-phone.jpg',
               alt: 'A homeowner in her kitchen placing an order on her phone, with only name, address and phone filled in',
