@@ -52,6 +52,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: makeswiftMetadata?.title || t('title'),
     ...(makeswiftMetadata?.description && { description: makeswiftMetadata.description }),
     alternates: await getMetadataAlternates({ path: '/compare', locale }),
+    // Same as /search: the ?ids= combinations are endless and thin.
+    robots: { index: false, follow: true },
   };
 }
 

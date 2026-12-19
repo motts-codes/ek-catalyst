@@ -72,6 +72,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: makeswiftMetadata?.title ? { absolute: makeswiftMetadata.title } : seo.title,
     description: makeswiftMetadata?.description || seo.description,
+    // Every query makes its own thin, paginated URL set; keep them out of the index but let the
+    // product links through. (robots.txt must not block /search, or crawlers never see this.)
+    robots: { index: false, follow: true },
   };
 }
 
