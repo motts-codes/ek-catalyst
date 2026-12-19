@@ -18,7 +18,7 @@ export default async function Privacy({ params }: { params: Promise<{ locale: st
     <>
       <PageBreadcrumbs breadcrumbs={[{ label: 'Privacy Policy', href: '/privacy-policy' }]} />
       <PageHero
-        description="This page sets out what we collect when you use the site, visit a showroom or contact us, what we do with it, and the choices you have. In short: we use your details to fulfil your order and, only if you ask us to, to keep in touch. We never sell your information."
+        description="This page sets out what we collect when you use the site, visit a showroom or contact us, what we do with it, and the choices you have. In short: we use your details to fulfil your order and, only if you ask us to, to keep in touch. We don't sell your personal information."
         kicker="Privacy"
         textOnly
         title="Privacy policy"

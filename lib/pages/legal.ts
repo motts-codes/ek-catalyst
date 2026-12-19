@@ -77,7 +77,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     id: 'third-party',
     title: 'Third-party disclosure',
     paragraphs: [
-      'We do not sell or trade your personal information. With your consent we may share certain data to enhance your experience, and we may share personal information as required by law or to provide our services. We may share non-personally identifiable visitor information with trusted third parties for marketing, advertising or other purposes.',
+      'We do not sell or trade your personal information. With your consent we may share certain data to enhance your experience, and we may share personal information as required by law or to provide our services. We may share anonymized, aggregated visitor data, such as analytics, with trusted partners for marketing and advertising.',
       'When you visit or log in to our website, cookies and similar technologies may be used by our online data partners or vendors to associate these activities with other personal information they or others hold about you, including your email or home address. We, or our service providers, may then send communications and marketing to those addresses.',
     ],
   },
