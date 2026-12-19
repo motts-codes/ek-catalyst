@@ -80027,3 +80027,4 @@
 {"at": "2026-12-19T06:12:47.069452+00:00", "method": "PUT", "path": "/v3/catalog/brands/68", "body": {"page_title": "Swanstone Products - Express Kitchens"}, "result_ids": [68]}
 {"at": "2026-12-19T06:12:47.787689+00:00", "method": "PUT", "path": "/v3/catalog/brands/78", "body": {"page_title": "United Windows: Vinyl Hopper & Sliding Windows", "meta_description": "Shop United 7400 and 5900 Series white vinyl windows at Express Kitchens, including hopper and sliding windows with full screens. Pickup in Bristol, CT."}, "result_ids": [78]}
 {"at": "2026-12-19T06:12:48.422363+00:00", "method": "PUT", "path": "/v3/catalog/brands/91", "body": {"page_title": "Whirlpool Products - Express Kitchens"}, "result_ids": [91]}
+{"at": "2026-12-19T19:37:41.369060+00:00", "method": "DELETE", "path": "/v3/storefront/redirects?site_id=1012&id:in=29049", "body": null, "result_ids": null}

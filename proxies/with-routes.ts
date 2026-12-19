@@ -321,7 +321,9 @@ const getRouteInfo = async (
 // /brands is BigCommerce's brand index).
 // /doors became the Doors category page (tree-3 896) on 17 Dec 2026 (docs/INTERIOR-DOORS.md).
 // /siding is also category 908 (the in-stock Concord D4 product's home); the code page keeps the URL.
-const CODE_OWNED_PATHS = ['/cabinets', '/brands', '/siding'];
+// /privacy-policy was a BigCommerce redirect to /privacy until 20 Dec 2026; the page is code now and
+// the lookup is skipped so no stale route-cache entry can send it back round.
+const CODE_OWNED_PATHS = ['/cabinets', '/brands', '/siding', '/privacy-policy'];
 
 const isCodeOwnedPath = (pathname: string, locale: string) => {
   const path = clearLocaleFromPath(pathname, locale).replace(/\/+$/, '') || '/';
