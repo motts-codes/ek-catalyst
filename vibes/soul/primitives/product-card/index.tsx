@@ -327,7 +327,7 @@ export function ProductCard({
                   // distinguishing part ("w/(2) Roll-out Trays") sits at the end, so three bold
                   // lines cut exactly the words that tell the B12FH variants apart.
                   // One size down from the card's text (13px / 15px) with a snug line height.
-                  'line-clamp-4 text-[13px] font-medium leading-snug tracking-[0.01em] @[16rem]:text-[15px]',
+                  'mt-1 line-clamp-4 text-[13px] font-medium leading-snug tracking-[0.01em] @[16rem]:text-[15px]',
                   titleMinHeight(quoteOnly),
                   {
                     light: 'text-[var(--product-card-light-title,hsl(var(--foreground)))]',
@@ -340,7 +340,7 @@ export function ProductCard({
               {subtitle != null && subtitle !== '' && (
                 <span
                   className={clsx(
-                    'block text-xs font-normal',
+                    'mt-1 block text-xs font-normal',
                     // Brand name in grey (contrast-400 is the lightest grey that passes AA at 12px).
                     {
                       light: 'text-contrast-400',
