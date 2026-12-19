@@ -232,7 +232,6 @@ export const COST_BAND = {
   title: 'What will my kitchen cost?',
   description:
     'Every collection shows a 10×10 price: cabinets only, for a standard L-shaped kitchen with two 10-foot walls. It’s the easiest way to compare collections. Your kitchen, with an island, a pantry, countertops or installation, will cost more.',
-  note: '[Most finished kitchens run $X–$Y.]',
   kicker: 'Prices, up front',
   image: {
     src: '/images/cabinets/kitchen-planning.jpg',

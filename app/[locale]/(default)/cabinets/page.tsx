@@ -247,7 +247,6 @@ export default async function CabinetsHub({ params }: Props) {
             image={COST_BAND.image}
             imageLabel={COST_BAND.imageLabel}
             kicker={COST_BAND.kicker}
-            note={COST_BAND.note}
             plate={false}
             title={COST_BAND.title}
             tone="red"
