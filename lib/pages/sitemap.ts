@@ -23,7 +23,6 @@ export const SITEMAP: SitemapGroup[] = [
       { label: 'Windows', href: '/windows' },
       { label: 'Doors', href: '/doors' },
       { label: 'Siding', href: '/siding' },
-      { label: 'Sale', href: '/sale' },
       { label: 'Clearance', href: '/clearance-sale' },
       { label: 'Promotions', href: '/promotions' },
     ],

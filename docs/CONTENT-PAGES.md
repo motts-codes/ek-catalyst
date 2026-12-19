@@ -24,7 +24,6 @@ or data from BigCommerce · **[X]** = page still has placeholders the business m
 | Building materials hub | http://localhost:3000/building-materials | Nav landing for windows, siding, doors; /cabinets layout; copy in lib/pages/building-materials-content.ts (29 Nov 2026) |
 | Doors | http://localhost:3000/doors | |
 | Siding | http://localhost:3000/siding | |
-| Sale | http://localhost:3000/sale | |
 | Clearance | http://localhost:3000/clearance-sale | |
 | Promotions | http://localhost:3000/promotions | |
 

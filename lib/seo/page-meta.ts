@@ -132,11 +132,6 @@ export const PAGE_META = {
     description:
       'Shop in-stock kitchen cabinet collections that ship the next business day. Keep your remodeling project moving without long manufacturing lead times.',
   },
-  '/sale': {
-    title: 'Kitchen Cabinet, Appliance & Home Improvement Sale',
-    description:
-      'Explore available discounts on kitchen cabinets, appliances and home improvement products to reduce the cost of your next remodeling project.',
-  },
   '/samples': {
     title: 'Order Kitchen Cabinet Door Samples | First 2 Free',
     description:

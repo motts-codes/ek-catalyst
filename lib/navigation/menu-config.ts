@@ -148,8 +148,8 @@ const menu: MenuItem[] = [
       },
       {
         label: 'Sale',
-        // No href: a plain heading box (no link, no hover) in the menu; the /sale page stays
-        // reachable by URL and from the sitemap only (Arun, 26 Nov 2026).
+        // No href: a plain heading box (no link, no hover) in the menu. The placeholder /sale
+        // page was removed on 19 Dec 2026 (Arun); /sale now redirects to /promotions.
         links: [
           { label: 'Promotions', href: '/promotions', image: nav('promo', 'Current promotions') },
           {
