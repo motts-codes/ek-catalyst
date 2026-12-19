@@ -10,7 +10,6 @@ import { Link } from '~/components/link';
 import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { AUDIENCE_OPTIONS, ZIP_MESSAGE, ZIP_PATTERN } from '~/lib/forms/fields';
 import { submitContactLead } from '~/lib/forms/submit-lead';
-import { FACTORY_OUTLET_URL } from '~/lib/home/pro-content';
 import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/contact');
@@ -47,8 +46,6 @@ const WAYS: RowCard[] = [
     title: 'Factory Outlet',
     description:
       '18 Main Street, Bristol, CT. Clearance and in-stock cabinets, closets, appliances, windows and doors.',
-    ctaLabel: 'Visit the outlet',
-    href: FACTORY_OUTLET_URL,
   },
 ];
 

@@ -13,7 +13,6 @@ import { type CustomerReview } from '@/vibes/soul/sections/review-carousel';
 
 /** Where trade calls to action go while the program page is hidden. */
 export const TRADE_CONTACT_HREF = '/contact';
-export const FACTORY_OUTLET_URL = 'https://expresskitchensfactoryoutlet.com/';
 export const WHOLESALE_URL = 'https://kunalkitchens.com/';
 export const DOUBLE_HUNG_HREF = '/windows/replacement/double-hung-windows';
 

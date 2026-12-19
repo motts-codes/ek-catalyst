@@ -4,6 +4,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { LinkCards, PageHero, StatsRow } from '@/vibes/soul/sections/page-kit';
 import { ProjectGrid } from '@/vibes/soul/sections/page-kit/media';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
+import { OUTLET_HREF } from '~/lib/pages/building-materials-content';
 import { PROJECTS } from '~/lib/pages/projects';
 import { pageMeta } from '~/lib/seo/page-meta';
 
@@ -49,8 +50,8 @@ export default async function Industry({ params }: { params: Promise<{ locale: s
           {
             title: 'Factory outlet',
             description: 'Clearance stock and floor models, in Bristol.',
-            href: 'https://expresskitchensfactoryoutlet.com/',
-            linkLabel: 'Visit the outlet',
+            href: OUTLET_HREF,
+            linkLabel: 'Get directions',
           },
           {
             title: 'Multifamily',

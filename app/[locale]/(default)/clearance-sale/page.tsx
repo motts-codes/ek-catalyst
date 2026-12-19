@@ -98,10 +98,6 @@ export default async function Clearance({
           <Actions
             actions={[
               { label: `Call ${CLEARANCE_PHONE}`, href: CLEARANCE_PHONE_HREF, primary: true },
-              {
-                label: 'Visit the factory outlet',
-                href: 'https://expresskitchensfactoryoutlet.com/',
-              },
             ]}
             className="mt-6"
             onRed

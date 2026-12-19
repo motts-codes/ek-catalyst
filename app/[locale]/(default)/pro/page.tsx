@@ -11,15 +11,14 @@ import { SamplesCallout } from '@/vibes/soul/sections/samples-callout';
 import { StoryBand } from '@/vibes/soul/sections/story-band';
 import { locales } from '~/i18n/locales';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
-import { collectionImageAlt } from '~/lib/cabinets/image-alt';
 import { LINE_CARDS, LINE_SAMPLE_COLLECTIONS } from '~/lib/cabinets/cabinets-hub-content';
+import { collectionImageAlt } from '~/lib/cabinets/image-alt';
 import { ASSEMBLED_BUILD_BLOCK } from '~/lib/cabinets/program-content';
 import { HERO_OFFERS, PRO_CATEGORY_TILES } from '~/lib/home/home-content';
 import {
   DELIVERY_COLUMNS,
   DELIVERY_ROWS,
   DESIGN_BAND,
-  FACTORY_OUTLET_URL,
   FOUR_LINES,
   PRO_AUDIENCES,
   PRO_HERO_SLIDES,
@@ -237,7 +236,6 @@ export default async function Pro({ params }: Props) {
             kicker="Special pricing for the trade"
             phone={{ label: 'Call or text 860-247-1000', href: 'tel:+18602471000' }}
             primary={{ label: 'Talk to the trade team', href: TRADE_CONTACT_HREF }}
-            secondary={{ label: 'Visit the Factory Outlet', href: FACTORY_OUTLET_URL }}
             tint={false}
             title="Got a job coming up?"
           />
