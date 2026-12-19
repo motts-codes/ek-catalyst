@@ -2,14 +2,11 @@ import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
 import { LinkCards, PageHero, StatsRow } from '@/vibes/soul/sections/page-kit';
-import { ProjectGrid } from '@/vibes/soul/sections/page-kit/media';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { OUTLET_HREF } from '~/lib/pages/building-materials-content';
-import { PROJECTS } from '~/lib/pages/projects';
 import { pageMeta } from '~/lib/seo/page-meta';
 
-// Placeholder project cards until EK supplies real projects: kept off search (19 Dec 2026).
-export const metadata: Metadata = pageMeta('/industry', { robots: { index: false, follow: true } });
+export const metadata: Metadata = pageMeta('/industry');
 
 export default async function Industry({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -76,11 +73,9 @@ export default async function Industry({ params }: { params: Promise<{ locale: s
         kicker="Who we serve"
         title="Five ways Express Kitchens works"
       />
-      <ProjectGrid
-        projects={PROJECTS.filter((p) => p.industry !== 'Residential').slice(0, 3)}
-        tint
-        title="Recent projects"
-      />
+      {/* "Recent projects" grid commented out 20 Dec 2026: the multifamily / commercial / hotel entries in
+          lib/pages/projects.ts are bracketed stand-ins. Restore once EK supplies real projects:
+          <ProjectGrid projects={PROJECTS.filter((p) => p.industry !== 'Residential').slice(0, 3)} tint title="Recent projects" /> */}
     </>
   );
 }

@@ -23,7 +23,7 @@ export default async function Privacy({ params }: { params: Promise<{ locale: st
         textOnly
         title="Privacy policy"
       />
-      <LegalDocument sections={PRIVACY_SECTIONS} updated="[date]" />
+      <LegalDocument sections={PRIVACY_SECTIONS} updated="December 20, 2026" />
     </>
   );
 }

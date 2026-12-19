@@ -55,6 +55,14 @@ export function LegalDocument({
                   ))}
                 </ul>
               )}
+              {section.after?.map((p) => (
+                <p
+                  className="mt-3 text-sm leading-relaxed text-contrast-500 @xl:text-base"
+                  key={p.slice(0, 40)}
+                >
+                  {p}
+                </p>
+              ))}
             </section>
           ))}
         </div>

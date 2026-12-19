@@ -18,12 +18,12 @@ export default async function Terms({ params }: { params: Promise<{ locale: stri
     <>
       <PageBreadcrumbs breadcrumbs={[{ label: 'Terms', href: '/terms' }]} />
       <PageHero
-        description="These are the terms for using this site and ordering from it. The customer-facing versions of the delivery, returns and warranty terms are on their own pages; this page is the legal text that sits behind them."
+        description="These terms cover using this site and buying from Express Kitchens. The plain-language versions of our delivery, returns and warranty terms are on their own pages; where anything differs, this page applies."
         kicker="Terms"
         textOnly
         title="Terms of use"
       />
-      <LegalDocument sections={TERMS_SECTIONS} updated="[date]" />
+      <LegalDocument sections={TERMS_SECTIONS} updated="December 20, 2026" />
     </>
   );
 }
