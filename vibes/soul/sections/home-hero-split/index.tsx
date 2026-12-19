@@ -356,7 +356,12 @@ export function HomeHeroSplit({ slides, offers, slideInterval = 8000, className 
                             >
                               {slide.title.split('\n').map((line, lineIndex) => (
                                 <Fragment key={lineIndex}>
-                                  {lineIndex > 0 && <br />}
+                                  {lineIndex > 0 && (
+                                    <>
+                                      {' '}
+                                      <br />
+                                    </>
+                                  )}
                                   {line}
                                 </Fragment>
                               ))}
@@ -444,7 +449,12 @@ export function HomeHeroSplit({ slides, offers, slideInterval = 8000, className 
                     >
                       {offer.headline.split('\n').map((line, lineIndex) => (
                         <Fragment key={lineIndex}>
-                          {lineIndex > 0 && <br />}
+                          {lineIndex > 0 && (
+                            <>
+                              {' '}
+                              <br />
+                            </>
+                          )}
                           {line}
                         </Fragment>
                       ))}
