@@ -8,6 +8,7 @@ import { FinishChips } from '@/vibes/soul/sections/cabinet-finish/chips';
 import { Amount, withCommas } from '@/vibes/soul/sections/cabinet-lines';
 import { Image } from '~/components/image';
 import { Link } from '~/components/link';
+import { shortCollectionName } from '~/lib/cabinets/collection-name';
 
 import { Gallery } from './gallery';
 import { OrderSampleButton } from './order-sample-button';
@@ -339,9 +340,27 @@ function PriceCard({ data }: { data: CabinetCollectionHeaderData }) {
         </div>
       </div>
       <p className="mt-2 text-[10px] text-contrast-400">
-        * The price is based on a fixed SKU list that cannot be modified.
+        * Price covers a standard 10x10 layout. A designer will price your actual kitchen, free.
       </p>
     </div>
+  );
+}
+
+// The name the way the collection cards write it (cabinet-lines cardTitle): on a single-colour
+// collection the door style stays black and the finish follows in brand red, whether or not the
+// BigCommerce name already carries it or part of it ("Avon Painted White", "Dover", "Derry
+// Stratus" all become door style + red finish). Multi-colour collections keep the plain name;
+// their chips carry the colours (Arun, 19 Dec 2026).
+function CollectionTitle({ name, colors }: { name: string; colors?: CabinetSwatch[] }) {
+  const finish = colors?.length === 1 ? (colors[0]?.label ?? colors[0]?.name ?? '').trim() : '';
+
+  if (finish === '') return name;
+
+  return (
+    <>
+      {shortCollectionName(name, [finish])}{' '}
+      <span className="text-[var(--button-primary-background,#d90716)]">{finish}</span>
+    </>
   );
 }
 
@@ -401,7 +420,7 @@ export function CabinetCollectionHeader({
                 on the name's baseline, bottom-right. */}
             <div className="flex flex-wrap items-baseline gap-2.5">
               <h1 className="m-0 font-heading text-3xl font-bold leading-tight @xl:text-4xl">
-                {data.name}
+                <CollectionTitle colors={data.colors} name={data.name} />
               </h1>
               <span className="rounded-full bg-contrast-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-foreground">
                 {PROGRAM_LABEL[program]}
