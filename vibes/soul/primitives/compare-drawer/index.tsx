@@ -151,6 +151,10 @@ export function CompareDrawer({
 
   const { optimisticItems, setOptimisticItems } = useCompareDrawer();
 
+  // One link for both buttons. Upstream gave the phone button the bare href, so on a phone the
+  // compare page opened with no ids and said "no products to compare" (EK QA, 19 Dec 2026).
+  const compareHref = params && params.length > 0 ? `${href}?ids=${params.toString()}` : href;
+
   return (
     optimisticItems.length > 0 && (
       <Portal.Root asChild>
@@ -205,7 +209,7 @@ export function CompareDrawer({
             </div>
             <ButtonLink
               className="hidden @md:block"
-              href={`${href}?ids=${params?.toString()}`}
+              href={compareHref}
               size="medium"
               variant="primary"
             >
@@ -213,7 +217,12 @@ export function CompareDrawer({
                 {submitLabel} <ArrowRight absoluteStrokeWidth size={20} strokeWidth={1} />
               </span>
             </ButtonLink>
-            <ButtonLink className="w-full @md:hidden" href={href} size="small" variant="primary">
+            <ButtonLink
+              className="w-full @md:hidden"
+              href={compareHref}
+              size="small"
+              variant="primary"
+            >
               <span className="inline-flex items-center gap-1">
                 {submitLabel} <ArrowRight absoluteStrokeWidth size={16} strokeWidth={1} />
               </span>
