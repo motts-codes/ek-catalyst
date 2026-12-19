@@ -511,11 +511,12 @@ const menu: MenuItem[] = [
         label: 'Downloads & Policies',
         fullRow: true,
         links: [
-          {
-            label: 'Download Brochure',
-            href: '#',
-            image: nav('brochure', 'The Express Kitchens brochure'),
-          },
+          // Hidden 19 Dec 2026 until EK sends the brochure PDF; swap '#' for the file and uncomment.
+          // {
+          //   label: 'Download Brochure',
+          //   href: '#',
+          //   image: nav('brochure', 'The Express Kitchens brochure'),
+          // },
           {
             label: 'Financing',
             href: '/financing',
