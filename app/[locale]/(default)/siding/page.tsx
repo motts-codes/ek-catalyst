@@ -39,9 +39,9 @@ import {
 import { getStockSidingPrice } from '~/lib/siding/stock-price';
 
 export const metadata: Metadata = codePageMeta('/siding', {
-  title: 'Vinyl Siding in Connecticut',
+  title: 'Vinyl Siding: Clapboard, Dutch Lap, Board & Batten, Shake',
   description:
-    'Concord D4 vinyl siding in stock at $99.99 per square in three colors, pick up in Bristol within 48 hours. Six lines in 26 colors and Evolve stone veneer to order.',
+    'Get a vinyl siding quote for clapboard, Dutch lap, board and batten or shake siding in 6 colors. Send us the size of your house and we price it by the square.',
 });
 
 const IMAGE = (file: string, alt: string) => ({ src: `/images/pages/siding/${file}.webp`, alt });

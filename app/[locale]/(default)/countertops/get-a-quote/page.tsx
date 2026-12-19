@@ -18,9 +18,9 @@ import { submitQuoteLead } from '~/lib/forms/submit-lead';
 import { codePageMeta } from '~/lib/seo/social';
 
 export const metadata: Metadata = codePageMeta('/countertops/get-a-quote', {
-  title: 'Countertop Quote: Granite and Quartz',
+  title: 'Get a Granite & Quartz Countertop Quote Within 1 Business Day',
   description:
-    'Tell us the rough size, material and cut-outs and we price your countertop within one business day. Granite from $49.99 and quartz from $59.99 per square foot.',
+    'Request a granite or quartz countertop quote. Tell us the rough size, material and sink or cooktop cut-outs, and we get back to you within 1 business day.',
 });
 
 // The one countertop quote page. Product cards and product pages in the countertop categories

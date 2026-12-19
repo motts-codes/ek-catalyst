@@ -6,9 +6,9 @@ import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs
 import { codePageMeta } from '~/lib/seo/social';
 
 export const metadata: Metadata = codePageMeta('/offers-countertop-pricing', {
-  title: 'Granite from $49.99, Quartz from $59.99',
+  title: 'Countertop Offer: Granite $49.99 & Quartz $59.99 a Sq Ft',
   description:
-    'Buy $3,000 or more in cabinets and get granite from $49.99 and quartz from $59.99 a square foot. Until Dec 31, 2026.',
+    'Buy $3,000 or more in cabinets and get granite from $49.99 and quartz from $59.99 a square foot, on selected colors. Valid on orders until December 31, 2026.',
 });
 
 // Offer page for the countertop pricing with $3,000 in cabinets (until Dec 31, 2026).

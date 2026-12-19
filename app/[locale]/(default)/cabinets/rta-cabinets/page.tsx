@@ -37,9 +37,9 @@ interface Props {
 }
 
 export const metadata: Metadata = codePageMeta('/cabinets/rta-cabinets', {
-  title: 'RTA Kitchen Cabinets',
+  title: '300+ RTA Kitchen Cabinet Styles In Stock Now | 0% Financing',
   description:
-    'Ready-to-assemble kitchen cabinets at a lower price, shipped flat in about two weeks. Shaker, modern and traditional doors, all-plywood boxes, first two quarter-door samples free.',
+    'Shop ready-to-assemble kitchen cabinets. Durable wood kitchen cabinets & RTA cabinetry designed for easy assembly, quality construction & affordable upgrades.',
 });
 
 // RTA (ready-to-assemble) cabinet lines landing page — same view as the Assembled page, driven by

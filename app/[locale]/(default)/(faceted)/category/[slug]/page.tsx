@@ -624,13 +624,21 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     isCabinet && cabinetProgram ? parseSeoByProgram(category.seoContent.edges, cabinetProgram) : {};
   const description = makeswiftMetadata?.description || byProgram.description || metaDescription;
 
+  // An authored title (Makeswift, per-program metafield or the BigCommerce page title) is used
+  // verbatim: the SEO team's titles are final and the layout's " - Express Kitchens" template
+  // would double the brand (19 Dec 2026).
+  const authoredTitle =
+    makeswiftMetadata?.title ||
+    byProgram.title ||
+    (pageTitle ? programTitle(pageTitle, program) : undefined);
+
   return {
-    // No BigCommerce page title: use the keyword h1 (seo.h1 metafield) so five "Accessories"
-    // categories do not share one title; the bare category name is the last resort.
-    title:
-      makeswiftMetadata?.title ||
-      byProgram.title ||
-      programTitle(pageTitle || parseSeoH1(category.seoContent.edges) || category.name, program),
+    // No authored title: use the keyword h1 (seo.h1 metafield) so five "Accessories"
+    // categories do not share one title; the bare category name is the last resort. These keep
+    // the template suffix.
+    title: authoredTitle
+      ? { absolute: authoredTitle }
+      : programTitle(parseSeoH1(category.seoContent.edges) || category.name, program),
     ...(description && { description }),
     ...(metaKeywords && { keywords: metaKeywords.split(',') }),
     ...(categoryPath && {

@@ -52,11 +52,15 @@ class Guard:
                  allow_featured: bool = False, allow_new_product: bool = False,
                  owned_products: set | None = None, allow_redirects: bool = False,
                  allow_availability_on: set | None = None, allow_pages: bool = False,
-                 allow_channel_unassign_in: set | None = None):
+                 allow_channel_unassign_in: set | None = None, allow_brand_seo: bool = False):
         # allow_product_seo: opt-in for scripts/live/update-product-meta.py only. Product SEO
         # fields (page_title / meta_description) are store-wide, so this is the one sanctioned
         # edit of existing product data (Arun, 27 Nov 2026: SEO team's meta sheet).
         self.allow_product_seo = allow_product_seo
+        # allow_brand_seo: opt-in for scripts/live/apply-seo-sheet.py only. Brand page_title /
+        # meta_description are store-wide (shared with the Stencil channel); Arun approved the SEO
+        # team's brand titles on 19 Dec 2026 with Stencil already retired to a holding host.
+        self.allow_brand_seo = allow_brand_seo
         # allow_program_field: opt-in for scripts/live/set-cabinet-program.py only. Adds the
         # "Program" custom field (Assembled / RTA) to cabinet products; the Catalyst collection
         # pages filter on it. Additive: a POST of that one field, never an edit or delete of any
@@ -206,6 +210,12 @@ class Guard:
                 if not ids or any(i not in self.tree_ids for i in ids):
                     raise GuardRefused(f'delete must name only tree-{TREE_ID} ids, got {ids}')
                 return
+
+        m = re.fullmatch(r'/v3/catalog/brands/(\d+)', route)
+        if m and method == 'PUT' and self.allow_brand_seo:
+            if not isinstance(body, dict) or not body or not set(body) <= {'page_title', 'meta_description'}:
+                raise GuardRefused(f'brand {m.group(1)}: only page_title / meta_description may change, got {body}')
+            return
 
         m = re.fullmatch(r'/v3/catalog/categories/(\d+)/metafields(?:/(\d+))?', route)
         if m and method in ('POST', 'PUT', 'DELETE'):

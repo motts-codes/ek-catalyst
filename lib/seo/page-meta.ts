@@ -25,15 +25,15 @@ export const PAGE_META = {
   },
   // Building materials hub: Arun's brief (29 Nov 2026), not yet on the SEO team's sheet.
   '/building-materials': {
-    title: 'Windows, Siding and Doors | Express Kitchens',
+    title: 'Replacement Windows, Vinyl Siding & Interior Doors',
     description:
-      'Replacement windows, siding and interior doors, in stock in Bristol. Double hung windows $179.99 in almost any size, ready in 2 days.',
+      'Shop replacement windows, vinyl siding and interior doors. Double hung windows are $179.99 up to 101 united inches, ready for pickup in Bristol, CT in 2 days.',
   },
   // Brand index (the old site's /brands grid), rebuilt 3 Dec 2026; not on the SEO team's sheet yet.
   '/brands': {
-    title: 'Shop by Brand | Express Kitchens',
+    title: 'Shop by Brand: Appliances, Sinks, Hardware & Windows',
     description:
-      'Every brand we stock in one place: GE, Whirlpool, Samsung, Frigidaire, Bosch, Richelieu, Amerock, Rev-A-Shelf and more. Pick a brand to see all of its products.',
+      'Shop every brand we stock, from GE, Whirlpool, Samsung and Bosch appliances to Richelieu, Amerock and Rev-A-Shelf hardware. Pick a brand to see its products.',
   },
   '/mykitchen': {
     title: 'Shop Kitchen Cabinets, Countertops & Appliances',

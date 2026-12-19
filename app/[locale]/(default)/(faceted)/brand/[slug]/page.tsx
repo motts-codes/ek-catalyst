@@ -96,8 +96,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
   const { pageTitle, metaDescription, metaKeywords } = brand.seo;
 
+  // An authored title is final (SEO sheet, 19 Dec 2026); only the bare brand name takes the
+  // layout's " - Express Kitchens" template.
+  const authoredTitle = makeswiftMetadata?.title || pageTitle;
+
   return {
-    title: makeswiftMetadata?.title || pageTitle || brand.name,
+    title: authoredTitle ? { absolute: authoredTitle } : brand.name,
     ...((makeswiftMetadata?.description || metaDescription) && {
       description: makeswiftMetadata?.description || metaDescription,
     }),

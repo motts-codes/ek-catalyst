@@ -37,9 +37,9 @@ interface Props {
 }
 
 export const metadata: Metadata = codePageMeta('/cabinets/assembled-cabinets', {
-  title: 'Assembled Kitchen Cabinets',
+  title: 'Assembled Kitchen Cabinets, Ships Next Day | 0% Financing',
   description:
-    'Assembled kitchen cabinets built in Connecticut, shipped ready to install in about three weeks. Shaker, modern and traditional doors, framed or frameless, one-year warranty.',
+    'Shop assembled kitchen cabinets online, including pre built, fully assembled, premade, and pre finished options. Easy installation, durable quality, affordable prices.',
 });
 
 // Assembled cabinet lines landing page. A card per cabinet line/finish (Avon, Dover, …), driven by

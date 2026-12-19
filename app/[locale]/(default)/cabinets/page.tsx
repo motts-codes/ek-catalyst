@@ -40,9 +40,9 @@ interface Props {
 }
 
 export const metadata: Metadata = codePageMeta('/cabinets', {
-  title: 'Kitchen Cabinet Styles: RTA vs Assembled',
+  title: 'Kitchen Cabinets | Assembled & Ready To Assemble Styles',
   description:
-    'Compare shaker, slab and raised panel kitchen cabinets in 30+ colors, then choose RTA or assembled. See how they differ, lead times and 10x10 prices.',
+    'Shop kitchen cabinets in shaker, modern slab, raised panel and stained wood styles. Framed or frameless, assembled or ready to assemble, built in Connecticut.',
 });
 
 // The Cabinets hub: the education page between the home page and the two program listings. Not a

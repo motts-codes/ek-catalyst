@@ -6,9 +6,9 @@ import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs
 import { codePageMeta } from '~/lib/seo/social';
 
 export const metadata: Metadata = codePageMeta('/offers-free-appliance', {
-  title: 'Free Appliance with Every Kitchen',
+  title: 'Free Appliance With Your Kitchen | Up to $1,100 Credit',
   description:
-    'Get up to $1,100 in appliance credit with your kitchen, plus up to 4 bonus gifts. Frigidaire, GE, Whirlpool, Samsung, LG and more. Until Dec 31, 2026.',
+    'Buy a kitchen of $3,000 or more and get a $500 to $1,100 appliance credit, plus up to 4 bonus gifts. GE, Whirlpool, Samsung, LG and more. Ends Dec 31, 2026.',
 });
 
 // Offer page for the appliance credit (until Dec 31, 2026). Appliances are sold in stock only

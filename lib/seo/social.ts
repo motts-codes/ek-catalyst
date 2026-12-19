@@ -68,6 +68,8 @@ export function socialMeta({
 export function codePageMeta(path: string, meta: Metadata): Metadata {
   return {
     ...meta,
+    // Authored titles are final (SEO sheet, 19 Dec 2026): no " - Express Kitchens" template.
+    ...(typeof meta.title === 'string' && { title: { absolute: meta.title } }),
     alternates: { canonical: canonicalPath(path) },
     ...socialMeta({ path }),
   };
