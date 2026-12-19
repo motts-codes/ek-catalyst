@@ -26,6 +26,11 @@ const OFFERS: OfferStackItem[] = [
       height: 757,
       alt: 'Free appliance with every kitchen. Appliance credit of $500 on cabinet purchases of $3,000 or more, $700 on $5,000 or more, $900 on $7,500 or more, and $1,100 on $9,000 or more. Plus up to 4 bonus gifts: roll-out trays, cabinet organizers, designer handles and a pull-down faucet. Brands include Frigidaire, GE Appliances, Whirlpool, Samsung, Haier, LG, JennAir and Miele. Through December 31, 2026.',
     },
+    mobileBanner: {
+      src: `${BANNERS}/free-appliance-mobile-dec26.webp`,
+      width: 1254,
+      height: 1254,
+    },
   },
   {
     title: 'Up to $500 toward your countertop',
@@ -38,6 +43,11 @@ const OFFERS: OfferStackItem[] = [
       width: 2079,
       height: 756,
       alt: 'Get up to $500 toward your countertop with qualifying Star Cabinets purchases of $3,000 or more. Get the full $500 on purchases of $5,000 or more. Valid through December 31, 2026.',
+    },
+    mobileBanner: {
+      src: `${BANNERS}/countertop-credit-mobile-dec26.webp`,
+      width: 1254,
+      height: 1254,
     },
   },
   {
@@ -52,6 +62,11 @@ const OFFERS: OfferStackItem[] = [
       height: 768,
       alt: 'Granite or quartz? Explore countertop options with a cabinet purchase of $3,000 or more. Granite $49.99 per square foot, quartz $59.99 per square foot, conditions apply. Valid through December 31, 2026.',
     },
+    mobileBanner: {
+      src: `${BANNERS}/countertop-pricing-mobile-dec26.webp`,
+      width: 1254,
+      height: 1254,
+    },
   },
   {
     title: "We'll beat any quote, or give you a $500 credit",
@@ -65,6 +80,11 @@ const OFFERS: OfferStackItem[] = [
       height: 756,
       alt: "We'll beat any competitor quote of $3,000 or more, or give you a $500 credit. Before we match it, we upgrade you to all-plywood cabinets with soft-close hinges and full-extension glides at no charge. Valid through December 31, 2026.",
     },
+    mobileBanner: {
+      src: `${BANNERS}/price-match-mobile-dec26.webp`,
+      width: 1254,
+      height: 1254,
+    },
   },
   {
     title: 'First 2 quarter-door samples free',
@@ -77,6 +97,11 @@ const OFFERS: OfferStackItem[] = [
       width: 2079,
       height: 756,
       alt: 'Cabinet door samples. Quality you can hold before you choose. Your first 2 quarter-door samples are free with code FREESAMPLES. Valid through December 31, 2026.',
+    },
+    mobileBanner: {
+      src: `${BANNERS}/free-samples-mobile-dec26.webp`,
+      width: 1254,
+      height: 1254,
     },
   },
   {

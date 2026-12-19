@@ -2,6 +2,7 @@ import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { StackedCards } from '@/vibes/soul/sections/feature-rows/stacked-cards';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { Image } from '~/components/image';
+import { ArtDirectedImage, type ArtDirectedSource } from '~/components/image/art-directed';
 import { Link } from '~/components/link';
 
 export interface OfferStackItem {
@@ -12,7 +13,11 @@ export interface OfferStackItem {
   href: string;
   ctaLabel?: string;
   banner: { src: string; alt: string; width: number; height: number };
+  /** Square phone artwork of the same banner; phones download only this one. */
+  mobileBanner?: ArtDirectedSource;
 }
+
+const BANNER_SIZES = '(min-width: 64rem) 1024px, 100vw';
 
 interface Props {
   kicker?: string;
@@ -43,15 +48,26 @@ function OfferCard({ offer, preload }: { offer: OfferStackItem; preload: boolean
       {/* The banner is clickable too, but the button below is the link people read, so the
           banner link stays out of the tab order. */}
       <Link aria-hidden className="block" href={offer.href} tabIndex={-1}>
-        <Image
-          alt={offer.banner.alt}
-          className="h-auto w-full"
-          height={offer.banner.height}
-          preload={preload}
-          sizes="(min-width: 64rem) 1024px, 100vw"
-          src={offer.banner.src}
-          width={offer.banner.width}
-        />
+        {offer.mobileBanner ? (
+          <ArtDirectedImage
+            alt={offer.banner.alt}
+            className="h-auto w-full"
+            desktop={offer.banner}
+            mobile={offer.mobileBanner}
+            preload={preload}
+            sizes={BANNER_SIZES}
+          />
+        ) : (
+          <Image
+            alt={offer.banner.alt}
+            className="h-auto w-full"
+            height={offer.banner.height}
+            preload={preload}
+            sizes={BANNER_SIZES}
+            src={offer.banner.src}
+            width={offer.banner.width}
+          />
+        )}
       </Link>
       {/* The thin red outline wraps the whole card (banner and copy), on the article above. */}
       <div className="flex flex-col gap-5 px-6 py-6 @xl:flex-row @xl:items-center @xl:justify-between @xl:px-8 @xl:py-7">
