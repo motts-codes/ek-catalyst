@@ -161,7 +161,7 @@ function CardHeart({
  */
 // Lines reserved for the title: three keeps brand, price and CTA aligned across a row; a
 // quote-only card (countertops) has no brand or price under the name, so two is enough.
-const titleMinHeight = (quoteOnly: boolean) => (quoteOnly ? 'min-h-[2lh]' : 'min-h-[3lh]');
+const titleMinHeight = (quoteOnly: boolean) => (quoteOnly ? 'min-h-[2lh]' : 'min-h-[4lh]');
 
 // The price row keeps its gap above only when there is a price (or finish dot) to show.
 const priceRowClassName = (price: unknown, colorOption: unknown) =>
@@ -319,11 +319,15 @@ export function ProductCard({
               <SkuPill sku={sku} />
               <span
                 className={clsx(
-                  // Reserve a full 3 lines (min-h) even for short titles so the brand, price and
+                  // Reserve a full 4 lines (min-h) even for short titles so the brand, price and
                   // CTA below align across cards in a row. Quote-only cards (countertops) have no
                   // brand or price under the name, so two lines is enough and the button sits
-                  // closer (Arun, 3 Dec 2026).
-                  'line-clamp-3 font-semibold max-sm:leading-snug',
+                  // closer (Arun, 3 Dec 2026). Four lines and a medium weight with a little
+                  // letter-spacing (19 Dec 2026): EK's cabinet names are ~90 characters and the
+                  // distinguishing part ("w/(2) Roll-out Trays") sits at the end, so three bold
+                  // lines cut exactly the words that tell the B12FH variants apart.
+                  // One size down from the card's text (13px / 15px) with a snug line height.
+                  'line-clamp-4 text-[13px] font-medium leading-snug tracking-[0.01em] @[16rem]:text-[15px]',
                   titleMinHeight(quoteOnly),
                   {
                     light: 'text-[var(--product-card-light-title,hsl(var(--foreground)))]',
