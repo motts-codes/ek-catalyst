@@ -91,6 +91,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: makeswiftMetadata?.title ? { absolute: makeswiftMetadata.title } : seo.title,
     description: makeswiftMetadata?.description || seo.description,
+    robots: { index: false, follow: true },
   };
 }
 

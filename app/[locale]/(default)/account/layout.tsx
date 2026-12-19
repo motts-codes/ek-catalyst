@@ -1,3 +1,4 @@
+import { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PropsWithChildren, Suspense } from 'react';
 
@@ -9,6 +10,9 @@ import { AccountGreeting } from './_components/account-greeting';
 interface Props extends PropsWithChildren {
   params: Promise<{ locale: string }>;
 }
+
+// Account pages are private; every page under /account inherits this.
+export const metadata: Metadata = { robots: { index: false, follow: true } };
 
 export default async function Layout({ children, params }: Props) {
   const { locale } = await params;
