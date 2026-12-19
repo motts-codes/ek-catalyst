@@ -46,6 +46,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return codePageMeta(`/mykitchen/cabinets/${program}/${collection}`, {
     title: `${ref.name} ${label} Cabinets`,
     description: `${ref.name} ${prog === 'assembled' ? 'assembled' : 'RTA'} cabinets from Express Kitchens: door style, construction and finishes, 10×10 price and lead time, and real kitchens to browse before you order.`,
+    // Materials / Our Factory sections are still placeholders: off search until they have
+    // content (19 Dec 2026).
+    robots: { index: false, follow: true },
   });
 }
 

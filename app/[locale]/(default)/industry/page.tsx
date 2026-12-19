@@ -7,7 +7,8 @@ import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs
 import { PROJECTS } from '~/lib/pages/projects';
 import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = pageMeta('/industry');
+// Placeholder project cards until EK supplies real projects: kept off search (19 Dec 2026).
+export const metadata: Metadata = pageMeta('/industry', { robots: { index: false, follow: true } });
 
 export default async function Industry({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

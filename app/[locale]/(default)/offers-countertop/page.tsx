@@ -40,7 +40,7 @@ export default async function CountertopOffer({ params }: { params: Promise<{ lo
             ['You get', 'Up to $500 toward your countertop'],
             ['On', 'Star Cabinets, assembled or RTA'],
             ['Star purchase of $5,000 or more', 'The full $500'],
-            ['Star purchase of $3,000–$4,999', 'A partial credit (amount to confirm)'],
+            ['Star purchase of $3,000–$4,999', 'A partial credit'],
             ["How it's applied", 'As a credit on your countertop quote, not cash'],
             ['Countertops', 'Granite from $49.99 a sq ft, quartz from $59.99'],
             ['Valid until', 'December 31, 2026'],

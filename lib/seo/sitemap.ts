@@ -105,7 +105,9 @@ const EXTRA_CODE_PAGES = [
 ];
 
 // Account, cart, sign-in, search and the "thanks" pages after a form are not for search engines.
-const NOT_FOR_SITEMAP = /^\/(account|cart|login|register|gift-certificates|search|sitemap)(\/|$)/;
+// /industry is noindex while its project cards are placeholders (19 Dec 2026).
+const NOT_FOR_SITEMAP =
+  /^\/(account|cart|login|register|gift-certificates|search|sitemap)(\/|$)|^\/industry$/;
 
 export function staticPagePaths(): string[] {
   const paths = [...Object.keys(PAGE_META), ...EXTRA_CODE_PAGES].filter(

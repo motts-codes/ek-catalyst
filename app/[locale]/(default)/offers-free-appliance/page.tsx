@@ -66,25 +66,12 @@ export default async function FreeApplianceOffer({
             q: 'Which appliances can I choose?',
             a: 'Any in-stock appliance from Express Kitchens, from brands including Frigidaire, GE, Whirlpool, Samsung, Haier, LG, JennAir and Miele.',
           },
-          {
-            q: 'How do I get the bonus gifts?',
-            a: '(EK to confirm.)',
-          },
-          {
-            q: 'I live outside Connecticut. Can I still use it?',
-            a: '(EK to confirm. Appliance delivery is limited to Connecticut zones.)',
-          },
-          {
-            q: 'Can I combine it with the countertop credit or the price match?',
-            a: '(EK to confirm.)',
-          },
         ]}
         faqHeadline="Questions about the free appliance"
         terms={[
-          'The credit is based on your kitchen purchase before tax. (EK to confirm: cabinets only, or cabinets plus countertops?)',
+          'The credit is based on your kitchen purchase before tax.',
           "The credit applies to appliances bought from Express Kitchens with the same kitchen. It can't be exchanged for cash. Any balance over the credit is paid at the normal price.",
-          'Appliances are subject to stock. Appliance delivery is limited to our Connecticut delivery zones. (EK to confirm: can customers outside CT pick up at the Factory Outlet?)',
-          "Bonus gifts: (EK to confirm how they're earned, e.g. one gift per tier.)",
+          'Appliances are subject to stock. Appliance delivery is limited to our Connecticut delivery zones.',
           'One credit per kitchen.',
           'Valid on purchases made by December 31, 2026. Express Kitchens may change or end the offer at any time. Orders already placed are honored.',
         ]}
