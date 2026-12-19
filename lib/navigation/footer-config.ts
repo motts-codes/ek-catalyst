@@ -3,6 +3,8 @@
 // can append links to a column (same title) or add columns via the Site Footer component.
 // A link without `href` renders as a red sub-heading inside the column ("Offers", "Industries").
 // `href: '#'` = page not built yet. The previous layout is parked in footer-config-legacy.ts.
+// Commented out 19 Dec 2026 (Arun), coming back soon: "Download brochure" (waiting on the PDF)
+// and "Factory outlet" (that domain currently redirects back here).
 
 import { type Section } from '@/vibes/soul/sections/footer';
 
@@ -32,7 +34,7 @@ export const FOOTER_SECTIONS: Section[] = [
       { label: 'Order samples', href: '/samples' },
       { label: 'Measuring guide', href: '/resources/measuring-guide' },
       { label: 'Financing', href: '/financing' },
-      { label: 'Download brochure', href: '#' },
+      // { label: 'Download brochure', href: '#' },
       { label: 'Offers' },
       { label: 'Clearance', href: '/clearance-sale' },
       { label: 'Promotions', href: '/promotions' },
@@ -62,11 +64,11 @@ export const FOOTER_SECTIONS: Section[] = [
       { label: 'Industries' },
       { label: 'Commercial', href: '/industry/commercial' },
       { label: 'Multifamily', href: '/industry/multifamily' },
-      {
-        label: 'Factory outlet',
-        href: 'https://expresskitchensfactoryoutlet.com/',
-        target: '_blank',
-      },
+      // {
+      //   label: 'Factory outlet',
+      //   href: 'https://expresskitchensfactoryoutlet.com/',
+      //   target: '_blank',
+      // },
       { label: 'Wholesale', href: 'https://kunalkitchens.com/', target: '_blank' },
     ],
   },
