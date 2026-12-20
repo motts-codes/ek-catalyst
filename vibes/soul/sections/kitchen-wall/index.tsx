@@ -73,7 +73,11 @@ export function KitchenWall({ kitchens, colors, className }: Props) {
           />
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <FaceToggle onChange={setFace} value={face} />
+          {/* The switch lines up with the "All" chips: same label-width spacer as the filter rows. */}
+          <div className="flex items-center gap-2">
+            <span aria-hidden className="mr-1 w-20 shrink-0" />
+            <FaceToggle onChange={setFace} value={face} />
+          </div>
           <p aria-live="polite" className="text-sm text-contrast-500">
             {shown.length} {shown.length === 1 ? 'kitchen' : 'kitchens'}
             {active && (
