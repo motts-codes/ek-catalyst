@@ -5,6 +5,7 @@ import { clsx } from 'clsx';
 import { X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import { Select } from '@/vibes/soul/form/select';
 import { slideFill } from '@/vibes/soul/lib/slide-fill';
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { Modal } from '@/vibes/soul/primitives/modal';
@@ -51,7 +52,28 @@ export function KitchenWall({ kitchens, colors, className }: Props) {
   return (
     <section className={clsx('@container', className)}>
       <div className="mx-auto max-w-screen-2xl px-6 @xl:px-9 @4xl:px-14">
-        <div className="flex flex-col gap-4">
+        {/* Narrow screens: the three filters as dropdowns in one row; wider: chip rows. */}
+        <div className="grid grid-cols-3 gap-2 @2xl:hidden">
+          <FilterSelect
+            label="Door style"
+            onPick={(v) => set('style', v)}
+            options={styles.map((o) => ({ label: o, value: o }))}
+            value={filters.style}
+          />
+          <FilterSelect
+            label="Color"
+            onPick={(v) => set('color', v)}
+            options={colorChips}
+            value={filters.color}
+          />
+          <FilterSelect
+            label="Line"
+            onPick={(v) => set('line', v)}
+            options={lines.map((o) => ({ label: o, value: o }))}
+            value={filters.line}
+          />
+        </div>
+        <div className="hidden flex-col gap-4 @2xl:flex">
           <ChipRow
             label="Door style"
             onPick={(v) => set('style', v)}
@@ -75,7 +97,7 @@ export function KitchenWall({ kitchens, colors, className }: Props) {
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           {/* The switch lines up with the "All" chips: same label-width spacer as the filter rows. */}
           <div className="flex items-center gap-2">
-            <span aria-hidden className="mr-1 w-20 shrink-0" />
+            <span aria-hidden className="hidden shrink-0 @2xl:mr-1 @2xl:block @2xl:w-20" />
             <FaceToggle onChange={setFace} value={face} />
           </div>
           <p aria-live="polite" className="text-sm text-contrast-500">
@@ -109,6 +131,36 @@ export function KitchenWall({ kitchens, colors, className }: Props) {
       </div>
       <Details kitchen={open} onClose={() => setOpen(null)} />
     </section>
+  );
+}
+
+const ALL_OPTION = '__all__';
+
+// One filter as a dropdown (phones): "All" leads the list and clears the filter.
+function FilterSelect({
+  label,
+  options,
+  value,
+  onPick,
+}: {
+  label: string;
+  options: Array<{ label: string; value: string }>;
+  value: string;
+  onPick: (value: string) => void;
+}) {
+  if (options.length === 0) return null;
+
+  return (
+    <Select
+      hideLabel
+      label={label}
+      name={label}
+      onValueChange={(next) => onPick(next === ALL_OPTION ? ALL : next)}
+      options={[{ label: `All ${label.toLowerCase()}s`, value: ALL_OPTION }, ...options]}
+      placeholder={label}
+      value={value === ALL ? ALL_OPTION : value}
+      variant="rectangle"
+    />
   );
 }
 
