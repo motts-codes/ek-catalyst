@@ -274,6 +274,9 @@ export function ProductDetailForm<F extends Field>({
   const buyNowRef = useRef(false);
   // Which button the shopper pressed, so only that one shows the spinner while the form submits.
   const [submitter, setSubmitter] = useState<'cart' | 'buy'>('cart');
+  // True from a successful Buy now until the browser leaves for checkout, so the button keeps
+  // spinning through the cart refresh and the checkout hand-off instead of going quiet first.
+  const [leavingForCheckout, setLeavingForCheckout] = useState(false);
 
   useEffect(() => {
     if (lastResult?.status === 'success') {
@@ -282,6 +285,7 @@ export function ProductDetailForm<F extends Field>({
       buyNowRef.current = false;
 
       if (isBuyNow) {
+        setLeavingForCheckout(true);
         startTransition(async () => {
           await revalidateCart();
           // `/checkout` is a route handler that mints a BigCommerce hosted-checkout redirect, so
@@ -769,6 +773,7 @@ export function ProductDetailForm<F extends Field>({
                     callToOrderHref={callToOrderHref}
                     ctaDisabled={ctaDisabled}
                     ctaLabel={ctaLabel}
+                    leavingForCheckout={leavingForCheckout}
                     onSubmitterChange={setSubmitter}
                     submitter={submitter}
                   />
@@ -865,6 +870,7 @@ export function ProductDetailForm<F extends Field>({
               callToOrderHref={callToOrderHref}
               ctaDisabled={ctaDisabled}
               ctaLabel={ctaLabel}
+              leavingForCheckout={leavingForCheckout}
               onSubmitterChange={setSubmitter}
               sideBySide
               submitter={submitter}
@@ -936,6 +942,7 @@ function PurchaseButtons({
   ctaDisabled,
   ctaLabel,
   buyNowRef,
+  leavingForCheckout,
   onSubmitterChange,
   sideBySide = false,
   submitter,
@@ -944,6 +951,7 @@ function PurchaseButtons({
   ctaDisabled?: boolean;
   ctaLabel: string;
   buyNowRef: RefObject<boolean>;
+  leavingForCheckout: boolean;
   onSubmitterChange: (submitter: 'cart' | 'buy') => void;
   sideBySide?: boolean;
   submitter: 'cart' | 'buy';
@@ -965,7 +973,7 @@ function PurchaseButtons({
     <>
       <div className={cell}>
         <SubmitButton
-          disabled={ctaDisabled}
+          disabled={ctaDisabled || leavingForCheckout}
           onClick={() => {
             onSubmitterChange('cart');
           }}
@@ -976,13 +984,14 @@ function PurchaseButtons({
       </div>
       <div className={cell}>
         <SubmitButton
+          className="[--button-loader-icon:#ffffff]"
           disabled={ctaDisabled}
           onClick={() => {
             buyNowRef.current = true;
             onSubmitterChange('buy');
           }}
           // The tertiary loader defaults to the page foreground; Buy now is a filled dark button.
-          className="[--button-loader-icon:#ffffff]"
+          forceSpinner={leavingForCheckout}
           showSpinner={submitter === 'buy'}
           variant="tertiary"
         >
@@ -1010,6 +1019,7 @@ function SubmitButton({
   children,
   className,
   disabled,
+  forceSpinner = false,
   onClick,
   showSpinner = true,
   variant = 'primary',
@@ -1017,6 +1027,8 @@ function SubmitButton({
   children: ReactNode;
   className?: string;
   disabled?: boolean;
+  // Keeps spinning after the submit finished, while the page is on its way elsewhere.
+  forceSpinner?: boolean;
   onClick?: () => void;
   // False on the button the shopper did not press, so a submit spins only where it was started.
   showSpinner?: boolean;
@@ -1028,7 +1040,7 @@ function SubmitButton({
     <Button
       className={clsx('w-full', className)}
       disabled={disabled}
-      loading={pending && showSpinner}
+      loading={forceSpinner || (pending && showSpinner)}
       onClick={onClick}
       size="medium"
       type="submit"
