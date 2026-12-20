@@ -5,6 +5,7 @@ import { clsx } from 'clsx';
 import { X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
+import { slideFill } from '@/vibes/soul/lib/slide-fill';
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { Modal } from '@/vibes/soul/primitives/modal';
 import { Image } from '~/components/image';
@@ -126,18 +127,22 @@ function ChipRow({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="mr-1 w-20 shrink-0 text-sm font-semibold text-foreground">{label}</span>
+      <span className="mr-1 w-20 shrink-0 text-sm font-semibold text-[var(--button-primary-background,#d90716)]">
+        {label}
+      </span>
       {chips.map((option) => {
         const selected = value === option.value;
 
         return (
           <button
             aria-pressed={selected}
+            // The house hover: black slides in from the left under white text.
             className={clsx(
-              'rounded-full border px-3.5 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
+              slideFill,
+              'rounded-full border px-3.5 py-1.5 text-sm transition-colors after:rounded-full after:bg-foreground hover:border-foreground hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-1',
               selected
                 ? 'border-foreground bg-foreground text-white'
-                : 'border-contrast-200 bg-white text-foreground hover:border-contrast-400',
+                : 'border-contrast-200 bg-white text-foreground',
             )}
             key={option.label}
             onClick={() => onPick(option.value === ALL ? ALL : toValue(option.value))}
