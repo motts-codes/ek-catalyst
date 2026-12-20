@@ -55,7 +55,7 @@ export function KitchenWall({ kitchens, colors, className }: Props) {
         {/* Narrow screens: the three filters as dropdowns in one row; wider: chip rows. */}
         <div className="grid grid-cols-3 gap-2 @2xl:hidden">
           <FilterSelect
-            label="Door style"
+            label="Style"
             onPick={(v) => set('style', v)}
             options={styles.map((o) => ({ label: o, value: o }))}
             value={filters.style}
@@ -152,6 +152,7 @@ function FilterSelect({
 
   return (
     <Select
+      className="[&_button]:h-11 [&_button]:whitespace-nowrap [&_button]:pl-3 [&_button]:pr-2 [&_button]:text-sm"
       hideLabel
       label={label}
       name={label}
