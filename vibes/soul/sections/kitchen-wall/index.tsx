@@ -42,7 +42,7 @@ export function KitchenWall({ kitchens, colors, className }: Props) {
   );
   const colorChips = colors.filter((c) => kitchens.some((k) => k.colors.includes(c.value)));
   const set = (key: keyof Filters, value: string) =>
-    setFilters((current) => ({ ...current, [key]: current[key] === value ? ALL : value }));
+    setFilters((current) => ({ ...current, [key]: value }));
   const active = filters.style !== ALL || filters.color !== ALL || filters.line !== ALL;
 
   return (
@@ -121,11 +121,14 @@ function ChipRow({
 }) {
   if (options.length === 0) return null;
 
+  // "All" leads each row and is the selected chip until a value is picked.
+  const chips = [{ label: 'All', value: ALL }, ...options.map((o) => ({ label: o, value: o }))];
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="mr-1 w-20 shrink-0 text-sm font-semibold text-foreground">{label}</span>
-      {options.map((option) => {
-        const selected = value === option;
+      {chips.map((option) => {
+        const selected = value === option.value;
 
         return (
           <button
@@ -136,11 +139,11 @@ function ChipRow({
                 ? 'border-foreground bg-foreground text-white'
                 : 'border-contrast-200 bg-white text-foreground hover:border-contrast-400',
             )}
-            key={option}
-            onClick={() => onPick(toValue(option))}
+            key={option.label}
+            onClick={() => onPick(option.value === ALL ? ALL : toValue(option.value))}
             type="button"
           >
-            {option}
+            {option.label}
           </button>
         );
       })}
