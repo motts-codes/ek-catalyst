@@ -32,6 +32,8 @@ const ALL = '';
 export function KitchenWall({ kitchens, colors, className }: Props) {
   const [filters, setFilters] = useState<Filters>({ style: ALL, color: ALL, line: ALL });
   const [open, setOpen] = useState<WallKitchen | null>(null);
+  // Which face the wall shows at rest: the kitchens, or every door render at once.
+  const [face, setFace] = useState<'kitchen' | 'door'>('kitchen');
 
   const styles = useMemo(() => distinct(kitchens.map((k) => k.style)), [kitchens]);
   const lines = useMemo(() => distinct(kitchens.flatMap((k) => k.lines)), [kitchens]);
@@ -70,25 +72,28 @@ export function KitchenWall({ kitchens, colors, className }: Props) {
             value={filters.line}
           />
         </div>
-        <p aria-live="polite" className="mt-4 text-sm text-contrast-500">
-          {shown.length} {shown.length === 1 ? 'kitchen' : 'kitchens'}
-          {active && (
-            <>
-              {' · '}
-              <button
-                className="underline underline-offset-4 hover:text-foreground"
-                onClick={() => setFilters({ style: ALL, color: ALL, line: ALL })}
-                type="button"
-              >
-                Clear filters
-              </button>
-            </>
-          )}
-        </p>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p aria-live="polite" className="text-sm text-contrast-500">
+            {shown.length} {shown.length === 1 ? 'kitchen' : 'kitchens'}
+            {active && (
+              <>
+                {' · '}
+                <button
+                  className="underline underline-offset-4 hover:text-foreground"
+                  onClick={() => setFilters({ style: ALL, color: ALL, line: ALL })}
+                  type="button"
+                >
+                  Clear filters
+                </button>
+              </>
+            )}
+          </p>
+          <FaceToggle onChange={setFace} value={face} />
+        </div>
         <ul className="mt-5 grid grid-cols-2 gap-3 @2xl:grid-cols-3 @2xl:gap-5">
           {shown.map((kitchen) => (
             <li key={kitchen.id}>
-              <Tile kitchen={kitchen} onOpen={() => setOpen(kitchen)} />
+              <Tile face={face} kitchen={kitchen} onOpen={() => setOpen(kitchen)} />
             </li>
           ))}
         </ul>
@@ -100,6 +105,46 @@ export function KitchenWall({ kitchens, colors, className }: Props) {
       </div>
       <Details kitchen={open} onClose={() => setOpen(null)} />
     </section>
+  );
+}
+
+// "Kitchen | Door style": shows every tile's kitchen photo or every door render at once; hover
+// still flips a tile to the other side.
+function FaceToggle({
+  value,
+  onChange,
+}: {
+  value: 'kitchen' | 'door';
+  onChange: (face: 'kitchen' | 'door') => void;
+}) {
+  const options: Array<{ value: 'kitchen' | 'door'; label: string }> = [
+    { value: 'kitchen', label: 'Kitchen' },
+    { value: 'door', label: 'Door style' },
+  ];
+
+  return (
+    <div
+      aria-label="Show"
+      className="inline-flex rounded-full border border-contrast-200 bg-white p-0.5 text-sm"
+      role="group"
+    >
+      {options.map((option) => (
+        <button
+          aria-pressed={value === option.value}
+          className={clsx(
+            'rounded-full px-3.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)]',
+            value === option.value
+              ? 'bg-foreground text-white'
+              : 'text-foreground hover:bg-contrast-100',
+          )}
+          key={option.value}
+          onClick={() => onChange(option.value)}
+          type="button"
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -158,7 +203,15 @@ function ChipRow({
 
 // The tile: the kitchen photo, flipping to the door render (with the name) on hover or focus.
 // Without a door render the name simply appears over the photo.
-function Tile({ kitchen, onOpen }: { kitchen: WallKitchen; onOpen: () => void }) {
+function Tile({
+  kitchen,
+  face,
+  onOpen,
+}: {
+  kitchen: WallKitchen;
+  face: 'kitchen' | 'door';
+  onOpen: () => void;
+}) {
   return (
     <button
       aria-label={`${kitchen.name}: see details`}
@@ -166,7 +219,14 @@ function Tile({ kitchen, onOpen }: { kitchen: WallKitchen; onOpen: () => void })
       onClick={onOpen}
       type="button"
     >
-      <span className="absolute inset-0 transition-transform duration-500 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)] group-focus-visible:[transform:rotateY(180deg)] motion-reduce:transition-none">
+      <span
+        className={clsx(
+          'absolute inset-0 transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none',
+          face === 'kitchen'
+            ? 'group-hover:[transform:rotateY(180deg)] group-focus-visible:[transform:rotateY(180deg)]'
+            : '[transform:rotateY(180deg)] group-hover:[transform:rotateY(0deg)] group-focus-visible:[transform:rotateY(0deg)]',
+        )}
+      >
         <span className="absolute inset-0 [backface-visibility:hidden]">
           <Image
             alt={kitchen.image.alt}
@@ -177,7 +237,7 @@ function Tile({ kitchen, onOpen }: { kitchen: WallKitchen; onOpen: () => void })
             unoptimized={kitchen.image.src.startsWith('http')}
           />
         </span>
-        <span className="absolute inset-0 flex flex-col bg-white [backface-visibility:hidden] [transform:rotateY(180deg)]">
+        <span className="absolute inset-0 flex flex-col bg-[#f9f9f9] [backface-visibility:hidden] [transform:rotateY(180deg)]">
           <span className="relative min-h-0 flex-1">
             {kitchen.door ? (
               <Image
