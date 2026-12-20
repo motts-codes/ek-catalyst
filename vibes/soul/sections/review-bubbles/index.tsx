@@ -155,7 +155,9 @@ export function ReviewBubbles({
     >
       <Carousel className="mt-2 @4xl:mt-4" hideOverflow={false}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-8 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] @3xl:gap-10">
-          <div className="flex flex-col @3xl:justify-between">
+          {/* Phones skip the quote mark and side title and get the controls under the cards
+              instead (Arun, 20 Dec 2026); desktop keeps the left column. */}
+          <div className="hidden flex-col @3xl:flex @3xl:justify-between">
             <div>
               <Quote
                 aria-hidden
@@ -194,12 +196,20 @@ export function ReviewBubbles({
             </CarouselContent>
           </div>
         </div>
+        <div className="mt-6 flex items-center justify-center gap-4 @3xl:hidden">
+          <CarouselScrollbar className="max-w-[12rem]" colorScheme="light" label={scrollbarLabel} />
+          <CarouselButtons
+            colorScheme="light"
+            nextLabel={nextLabel}
+            previousLabel={previousLabel}
+          />
+        </div>
       </Carousel>
 
       {action && (
         <Actions
           actions={[{ label: action.label, href: action.href }]}
-          className="mt-10 justify-center"
+          className="mt-8 justify-center @3xl:mt-10"
         />
       )}
     </HomeSection>
