@@ -27,6 +27,21 @@ interface State {
   cartDrawer?: CartDrawerData | null;
 }
 
+const CHOICE_TYPES = new Set([
+  'select',
+  'radio-group',
+  'swatch-radio-group',
+  'card-radio-group',
+  'button-radio-group',
+  'picture-radio-group',
+]);
+
+const isNoneSentinel = (type: string, value: unknown) =>
+  CHOICE_TYPES.has(type) && Number.isNaN(Number(value));
+
+// Empty, or an optional list's "None" row: nothing chosen, nothing sent.
+const isUnset = (type: string, value: unknown) => !value || isNoneSentinel(type, value);
+
 export const addToCart = async (prevState: State, payload: FormData): Promise<State> => {
   const t = await getTranslations('Product.ProductDetails');
 
@@ -49,8 +64,11 @@ export const addToCart = async (prevState: State, payload: FormData): Promise<St
     let multiLineTextFieldOptionInput;
     let dateFieldOptionInput;
 
-    // Skip empty strings since option is empty
-    if (!optionValueEntityId) return accum;
+    // Skip empty strings since option is empty. An optional list's "None" row submits the
+    // radio group's sentinel ("__none__"), not a value id; sent on as null it makes the
+    // storefront reject the whole add (dishwasher add-ons, 20 Dec 2026). Nothing chosen =
+    // nothing sent.
+    if (isUnset(field.type, optionValueEntityId)) return accum;
 
     switch (field.type) {
       case 'select':
