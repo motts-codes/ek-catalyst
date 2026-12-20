@@ -282,7 +282,7 @@ export const HOME_TESTIMONIALS: ReviewItem[] = [
     stars: 5,
     quote:
       'Love my choice of Quartz countertops instead of granite. Also love the cabinets still in construction mode but slowly getting there. Love how soft n sophisticated it looks thank Express kitchen for helping me with my choice.',
-    name: 'Lopez Lopez',
+    name: 'Lopez L.',
   },
   {
     stars: 5,
@@ -304,32 +304,32 @@ export const HOME_TESTIMONIALS: ReviewItem[] = [
     stars: 5,
     quote:
       "I am so very pleased with Express Kitchen!! I can't say enough great things about Susan!! She is so kind and so very knowledgeable about all of the products! The layout that she came up with for my new kitchen was just perfect!! She completed the order in a very timely fashion. My new kitchen is exactly what I wanted. I was so happy with it, that I had her create a custom vanity for my master bathroom. Just when she thought I was done ordering, lol, I came back to get cabinets and countertop for the wet bar in the family room. There is nothing she can't design! I am over the top pleased with everything she designed for me!! I must also say how pleased I was with the guys that came out to do the templates. They also were very nice and efficient! I wasn't present for the delivery of everything, but I'm sure they were nice too. I had checked out 4 other places for my cabinets, and they came out on top. I am so very thankful for the whole Express Kitchen team. Especially Susan!!!!",
-    name: 'Elizabeth Masalin',
+    name: 'Elizabeth M.',
   },
   {
     stars: 5,
     quote:
       'Representative very professional and helpful. Very easy company to work with, very happy with results of my kitchen.',
-    name: 'Kathleen Penta',
+    name: 'Kathleen P.',
   },
   {
     stars: 5,
     quote:
-      'Absolutely amazing experience! Darlene is incredible in the West Springfield store. Her design talent and customer service skills would be a blessing to any company, and most certainly Express Kitchens is blessed to have her represent such a huge aspect of their name. She is amazing!!! Also worked from there with Peter Adoretti who made sure scheduling and any further reconfiguring of design needs were met with care, -awesome customer service with him!! Also worked with Molly in the granite department! Absolutely adored her as well. Her eye and assistance in guiding the customer so they would be most satisfied with the granite was spot on! She made the granite process a fun one, and not dreadful which added and enhanced this total experience. Brian our installer was absolutely incredible-detail oriented -we appreciate all who we worked with! These ones made such a great experience from beginning to the end! No complaints at all! So looking forward to using them again. Thank you all truly! 5 stars all the way!',
-    name: 'Sarah Rodriguez',
+      'Absolutely amazing experience! Darlene is incredible. Her design talent and customer service skills would be a blessing to any company, and most certainly Express Kitchens is blessed to have her represent such a huge aspect of their name. She is amazing!!! Also worked from there with Peter Adoretti who made sure scheduling and any further reconfiguring of design needs were met with care, -awesome customer service with him!! Also worked with Molly in the granite department! Absolutely adored her as well. Her eye and assistance in guiding the customer so they would be most satisfied with the granite was spot on! She made the granite process a fun one, and not dreadful which added and enhanced this total experience. Brian our installer was absolutely incredible-detail oriented -we appreciate all who we worked with! These ones made such a great experience from beginning to the end! No complaints at all! So looking forward to using them again. Thank you all truly! 5 stars all the way!',
+    name: 'Sarah R.',
     location: 'West Springfield',
   },
   {
     stars: 5,
     quote:
       'Absolutely wonder!! The installation guys were great, clean, and quick. They were knowledgeable and had answers to questions and any concerns.',
-    name: 'Becky Becker',
+    name: 'Becky B.',
   },
   {
     stars: 5,
     quote:
       "I had such a great experience. After the measurements they didn't just give a design and leave it at that. I'm glad they scheduled a meeting to see the design. This being the first time I've ever done a kitchen remodel I appreciated Deb Wolak's ability to answer my questions, redesign things more to my liking and fit it into a reasonable budget. The collaboration is exactly what I was looking for and she was always available to return my calls even if it was just for a quick question. Thank you.",
-    name: 'Lauren Fuller',
+    name: 'Lauren F.',
   },
 ];
 
