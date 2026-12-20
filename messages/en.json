@@ -457,6 +457,7 @@
       "subTotal": "Subtotal",
       "discounts": "Discounts",
       "tax": "Tax",
+      "taxEstimated": "Tax (estimated)",
       "taxPendingZip": "Enter your ZIP above",
       "taxCalculating": "Calculating…",
       "totalIncludesTax": "Includes {tax} tax",

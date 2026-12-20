@@ -462,7 +462,8 @@ export default async function Cart({ params }: Props) {
             tax:
               !taxIncluded && checkout?.taxTotal
                 ? {
-                    label: t('CheckoutSummary.tax'),
+                    // Worked out from the ZIP alone; checkout recomputes it from the full address.
+                    label: t('CheckoutSummary.taxEstimated'),
                     value: taxValue({
                       amount: format.number(checkout.taxTotal.value, {
                         style: 'currency',
