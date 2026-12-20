@@ -317,7 +317,6 @@ export const HOME_TESTIMONIALS: ReviewItem[] = [
     quote:
       'Absolutely amazing experience! Darlene is incredible. Her design talent and customer service skills would be a blessing to any company, and most certainly Express Kitchens is blessed to have her represent such a huge aspect of their name. She is amazing!!! Also worked from there with Peter Adoretti who made sure scheduling and any further reconfiguring of design needs were met with care, -awesome customer service with him!! Also worked with Molly in the granite department! Absolutely adored her as well. Her eye and assistance in guiding the customer so they would be most satisfied with the granite was spot on! She made the granite process a fun one, and not dreadful which added and enhanced this total experience. Brian our installer was absolutely incredible-detail oriented -we appreciate all who we worked with! These ones made such a great experience from beginning to the end! No complaints at all! So looking forward to using them again. Thank you all truly! 5 stars all the way!',
     name: 'Sarah R.',
-    location: 'West Springfield',
   },
   {
     stars: 5,
