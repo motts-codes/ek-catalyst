@@ -19,6 +19,7 @@ import {
   matchCollections,
   matchFaq,
   matchPages,
+  mentionsCabinets,
   searchTokens,
 } from '~/lib/search/site-matches';
 import { pageMeta } from '~/lib/seo/page-meta';
@@ -56,13 +57,15 @@ const getSiteMatches = cache(async (searchTerm: string): Promise<SearchMatchesDa
 const termOf = (searchParams: SearchParams) =>
   typeof searchParams.term === 'string' ? searchParams.term : '';
 
-// A term of two or more meaningful words that names collections ("white shaker", "grey rta")
-// narrows the product grid to those collections: BigCommerce matches any word, so left alone the
+// A term of two or more meaningful words, or one that says "cabinets", that names collections
+// ("white shaker", "grey rta", "black cabinets") narrows the product grid to those collections: BigCommerce matches any word, so left alone the
 // grid fills with countertop colours called "White". `all=1` lifts the scope (the strip links it).
 const collectionScope = cache(async (searchParams: SearchParams): Promise<number[]> => {
   const term = termOf(searchParams);
 
-  if (searchParams.all === '1' || searchTokens(term).length < 2) return [];
+  const narrowEnough = searchTokens(term).length >= 2 || mentionsCabinets(term);
+
+  if (searchParams.all === '1' || !narrowEnough) return [];
 
   const { collections } = await getSiteMatches(term);
 
