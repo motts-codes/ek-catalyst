@@ -670,6 +670,13 @@ export function DynamicForm<F extends Field>({
     return formFields[field.showWhen.field]?.value !== field.showWhen.equals;
   };
   const fieldClass = (field: F) => clsx(stepClass(field.name), hiddenBy(field) && 'hidden');
+  // The label a field wears right now: a `labelWhen` rule that matches another field's value,
+  // else its own.
+  const labelled = (field: F): F => {
+    const rule = field.labelWhen?.find((r) => formFields[r.field]?.value === r.equals);
+
+    return rule == null ? field : { ...field, label: rule.label };
+  };
   // For a select or slot grid with `optionsFrom`: its loader and the current values of the
   // fields it follows.
   const liveOptionsFor = (field: F) => {
@@ -752,7 +759,7 @@ export function DynamicForm<F extends Field>({
                     return (
                       <DynamicFormField
                         designerFormField={designerFieldFor(f)}
-                        field={f}
+                        field={labelled(f)}
                         formField={groupFormField}
                         key={groupFormField.id}
                         liveOptions={liveOptionsFor(f)}
@@ -771,7 +778,7 @@ export function DynamicForm<F extends Field>({
               <div className={fieldClass(field)} key={formField.id}>
                 <DynamicFormField
                   designerFormField={designerFieldFor(field)}
-                  field={field}
+                  field={labelled(field)}
                   formField={formField}
                   liveOptions={liveOptionsFor(field)}
                 />

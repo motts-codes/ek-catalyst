@@ -175,7 +175,7 @@ export function LiveSlotGrid({
           onClick={clear}
           type="button"
         >
-          No preference, let the designer suggest a time
+          Clear this time
         </button>
       )}
       {errors?.map((error) => (

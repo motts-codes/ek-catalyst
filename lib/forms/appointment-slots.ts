@@ -96,7 +96,7 @@ export async function loadConsultSlots(values: Record<string, string>): Promise<
   const date = values.appointmentDate?.trim() ?? '';
 
   if (!showroom || !(showroom in DESIGNERS_BY_SHOWROOM)) {
-    return { options: [], note: 'Choose your nearest showroom to see open times.' };
+    return { options: [], note: 'Choose a location above to see open times.' };
   }
 
   if (!ISO_DATE.test(date)) {

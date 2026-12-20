@@ -99,22 +99,23 @@ const FIELDS: Array<Field | Field[]> = [
     name: 'format',
     label: 'How would you like to meet?',
     required: true,
+    // Hours and what to bring sit in the hero line above; the options stay short (Arun, 20 Dec 2026).
     options: [
-      { label: 'In a showroom: see the displays and leave with a quote', value: 'showroom' },
-      {
-        label:
-          'On a video call (Tuesday – Saturday, 9 AM – 5 PM ET): send photos and measurements, and go through it on screen',
-        value: 'video',
-      },
+      { label: 'In a showroom', value: 'showroom' },
+      { label: 'On a video call', value: 'video' },
     ],
   },
   // Your designer is based at a showroom either way (video consults included), so the showroom
-  // decides whose calendar the time slots come from.
+  // decides whose calendar the time slots come from. On a video call the field reads as the
+  // designer's location rather than somewhere to go.
   {
     type: 'select',
     name: 'showroom',
-    label: 'Nearest showroom',
-    placeholder: 'Choose a showroom',
+    label: 'Closest showroom',
+    labelWhen: [
+      { field: 'format', equals: 'video', label: 'Closest designer (choose a location)' },
+    ],
+    placeholder: 'Choose a location',
     options: SHOWROOM_OPTIONS,
   },
   // A real day and a real open slot, from EK's appointment calendar (lib/forms/appointment-slots.ts):
@@ -123,13 +124,13 @@ const FIELDS: Array<Field | Field[]> = [
   {
     type: 'date',
     name: 'appointmentDate',
-    label: 'A day that suits you',
+    label: 'Pick a day',
     minDate: 'today',
   },
   {
     type: 'slot-grid',
     name: 'time',
-    label: 'An open time (live from the calendar, ET)',
+    label: "Available times that day (ET). Skip it and we'll suggest one.",
     optionsFrom: ['showroom', 'appointmentDate'],
     designerField: 'designer',
   },
