@@ -13,6 +13,7 @@ import { graphql } from '~/client/graphql';
 import { revalidate } from '~/client/revalidate-target';
 import { searchResultsTransformer } from '~/data-transformers/search-results-transformer';
 import { getPreferredCurrencyCode } from '~/lib/currency';
+import { quickSiteMatches } from '~/lib/search/quick-matches';
 
 import { SearchProductFragment } from './fragment';
 
@@ -88,6 +89,10 @@ export async function search(
 
   const currencyCode = await getPreferredCurrencyCode();
 
+  // Our own matches run beside the product query; they are static data plus the cached
+  // collection list, so they never slow the dropdown down.
+  const siteMatches = quickSiteMatches(submission.value.term);
+
   try {
     const response = await client.fetch({
       document: GetQuickSearchResultsQuery,
@@ -98,10 +103,14 @@ export async function search(
 
     const { products } = response.data.site.search.searchProducts;
     const taxDisplay = response.data.site.settings?.tax?.plp;
+    const productResults = await searchResultsTransformer(
+      removeEdgesAndNodes(products),
+      taxDisplay,
+    );
 
     return {
       lastResult: submission.reply(),
-      searchResults: await searchResultsTransformer(removeEdgesAndNodes(products), taxDisplay),
+      searchResults: [...(await siteMatches), ...productResults],
       emptyStateTitle,
       emptyStateSubtitle,
     };

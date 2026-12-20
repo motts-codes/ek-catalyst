@@ -358,6 +358,9 @@ export default async function Search(props: Props) {
         filters={streamableFilters}
         filtersPanelTitle={t('FacetedSearch.filters')}
         hideActiveTerm
+        // No filter sidebar on search results: it appeared, then vanished for facet-less result
+        // sets, and the grid jumped with it (Arun, 20 Dec 2026). Category pages keep theirs.
+        hideFilters
         maxCompareLimitMessage={t('Compare.maxCompareLimit')}
         maxItems={MAX_COMPARE_LIMIT}
         pagination={streamablePagination}
