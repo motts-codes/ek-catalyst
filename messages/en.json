@@ -682,6 +682,9 @@
         "brands": "Brands",
         "noSearchResultsTitle": "Sorry, no results for \"{term}\".",
         "noSearchResultsSubtitle": "Please try another search.",
+        "pressEnterTitle": "Press Enter to search products for \"{term}\".",
+        "pressEnterSubtitle": "Matching collections, pages and help appear here as you type.",
+        "seeAllProducts": "See all products for \"{term}\"",
         "somethingWentWrong": "Something went wrong. Please try again.",
         "inputPlaceholder": "Search products, categories, brands...",
         "submitLabel": "Search"

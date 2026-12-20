@@ -15,6 +15,7 @@ import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { facetsTransformer } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { brandDisplayName, brandLogoFor } from '~/lib/brands/brand-logos';
+import { QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
@@ -31,6 +32,7 @@ import {
   pageNumber,
   resolvePageCursor,
 } from '../../paged-search';
+import { productCardAddToCartAction } from '../../product-card-add-to-cart';
 
 import { getBrandPageData } from './page-data';
 
@@ -289,6 +291,8 @@ export default async function Brand(props: Props) {
         </div>
       )}
       <ProductsListSection
+        // Context-aware card CTA (Add to Cart / Choose size / Request a quote), as on category pages.
+        addToCartAction={productCardAddToCartAction}
         breadcrumbs={breadcrumbs}
         compareLabel={t('Compare.compare')}
         compareProducts={streamableCompareProducts}
@@ -303,6 +307,7 @@ export default async function Brand(props: Props) {
         maxItems={MAX_COMPARE_LIMIT}
         pagination={streamablePagination}
         products={streamableProducts}
+        quoteHref={QUOTE_PAGE_HREF}
         rangeFilterApplyLabel={t('FacetedSearch.Range.apply')}
         removeLabel={t('Compare.remove')}
         resetFiltersLabel={t('FacetedSearch.resetFilters')}

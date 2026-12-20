@@ -62,10 +62,10 @@ export async function search(
 }> {
   const t = await getTranslations('Components.Header.Search');
   const submission = parseWithZod(formData, { schema: z.object({ term: z.string() }) });
-  const emptyStateTitle = t('noSearchResultsTitle', {
+  const emptyStateTitle = t('pressEnterTitle', {
     term: submission.status === 'success' ? submission.value.term : '',
   });
-  const emptyStateSubtitle = t('noSearchResultsSubtitle');
+  const emptyStateSubtitle = t('pressEnterSubtitle');
 
   if (submission.status !== 'success') {
     return {
@@ -108,9 +108,23 @@ export async function search(
       taxDisplay,
     );
 
+    // Suggestions only while typing: our matches plus BigCommerce's category and brand links.
+    // Product tiles are left to the results page, which lays them out properly (Arun, 20 Dec 2026).
+    const links = productResults.filter((result) => result.type === 'links');
+    const allProducts = {
+      type: 'links' as const,
+      title: t('products'),
+      links: [
+        {
+          label: t('seeAllProducts', { term: submission.value.term }),
+          href: `/search?term=${encodeURIComponent(submission.value.term)}`,
+        },
+      ],
+    };
+
     return {
       lastResult: submission.reply(),
-      searchResults: [...(await siteMatches), ...productResults],
+      searchResults: [...(await siteMatches), ...links, allProducts],
       emptyStateTitle,
       emptyStateSubtitle,
     };

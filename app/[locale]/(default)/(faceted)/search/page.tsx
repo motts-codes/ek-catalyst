@@ -12,6 +12,7 @@ import { getSessionCustomerAccessToken } from '~/auth';
 import { facetsTransformer } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
+import { QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import {
@@ -30,6 +31,7 @@ import { MAX_COMPARE_LIMIT } from '../../compare/page-data';
 import { getCompareProducts as getCompareProductsData } from '../fetch-compare-products';
 import { fetchFacetedSearch } from '../fetch-faceted-search';
 import { numberedPaginationInfo, PAGE_PARAM, pageNumber, resolvePageCursor } from '../paged-search';
+import { productCardAddToCartAction } from '../product-card-add-to-cart';
 
 import { getSearchPageData } from './page-data';
 
@@ -344,6 +346,8 @@ export default async function Search(props: Props) {
         }
       </Stream>
       <ProductsListSection
+        // Context-aware card CTA (Add to Cart / Choose size / Request a quote), as on category pages.
+        addToCartAction={productCardAddToCartAction}
         breadcrumbs={[
           { label: t('Search.Breadcrumbs.home'), href: '/' },
           { label: t('Search.Breadcrumbs.search'), href: `#` },
@@ -365,6 +369,7 @@ export default async function Search(props: Props) {
         maxItems={MAX_COMPARE_LIMIT}
         pagination={streamablePagination}
         products={streamableProducts}
+        quoteHref={QUOTE_PAGE_HREF}
         rangeFilterApplyLabel={t('FacetedSearch.Range.apply')}
         removeLabel={t('Compare.remove')}
         resetFiltersLabel={t('FacetedSearch.resetFilters')}
