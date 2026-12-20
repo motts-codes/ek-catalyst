@@ -44,6 +44,7 @@ export const FOOTER_SECTIONS: Section[] = [
     title: 'Learn & inspire',
     links: [
       { label: 'Best-selling designs', href: '/inspiration/best-sellers' },
+      { label: 'Kitchen gallery', href: '/inspiration/gallery' },
       { label: 'Reviews', href: '/reviews' },
       { label: 'Testimonials', href: '/testimonials' },
       { label: 'Blog', href: '/blog' },

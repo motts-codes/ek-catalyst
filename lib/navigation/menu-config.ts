@@ -435,7 +435,14 @@ const menu: MenuItem[] = [
             href: '/inspiration/best-sellers',
             image: nav('best-selling-designs', 'The most-ordered kitchen, Avon in white'),
           },
-          { label: 'Kitchen Gallery', href: '/inspiration/gallery' },
+          {
+            label: 'Kitchen Gallery',
+            href: '/inspiration/gallery',
+            image: nav(
+              'kitchen-gallery-dec26',
+              'Three kitchen photos, navy, white and sage, with a red camera',
+            ),
+          },
         ],
       },
       {
