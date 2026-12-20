@@ -299,7 +299,7 @@ export const ASSEMBLED_EXPLAINER: ExplainerV2 = {
       'Drawers already fitted',
       'Shelves in place',
     ],
-    note: 'Delivery is to the ground floor. Getting items to another floor, assembly and installation aren't included. Line up a hand or two for delivery day. Built cabinets take up room, too, so clear space in a garage or spare room to keep them until installation.',
+    note: 'Delivery is to the ground floor. Getting items to another floor, assembly and installation aren’t included. Line up a hand or two for delivery day. Built cabinets take up room, too, so clear space in a garage or spare room to keep them until installation.',
     image: {
       src: '/images/explainers/assembled-wrapped-cabinet.jpg',
       alt: 'A built white base cabinet wrapped in bubble wrap with corner protectors, standing in its opened carton',
@@ -437,7 +437,7 @@ export const RTA_EXPLAINER: ExplainerV2 = {
       'Hinges, already attached to the doors',
       'Screws, fittings and instructions, with every part labeled',
     ],
-    note: 'Delivery is to the ground floor. Getting items to another floor, assembly and installation aren't included. Line up a hand or two for delivery day. Flat boxes stack, so they take less room than built cabinets while they wait.',
+    note: 'Delivery is to the ground floor. Getting items to another floor, assembly and installation aren’t included. Line up a hand or two for delivery day. Flat boxes stack, so they take less room than built cabinets while they wait.',
     image: {
       src: '/images/explainers/rta-flatlay-espresso.jpg',
       alt: 'An opened RTA carton laid flat: espresso shaker door and drawer front, panels, a handle, hinges, dowels and an Allen key',
