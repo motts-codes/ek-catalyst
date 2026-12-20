@@ -272,6 +272,8 @@ export function ProductDetailForm<F extends Field>({
   // knows to send the shopper to checkout after the item is added. Uses the same form/validation
   // path as Add to cart, so an unselected required option blocks buy-now too.
   const buyNowRef = useRef(false);
+  // Which button the shopper pressed, so only that one shows the spinner while the form submits.
+  const [submitter, setSubmitter] = useState<'cart' | 'buy'>('cart');
 
   useEffect(() => {
     if (lastResult?.status === 'success') {
@@ -767,6 +769,8 @@ export function ProductDetailForm<F extends Field>({
                     callToOrderHref={callToOrderHref}
                     ctaDisabled={ctaDisabled}
                     ctaLabel={ctaLabel}
+                    onSubmitterChange={setSubmitter}
+                    submitter={submitter}
                   />
                 </div>
               </div>
@@ -861,7 +865,9 @@ export function ProductDetailForm<F extends Field>({
               callToOrderHref={callToOrderHref}
               ctaDisabled={ctaDisabled}
               ctaLabel={ctaLabel}
+              onSubmitterChange={setSubmitter}
               sideBySide
+              submitter={submitter}
             />
           </div>
         </RequiredMarks>
@@ -930,13 +936,17 @@ function PurchaseButtons({
   ctaDisabled,
   ctaLabel,
   buyNowRef,
+  onSubmitterChange,
   sideBySide = false,
+  submitter,
 }: {
   callToOrderHref?: string;
   ctaDisabled?: boolean;
   ctaLabel: string;
   buyNowRef: RefObject<boolean>;
+  onSubmitterChange: (submitter: 'cart' | 'buy') => void;
   sideBySide?: boolean;
+  submitter: 'cart' | 'buy';
 }) {
   // Phones: smaller type and padding so "Add to cart" stays on one line on an iPhone SE.
   const cell = sideBySide
@@ -954,14 +964,24 @@ function PurchaseButtons({
   return (
     <>
       <div className={cell}>
-        <SubmitButton disabled={ctaDisabled}>{ctaLabel}</SubmitButton>
+        <SubmitButton
+          disabled={ctaDisabled}
+          onClick={() => {
+            onSubmitterChange('cart');
+          }}
+          showSpinner={submitter === 'cart'}
+        >
+          {ctaLabel}
+        </SubmitButton>
       </div>
       <div className={cell}>
         <SubmitButton
           disabled={ctaDisabled}
           onClick={() => {
             buyNowRef.current = true;
+            onSubmitterChange('buy');
           }}
+          showSpinner={submitter === 'buy'}
           variant="tertiary"
         >
           Buy now
@@ -988,11 +1008,14 @@ function SubmitButton({
   children,
   disabled,
   onClick,
+  showSpinner = true,
   variant = 'primary',
 }: {
   children: ReactNode;
   disabled?: boolean;
   onClick?: () => void;
+  // False on the button the shopper did not press, so a submit spins only where it was started.
+  showSpinner?: boolean;
   variant?: 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'danger';
 }) {
   const { pending } = useFormStatus();
@@ -1001,7 +1024,7 @@ function SubmitButton({
     <Button
       className="w-full"
       disabled={disabled}
-      loading={pending && variant === 'primary'}
+      loading={pending && showSpinner}
       onClick={onClick}
       size="medium"
       type="submit"
