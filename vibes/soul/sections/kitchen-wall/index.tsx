@@ -84,7 +84,7 @@ export function KitchenWall({ kitchens, colors, className }: Props) {
             </>
           )}
         </p>
-        <ul className="mt-5 grid grid-cols-2 gap-3 @2xl:grid-cols-3 @5xl:grid-cols-4 @5xl:gap-4">
+        <ul className="mt-5 grid grid-cols-2 gap-3 @2xl:grid-cols-3 @2xl:gap-5">
           {shown.map((kitchen) => (
             <li key={kitchen.id}>
               <Tile kitchen={kitchen} onOpen={() => setOpen(kitchen)} />
@@ -164,7 +164,7 @@ function Tile({ kitchen, onOpen }: { kitchen: WallKitchen; onOpen: () => void })
             alt={kitchen.image.alt}
             className="object-cover"
             fill
-            sizes="(min-width: 64rem) 25vw, (min-width: 42rem) 33vw, 50vw"
+            sizes="(min-width: 42rem) 33vw, 50vw"
             src={kitchen.image.src}
             unoptimized={kitchen.image.src.startsWith('http')}
           />
@@ -176,7 +176,7 @@ function Tile({ kitchen, onOpen }: { kitchen: WallKitchen; onOpen: () => void })
                 alt={kitchen.door.alt}
                 className="object-contain p-3"
                 fill
-                sizes="(min-width: 64rem) 25vw, (min-width: 42rem) 33vw, 50vw"
+                sizes="(min-width: 42rem) 33vw, 50vw"
                 src={kitchen.door.src}
                 unoptimized={kitchen.door.src.startsWith('http')}
               />
@@ -185,7 +185,7 @@ function Tile({ kitchen, onOpen }: { kitchen: WallKitchen; onOpen: () => void })
                 alt={kitchen.image.alt}
                 className="object-cover"
                 fill
-                sizes="(min-width: 64rem) 25vw, (min-width: 42rem) 33vw, 50vw"
+                sizes="(min-width: 42rem) 33vw, 50vw"
                 src={kitchen.image.src}
                 unoptimized={kitchen.image.src.startsWith('http')}
               />
