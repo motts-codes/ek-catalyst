@@ -147,7 +147,8 @@
       },
       "Empty": {
         "title": "Nothing matched that search.",
-        "subtitle": "Try a shorter word or check the spelling, or browse the categories in the menu."
+        "subtitle": "Try a shorter word or check the spelling, or browse the categories in the menu.",
+        "subtitleWithMatches": "No products carry those words, but the collections and pages above do."
       }
     },
     "FacetedSearch": {

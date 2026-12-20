@@ -3,15 +3,25 @@ import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/serve
 import { createLoader, SearchParams } from 'nuqs/server';
 import { cache } from 'react';
 
-import { Streamable } from '@/vibes/soul/lib/streamable';
+import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
 import { createCompareLoader } from '@/vibes/soul/primitives/compare-drawer/loader';
 import { ProductsListSection } from '@/vibes/soul/sections/products-list-section';
 import { getFilterParsers } from '@/vibes/soul/sections/products-list-section/filter-parsers';
+import { SearchMatches, type SearchMatchesData } from '@/vibes/soul/sections/search-matches';
 import { getSessionCustomerAccessToken } from '~/auth';
 import { facetsTransformer } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
+import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
+import {
+  hasSiteMatches,
+  matchCollections,
+  matchFaq,
+  matchPages,
+  mentionsCabinets,
+  searchTokens,
+} from '~/lib/search/site-matches';
 import { pageMeta } from '~/lib/seo/page-meta';
 import { cardWishlistAction } from '~/lib/wishlist/card-wishlist-action';
 import { getSavedItems } from '~/lib/wishlist/saved-items';
@@ -25,6 +35,49 @@ import { getSearchPageData } from './page-data';
 
 const compareLoader = createCompareLoader();
 
+// Our own matches for the term (collections by door style / finish, code pages, FAQ). Cached per
+// request so the strip, the product scope and the empty state share one computation.
+const getSiteMatches = cache(async (searchTerm: string): Promise<SearchMatchesData> => {
+  const tokens = searchTokens(searchTerm);
+
+  if (tokens.length === 0) return { collections: [], pages: [], faq: [] };
+
+  const [assembled, rta] = await Promise.all([
+    getCabinetLines('assembled').catch(() => []),
+    getCabinetLines('rta').catch(() => []),
+  ]);
+
+  return {
+    collections: matchCollections(tokens, assembled, rta),
+    pages: matchPages(tokens),
+    faq: matchFaq(tokens),
+  };
+});
+
+const termOf = (searchParams: SearchParams) =>
+  typeof searchParams.term === 'string' ? searchParams.term : '';
+
+// A term of two or more meaningful words, or one that says "cabinets", that names collections
+// ("white shaker", "grey rta", "black cabinets") narrows the product grid to those collections: BigCommerce matches any word, so left alone the
+// grid fills with countertop colours called "White". `all=1` lifts the scope (the strip links it).
+const collectionScope = cache(async (searchParams: SearchParams): Promise<number[]> => {
+  const term = termOf(searchParams);
+
+  const narrowEnough = searchTokens(term).length >= 2 || mentionsCabinets(term);
+
+  if (searchParams.all === '1' || !narrowEnough) return [];
+
+  const { collections } = await getSiteMatches(term);
+
+  return collections.map((line) => line.entityId);
+});
+
+const scopedSearchParams = cache(async (searchParams: SearchParams): Promise<SearchParams> => {
+  const scope = await collectionScope(searchParams);
+
+  return scope.length > 0 ? { ...searchParams, categoryIn: scope.map(String) } : searchParams;
+});
+
 const createSearchSearchParamsLoader = cache(
   async (searchParams: SearchParams, customerAccessToken?: string) => {
     const searchTerm = typeof searchParams.term === 'string' ? searchParams.term : '';
@@ -33,7 +86,11 @@ const createSearchSearchParamsLoader = cache(
       return null;
     }
 
-    const search = await fetchFacetedSearch(searchParams, undefined, customerAccessToken);
+    const search = await fetchFacetedSearch(
+      await scopedSearchParams(searchParams),
+      undefined,
+      customerAccessToken,
+    );
     const searchFacets = search.facets.items;
     const transformedSearchFacets = await facetsTransformer({
       refinedFacets: searchFacets,
@@ -105,7 +162,7 @@ export default async function Search(props: Props) {
     );
     const parsedSearchParams = loadSearchParams?.(searchParams) ?? {};
 
-    const baseParams = { ...searchParams, ...parsedSearchParams };
+    const baseParams = { ...(await scopedSearchParams(searchParams)), ...parsedSearchParams };
     const page = pageNumber(searchParams[PAGE_PARAM]);
     const { after } = await resolvePageCursor(baseParams, page, {
       currencyCode,
@@ -221,6 +278,34 @@ export default async function Search(props: Props) {
     return transformedFacets.filter((facet) => facet != null);
   });
 
+  const streamableSiteMatches = Streamable.from(async () =>
+    getSiteMatches(termOf(await props.searchParams)),
+  );
+
+  // When the grid is narrowed to the matched collections, the strip says so and links the full
+  // any-word results.
+  const streamableScopeNote = Streamable.from(async () => {
+    const searchParams = await props.searchParams;
+    const scope = await collectionScope(searchParams);
+
+    if (scope.length === 0) return null;
+
+    return { allHref: `/search?term=${encodeURIComponent(termOf(searchParams))}&all=1` };
+  });
+
+  const streamableSearchTerm = Streamable.from(async () => {
+    const searchParams = await props.searchParams;
+
+    return typeof searchParams.term === 'string' ? searchParams.term : '';
+  });
+
+  // With site matches above an empty grid, point at them instead of "check the spelling".
+  const streamableEmptySubtitle = Streamable.from(async () =>
+    hasSiteMatches(await streamableSiteMatches)
+      ? t('Search.Empty.subtitleWithMatches')
+      : t('Search.Empty.subtitle'),
+  );
+
   const streamableCompareProducts = Streamable.from(async () => {
     const searchParams = await props.searchParams;
     const customerAccessToken = await getSessionCustomerAccessToken();
@@ -246,48 +331,63 @@ export default async function Search(props: Props) {
   });
 
   return (
-    <ProductsListSection
-      breadcrumbs={[
-        { label: t('Search.Breadcrumbs.home'), href: '/' },
-        { label: t('Search.Breadcrumbs.search'), href: `#` },
-      ]}
-      compareLabel={t('Compare.compare')}
-      compareProducts={streamableCompareProducts}
-      countLabel={streamableCountLabel}
-      density="compact"
-      emptyStateSubtitle={t('Search.Empty.subtitle')}
-      emptyStateTitle={t('Search.Empty.title')}
-      filterLabel={t('FacetedSearch.filters')}
-      filters={streamableFilters}
-      filtersPanelTitle={t('FacetedSearch.filters')}
-      hideActiveTerm
-      maxCompareLimitMessage={t('Compare.maxCompareLimit')}
-      maxItems={MAX_COMPARE_LIMIT}
-      pagination={streamablePagination}
-      products={streamableProducts}
-      rangeFilterApplyLabel={t('FacetedSearch.Range.apply')}
-      removeLabel={t('Compare.remove')}
-      resetFiltersLabel={t('FacetedSearch.resetFilters')}
-      savedItems={Streamable.from(async () => getSavedItems(await getSessionCustomerAccessToken()))}
-      showCompare={productComparisonsEnabled}
-      showRating={showRating}
-      sortDefaultValue="featured"
-      sortLabel={t('SortBy.sortBy')}
-      sortOptions={[
-        { value: 'featured', label: t('SortBy.featuredItems') },
-        { value: 'newest', label: t('SortBy.newestItems') },
-        { value: 'best_selling', label: t('SortBy.bestSellingItems') },
-        { value: 'a_to_z', label: t('SortBy.aToZ') },
-        { value: 'z_to_a', label: t('SortBy.zToA') },
-        { value: 'best_reviewed', label: t('SortBy.byReview') },
-        { value: 'lowest_price', label: t('SortBy.priceAscending') },
-        { value: 'highest_price', label: t('SortBy.priceDescending') },
-        { value: 'relevance', label: t('SortBy.relevance') },
-      ]}
-      sortParamName="sort"
-      title={streamableTitle}
-      totalCount={streamableTotalCount}
-      wishlistAction={cardWishlistAction}
-    />
+    <>
+      <Stream fallback={null} value={streamableSearchTerm}>
+        {(term) =>
+          term !== '' && (
+            <SearchMatches
+              matches={streamableSiteMatches}
+              scopeNote={streamableScopeNote}
+              term={term}
+            />
+          )
+        }
+      </Stream>
+      <ProductsListSection
+        breadcrumbs={[
+          { label: t('Search.Breadcrumbs.home'), href: '/' },
+          { label: t('Search.Breadcrumbs.search'), href: `#` },
+        ]}
+        compareLabel={t('Compare.compare')}
+        compareProducts={streamableCompareProducts}
+        countLabel={streamableCountLabel}
+        density="compact"
+        emptyStateSubtitle={streamableEmptySubtitle}
+        emptyStateTitle={t('Search.Empty.title')}
+        filterLabel={t('FacetedSearch.filters')}
+        filters={streamableFilters}
+        filtersPanelTitle={t('FacetedSearch.filters')}
+        hideActiveTerm
+        maxCompareLimitMessage={t('Compare.maxCompareLimit')}
+        maxItems={MAX_COMPARE_LIMIT}
+        pagination={streamablePagination}
+        products={streamableProducts}
+        rangeFilterApplyLabel={t('FacetedSearch.Range.apply')}
+        removeLabel={t('Compare.remove')}
+        resetFiltersLabel={t('FacetedSearch.resetFilters')}
+        savedItems={Streamable.from(async () =>
+          getSavedItems(await getSessionCustomerAccessToken()),
+        )}
+        showCompare={productComparisonsEnabled}
+        showRating={showRating}
+        sortDefaultValue="featured"
+        sortLabel={t('SortBy.sortBy')}
+        sortOptions={[
+          { value: 'featured', label: t('SortBy.featuredItems') },
+          { value: 'newest', label: t('SortBy.newestItems') },
+          { value: 'best_selling', label: t('SortBy.bestSellingItems') },
+          { value: 'a_to_z', label: t('SortBy.aToZ') },
+          { value: 'z_to_a', label: t('SortBy.zToA') },
+          { value: 'best_reviewed', label: t('SortBy.byReview') },
+          { value: 'lowest_price', label: t('SortBy.priceAscending') },
+          { value: 'highest_price', label: t('SortBy.priceDescending') },
+          { value: 'relevance', label: t('SortBy.relevance') },
+        ]}
+        sortParamName="sort"
+        title={streamableTitle}
+        totalCount={streamableTotalCount}
+        wishlistAction={cardWishlistAction}
+      />
+    </>
   );
 }

@@ -33,6 +33,8 @@ import { type CabinetFaqItem } from '@/vibes/soul/sections/cabinet-faq';
 import { Link } from '~/components/link';
 import { type FaqGroup, type FaqIcon } from '~/lib/pages/faq';
 
+import { questionId } from './question-id';
+
 const ICONS: Record<FaqIcon, LucideIcon> = {
   'pencil-ruler': PencilRuler,
   'package-open': PackageOpen,
@@ -47,17 +49,6 @@ const ICONS: Record<FaqIcon, LucideIcon> = {
 };
 
 const RED = 'text-[var(--button-primary-background,#d90716)]';
-
-// Anchor id for a question: "Do you install?" -> "do-you-install".
-function questionId(question: string): string {
-  return question
-    .toLowerCase()
-    .replace(/×/g, 'x')
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-    .slice(0, 60);
-}
 
 // The FAQ as an explorer: a table of contents on the left (one row per topic, with its icon and
 // count, the topic in view lit red as you scroll), and on the right a live search and the topics
