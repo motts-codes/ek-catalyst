@@ -1,6 +1,7 @@
 'use client';
 
 import { getFormProps, useForm } from '@conform-to/react';
+import { clsx } from 'clsx';
 import { startTransition, useActionState, useEffect } from 'react';
 import { requestFormReset } from 'react-dom';
 
@@ -55,7 +56,9 @@ export function OrderSampleButton({ productId, option, price, action, className 
   }, [form.errors]);
 
   return (
-    <form {...getFormProps(form)} action={formAction} className={className}>
+    // The form is a container so the price can step aside when the column gets narrow (a
+    // half-width browser cut "$11.99" off the pill, 20 Dec 2026).
+    <form {...getFormProps(form)} action={formAction} className={clsx('@container', className)}>
       <input name="id" type="hidden" value={productId} />
       {option != null && <input name="option" type="hidden" value={option} />}
       <Button
@@ -69,7 +72,9 @@ export function OrderSampleButton({ productId, option, price, action, className 
       >
         <span className="inline-flex items-baseline gap-1.5">
           Order sample
-          {price != null && price !== '' && <span className="font-normal">${price}</span>}
+          {price != null && price !== '' && (
+            <span className="hidden font-normal @[10rem]:inline">${price}</span>
+          )}
         </span>
       </Button>
     </form>

@@ -131,8 +131,9 @@ function Actions({
         )}
         {!cartable && hasSample && (
           <ButtonLink
-            // Same outlined-black treatment as the listing cards (fills black on hover).
-            className="w-full whitespace-nowrap !border-[0.5px] border-foreground bg-white text-foreground after:!bg-foreground hover:!text-white [&>span]:w-full [&>span]:justify-center"
+            // Same outlined-black treatment as the listing cards (fills black on hover). A container
+            // so the price steps aside when the column gets narrow (20 Dec 2026).
+            className="w-full whitespace-nowrap !border-[0.5px] border-foreground bg-white text-foreground @container after:!bg-foreground hover:!text-white [&>span]:w-full [&>span]:justify-center"
             href={sampleHref}
             shape="pill"
             size="medium"
@@ -140,7 +141,9 @@ function Actions({
           >
             <span className="inline-flex items-baseline gap-1.5">
               Order sample
-              {samplePrice !== '' && <span className="font-normal">${samplePrice}</span>}
+              {samplePrice !== '' && (
+                <span className="hidden font-normal @[10rem]:inline">${samplePrice}</span>
+              )}
             </span>
           </ButtonLink>
         )}
