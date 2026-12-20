@@ -84,8 +84,9 @@ const pmNamed = (
   ...rest,
 });
 
-// The five steps the two-manager showrooms share.
-const TEAM_STEPS = [
+// The five steps the two-manager showrooms share (also the fallback for a Project Manager who
+// has no steps of their own yet).
+export const TEAM_STEPS = [
   { title: 'Understand your space and budget', description: 'Honest guidance from day one.' },
   { title: 'Plan the cabinets', description: 'Storage and flow for how you actually live.' },
   { title: 'Choose your finish', description: 'Every door style and color we make, in person.' },

@@ -1,10 +1,9 @@
-import { clsx } from 'clsx';
-import { CalendarDays, Clock, Mail, MapPin, Phone, Quote, User } from 'lucide-react';
+import { CalendarDays, Clock, Mail, MapPin, Phone, User } from 'lucide-react';
 
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { HomeSection, MediaPlaceholder } from '@/vibes/soul/sections/home-section';
 import { OUTLINE_BUTTON } from '@/vibes/soul/sections/page-kit';
-import { StepsTimeline } from '@/vibes/soul/sections/page-kit/steps-timeline';
+import { PmSpotlight } from '@/vibes/soul/sections/page-kit/pm-spotlight';
 import { Image } from '~/components/image';
 import { Link } from '~/components/link';
 import {
@@ -13,6 +12,7 @@ import {
   type ProjectManager,
   type Showroom,
   showroomHref,
+  TEAM_STEPS,
 } from '~/lib/pages/showrooms';
 
 // One card per showroom: photo, name, address with directions, hours, phone and the Project
@@ -143,60 +143,21 @@ export function ProjectManagerPanel({
   showroom: Showroom;
   bookHref: string;
 }) {
-  const { pm } = showroom;
-  const team = [pm, showroom.secondPm].filter((p): p is ProjectManager => p != null);
+  const team = [showroom.pm, showroom.secondPm].filter((p): p is ProjectManager => p != null);
 
   return (
     <HomeSection
       kicker={team.length > 1 ? 'Your Project Managers' : 'Your Project Manager'}
       title={`Meet ${team.map((member) => member.name).join(' and ')}`}
     >
-      <div
-        className={clsx(
-          'grid gap-8 @3xl:items-stretch @3xl:gap-14',
-          // On desktop the cards share the height of the copy beside them: the photo gives way.
-          team.length > 1
-            ? '@3xl:grid-cols-[1fr_1fr_1.2fr] @3xl:gap-8'
-            : '@3xl:grid-cols-[1fr_1.4fr]',
-        )}
-      >
-        {team.map((member) => (
+      <PmSpotlight
+        cards={team.map((member) => (
           <ProjectManagerCard bookHref={bookHref} key={member.name} pm={member} />
         ))}
-        <div>
-          {Boolean(pm.intro) && (
-            <p className="font-heading text-xl font-semibold leading-snug @xl:text-2xl">
-              {pm.intro}
-            </p>
-          )}
-          {Boolean(pm.bio) && (
-            <p className="mt-4 text-sm leading-relaxed text-contrast-500 @xl:text-base">{pm.bio}</p>
-          )}
-          {!pm.intro && !pm.bio && (
-            <p className="font-heading text-xl font-semibold leading-snug @xl:text-2xl">
-              {team.map(pmFirstName).join(' or ')} will walk you through our kitchens, go through
-              yours with you, and price it while you're here. Free, and walk-ins are welcome.
-            </p>
-          )}
-          {pm.steps != null && pm.steps.length > 0 && (
-            <StepsTimeline className="mt-8" steps={pm.steps} />
-          )}
-          {Boolean(pm.offDuty) && (
-            <figure className="mt-8 flex gap-3">
-              <Quote
-                aria-hidden
-                className="mt-0.5 shrink-0 -scale-x-100 text-[var(--button-primary-background,#d90716)]"
-                fill="currentColor"
-                size={22}
-                strokeWidth={0}
-              />
-              <blockquote className="font-heading text-base italic leading-relaxed text-foreground @xl:text-lg">
-                {pm.offDuty}
-              </blockquote>
-            </figure>
-          )}
-        </div>
-      </div>
+        fallbackSteps={TEAM_STEPS}
+        showroomName={showroom.name}
+        team={team}
+      />
     </HomeSection>
   );
 }
