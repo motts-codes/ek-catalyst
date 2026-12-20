@@ -1,9 +1,10 @@
-import { CalendarDays, Clock, Mail, MapPin, Phone, User } from 'lucide-react';
+import { clsx } from 'clsx';
+import { CalendarDays, Clock, Mail, MapPin, Phone, Quote, User } from 'lucide-react';
 
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { HomeSection, MediaPlaceholder } from '@/vibes/soul/sections/home-section';
 import { OUTLINE_BUTTON } from '@/vibes/soul/sections/page-kit';
-import { PmSpotlight } from '@/vibes/soul/sections/page-kit/pm-spotlight';
+import { StepsTimeline } from '@/vibes/soul/sections/page-kit/steps-timeline';
 import { Image } from '~/components/image';
 import { Link } from '~/components/link';
 import {
@@ -143,21 +144,76 @@ export function ProjectManagerPanel({
   showroom: Showroom;
   bookHref: string;
 }) {
-  const team = [showroom.pm, showroom.secondPm].filter((p): p is ProjectManager => p != null);
+  const { pm } = showroom;
+  const team = [pm, showroom.secondPm].filter((p): p is ProjectManager => p != null);
+  const twoManagers = team.length > 1;
 
   return (
     <HomeSection
-      kicker={team.length > 1 ? 'Your Project Managers' : 'Your Project Manager'}
+      kicker={twoManagers ? 'Your Project Managers' : 'Your Project Manager'}
       title={`Meet ${team.map((member) => member.name).join(' and ')}`}
     >
-      <PmSpotlight
-        cards={team.map((member) => (
+      <div
+        className={clsx(
+          'grid gap-8 @3xl:items-stretch @3xl:gap-14',
+          // On desktop the cards share the height of the copy beside them: the photo gives way.
+          twoManagers ? '@3xl:grid-cols-[1fr_1fr_1.2fr] @3xl:gap-8' : '@3xl:grid-cols-[1fr_1.4fr]',
+        )}
+      >
+        {team.map((member) => (
           <ProjectManagerCard bookHref={bookHref} key={member.name} pm={member} />
         ))}
-        fallbackSteps={TEAM_STEPS}
-        showroomName={showroom.name}
-        team={team}
-      />
+        {twoManagers ? (
+          // Two managers: the team's shared copy from the old site, no personal lines (Arun,
+          // 20 Dec 2026). The steps are the five the two-manager showrooms share.
+          <div>
+            <p className="font-heading text-xl font-semibold leading-snug @xl:text-2xl">
+              Two expert designers, one goal: your dream kitchen. Book directly with{' '}
+              {team.map(pmFirstName).join(' or ')} for your free consultation.
+            </p>
+            <p className="mt-8 font-heading text-base font-bold text-foreground @xl:text-lg">
+              What we do for you, step by step:
+            </p>
+            <StepsTimeline className="mt-4" steps={TEAM_STEPS} />
+          </div>
+        ) : (
+          <div>
+            {Boolean(pm.intro) && (
+              <p className="font-heading text-xl font-semibold leading-snug @xl:text-2xl">
+                {pm.intro}
+              </p>
+            )}
+            {Boolean(pm.bio) && (
+              <p className="mt-4 text-sm leading-relaxed text-contrast-500 @xl:text-base">
+                {pm.bio}
+              </p>
+            )}
+            {!pm.intro && !pm.bio && (
+              <p className="font-heading text-xl font-semibold leading-snug @xl:text-2xl">
+                {pmFirstName(pm)} will walk you through our kitchens, go through yours with you, and
+                price it while you're here. Free, and walk-ins are welcome.
+              </p>
+            )}
+            {pm.steps != null && pm.steps.length > 0 && (
+              <StepsTimeline className="mt-8" steps={pm.steps} />
+            )}
+            {Boolean(pm.offDuty) && (
+              <figure className="mt-8 flex gap-3">
+                <Quote
+                  aria-hidden
+                  className="mt-0.5 shrink-0 -scale-x-100 text-[var(--button-primary-background,#d90716)]"
+                  fill="currentColor"
+                  size={22}
+                  strokeWidth={0}
+                />
+                <blockquote className="font-heading text-base italic leading-relaxed text-foreground @xl:text-lg">
+                  {pm.offDuty}
+                </blockquote>
+              </figure>
+            )}
+          </div>
+        )}
+      </div>
     </HomeSection>
   );
 }
