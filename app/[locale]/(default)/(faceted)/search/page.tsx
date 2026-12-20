@@ -261,7 +261,18 @@ export default async function Search(props: Props) {
       customerAccessToken,
     );
     const parsedSearchParams = loadSearchParams?.(searchParams) ?? {};
-    const categorySearch = await fetchFacetedSearch({}, undefined, customerAccessToken);
+    // The full facet list is the term's own result set (with any collection scope), not the whole
+    // catalog: otherwise every product type in the store showed, greyed, with store-wide counts
+    // beside the few that applied (Arun, 20 Dec 2026).
+    const baseParams: SearchParams = { term: searchTerm };
+
+    if (searchParams.all === '1') baseParams.all = '1';
+
+    const categorySearch = await fetchFacetedSearch(
+      await scopedSearchParams(baseParams),
+      undefined,
+      customerAccessToken,
+    );
     const refinedSearch = await streamableFacetedSearch;
 
     const allFacets = categorySearch.facets.items.filter(
@@ -277,7 +288,22 @@ export default async function Search(props: Props) {
       searchParams: { ...searchParams, ...parsedSearchParams },
     });
 
-    return transformedFacets.filter((facet) => facet != null);
+    // No counts on search facets: BigCommerce's figures do not follow the term, so they read as
+    // nonsense next to the result total.
+    return transformedFacets
+      .filter((facet) => facet != null)
+      .map((facet) =>
+        facet.type === 'toggle-group'
+          ? {
+              ...facet,
+              options: facet.options.map((option) => ({
+                label: option.label,
+                value: option.value,
+                disabled: option.disabled,
+              })),
+            }
+          : facet,
+      );
   });
 
   const streamableSiteMatches = Streamable.from(async () =>
