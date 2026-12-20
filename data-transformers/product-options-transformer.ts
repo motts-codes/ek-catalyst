@@ -16,8 +16,11 @@ const pickListLabel = (displayName: string) =>
 // The live store's add-on names lead with the part code ("59610CR52 10\" High U-Shape Chrome Wire
 // Tray Divider"). The card shows the description with the code as a small note beneath, so two
 // lines are enough; a name without a leading code is shown as is.
+// A dash between code and description ("5304520437 - SMART CHOICE 6 Ft … Cord") is dropped.
 const splitPickListLabel = (label: string): { label: string; note?: string } => {
-  const m = /^([A-Z0-9][A-Z0-9-]{2,}(?:\s\([A-Za-z ]+\))?)\s+(.{12,})$/.exec(label.trim());
+  const m = /^([A-Z0-9][A-Z0-9-]{2,}(?:\s\([A-Za-z ]+\))?)\s+(?:[-–]\s+)?(.{12,})$/.exec(
+    label.trim(),
+  );
 
   return m && /\d/.test(m[1] ?? '') && m[1] && m[2]
     ? { label: m[2], note: m[1] }

@@ -135,13 +135,15 @@ export const CardRadioGroup = React.forwardRef<
             }}
             value={option.value}
           >
+            {/* Whole add-on photo, never cropped: a cord or hose shot edge to edge lost its ends
+                under object-cover (Arun, 20 Dec 2026). */}
             {option.image && (
-              <div className="relative w-14 shrink-0 self-stretch">
+              <div className="relative w-16 shrink-0 self-stretch">
                 <Image
                   alt={option.image.alt}
-                  className="bg-background object-cover"
+                  className="bg-background object-contain p-1"
                   fill
-                  sizes="56px"
+                  sizes="64px"
                   src={option.image.src}
                 />
               </div>
