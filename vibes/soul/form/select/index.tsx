@@ -134,15 +134,19 @@ export function Select({
           onBlur={onBlur}
           onFocus={onFocus}
         >
-          {icon === 'map-pin' && (
-            <MapPin
-              aria-hidden
-              className="mr-2 shrink-0 text-contrast-400"
-              size={16}
-              strokeWidth={2}
-            />
-          )}
-          <SelectPrimitive.Value placeholder={placeholder} />
+          {/* Pin and value sit together on the left, like the date picker's calendar and date;
+              justify-between alone would centre the value between pin and chevron. */}
+          <span className="flex min-w-0 flex-1 items-center gap-2.5">
+            {icon === 'map-pin' && (
+              <MapPin
+                aria-hidden
+                className="shrink-0 text-contrast-400"
+                size={16}
+                strokeWidth={2}
+              />
+            )}
+            <SelectPrimitive.Value placeholder={placeholder} />
+          </span>
           <SelectPrimitive.Icon asChild>
             <ChevronDown
               className={clsx(
@@ -196,21 +200,19 @@ export function Select({
                   }}
                   value={option.value}
                 >
-                  <SelectPrimitive.ItemText>
-                    {icon === 'map-pin' ? (
-                      <span className="inline-flex items-center gap-2.5">
-                        <MapPin
-                          aria-hidden
-                          className="shrink-0 text-contrast-400 transition-colors group-data-[highlighted]:text-[#9f3632] group-data-[state=checked]:text-[#9f3632]"
-                          size={15}
-                          strokeWidth={2}
-                        />
-                        {option.label}
-                      </span>
-                    ) : (
-                      option.label
+                  {/* The pin sits outside ItemText: Radix copies ItemText into the closed field,
+                      which already draws its own pin. */}
+                  <span className="inline-flex min-w-0 items-center gap-2.5">
+                    {icon === 'map-pin' && (
+                      <MapPin
+                        aria-hidden
+                        className="shrink-0 text-contrast-400 transition-colors group-data-[highlighted]:text-[#9f3632] group-data-[state=checked]:text-[#9f3632]"
+                        size={15}
+                        strokeWidth={2}
+                      />
                     )}
-                  </SelectPrimitive.ItemText>
+                    <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                  </span>
                   {option.priceAdjustment != null && (
                     <span className="shrink-0 text-xs font-normal tabular-nums @4xl:text-sm">
                       {option.priceAdjustment}
