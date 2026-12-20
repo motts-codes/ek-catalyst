@@ -34,7 +34,7 @@ export const SITEMAP: SitemapGroup[] = [
       { label: 'How ready-to-assemble works', href: '/mykitchen/what-are-rta-cabinets' },
       { label: 'How assembled works', href: '/mykitchen/what-are-assembled-cabinets' },
       { label: 'Kitchen estimator', href: '/mykitchen/price-my-kitchen' },
-      { label: 'Visualizer', href: '/mykitchen/visualize-my-kitchen' },
+      // Visualizer (/mykitchen/visualize-my-kitchen) parked until the tool ships (20 Dec 2026).
       { label: 'Free design consult', href: '/mykitchen/free-design-consult' },
       { label: 'Book a showroom appointment', href: '/book' },
       { label: 'Order samples', href: '/samples' },

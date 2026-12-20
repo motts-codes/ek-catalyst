@@ -472,7 +472,7 @@ const menu: MenuItem[] = [
             image: nav('kitchen-estimator', 'The estimator on a phone'),
           },
           // Kitchen Visualizer (/mykitchen/visualize-my-kitchen) is off the menu at the client's
-          // request (18 Dec 2026); the page stays reachable by URL.
+          // request (18 Dec 2026) and the page itself is parked (404) since 20 Dec 2026.
           {
             label: 'Order Samples',
             href: '/samples',

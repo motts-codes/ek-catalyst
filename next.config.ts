@@ -151,9 +151,10 @@ export default async (): Promise<NextConfig> => {
           destination: '/mykitchen/price-my-kitchen',
           permanent: true,
         },
+        // The visualizer page is parked (20 Dec 2026); its old URL lands on Explore meanwhile.
         {
           source: '/mykitchen/visualizer',
-          destination: '/mykitchen/visualize-my-kitchen',
+          destination: '/mykitchen',
           permanent: true,
         },
         // The program explainers moved to question-shaped URLs (Oct 2026).

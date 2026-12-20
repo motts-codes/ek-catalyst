@@ -105,9 +105,9 @@ const EXTRA_CODE_PAGES = [
 ];
 
 // Account, cart, sign-in, search and the "thanks" pages after a form are not for search engines.
-// /industry is noindex while its project cards are placeholders (19 Dec 2026).
+// The visualizer is parked until the tool ships (20 Dec 2026; see its page.tsx).
 const NOT_FOR_SITEMAP =
-  /^\/(account|cart|login|register|gift-certificates|search|sitemap)(\/|$)|^\/industry$/;
+  /^\/(account|cart|login|register|gift-certificates|search|sitemap)(\/|$)|^\/mykitchen\/visualize-my-kitchen$/;
 
 export function staticPagePaths(): string[] {
   const paths = [...Object.keys(PAGE_META), ...EXTRA_CODE_PAGES].filter(

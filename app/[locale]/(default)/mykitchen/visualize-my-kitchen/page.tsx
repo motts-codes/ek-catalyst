@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
@@ -7,11 +8,21 @@ import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs
 import { FREE_DESIGN_HREF, SAMPLES_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = pageMeta('/mykitchen/visualize-my-kitchen');
+// Parked 20 Dec 2026 (Arun): the visualizer is about two months out, so the page is withdrawn
+// (404, noindex, out of the sitemaps) but the design below is kept as the backup. To bring it
+// back set VISUALIZER_LIVE=1 in the environment (or delete this gate) and drop the exclusions
+// in lib/seo/sitemap.ts + lib/pages/sitemap.ts.
+const VISUALIZER_LIVE = process.env.VISUALIZER_LIVE === '1';
+
+export const metadata: Metadata = pageMeta('/mykitchen/visualize-my-kitchen', {
+  robots: VISUALIZER_LIVE ? undefined : { index: false, follow: false },
+});
 
 // Reserved for the third-party visualizer embed (final phase). Until it's chosen, this page
 // sends people to the two things that answer the same question today.
 export default async function Visualizer({ params }: { params: Promise<{ locale: string }> }) {
+  if (!VISUALIZER_LIVE) notFound();
+
   const { locale } = await params;
 
   setRequestLocale(locale);
