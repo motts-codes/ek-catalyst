@@ -123,19 +123,25 @@ function FaceToggle({
   ];
 
   return (
+    // A red thumb slides between the two equal halves on click; the resting half hovers light red.
     <div
       aria-label="Show"
-      className="inline-flex rounded-full border border-contrast-200 bg-white p-0.5 text-sm"
+      className="relative grid grid-cols-2 rounded-full border border-contrast-200 bg-white p-0.5 text-sm"
       role="group"
     >
+      <span
+        aria-hidden
+        className={clsx(
+          'absolute inset-y-0.5 left-0.5 w-[calc(50%-0.125rem)] rounded-full bg-[var(--button-primary-background,#d90716)] transition-transform duration-300 ease-smooth motion-reduce:transition-none',
+          value === 'door' && 'translate-x-full',
+        )}
+      />
       {options.map((option) => (
         <button
           aria-pressed={value === option.value}
           className={clsx(
-            'rounded-full px-3.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)]',
-            value === option.value
-              ? 'bg-foreground text-white'
-              : 'text-foreground hover:bg-contrast-100',
+            'relative z-10 rounded-full px-4 py-1 text-center transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)]',
+            value === option.value ? 'text-white' : 'text-foreground hover:bg-[#fdf3f5]',
           )}
           key={option.value}
           onClick={() => onChange(option.value)}
