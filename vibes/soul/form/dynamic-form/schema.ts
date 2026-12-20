@@ -37,9 +37,9 @@ interface FormField {
   /** Show this field only while another field has the given value (e.g. a choice that only
    *  applies to one showroom). Keep such a field optional: it is hidden, not removed. */
   showWhen?: { field: string; equals: string };
-  /** A different label while another field has the given value ("Closest designer" once the
-   *  format is a video call); the first matching rule wins, else `label`. */
-  labelWhen?: Array<{ field: string; equals: string; label: string }>;
+  /** A different label (and placeholder) while another field has the given value ("Closest
+   *  designer" once the format is a video call); the first matching rule wins, else `label`. */
+  labelWhen?: Array<{ field: string; equals: string; label: string; placeholder?: string }>;
   /** The "left empty" message, when the one worded from the label does not read well. */
   requiredMessage?: string;
 }

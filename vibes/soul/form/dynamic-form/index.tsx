@@ -675,7 +675,9 @@ export function DynamicForm<F extends Field>({
   const labelled = (field: F): F => {
     const rule = field.labelWhen?.find((r) => formFields[r.field]?.value === r.equals);
 
-    return rule == null ? field : { ...field, label: rule.label };
+    if (rule == null) return field;
+
+    return { ...field, label: rule.label, placeholder: rule.placeholder ?? field.placeholder };
   };
   // For a select or slot grid with `optionsFrom`: its loader and the current values of the
   // fields it follows.

@@ -116,11 +116,12 @@ const FIELDS: Array<Field | Field[]> = [
       {
         field: 'format',
         equals: 'video',
-        label: 'Closest designer (choose a location - optional)',
+        label: 'Closest designer',
+        placeholder: "Choose designer's location",
       },
     ],
     icon: 'map-pin',
-    placeholder: 'Choose a location',
+    placeholder: 'Choose a showroom',
     options: SHOWROOM_OPTIONS,
   },
   // A real day and a real open slot, from EK's appointment calendar (lib/forms/appointment-slots.ts):
