@@ -981,6 +981,8 @@ function PurchaseButtons({
             buyNowRef.current = true;
             onSubmitterChange('buy');
           }}
+          // The tertiary loader defaults to the page foreground; Buy now is a filled dark button.
+          className="[--button-loader-icon:#ffffff]"
           showSpinner={submitter === 'buy'}
           variant="tertiary"
         >
@@ -1006,12 +1008,14 @@ function CallToOrderButton({ href }: { href: string }) {
 
 function SubmitButton({
   children,
+  className,
   disabled,
   onClick,
   showSpinner = true,
   variant = 'primary',
 }: {
   children: ReactNode;
+  className?: string;
   disabled?: boolean;
   onClick?: () => void;
   // False on the button the shopper did not press, so a submit spins only where it was started.
@@ -1022,7 +1026,7 @@ function SubmitButton({
 
   return (
     <Button
-      className="w-full"
+      className={clsx('w-full', className)}
       disabled={disabled}
       loading={pending && showSpinner}
       onClick={onClick}
