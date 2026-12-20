@@ -34,6 +34,47 @@ import { getSearchPageData } from './page-data';
 
 const compareLoader = createCompareLoader();
 
+// Our own matches for the term (collections by door style / finish, code pages, FAQ). Cached per
+// request so the strip, the product scope and the empty state share one computation.
+const getSiteMatches = cache(async (searchTerm: string): Promise<SearchMatchesData> => {
+  const tokens = searchTokens(searchTerm);
+
+  if (tokens.length === 0) return { collections: [], pages: [], faq: [] };
+
+  const [assembled, rta] = await Promise.all([
+    getCabinetLines('assembled').catch(() => []),
+    getCabinetLines('rta').catch(() => []),
+  ]);
+
+  return {
+    collections: matchCollections(tokens, assembled, rta),
+    pages: matchPages(tokens),
+    faq: matchFaq(tokens),
+  };
+});
+
+const termOf = (searchParams: SearchParams) =>
+  typeof searchParams.term === 'string' ? searchParams.term : '';
+
+// A term of two or more meaningful words that names collections ("white shaker", "grey rta")
+// narrows the product grid to those collections: BigCommerce matches any word, so left alone the
+// grid fills with countertop colours called "White". `all=1` lifts the scope (the strip links it).
+const collectionScope = cache(async (searchParams: SearchParams): Promise<number[]> => {
+  const term = termOf(searchParams);
+
+  if (searchParams.all === '1' || searchTokens(term).length < 2) return [];
+
+  const { collections } = await getSiteMatches(term);
+
+  return collections.map((line) => line.entityId);
+});
+
+const scopedSearchParams = cache(async (searchParams: SearchParams): Promise<SearchParams> => {
+  const scope = await collectionScope(searchParams);
+
+  return scope.length > 0 ? { ...searchParams, categoryIn: scope.map(String) } : searchParams;
+});
+
 const createSearchSearchParamsLoader = cache(
   async (searchParams: SearchParams, customerAccessToken?: string) => {
     const searchTerm = typeof searchParams.term === 'string' ? searchParams.term : '';
@@ -42,7 +83,11 @@ const createSearchSearchParamsLoader = cache(
       return null;
     }
 
-    const search = await fetchFacetedSearch(searchParams, undefined, customerAccessToken);
+    const search = await fetchFacetedSearch(
+      await scopedSearchParams(searchParams),
+      undefined,
+      customerAccessToken,
+    );
     const searchFacets = search.facets.items;
     const transformedSearchFacets = await facetsTransformer({
       refinedFacets: searchFacets,
@@ -114,7 +159,7 @@ export default async function Search(props: Props) {
     );
     const parsedSearchParams = loadSearchParams?.(searchParams) ?? {};
 
-    const baseParams = { ...searchParams, ...parsedSearchParams };
+    const baseParams = { ...(await scopedSearchParams(searchParams)), ...parsedSearchParams };
     const page = pageNumber(searchParams[PAGE_PARAM]);
     const { after } = await resolvePageCursor(baseParams, page, {
       currencyCode,
@@ -230,25 +275,19 @@ export default async function Search(props: Props) {
     return transformedFacets.filter((facet) => facet != null);
   });
 
-  // Our own matches (collections by door style / finish, code pages, FAQ) above BigCommerce's
-  // any-word product results. Collections come from the same cached call as the Cabinets pages.
-  const streamableSiteMatches = Streamable.from(async (): Promise<SearchMatchesData> => {
+  const streamableSiteMatches = Streamable.from(async () =>
+    getSiteMatches(termOf(await props.searchParams)),
+  );
+
+  // When the grid is narrowed to the matched collections, the strip says so and links the full
+  // any-word results.
+  const streamableScopeNote = Streamable.from(async () => {
     const searchParams = await props.searchParams;
-    const searchTerm = typeof searchParams.term === 'string' ? searchParams.term : '';
-    const tokens = searchTokens(searchTerm);
+    const scope = await collectionScope(searchParams);
 
-    if (tokens.length === 0) return { collections: [], pages: [], faq: [] };
+    if (scope.length === 0) return null;
 
-    const [assembled, rta] = await Promise.all([
-      getCabinetLines('assembled').catch(() => []),
-      getCabinetLines('rta').catch(() => []),
-    ]);
-
-    return {
-      collections: matchCollections(tokens, assembled, rta),
-      pages: matchPages(tokens),
-      faq: matchFaq(tokens),
-    };
+    return { allHref: `/search?term=${encodeURIComponent(termOf(searchParams))}&all=1` };
   });
 
   const streamableSearchTerm = Streamable.from(async () => {
@@ -291,7 +330,15 @@ export default async function Search(props: Props) {
   return (
     <>
       <Stream fallback={null} value={streamableSearchTerm}>
-        {(term) => term !== '' && <SearchMatches matches={streamableSiteMatches} term={term} />}
+        {(term) =>
+          term !== '' && (
+            <SearchMatches
+              matches={streamableSiteMatches}
+              scopeNote={streamableScopeNote}
+              term={term}
+            />
+          )
+        }
       </Stream>
       <ProductsListSection
         breadcrumbs={[

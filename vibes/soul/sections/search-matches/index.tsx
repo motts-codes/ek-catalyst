@@ -21,9 +21,16 @@ export interface SearchMatchesData {
   faq: SearchFaqMatch[];
 }
 
+export interface SearchScopeNote {
+  /** The same search without the collection scope. */
+  allHref: string;
+}
+
 interface Props {
   term: string;
   matches: Streamable<SearchMatchesData>;
+  /** Present when the product grid below is narrowed to the matched collections. */
+  scopeNote?: Streamable<SearchScopeNote | null>;
 }
 
 const headingClassName = 'font-heading text-lg font-bold leading-tight text-foreground @xl:text-xl';
@@ -31,7 +38,7 @@ const headingClassName = 'font-heading text-lg font-bold leading-tight text-fore
 // Our own matches for a search term, above BigCommerce's product results: cabinet collections
 // (door style / finish), code pages and FAQ answers. Renders nothing when nothing matches, so an
 // ordinary product search looks exactly as before.
-export function SearchMatches({ term, matches }: Props) {
+export function SearchMatches({ term, matches, scopeNote }: Props) {
   return (
     <Stream fallback={null} value={matches}>
       {({ collections, pages, faq }) => {
@@ -53,6 +60,18 @@ export function SearchMatches({ term, matches }: Props) {
                       </li>
                     ))}
                   </ul>
+                  <Stream fallback={null} value={scopeNote ?? null}>
+                    {(note) =>
+                      note != null && (
+                        <p className="mt-4 text-sm text-contrast-500">
+                          The products below are from these collections.{' '}
+                          <Link className="underline underline-offset-4" href={note.allHref}>
+                            Search all products for “{term}” instead
+                          </Link>
+                        </p>
+                      )
+                    }
+                  </Stream>
                 </div>
               )}
               {(pages.length > 0 || faq.length > 0) && (
