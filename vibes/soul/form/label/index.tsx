@@ -31,6 +31,9 @@ export function Label({
 }) {
   const t = useTranslations('Form');
   const showRequiredMark = useRequiredMarks();
+  // A label that already says "optional" in its own words ("Closest designer (choose a
+  // location - optional)") is not suffixed a second time.
+  const saysOptional = typeof children === 'string' && /\boptional\b/i.test(children);
 
   return (
     <LabelPrimitive.Root
@@ -46,15 +49,15 @@ export function Label({
     >
       {children}
       {/* Required fields get a red asterisk; optional ones keep saying so in words. */}
-      {required ? (
-        showRequiredMark && (
-          <span aria-hidden className="ml-0.5 text-[var(--button-primary-background,#d90716)]">
-            *
-          </span>
-        )
-      ) : (
-        <span className="ml-1 font-normal text-contrast-500">({t('optional')})</span>
-      )}
+      {required
+        ? showRequiredMark && (
+            <span aria-hidden className="ml-0.5 text-[var(--button-primary-background,#d90716)]">
+              *
+            </span>
+          )
+        : !saysOptional && (
+            <span className="ml-1 font-normal text-contrast-500">({t('optional')})</span>
+          )}
     </LabelPrimitive.Root>
   );
 }
