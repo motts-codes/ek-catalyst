@@ -49,7 +49,7 @@ export default async function FreeShippingOffer({
         points={[
           { icon: 'stock', label: 'Every collection' },
           { icon: 'zap', label: 'Assembled or RTA' },
-          { icon: 'returns', label: 'Curbside delivery' },
+          { icon: 'returns', label: 'Ground-floor delivery' },
           { icon: 'price', label: 'No code needed' },
         ]}
       />
@@ -78,7 +78,7 @@ export default async function FreeShippingOffer({
           {
             title: 'We call to book',
             description:
-              'Before delivery we call to agree a day, and again the night before. See our shipping page for how curbside delivery works.',
+              'Before delivery we call to agree a day, and again the night before. See our shipping page for how ground-floor delivery works.',
             image: {
               src: '/images/pages/shipping/delivery-day-phone-2.jpg',
               alt: 'A phone showing a kitchen delivery notification: your kitchen is arriving today',
@@ -97,7 +97,7 @@ export default async function FreeShippingOffer({
         body={[
           'Free shipping applies to cabinet orders with a subtotal of $2,500 or more before tax, shipped to one address in the continental United States. Assembled and ready-to-assemble cabinets from every collection qualify, including trim, panels and cabinet accessories on the same order.',
           'Countertops, appliances, windows, doors and samples-only orders are excluded; their delivery is priced separately. Showroom pickup orders are unaffected, since there is nothing to ship.',
-          'Delivery is curbside. Inside delivery, carry-up and installation are not included.',
+          "Delivery is to the ground floor. Getting items to another floor, assembly and installation aren't included.",
           'If part of an order is returned and the remaining subtotal falls below $2,500, the standard shipping charge may be deducted from the refund. Express Kitchens may change or end the offer at any time; orders already placed are honored.',
         ]}
         kicker="The terms, in plain words"
@@ -118,7 +118,7 @@ export default async function FreeShippingOffer({
             },
             {
               q: 'Is delivery inside the house?',
-              a: 'Delivery is curbside, to the end of your driveway or the building entrance. Have a helper ready for the heavier boxes.',
+              a: "Delivery is to the ground floor, at your driveway or the building entrance. Getting items to another floor isn't included, so have a helper ready for the heavier boxes.",
             },
           ],
         }}

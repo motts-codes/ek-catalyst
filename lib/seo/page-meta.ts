@@ -115,7 +115,7 @@ export const PAGE_META = {
   '/offers-freeshipping': {
     title: 'Free Shipping on Kitchen Cabinet Orders of $2,500+',
     description:
-      'Save on delivery with free curbside shipping on qualifying kitchen cabinet orders across the contiguous US. Check eligibility and shipping terms.',
+      'Save on delivery with free ground-floor shipping on qualifying kitchen cabinet orders across the contiguous US. Check eligibility and shipping terms.',
   },
   '/price-match-guarantee': {
     title: 'Kitchen Cabinet Price Match: Beat Your Quote or Get $500 Credit',
@@ -253,7 +253,7 @@ export const PAGE_META = {
   '/shipping-policy': {
     title: 'Express Kitchens Shipping Policy | Delivery & Pickup',
     description:
-      'Review cabinet shipping options, curbside delivery requirements, order handling, pickup at our Bristol facility and delivery-related policies.',
+      'Review cabinet shipping options, ground-floor delivery requirements, order handling, pickup at our Bristol facility and delivery-related policies.',
   },
   '/showrooms': {
     title: 'Kitchen Cabinet Showrooms in Connecticut | 6 Locations',

@@ -115,7 +115,7 @@ export default async function ShippingPolicy({ params }: { params: Promise<{ loc
       <div className="scroll-mt-24" id="cost" />
       <DeliveryLadder
         columns={['Order total', 'Shipping']}
-        description="Free shipping applies to orders of $2,500 or more after discounts, delivered curbside by freight to a standard-access address in the contiguous 48 states."
+        description="Free shipping applies to orders of $2,500 or more after discounts, delivered by freight to the ground floor of a standard-access address in the contiguous 48 states."
         inline
         look="minimal"
         narrow
@@ -137,7 +137,7 @@ export default async function ShippingPolicy({ params }: { params: Promise<{ loc
           {
             title: 'Delivery is to the ground floor',
             description:
-              "The driver brings the pallet to your curb or driveway. Moving it inside or upstairs is up to you, so have a helper ready, since cabinets can weigh over 100 lb. Delivery inside your home and assembly aren't included unless you add them to your order.",
+              "Delivery is to the ground floor: the driver brings the pallet to your curb or driveway. Getting items to another floor, assembly and installation aren't included, so have a helper ready, since cabinets can weigh over 100 lb.",
           },
           {
             title: 'Check before the driver leaves',
