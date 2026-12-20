@@ -182,11 +182,12 @@ export function Gallery({
             <button
               aria-pressed={i === active}
               // The thumbnail's alt text names the button (what the photo shows). Thin brand-red outline on the active thumbnail with 2px of white inside it — the
-              // same treatment as the PDP gallery and the finish swatches.
+              // same treatment as the PDP gallery and the finish swatches. The rest get a light grey
+              // outline: most photos are white kitchens on a white page (Arun, 20 Dec 2026).
               className={`size-16 rounded-xl border p-[2px] transition-colors ${
                 i === active
                   ? 'border-[var(--button-primary-background,#d90716)]'
-                  : 'border-transparent hover:border-contrast-200'
+                  : 'border-contrast-200 hover:border-contrast-300'
               }`}
               key={src}
               onClick={() => {

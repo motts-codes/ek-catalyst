@@ -53,6 +53,8 @@ export interface ProductGalleryProps {
  *   --product-gallery-focus: hsl(var(--primary));
  *   --product-gallery-image-background: hsl(var(--contrast-100));
  *   --product-gallery-image-border: hsl(var(--contrast-100));
+ *   --product-gallery-image-border: hsl(var(--contrast-200));
+ *   --product-gallery-image-border-hover: hsl(var(--contrast-300));
  *   --product-gallery-image-border-active: hsl(var(--foreground));
  *   --product-gallery-load-more: hsl(var(--foreground));
  * }
@@ -342,9 +344,11 @@ export function ProductGallery({
                 className={clsx(
                   // 2px of white between the photo and the outline, matching the swatch rings.
                   'h-12 w-12 shrink-0 rounded-lg border p-[2px] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--product-gallery-focus,hsl(var(--primary)))] focus-visible:ring-offset-2 @md:h-16 @md:w-16',
+                  // Inactive thumbnails keep a light grey outline so white photos on the white
+                  // page still read as tiles (Arun, 20 Dec 2026).
                   index === selectedIndex
                     ? 'border-[var(--product-gallery-image-border-active,hsl(var(--foreground)))]'
-                    : 'border-transparent',
+                    : 'border-[var(--product-gallery-image-border,hsl(var(--contrast-200)))] hover:border-[var(--product-gallery-image-border-hover,hsl(var(--contrast-300)))]',
                 )}
                 key={index}
                 onClick={() => {
