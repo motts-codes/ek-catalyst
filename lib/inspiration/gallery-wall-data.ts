@@ -19,6 +19,10 @@ export interface WallKitchen {
   href: string;
   image: { src: string; alt: string };
   door?: { src: string; alt: string };
+  /** Every line this photo stands for ("Euro Max", "Euro Value" share one kitchen). */
+  lines: string[];
+  /** One link per collection the photo stands for, in line order. */
+  links: Array<{ line: string; collection: string; href: string }>;
 }
 
 // The colour filter's chips, in display order; a kitchen may sit under several.
@@ -33,8 +37,6 @@ export const WALL_COLORS: Array<{ value: string; label: string }> = [
   { value: 'green', label: 'Green' },
   { value: 'red', label: 'Red' },
 ];
-
-const WALL_COLOR_VALUES = new Set(WALL_COLORS.map((c) => c.value));
 
 function colorsOf(finish: string | undefined): string[] {
   if (!finish) return [];
@@ -57,9 +59,12 @@ function slugOf(href: string): string {
 }
 
 function kitchensOf(line: CabinetLine): WallKitchen[] {
+  const productLine = line.productLine ?? '';
   const base = {
     collection: line.name,
     line: line.productLine,
+    lines: productLine ? [productLine] : [],
+    links: [{ line: productLine, collection: line.name, href: line.href }],
     style: line.facets?.style,
     construction: line.facets?.construction,
     href: line.href,
@@ -113,13 +118,32 @@ export function galleryWall(assembled: CabinetLine[], rta: CabinetLine[]): WallK
 
     return true;
   });
-  const seenPhoto = new Set<string>();
+  // A photo shared between lines (Euro Max and Euro Value use the same kitchens) is one tile
+  // that names both and links to both collections.
+  const byPhoto = new Map<string, WallKitchen>();
 
-  return lines.flatMap(kitchensOf).filter((kitchen) => {
-    if (seenPhoto.has(kitchen.image.src)) return false;
+  lines.flatMap(kitchensOf).forEach((kitchen) => {
+    const first = byPhoto.get(kitchen.image.src);
 
-    seenPhoto.add(kitchen.image.src);
+    if (first == null) {
+      byPhoto.set(kitchen.image.src, kitchen);
 
-    return kitchen.colors.every((c) => WALL_COLOR_VALUES.has(c));
+      return;
+    }
+
+    first.lines = [...new Set([...first.lines, ...kitchen.lines])];
+    first.links = [...first.links, ...kitchen.links];
+    first.name = sharedName(first);
   });
+
+  return [...byPhoto.values()];
+}
+
+// "Euro Max / Euro Value Eden · Beige Textile": the lines joined, then the rest of the name.
+function sharedName(kitchen: WallKitchen): string {
+  const rest =
+    kitchen.links[0]?.collection.replace(/^(Euro Max|Euro Value)\s+/, '') ?? kitchen.collection;
+  const finish = kitchen.finish ? ` · ${kitchen.finish}` : '';
+
+  return `${kitchen.lines.join(' / ')} ${rest}${finish}`;
 }

@@ -33,12 +33,12 @@ export function KitchenWall({ kitchens, colors, className }: Props) {
   const [open, setOpen] = useState<WallKitchen | null>(null);
 
   const styles = useMemo(() => distinct(kitchens.map((k) => k.style)), [kitchens]);
-  const lines = useMemo(() => distinct(kitchens.map((k) => k.line)), [kitchens]);
+  const lines = useMemo(() => distinct(kitchens.flatMap((k) => k.lines)), [kitchens]);
   const shown = kitchens.filter(
     (k) =>
       (filters.style === ALL || k.style === filters.style) &&
       (filters.color === ALL || k.colors.includes(filters.color)) &&
-      (filters.line === ALL || k.line === filters.line),
+      (filters.line === ALL || k.lines.includes(filters.line)),
   );
   const colorChips = colors.filter((c) => kitchens.some((k) => k.colors.includes(c.value)));
   const set = (key: keyof Filters, value: string) =>
@@ -199,7 +199,7 @@ function Tile({ kitchen, onOpen }: { kitchen: WallKitchen; onOpen: () => void })
               {kitchen.name}
             </span>
             <span className="block truncate text-xs text-contrast-500">
-              {[kitchen.style, kitchen.line].filter(Boolean).join(' · ')}
+              {[kitchen.style, kitchen.lines.join(' / ')].filter(Boolean).join(' · ')}
             </span>
           </span>
         </span>
@@ -211,11 +211,11 @@ function Tile({ kitchen, onOpen }: { kitchen: WallKitchen; onOpen: () => void })
 function Details({ kitchen, onClose }: { kitchen: WallKitchen | null; onClose: () => void }) {
   const facts: Array<[string, string | undefined]> = kitchen
     ? [
-        ['Collection', kitchen.collection],
+        ['Collection', kitchen.links.map((l) => l.collection).join(' / ')],
         ['Finish', kitchen.finish],
         ['Door style', kitchen.style],
         ['Construction', kitchen.construction],
-        ['Line', kitchen.line],
+        ['Line', kitchen.lines.join(' / ')],
       ]
     : [];
   const shown = facts.filter((f): f is [string, string] => typeof f[1] === 'string' && f[1] !== '');
@@ -273,10 +273,26 @@ function Details({ kitchen, onClose }: { kitchen: WallKitchen | null; onClose: (
                 </div>
               ))}
             </dl>
+            {/* One button per collection the photo stands for: "View Euro Max" and "View Euro
+                Value" when two lines share the kitchen, else the single "View collection". */}
             <div className="mt-5 flex flex-wrap gap-3 @3xl:mt-auto @3xl:pt-5">
-              <ButtonLink href={kitchen.href} shape="pill" size="small" variant="primary">
-                View collection
-              </ButtonLink>
+              {kitchen.links.length > 1 ? (
+                kitchen.links.map((link) => (
+                  <ButtonLink
+                    href={link.href}
+                    key={link.href}
+                    shape="pill"
+                    size="small"
+                    variant="primary"
+                  >
+                    View {link.line}
+                  </ButtonLink>
+                ))
+              ) : (
+                <ButtonLink href={kitchen.href} shape="pill" size="small" variant="primary">
+                  View collection
+                </ButtonLink>
+              )}
             </div>
           </div>
         </div>
