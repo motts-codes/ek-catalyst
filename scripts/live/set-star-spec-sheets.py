@@ -12,7 +12,7 @@ import argparse, json, os, sys, time, urllib.parse
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from lib.bc_guard import Guard  # noqa: E402
 
-CDN = 'https://cdn11.bigcommerce.com/s-4smdoosoqx/product_images/Spec_Sheets/Star%20Cabinets/'
+CDN = 'https://cdn11.bigcommerce.com/s-dsdbflh9ev/product_images/Spec_Sheets/Star%20Cabinets/'
 
 # category id -> file stem (the client's naming); assembled lives in Star/, RTA in Star RTA/.
 STAR = {
