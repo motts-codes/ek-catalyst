@@ -14,17 +14,27 @@ const FiltersVisibility = createContext<{ visible: boolean; toggle: () => void }
   toggle: () => undefined,
 });
 
-// Desktop show/hide for the filters sidebar. Visible by default; the choice is remembered in the
-// browser (a per-viewer convenience, so it's read after mount to keep server and client markup
-// identical). Below @3xl the sidebar is a slide-in panel with its own trigger, untouched by this.
-export function FiltersVisibilityProvider({ children }: { children: ReactNode }) {
-  const [visible, setVisible] = useState(true);
+// Desktop show/hide for the filters sidebar. Visible by default (search results start hidden);
+// the choice is remembered in the browser (a per-viewer convenience, so it's read after mount to
+// keep server and client markup identical). Below @3xl the sidebar is a slide-in panel with its
+// own trigger, untouched by this.
+export function FiltersVisibilityProvider({
+  children,
+  defaultVisible = true,
+}: {
+  children: ReactNode;
+  defaultVisible?: boolean;
+}) {
+  const [visible, setVisible] = useState(defaultVisible);
 
   useEffect(() => {
     try {
-      if (window.localStorage.getItem(STORAGE_KEY) === 'false') setVisible(false);
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+
+      if (stored === 'false') setVisible(false);
+      if (stored === 'true') setVisible(true);
     } catch {
-      // Storage unavailable (private mode, blocked): stay visible.
+      // Storage unavailable (private mode, blocked): keep the default.
     }
   }, []);
 

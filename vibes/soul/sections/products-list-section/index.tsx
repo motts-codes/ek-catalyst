@@ -99,6 +99,8 @@ interface Props {
   hideFilters?: boolean;
   /** With hideFilters: still offer the phone drawer (its own filter groups), no desktop sidebar. */
   phoneFilters?: boolean;
+  /** Desktop sidebar starts closed; "Show filters" opens it (search results). */
+  filtersStartHidden?: boolean;
   /** Phones show the "N products" count where the heading would be (the hideHeader look). */
   phoneCountHeader?: boolean;
   /** Link-based filters: the listing with all of them cleared ("Clear all filters" in the panel). */
@@ -153,6 +155,7 @@ export function ProductsListSection({
   resetFiltersLabel,
   hideFilters = false,
   phoneFilters = false,
+  filtersStartHidden = false,
   phoneCountHeader = false,
   resetFiltersHref,
   hideSearch = false,
@@ -175,7 +178,7 @@ export function ProductsListSection({
   const Heading = headingLevel === 2 ? 'h2' : 'h1';
 
   return (
-    <FiltersVisibilityProvider>
+    <FiltersVisibilityProvider defaultVisible={!filtersStartHidden}>
       {/* `products`: pagination links land here (scroll-mt clears the sticky header). */}
       <div
         className="group/products-list-section scroll-mt-24 bg-[#f9fafd] @container"
