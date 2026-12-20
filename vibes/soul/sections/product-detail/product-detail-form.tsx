@@ -278,6 +278,18 @@ export function ProductDetailForm<F extends Field>({
   // spinning through the cart refresh and the checkout hand-off instead of going quiet first.
   const [leavingForCheckout, setLeavingForCheckout] = useState(false);
 
+  // Back from checkout restores this page from the browser's back-forward cache with its state
+  // intact, which would leave Buy now spinning. `pageshow` with `persisted` is that restore.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setLeavingForCheckout(false);
+    };
+
+    window.addEventListener('pageshow', onPageShow);
+
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
   useEffect(() => {
     if (lastResult?.status === 'success') {
       const isBuyNow = buyNowRef.current;
