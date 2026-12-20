@@ -1043,6 +1043,7 @@ function DynamicFormField({
       return (
         <Select
           errors={formField.errors}
+          icon={field.icon}
           key={field.name}
           label={field.label}
           name={formField.name}

@@ -115,6 +115,7 @@ const FIELDS: Array<Field | Field[]> = [
     labelWhen: [
       { field: 'format', equals: 'video', label: 'Closest designer (choose a location)' },
     ],
+    icon: 'map-pin',
     placeholder: 'Choose a location',
     options: SHOWROOM_OPTIONS,
   },

@@ -54,6 +54,8 @@ type SelectField = {
   type: 'select';
   options: Array<{ label: string; value: string }>;
   defaultValue?: string;
+  /** A pin before the value and each row (a list of showrooms). */
+  icon?: 'map-pin';
   /**
    * Options come from the form's `optionLoaders[name]`, asked again whenever one of these fields
    * changes (a time slot that depends on the showroom and the day). `options` is then the list

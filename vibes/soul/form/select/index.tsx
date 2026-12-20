@@ -2,7 +2,7 @@
 
 import * as SelectPrimitive from '@radix-ui/react-select';
 import { clsx } from 'clsx';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, MapPin } from 'lucide-react';
 import * as React from 'react';
 
 import { FieldError } from '@/vibes/soul/form/field-error';
@@ -20,6 +20,8 @@ export type Props = {
   // priceAdjustment: a short note shown right-aligned in the list ("+$1.00"); the chosen value's
   // trigger text stays the bare label.
   options: Array<{ label: string; value: string; priceAdjustment?: string }>;
+  /** A pin before the chosen value and each row, for a list of places (showrooms). */
+  icon?: 'map-pin';
   className?: string;
   errors?: string[];
   onFocus?: (e: React.FocusEvent<HTMLButtonElement>) => void;
@@ -73,6 +75,7 @@ export function Select({
   hideLabel = false,
   name,
   pending = false,
+  icon,
   placeholder = 'Select an item',
   variant = 'rectangle',
   options,
@@ -131,6 +134,14 @@ export function Select({
           onBlur={onBlur}
           onFocus={onFocus}
         >
+          {icon === 'map-pin' && (
+            <MapPin
+              aria-hidden
+              className="mr-2 shrink-0 text-contrast-400"
+              size={16}
+              strokeWidth={2}
+            />
+          )}
           <SelectPrimitive.Value placeholder={placeholder} />
           <SelectPrimitive.Icon asChild>
             <ChevronDown
@@ -172,7 +183,7 @@ export function Select({
               {options.map((option) => (
                 <SelectPrimitive.Item
                   className={clsx(
-                    'flex w-full cursor-default select-none items-baseline justify-between gap-6 rounded-xl px-3 py-2 text-sm font-medium outline-none transition-colors @4xl:text-base',
+                    'group flex w-full cursor-default select-none items-baseline justify-between gap-6 rounded-xl px-3 py-2 text-sm font-medium outline-none transition-colors @4xl:text-base',
                     {
                       light:
                         'text-[var(--select-light-item-text,hsl(var(--contrast-400)))] hover:bg-[var(--select-light-item-background-hover,#fdf3f5)] hover:text-[var(--select-light-item-text-hover,hsl(var(--foreground)))] focus-visible:bg-[var(--select-light-item-background-focus,#fdf3f5)] focus-visible:text-[var(--select-light-item-text-focus,hsl(var(--foreground)))] data-[highlighted]:bg-[var(--select-light-item-background-focus,#fdf3f5)] data-[highlighted]:text-[var(--select-light-item-text-focus,hsl(var(--foreground)))] data-[state=checked]:text-[var(--select-light-item-checked-text-focus,hsl(var(--foreground)))]',
@@ -185,7 +196,21 @@ export function Select({
                   }}
                   value={option.value}
                 >
-                  <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                  <SelectPrimitive.ItemText>
+                    {icon === 'map-pin' ? (
+                      <span className="inline-flex items-center gap-2.5">
+                        <MapPin
+                          aria-hidden
+                          className="shrink-0 text-contrast-400 transition-colors group-data-[highlighted]:text-[#9f3632] group-data-[state=checked]:text-[#9f3632]"
+                          size={15}
+                          strokeWidth={2}
+                        />
+                        {option.label}
+                      </span>
+                    ) : (
+                      option.label
+                    )}
+                  </SelectPrimitive.ItemText>
                   {option.priceAdjustment != null && (
                     <span className="shrink-0 text-xs font-normal tabular-nums @4xl:text-sm">
                       {option.priceAdjustment}
