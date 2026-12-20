@@ -457,6 +457,8 @@
       "subTotal": "Subtotal",
       "discounts": "Discounts",
       "tax": "Tax",
+      "taxPendingZip": "Enter your ZIP above",
+      "taxCalculating": "Calculating…",
       "totalIncludesTax": "Includes {tax} tax",
       "total": "Total",
       "CouponCode": {

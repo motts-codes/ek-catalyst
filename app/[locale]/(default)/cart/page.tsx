@@ -122,6 +122,26 @@ const getAnalyticsData = async (cartId: string) => {
   });
 };
 
+// The tax row's text: the figure once BigCommerce has an address to tax against, "Calculating"
+// while the remembered ZIP is being quoted on load, else a prompt for the ZIP.
+function taxValue({
+  amount,
+  hasAddress,
+  estimating,
+  pendingLabel,
+  calculatingLabel,
+}: {
+  amount: string;
+  hasAddress: boolean;
+  estimating: boolean;
+  pendingLabel: string;
+  calculatingLabel: string;
+}): string {
+  if (hasAddress) return amount;
+
+  return estimating ? calculatingLabel : pendingLabel;
+}
+
 // eslint-disable-next-line complexity
 export default async function Cart({ params }: Props) {
   const { locale } = await params;
@@ -437,13 +457,21 @@ export default async function Cart({ params }: Props) {
               })),
             ].filter(exists),
             // Rendered under the shipping block: tax depends on the destination and the carrier.
+            // BigCommerce only works it out once the cart has an address, so until then the row
+            // says so instead of showing $0.00, which read as "no tax" (Arun, 20 Dec 2026).
             tax:
               !taxIncluded && checkout?.taxTotal
                 ? {
                     label: t('CheckoutSummary.tax'),
-                    value: format.number(checkout.taxTotal.value, {
-                      style: 'currency',
-                      currency: cart.currencyCode,
+                    value: taxValue({
+                      amount: format.number(checkout.taxTotal.value, {
+                        style: 'currency',
+                        currency: cart.currencyCode,
+                      }),
+                      hasAddress: Boolean(savedAddress) && !staleAddress,
+                      estimating: Boolean(autoEstimate),
+                      pendingLabel: t('CheckoutSummary.taxPendingZip'),
+                      calculatingLabel: t('CheckoutSummary.taxCalculating'),
                     }),
                   }
                 : undefined,
