@@ -277,7 +277,7 @@ function Tile({
   return (
     <button
       aria-label={`${kitchen.name}: see details`}
-      className="group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#f3f2ee] text-left [perspective:1200px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-2"
+      className="group relative block aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#f3f2ee] text-left [perspective:1200px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--button-primary-background,#d90716)] focus-visible:ring-offset-2 @2xl:rounded-2xl"
       onClick={onOpen}
       type="button"
     >
