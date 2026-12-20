@@ -156,7 +156,7 @@ function FilterSelect({
       label={label}
       name={label}
       onValueChange={(next) => onPick(next === ALL_OPTION ? ALL : next)}
-      options={[{ label: `All ${label.toLowerCase()}s`, value: ALL_OPTION }, ...options]}
+      options={[{ label, value: ALL_OPTION }, ...options]}
       placeholder={label}
       value={value === ALL ? ALL_OPTION : value}
       variant="rectangle"
