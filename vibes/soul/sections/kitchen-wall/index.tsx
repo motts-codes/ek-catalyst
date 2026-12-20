@@ -51,7 +51,7 @@ export function KitchenWall({ kitchens, colors, className }: Props) {
   return (
     <section className={clsx('@container', className)}>
       <div className="mx-auto max-w-screen-2xl px-6 @xl:px-9 @4xl:px-14">
-        <div className="flex flex-col gap-4 border-b border-contrast-100 pb-6">
+        <div className="flex flex-col gap-4">
           <ChipRow
             label="Door style"
             onPick={(v) => set('style', v)}
@@ -72,7 +72,8 @@ export function KitchenWall({ kitchens, colors, className }: Props) {
             value={filters.line}
           />
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <FaceToggle onChange={setFace} value={face} />
           <p aria-live="polite" className="text-sm text-contrast-500">
             {shown.length} {shown.length === 1 ? 'kitchen' : 'kitchens'}
             {active && (
@@ -88,7 +89,6 @@ export function KitchenWall({ kitchens, colors, className }: Props) {
               </>
             )}
           </p>
-          <FaceToggle onChange={setFace} value={face} />
         </div>
         <ul className="mt-5 grid grid-cols-2 gap-3 @2xl:grid-cols-3 @2xl:gap-5">
           {shown.map((kitchen) => (
