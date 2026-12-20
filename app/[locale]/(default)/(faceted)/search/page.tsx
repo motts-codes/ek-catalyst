@@ -3,15 +3,24 @@ import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/serve
 import { createLoader, SearchParams } from 'nuqs/server';
 import { cache } from 'react';
 
-import { Streamable } from '@/vibes/soul/lib/streamable';
+import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
 import { createCompareLoader } from '@/vibes/soul/primitives/compare-drawer/loader';
 import { ProductsListSection } from '@/vibes/soul/sections/products-list-section';
 import { getFilterParsers } from '@/vibes/soul/sections/products-list-section/filter-parsers';
+import { SearchMatches, type SearchMatchesData } from '@/vibes/soul/sections/search-matches';
 import { getSessionCustomerAccessToken } from '~/auth';
 import { facetsTransformer } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
+import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
+import {
+  hasSiteMatches,
+  matchCollections,
+  matchFaq,
+  matchPages,
+  searchTokens,
+} from '~/lib/search/site-matches';
 import { pageMeta } from '~/lib/seo/page-meta';
 import { cardWishlistAction } from '~/lib/wishlist/card-wishlist-action';
 import { getSavedItems } from '~/lib/wishlist/saved-items';
@@ -221,6 +230,40 @@ export default async function Search(props: Props) {
     return transformedFacets.filter((facet) => facet != null);
   });
 
+  // Our own matches (collections by door style / finish, code pages, FAQ) above BigCommerce's
+  // any-word product results. Collections come from the same cached call as the Cabinets pages.
+  const streamableSiteMatches = Streamable.from(async (): Promise<SearchMatchesData> => {
+    const searchParams = await props.searchParams;
+    const searchTerm = typeof searchParams.term === 'string' ? searchParams.term : '';
+    const tokens = searchTokens(searchTerm);
+
+    if (tokens.length === 0) return { collections: [], pages: [], faq: [] };
+
+    const [assembled, rta] = await Promise.all([
+      getCabinetLines('assembled').catch(() => []),
+      getCabinetLines('rta').catch(() => []),
+    ]);
+
+    return {
+      collections: matchCollections(tokens, assembled, rta),
+      pages: matchPages(tokens),
+      faq: matchFaq(tokens),
+    };
+  });
+
+  const streamableSearchTerm = Streamable.from(async () => {
+    const searchParams = await props.searchParams;
+
+    return typeof searchParams.term === 'string' ? searchParams.term : '';
+  });
+
+  // With site matches above an empty grid, point at them instead of "check the spelling".
+  const streamableEmptySubtitle = Streamable.from(async () =>
+    hasSiteMatches(await streamableSiteMatches)
+      ? t('Search.Empty.subtitleWithMatches')
+      : t('Search.Empty.subtitle'),
+  );
+
   const streamableCompareProducts = Streamable.from(async () => {
     const searchParams = await props.searchParams;
     const customerAccessToken = await getSessionCustomerAccessToken();
@@ -246,48 +289,55 @@ export default async function Search(props: Props) {
   });
 
   return (
-    <ProductsListSection
-      breadcrumbs={[
-        { label: t('Search.Breadcrumbs.home'), href: '/' },
-        { label: t('Search.Breadcrumbs.search'), href: `#` },
-      ]}
-      compareLabel={t('Compare.compare')}
-      compareProducts={streamableCompareProducts}
-      countLabel={streamableCountLabel}
-      density="compact"
-      emptyStateSubtitle={t('Search.Empty.subtitle')}
-      emptyStateTitle={t('Search.Empty.title')}
-      filterLabel={t('FacetedSearch.filters')}
-      filters={streamableFilters}
-      filtersPanelTitle={t('FacetedSearch.filters')}
-      hideActiveTerm
-      maxCompareLimitMessage={t('Compare.maxCompareLimit')}
-      maxItems={MAX_COMPARE_LIMIT}
-      pagination={streamablePagination}
-      products={streamableProducts}
-      rangeFilterApplyLabel={t('FacetedSearch.Range.apply')}
-      removeLabel={t('Compare.remove')}
-      resetFiltersLabel={t('FacetedSearch.resetFilters')}
-      savedItems={Streamable.from(async () => getSavedItems(await getSessionCustomerAccessToken()))}
-      showCompare={productComparisonsEnabled}
-      showRating={showRating}
-      sortDefaultValue="featured"
-      sortLabel={t('SortBy.sortBy')}
-      sortOptions={[
-        { value: 'featured', label: t('SortBy.featuredItems') },
-        { value: 'newest', label: t('SortBy.newestItems') },
-        { value: 'best_selling', label: t('SortBy.bestSellingItems') },
-        { value: 'a_to_z', label: t('SortBy.aToZ') },
-        { value: 'z_to_a', label: t('SortBy.zToA') },
-        { value: 'best_reviewed', label: t('SortBy.byReview') },
-        { value: 'lowest_price', label: t('SortBy.priceAscending') },
-        { value: 'highest_price', label: t('SortBy.priceDescending') },
-        { value: 'relevance', label: t('SortBy.relevance') },
-      ]}
-      sortParamName="sort"
-      title={streamableTitle}
-      totalCount={streamableTotalCount}
-      wishlistAction={cardWishlistAction}
-    />
+    <>
+      <Stream fallback={null} value={streamableSearchTerm}>
+        {(term) => term !== '' && <SearchMatches matches={streamableSiteMatches} term={term} />}
+      </Stream>
+      <ProductsListSection
+        breadcrumbs={[
+          { label: t('Search.Breadcrumbs.home'), href: '/' },
+          { label: t('Search.Breadcrumbs.search'), href: `#` },
+        ]}
+        compareLabel={t('Compare.compare')}
+        compareProducts={streamableCompareProducts}
+        countLabel={streamableCountLabel}
+        density="compact"
+        emptyStateSubtitle={streamableEmptySubtitle}
+        emptyStateTitle={t('Search.Empty.title')}
+        filterLabel={t('FacetedSearch.filters')}
+        filters={streamableFilters}
+        filtersPanelTitle={t('FacetedSearch.filters')}
+        hideActiveTerm
+        maxCompareLimitMessage={t('Compare.maxCompareLimit')}
+        maxItems={MAX_COMPARE_LIMIT}
+        pagination={streamablePagination}
+        products={streamableProducts}
+        rangeFilterApplyLabel={t('FacetedSearch.Range.apply')}
+        removeLabel={t('Compare.remove')}
+        resetFiltersLabel={t('FacetedSearch.resetFilters')}
+        savedItems={Streamable.from(async () =>
+          getSavedItems(await getSessionCustomerAccessToken()),
+        )}
+        showCompare={productComparisonsEnabled}
+        showRating={showRating}
+        sortDefaultValue="featured"
+        sortLabel={t('SortBy.sortBy')}
+        sortOptions={[
+          { value: 'featured', label: t('SortBy.featuredItems') },
+          { value: 'newest', label: t('SortBy.newestItems') },
+          { value: 'best_selling', label: t('SortBy.bestSellingItems') },
+          { value: 'a_to_z', label: t('SortBy.aToZ') },
+          { value: 'z_to_a', label: t('SortBy.zToA') },
+          { value: 'best_reviewed', label: t('SortBy.byReview') },
+          { value: 'lowest_price', label: t('SortBy.priceAscending') },
+          { value: 'highest_price', label: t('SortBy.priceDescending') },
+          { value: 'relevance', label: t('SortBy.relevance') },
+        ]}
+        sortParamName="sort"
+        title={streamableTitle}
+        totalCount={streamableTotalCount}
+        wishlistAction={cardWishlistAction}
+      />
+    </>
   );
 }
