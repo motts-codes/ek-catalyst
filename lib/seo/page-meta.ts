@@ -193,6 +193,11 @@ export const PAGE_META = {
     description:
       'Explore completed kitchen remodels in Connecticut homes. Discover cabinet styles, color combinations, countertop pairings and layouts for your own kitchen.',
   },
+  '/inspiration/gallery': {
+    title: 'Kitchen Gallery: Every Cabinet Style & Color in Real Kitchens',
+    description:
+      'Browse every Express Kitchens cabinet collection and color in real kitchens. Filter by door style, color or line, see the door up close and jump to the collection.',
+  },
   '/inspiration/best-sellers': {
     title: 'Best-Selling Kitchen Designs & Cabinet Collections',
     description:

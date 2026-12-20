@@ -211,7 +211,9 @@ const COLOR_FAMILIES: Array<[RegExp, string]> = [
   [/matte/i, 'matte flat'],
 ];
 
-function colorFamilies(colorName: string): string[] {
+// The plain-word families a finish name belongs to ("Painted Stratus" → ["grey"]); also drives the
+// gallery wall's colour filter.
+export function colorFamilies(colorName: string): string[] {
   return COLOR_FAMILIES.filter(([pattern]) => pattern.test(colorName)).map(([, words]) => words);
 }
 

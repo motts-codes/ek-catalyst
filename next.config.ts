@@ -116,6 +116,8 @@ export default async (): Promise<NextConfig> => {
         { source: '/sale', destination: '/promotions', permanent: true },
         // Stencil's privacy URL is the canonical one; the short /privacy route was renamed 20 Dec 2026.
         { source: '/privacy', destination: '/privacy-policy', permanent: true },
+        // The old site's gallery URL; the kitchen gallery is a code page (20 Dec 2026).
+        { source: '/inspiration-gallery', destination: '/inspiration/gallery', permanent: true },
         // Pro Program removed at the client's request (8 Nov 2026); the Pro home carries trade info.
         { source: '/pro-program', destination: '/pro', permanent: true },
         { source: '/pro-program/confirmed', destination: '/pro', permanent: true },
