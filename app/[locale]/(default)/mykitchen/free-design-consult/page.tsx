@@ -30,7 +30,7 @@ const HOW_IT_WORKS = [
   {
     title: 'You go through it together.',
     description:
-      'In a showroom (walk-ins welcome) or on a video call, Tuesday – Saturday, 9 AM – 5 PM ET. Bring a photo, your measurements, or just an idea.',
+      'In a showroom (walk-ins welcome) or on a video call. Bring a photo, your measurements, or just an idea.',
   },
   {
     title: 'You get your quote.',
