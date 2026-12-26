@@ -49,6 +49,8 @@ export interface CabinetSwatch {
 
 export interface CabinetCollectionHeaderData {
   name: string;
+  /** The page's h1 when the SEO team authored one for this program; else the name is the h1. */
+  heading?: string;
   /** The name without its colour ("Avon" for "Avon Painted White"), for "Shop Avon cabinets". */
   shortName?: string;
   /** Overview HTML — the collection's long copy (replaces the native BC category description). */
@@ -423,7 +425,7 @@ export function CabinetCollectionHeader({
                 on the name's baseline, bottom-right. */}
             <div className="flex flex-wrap items-baseline gap-2.5">
               <h1 className="m-0 font-heading text-3xl font-bold leading-tight @xl:text-4xl">
-                <CollectionTitle colors={data.colors} name={data.name} />
+                {data.heading ?? <CollectionTitle colors={data.colors} name={data.name} />}
               </h1>
               <span className="rounded-full bg-contrast-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-foreground">
                 {PROGRAM_LABEL[program]}

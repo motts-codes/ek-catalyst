@@ -11,7 +11,8 @@ Inputs (scratch files made from the Sheets API):
 
 Where each row's meta lives (same rules as apply-seo-sheet.py):
   * cabinet collection rows (URL column holds the program name, not a URL) ->
-    seo.title_<program> / seo.description_<program> metafields on the tree-3 collection category,
+    seo.title_<program> / seo.description_<program> / seo.h1_<program> metafields on the tree-3
+    collection category (h1 = the collection page heading since 26 Dec 2026),
     page /cabinets/(assembled|rta)-cabinets/<slug>
   * BC category (tree 3) -> page_title / meta_description (+ seo.h1 when the sheet has an H1)
   * code pages (/cabinets and the two program listings) -> printed as TODO for a code edit
@@ -107,9 +108,10 @@ def main():
                 status[i] = {'ok': False, 'url': derived, 'note': 'Issue: discontinued collection (per EK), not updated'}
                 continue
             if final != wanted:
-                other = 'assembled' if program == 'rta' else 'RTA'
-                status[i] = {'ok': False, 'url': derived,
-                             'note': f'Issue: not sold as {program.upper() if program == "rta" else program} on the site ({wanted} redirects to the {other} page), not updated'}
+                # Sold in the other program only: no page, no URL in the sheet (Arun, 26 Dec 2026).
+                label = 'RTA' if program == 'rta' else 'assembled'
+                status[i] = {'ok': False, 'url': '',
+                             'note': f'Issue: this collection has no {label} version on the site (sold {"assembled" if program == "rta" else "RTA"} only), no page to update'}
                 continue
             c = collections.get(slug)
             if not c:
@@ -118,7 +120,7 @@ def main():
             mfs = g.get(f"/v3/catalog/categories/{c['category_id']}/metafields?namespace=seo&limit=250")['data']
             cur = {x['key']: x for x in mfs}
             changed = []
-            for key, value in ((f'title_{program}', title), (f'description_{program}', desc)):
+            for key, value in ((f'title_{program}', title), (f'description_{program}', desc), (f'h1_{program}', h1)):
                 if not value:
                     continue
                 existing = cur.get(key)
@@ -131,8 +133,6 @@ def main():
                     writes.append(('POST', f"/v3/catalog/categories/{c['category_id']}/metafields",
                                    {'namespace': 'seo', 'key': key, 'value': value, 'permission_set': 'write_and_sf_access'}))
             note = 'Completed' + (f' ({", ".join(changed)} updated)' if changed else ' (already live)')
-            if h1:
-                note += '. H1 not applied: the collection page heading is the collection name by design'
             status[i] = {'ok': True, 'url': derived, 'note': note}
             continue
 

@@ -149,6 +149,14 @@ const CabinetCollectionQuery = graphql(`
             }
           }
         }
+        seo: metafields(namespace: "seo") {
+          edges {
+            node {
+              key
+              value
+            }
+          }
+        }
         fulfillment: metafields(namespace: "fulfillment") {
           edges {
             node {
@@ -886,8 +894,13 @@ export const getCabinetCollectionHeader = cache(
       (u): u is string => u != null && u !== '',
     );
 
+    // The SEO team's per-program page heading (seo.h1_rta / seo.h1_assembled, sheet of 26 Dec
+    // 2026); without one the header shows the collection name with its finish in red.
+    const heading = cat.seo.edges?.find((e) => e.node.key === `h1_${program}`)?.node.value.trim();
+
     return {
       name: cat.name,
+      heading: heading !== '' ? heading : undefined,
       shortName: shortCollectionName(
         cat.name,
         colors.map((c) => c.name),
