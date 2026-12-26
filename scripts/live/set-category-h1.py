@@ -45,7 +45,7 @@ H1 = {
     '/cabinet-hardware/accessories': 'Cabinet Accessories & Organizers',
     '/cabinet-hardware/handles-knobs': 'Cabinet Handles & Knobs',
     '/cabinet-hardware/tiles': 'Backsplash Tiles',
-    '/closets': 'Closet Systems',
+    '/closets': 'Closet Systems and Organizers, Ready to Assemble',
     '/countertops': 'Kitchen Countertops',
     '/countertops/granite': 'Granite Countertops',
     '/countertops/laminate': 'Laminate Countertops',
@@ -71,6 +71,7 @@ H1 = {
     '/windows/replacement/hopper-windows': 'Hopper Windows',
     '/windows/replacement/rep-vinyl-windows': 'REP Vinyl Replacement Windows',
     '/windows/replacement/slider-windows': 'Slider Windows',
+    '/windows/sliding-patio-door': 'Vinyl Sliding Patio Doors, Crystal 1600 Series',
 }
 
 

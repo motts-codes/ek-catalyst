@@ -37,7 +37,7 @@ interface Props {
 }
 
 export const metadata: Metadata = codePageMeta('/cabinets/rta-cabinets', {
-  title: '300+ RTA Kitchen Cabinet Styles In Stock Now | 0% Financing',
+  title: 'Ready-to-Assemble Kitchen Cabinets | 14 Collections',
   description:
     'Shop ready-to-assemble kitchen cabinets. Durable wood kitchen cabinets & RTA cabinetry designed for easy assembly, quality construction & affordable upgrades.',
 });

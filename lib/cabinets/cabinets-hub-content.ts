@@ -15,7 +15,8 @@ export const INSTALLER_HREF = '/find-a-pro';
 export const GLASS_DOORS_HREF = '/search?term=glass%20door%20wall%20cabinet';
 
 export const HUB_HERO = {
-  kicker: 'Kitchen cabinets',
+  // The page's h1 (SEO sheet, 26 Dec 2026).
+  kicker: 'Kitchen Cabinets: Assembled and Ready to Assemble',
   title: "The kitchen you've pictured, without the 14-week wait",
   description:
     'Framed and frameless cabinets in shaker, modern and traditional styles, made in our own factory. Choose assembled or ready to assemble: same cabinet, your call.',
