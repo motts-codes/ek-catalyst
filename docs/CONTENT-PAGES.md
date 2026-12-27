@@ -16,7 +16,7 @@ or data from BigCommerce · **[X]** = page still has placeholders the business m
 | Cabinets hub | http://localhost:3000/cabinets | Guided landing: styles → lines → program → comparison |
 | Assembled cabinets listing | http://localhost:3000/cabinets/assembled-cabinets | live |
 | RTA cabinets listing | http://localhost:3000/cabinets/rta-cabinets | live |
-| Quick Ship cabinets | http://localhost:3000/quick-ship-cabinets | |
+| Quick Ship cabinets | http://localhost:3000/quick-ship-cabinets | Withdrawn 27 Dec 2026: 404 + noindex + out of sitemaps (QUICK_SHIP_LIVE=1 restores) |
 | Cabinet hardware | http://localhost:3000/cabinet-hardware | BigCommerce category (created 10 Oct) + 3 subcategories; FAQ metafield |
 | Sinks & faucets | http://localhost:3000/sinks-faucets | BigCommerce category + Kitchen Sinks / Kitchen Faucets / Accessories; FAQs |
 | Bath | http://localhost:3000/bath | BigCommerce category + 5 subcategories; FAQ metafield |

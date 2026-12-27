@@ -105,9 +105,10 @@ const EXTRA_CODE_PAGES = [
 ];
 
 // Account, cart, sign-in, search and the "thanks" pages after a form are not for search engines.
-// The visualizer is parked until the tool ships (20 Dec 2026; see its page.tsx).
+// The visualizer is parked until the tool ships (20 Dec 2026) and Quick Ship is withdrawn
+// (27 Dec 2026); see their page.tsx files.
 const NOT_FOR_SITEMAP =
-  /^\/(account|cart|login|register|gift-certificates|search|sitemap)(\/|$)|^\/mykitchen\/visualize-my-kitchen$/;
+  /^\/(account|cart|login|register|gift-certificates|search|sitemap)(\/|$)|^\/(mykitchen\/visualize-my-kitchen|quick-ship-cabinets)$/;
 
 export function staticPagePaths(): string[] {
   const paths = [...Object.keys(PAGE_META), ...EXTRA_CODE_PAGES].filter(

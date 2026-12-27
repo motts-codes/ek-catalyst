@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 
 import { CabinetLineCard } from '@/vibes/soul/sections/cabinet-lines';
@@ -12,7 +13,15 @@ import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { FREE_DESIGN_HREF, SHOWROOMS } from '~/lib/home/home-content';
 import { pageMeta } from '~/lib/seo/page-meta';
 
-export const metadata: Metadata = pageMeta('/quick-ship-cabinets', { robots: { index: false } });
+// Withdrawn 27 Dec 2026 (Arun): Quick Ship is an in-person Factory Outlet concept (Kunal, 26 Oct
+// 2026), so the page returns 404, is noindexed and stays out of the sitemaps. The design below is
+// kept as the backup. To bring it back set QUICK_SHIP_LIVE=1 (or delete this gate), drop the
+// exclusion in lib/seo/sitemap.ts and relink it in the Cabinets menu and footer.
+const QUICK_SHIP_LIVE = process.env.QUICK_SHIP_LIVE === '1';
+
+export const metadata: Metadata = pageMeta('/quick-ship-cabinets', {
+  robots: QUICK_SHIP_LIVE ? undefined : { index: false, follow: false },
+});
 
 // The six collections EK ships next day (expresskitchens.com/ships-next-day): assembled only.
 // Matched by collection slug on the Catalyst tree. Eden and Madison exist as Euro Max and Euro
@@ -68,6 +77,8 @@ const NEXT_DAY_MORE = [
 ];
 
 export default async function QuickShip({ params }: { params: Promise<{ locale: string }> }) {
+  if (!QUICK_SHIP_LIVE) notFound();
+
   const { locale } = await params;
 
   setRequestLocale(locale);
