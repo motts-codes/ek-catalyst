@@ -269,7 +269,7 @@ export function ProductCard({
             ) : (
               <div
                 className={clsx(
-                  'break-words pl-5 pt-5 text-2xl font-bold leading-snug tracking-tighter opacity-10 transition-transform duration-500 ease-out group-hover:scale-105 @xs:text-4xl',
+                  'break-words px-5 pt-5 text-2xl font-bold leading-snug tracking-tighter opacity-10 transition-transform duration-500 ease-out group-hover:scale-105 @xs:text-4xl',
                   {
                     light: 'text-[var(--product-card-light-title,hsl(var(--foreground)))]',
                     dark: 'text-[var(--product-card-dark-title,hsl(var(--background)))]',
