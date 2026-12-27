@@ -13,6 +13,7 @@ import {
   type CollectionProgramRoute,
   parseCollectionProgramPath,
 } from '~/lib/cabinets/collection-url';
+import { discontinuedLineRedirect } from '~/lib/cabinets/discontinued-lines';
 import { kvKey, STORE_STATUS_KEY } from '~/lib/kv/keys';
 
 import { kv } from '../lib/kv';
@@ -485,6 +486,16 @@ export const withRoutes: ProxyFactory = () => {
           const { pathname } = new URL(routeReq.url);
 
           const cleanPathName = clearLocaleFromPath(pathname, locale);
+
+          // Old URLs of a discontinued cabinet line (products, collection, program paths) go to
+          // the matching listing page instead of a 404.
+          const listing = discontinuedLineRedirect(
+            programRoute ? clearLocaleFromPath(req.nextUrl.pathname, locale) : cleanPathName,
+          );
+
+          if (listing) {
+            return NextResponse.redirect(new URL(listing, req.url), redirectConfig);
+          }
 
           url = `/${locale}${cleanPathName}`;
         }
