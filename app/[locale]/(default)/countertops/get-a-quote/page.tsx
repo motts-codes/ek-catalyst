@@ -72,7 +72,8 @@ export default async function CountertopQuotePage({
         }
         image={COUNTERTOP_QUOTE_IMAGE}
         imageStyle="plain"
-        kicker="Countertops"
+        kicker="Get a Granite or Quartz Countertop Quote"
+        kickerIsHeading
         title={product ? `Request a quote for ${product}` : 'Get your countertop quote'}
       />
       <StepsRow

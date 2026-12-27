@@ -24,7 +24,7 @@ export default async function Brands({ params }: { params: Promise<{ locale: str
       <PageBreadcrumbs breadcrumbs={[{ label: 'Brands', href: '/brands' }]} />
       <PageHero
         description="Every brand we stock, from the appliances and sinks to the hardware and windows. Pick one to see all of its products."
-        kicker="Brands"
+        kicker="Shop by Brand"
         kickerIsHeading
         textOnly
         title="Shop by brand"

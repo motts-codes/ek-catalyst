@@ -66,7 +66,7 @@ export default async function CountertopPricingOffer({
           "Countertops are cut to your measurements. Online orders don't include installation. On showroom orders, we can template and install.",
           'Valid on purchases made by December 31, 2026. Express Kitchens may change or end the offer at any time. Orders already placed are honored.',
         ]}
-        title="Granite from $49.99 and quartz from $59.99 a square foot with $3,000 in cabinets"
+        title="Countertop Offer: Granite from $49.99 and Quartz from $59.99 a Square Foot"
       />
     </>
   );

@@ -169,7 +169,7 @@ export default async function Siding({
       {/* Page name in the eyebrow as the h1, the headline a promise (the Interior Doors format). */}
       <CategoryHero
         description='Double 4" vinyl lap siding in stock in Snow White, Dover Gray and Sage, $99.99 per square, ready to pick up in Bristol within 48 hours. Six more lines in 26 colors and Evolve stone veneer to order.'
-        eyebrow="Vinyl Siding"
+        eyebrow="Vinyl Siding, Quoted by the Square"
         eyebrowIsHeading
         image={CODE_PAGE_HERO_IMAGES.siding}
         imageLabel="Clapboard siding on a house, close"

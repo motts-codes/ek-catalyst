@@ -75,7 +75,7 @@ export default async function FreeApplianceOffer({
           'One credit per kitchen.',
           'Valid on purchases made by December 31, 2026. Express Kitchens may change or end the offer at any time. Orders already placed are honored.',
         ]}
-        title="Free appliance with every kitchen: up to $1,100 in appliance credit"
+        title="Free Appliance With Every Kitchen: Up to $1,100 in Appliance Credit"
       />
     </>
   );

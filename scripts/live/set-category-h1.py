@@ -25,6 +25,8 @@ NAMESPACE, KEY = 'seo', 'h1'
 
 # storefront path -> keyword H1
 H1 = {
+    # SEO sheet "Meta tags for new pages" H1 column, 27 Dec 2026.
+    '/doors': 'Interior Doors in Stock: Slab, Slab and Jamb, and Prehung',
     '/appliances': 'Kitchen Appliances',
     '/appliances/accessories': 'Appliance Accessories',
     '/appliances/air-conditioning': 'Air Conditioners',

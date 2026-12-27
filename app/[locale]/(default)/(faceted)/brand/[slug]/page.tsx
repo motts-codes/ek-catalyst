@@ -14,6 +14,7 @@ import { BreadcrumbSchema } from '~/components/seo/breadcrumb-schema';
 import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { facetsTransformer } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
+import { brandHeading } from '~/lib/brands/brand-h1';
 import { brandDisplayName, brandLogoFor } from '~/lib/brands/brand-logos';
 import { QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form';
 import { getPreferredCurrencyCode } from '~/lib/currency';
@@ -330,7 +331,7 @@ export default async function Brand(props: Props) {
           { value: 'relevance', label: t('SortBy.relevance') },
         ]}
         sortParamName="sort"
-        title={brandDisplayName(brand.name)}
+        title={brandHeading(brand.path, brand.name)}
         totalCount={streamableTotalCount}
         wishlistAction={cardWishlistAction}
       />

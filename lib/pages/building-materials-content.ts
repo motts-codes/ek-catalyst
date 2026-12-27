@@ -24,7 +24,8 @@ const page = (file: string, alt: string) => ({ src: `/images/pages/${file}`, alt
 const tile = (file: string, alt: string) => ({ src: `/images/category/tiles/${file}.webp`, alt });
 
 export const BUILDING_HERO = {
-  kicker: 'Building materials',
+  // The kicker is the page's h1 (SEO sheet "Meta tags for new pages", 27 Dec 2026).
+  kicker: 'Windows, Siding and Interior Doors',
   title: 'Finish the house, not just the kitchen',
   description:
     'Windows, siding and interior doors, in stock in Bristol at factory-direct prices. Double hung windows are $179.99 in almost any size, ready to pick up in 2 days.',

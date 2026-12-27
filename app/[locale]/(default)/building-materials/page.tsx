@@ -58,6 +58,7 @@ export default async function BuildingMaterials({
         imageHeight="medium"
         imageLabel={BUILDING_HERO.imageLabel}
         kicker={BUILDING_HERO.kicker}
+        kickerIsHeading
         plate={false}
         split="even"
         title={BUILDING_HERO.title}
