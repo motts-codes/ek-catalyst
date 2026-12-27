@@ -124,14 +124,17 @@ def find_product_local(index, row: dict):
     url_hits = [p for p in sku_hits if path_of(p['custom_url']['url']) == row['path']]
     if url_hits:
         return url_hits[0], 'sku+url'
+    # URL before a bare-SKU fallback: the store keeps variants of one SKU as separate products
+    # with a suffix ('CTO10 (Installed)', 'TCD18 (BOX)', 'KSPOP-01 Overflow'), so a sheet row
+    # whose URL points at such a product must not land on the plain-SKU sibling (27 Dec 2026).
+    if row['path']:
+        path_hits = by_path.get(row['path'], [])
+        if len(path_hits) == 1 and (not row['sku'] or (path_hits[0].get('sku') or '').upper().startswith(row['sku'].upper())):
+            return path_hits[0], 'url'
     if len(sku_hits) == 1:
         return sku_hits[0], 'sku'
     if len(sku_hits) > 1:
         return None, 'ambiguous'
-    if row['path']:
-        path_hits = by_path.get(row['path'], [])
-        if len(path_hits) == 1:
-            return path_hits[0], 'url'
     return None, 'none'
 
 
