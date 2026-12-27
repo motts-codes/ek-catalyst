@@ -1,4 +1,8 @@
-import { BigCommerceAuthError, createClient } from '@bigcommerce/catalyst-client';
+import {
+  BigCommerceAuthError,
+  BigCommerceGQLError,
+  createClient,
+} from '@bigcommerce/catalyst-client';
 
 import { getChannelIdFromLocale } from '../channels.config';
 import { backendUserAgent } from '../user-agent';
@@ -33,7 +37,7 @@ const getLocale = async () => {
   }
 };
 
-export const client = createClient({
+const baseClient = createClient({
   storefrontToken: process.env.BIGCOMMERCE_STOREFRONT_TOKEN ?? '',
   storeHash: process.env.BIGCOMMERCE_STORE_HASH ?? '',
   channelId: process.env.BIGCOMMERCE_CHANNEL_ID,
@@ -90,3 +94,62 @@ export const client = createClient({
     }
   },
 });
+
+// Next's data cache keeps whatever BigCommerce answers with HTTP 200, GraphQL errors included. A
+// passing hiccup in the storefront API ("An error occurred getting product search results",
+// 27 Dec 2026, the Cambridge collection) was therefore replayed from the cache for the whole
+// revalidate window and the page answered 500 for minutes. When a cached query comes back with
+// an error, ask again with the cache bypassed so the visitor gets a fresh answer; the stale entry
+// expires on its own.
+const wasCached = (config: unknown): boolean => {
+  if (typeof config !== 'object' || config === null || !('fetchOptions' in config)) return false;
+
+  const { fetchOptions } = config;
+
+  if (typeof fetchOptions !== 'object' || fetchOptions === null) return false;
+
+  if ('cache' in fetchOptions && typeof fetchOptions.cache === 'string') {
+    return fetchOptions.cache === 'force-cache';
+  }
+
+  return (
+    'next' in fetchOptions && typeof fetchOptions.next === 'object' && fetchOptions.next !== null
+  );
+};
+
+const withFreshRetry = (config: object): object => {
+  const fetchOptions =
+    'fetchOptions' in config && typeof config.fetchOptions === 'object' ? config.fetchOptions : {};
+
+  return { ...config, fetchOptions: { ...fetchOptions, cache: 'no-store', next: undefined } };
+};
+
+const isRetryable = (error: unknown): boolean =>
+  error instanceof BigCommerceGQLError && !(error instanceof BigCommerceAuthError);
+
+baseClient.fetch = new Proxy(baseClient.fetch, {
+  apply: async (target, thisArg, argArray) => {
+    try {
+      const result: unknown = await Reflect.apply(target, thisArg, argArray);
+
+      return result;
+    } catch (error: unknown) {
+      const config: unknown = argArray[0];
+
+      if (
+        !isRetryable(error) ||
+        !wasCached(config) ||
+        typeof config !== 'object' ||
+        config === null
+      ) {
+        throw error;
+      }
+
+      const retried: unknown = await Reflect.apply(target, thisArg, [withFreshRetry(config)]);
+
+      return retried;
+    }
+  },
+});
+
+export const client = baseClient;
