@@ -296,9 +296,9 @@ export const PAGE_META = {
       'Get help tracking your cabinet order, arranging delivery or pickup, reporting product issues and requesting returns from Express Kitchens.',
   },
   '/terms': {
-    title: 'Terms of Use | Express Kitchens',
+    title: 'Terms & Conditions | Express Kitchens',
     description:
-      'The terms for using this site and buying from Express Kitchens: orders, payment, delivery, returns, warranty, promotions and use of the site.',
+      'Review the terms governing purchases, payments, product orders and use of the Express Kitchens website before placing your order.',
   },
   '/warranty': {
     title: 'Express Kitchens Cabinet Warranty | 1-Year Coverage',
