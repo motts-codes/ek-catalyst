@@ -552,6 +552,18 @@ export function CardCta({
     return <SwatchAddToCart action={addToCartAction} id={id} option={swatchOption} />;
   }
 
+  // A colour-only product on a card without an add-to-cart action (Makeswift product lists):
+  // the colours still show and the link opens the product page on the pick.
+  if (colorOption != null) {
+    return (
+      <SwatchViewOptions
+        href={href}
+        label={optionsCtaLabel(requiredOptions)}
+        option={colorOption}
+      />
+    );
+  }
+
   // Size and colour (closet units): the colours still show, and the link carries the pick.
   const colorAmongOthers = cardColorOption(requiredOptions);
 
