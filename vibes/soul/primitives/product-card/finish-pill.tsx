@@ -16,8 +16,6 @@ import { type RequiredOption } from './options';
 import { SwatchAddToCart } from './options-cta';
 import { useCardVariant } from './variant-context';
 
-const SMALL_SWATCH_LIMIT = 6;
-
 // The finish dot at the foot of a card on a multi-colour collection page: a plain dot in the
 // page's chosen colour (the name is its tooltip and label; the header line spells it out), so each
 // card says which colour it is priced in without adding text. It opens a grid of colour dots;
@@ -75,8 +73,9 @@ export function FinishPill({ option }: { option: RequiredOption }) {
 
 // The CTA for a product whose one required option is a colour swatch. On a collection page with
 // a page-level finish: "Add to Cart" for that finish's variant (the pill below names it), or a
-// link to the product page when this cabinet is not offered in it. Elsewhere: swatches on the
-// card for a small set, else "Choose color" to the product page.
+// link to the product page when this cabinet is not offered in it. Elsewhere: the colours on the
+// card (the row scrolls past six or so) above "Add to Cart", however many there are, so a search
+// result or listing card behaves the same as a size-and-colour card (Arun, 28 Dec 2026).
 export function FinishAddToCart({
   id,
   option,
@@ -93,13 +92,7 @@ export function FinishAddToCart({
   const state = useCollectionFinish();
   const variant = useCardVariant();
 
-  if (state == null) {
-    if ((option.swatches?.length ?? 0) <= SMALL_SWATCH_LIMIT) {
-      return <SwatchAddToCart action={action} id={id} option={option} />;
-    }
-
-    return <OptionsLink href={href} label={label} />;
-  }
+  if (state == null) return <SwatchAddToCart action={action} id={id} option={option} />;
 
   const value = matchFinishValue(option.swatches, state.selected);
 
