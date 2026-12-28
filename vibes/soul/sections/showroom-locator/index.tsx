@@ -45,10 +45,27 @@ interface Props {
 const MAP_STYLE = 'mapbox://styles/mapbox/light-v11';
 const SELECTED_ZOOM = 13;
 const FIT_PADDING = 64;
+// The name labels sit to the right of their pins, so framing leaves room for them on that side.
+const LABEL_ROOM = 96;
+// Zoomed out to the whole state on a phone the labels would pile up, so below this zoom only the
+// chosen showroom keeps its label (the desktop all-six view sits above it).
+const LABEL_MIN_ZOOM = 7.5;
+const FIT_PADDING_WITH_LABELS = {
+  top: FIT_PADDING,
+  bottom: FIT_PADDING,
+  left: FIT_PADDING,
+  right: FIT_PADDING + LABEL_ROOM,
+};
 const FIT_MAX_ZOOM = 10;
 // After a ZIP search the map frames the ZIP and the nearest showroom together.
 const RESULT_MAX_ZOOM = 12;
 const FLY_MS = 1200;
+
+// A pin's label shows when the map is zoomed in enough, or when the pin is the chosen one.
+const setLabel = (element: HTMLElement, zoom: number) => {
+  element.dataset.label =
+    zoom >= LABEL_MIN_ZOOM || element.dataset.active === 'true' ? 'show' : 'hide';
+};
 
 // "Where to find us": the six showrooms on a Mapbox map with a list beside it. Pick a card or a
 // pin and the map flies there (jumps, with reduced motion); the chosen card and pin are marked.
@@ -173,6 +190,9 @@ export function ShowroomLocator({
       markers = made.map((m) => m.marker);
       setPins(made.map(({ slug, element }) => ({ slug, element })));
 
+      made.forEach((m) => setLabel(m.element, created.getZoom()));
+      created.on('zoom', () => made.forEach((m) => setLabel(m.element, created.getZoom())));
+
       const bounds = new mapboxgl.LngLatBounds();
 
       showrooms.forEach((s) => bounds.extend([s.coords.lng, s.coords.lat]));
@@ -180,7 +200,7 @@ export function ShowroomLocator({
       created.on('load', () => {
         created.resize();
         created.fitBounds(bounds, {
-          padding: FIT_PADDING,
+          padding: FIT_PADDING_WITH_LABELS,
           maxZoom: FIT_MAX_ZOOM,
           duration: reducedMotion ? 0 : 700,
         });
@@ -198,13 +218,15 @@ export function ShowroomLocator({
 
   // The chosen showroom: mark its card and pin, and fly the map there.
   useEffect(() => {
+    const map = mapRef.current;
+
     pins.forEach((pin) => {
       pin.element.dataset.active = String(pin.slug === active);
       pin.element.setAttribute('aria-pressed', String(pin.slug === active));
+      if (map) setLabel(pin.element, map.getZoom());
     });
 
     const showroom = showrooms.find((s) => s.slug === active);
-    const map = mapRef.current;
 
     if (!showroom || !map) return;
 
@@ -256,12 +278,7 @@ export function ShowroomLocator({
 
       map.fitBounds(bounds, {
         // Room for a pin above its point (and the zoom control) at the top.
-        padding: {
-          top: FIT_PADDING + 40,
-          bottom: FIT_PADDING,
-          left: FIT_PADDING,
-          right: FIT_PADDING,
-        },
+        padding: { ...FIT_PADDING_WITH_LABELS, top: FIT_PADDING + 40 },
         maxZoom: RESULT_MAX_ZOOM,
         duration: reducedMotion ? 0 : FLY_MS,
       });
@@ -294,7 +311,11 @@ export function ShowroomLocator({
       const bounds = new mapboxgl.LngLatBounds();
 
       showrooms.forEach((s) => bounds.extend([s.coords.lng, s.coords.lat]));
-      map.fitBounds(bounds, { padding: FIT_PADDING, maxZoom: FIT_MAX_ZOOM, duration: 700 });
+      map.fitBounds(bounds, {
+        padding: FIT_PADDING_WITH_LABELS,
+        maxZoom: FIT_MAX_ZOOM,
+        duration: 700,
+      });
     });
   }, [showrooms]);
 
@@ -341,7 +362,19 @@ export function ShowroomLocator({
           )}
           {/* The pin icons, drawn into the marker buttons Mapbox placed on the map. */}
           {pins.map((pin) =>
-            createPortal(<MapPin aria-hidden size={20} strokeWidth={2.25} />, pin.element),
+            createPortal(
+              <>
+                <MapPin aria-hidden size={20} strokeWidth={2.25} />
+                {/* The showroom's name beside its pin; the chosen one in the deep brand red. */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute left-full top-1/2 ml-1.5 -translate-y-1/2 whitespace-nowrap rounded-full bg-white px-2 py-0.5 font-sans text-xs font-semibold text-foreground shadow-[0_2px_8px_-2px_rgb(0_0_0/0.35)] group-data-[label=hide]/pin:hidden group-data-[active=true]/pin:bg-[#9f3632] group-data-[active=true]/pin:text-white"
+                >
+                  {showrooms.find((s) => s.slug === pin.slug)?.name}
+                </span>
+              </>,
+              pin.element,
+            ),
           )}
         </div>
         {/* The list: a row you can swipe through on phones, a column that scrolls on desktop. */}
