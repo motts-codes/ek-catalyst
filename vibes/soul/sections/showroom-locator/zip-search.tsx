@@ -37,7 +37,9 @@ export function ZipSearch({ token, onLocate, initialZip, onRemember, className }
   const [message, setMessage] = useState<string | null>(null);
   const searchedInitial = useRef(false);
 
-  // A remembered ZIP searches itself once, quietly: no error if it can't be found.
+  // A remembered ZIP searches itself once, quietly: no error if it can't be found. Once the
+  // visitor has searched, a remembered ZIP arriving later (the route re-renders after the search
+  // is saved) must not search again, or the map would fly a second time.
   useEffect(() => {
     if (!token || !initialZip || searchedInitial.current || !isUsZip(initialZip)) return;
 
@@ -63,6 +65,7 @@ export function ZipSearch({ token, onLocate, initialZip, onRemember, className }
 
     setBusy('zip');
     setMessage(null);
+    searchedInitial.current = true;
 
     try {
       const origin = await geocodeZip(value, token);
@@ -89,6 +92,7 @@ export function ZipSearch({ token, onLocate, initialZip, onRemember, className }
 
     setBusy('geo');
     setMessage(null);
+    searchedInitial.current = true;
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         setBusy('idle');

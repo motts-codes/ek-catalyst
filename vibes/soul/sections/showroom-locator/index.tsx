@@ -54,7 +54,7 @@ const FLY_MS = 1200;
 // pin and the map flies there (jumps, with reduced motion); the chosen card and pin are marked.
 // Built after Osmo Supply's store locator, in the site's own markup and look.
 export function ShowroomLocator({
-  showrooms,
+  showrooms: showroomsProp,
   token,
   initialZip,
   onRememberZip,
@@ -63,6 +63,11 @@ export function ShowroomLocator({
   description,
   id = 'locations',
 }: Props) {
+  // The list never changes while the page is open, but remembering a searched ZIP is a server
+  // action that revalidates the route, and the re-render hands this component a new array. The map
+  // is built from this first snapshot so that re-render leaves the map, its pins and the visitor's
+  // search exactly where they were (27 Dec 2026: the map used to reset a second after a search).
+  const [showrooms] = useState(showroomsProp);
   const mapNode = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapboxMap | null>(null);
   const [active, setActive] = useState<string | null>(null);
