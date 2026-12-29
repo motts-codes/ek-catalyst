@@ -128,10 +128,33 @@ function defaultOptionSelections(product: ProductForDefaults, chosen: Selection[
 
   if (required.length === 0) return [];
 
-  // Prefer the first purchasable variant's values: a combination that exists and can be bought.
-  const variant = removeEdgesAndNodes(product.variants).find(
-    (candidate) => candidate.isPurchasable,
-  );
+  // Prefer a purchasable variant that agrees with what the URL already chose (the colour from a
+  // card swatch), so the size the page opens on exists in that colour; else the first
+  // purchasable one: a combination that exists and can be bought.
+  const variants = removeEdgesAndNodes(product.variants);
+  const variantValues = (candidate: (typeof variants)[number]) =>
+    removeEdgesAndNodes(candidate.productOptions).flatMap((option) =>
+      'values' in option
+        ? removeEdgesAndNodes(option.values).map((value) => ({
+            optionEntityId: option.entityId,
+            valueEntityId: value.entityId,
+          }))
+        : [],
+    );
+  const agreesWithChosen = (candidate: (typeof variants)[number]) => {
+    const values = variantValues(candidate);
+
+    return chosen.every((selection) =>
+      values.some(
+        (value) =>
+          value.optionEntityId === selection.optionEntityId &&
+          value.valueEntityId === selection.valueEntityId,
+      ),
+    );
+  };
+  const variant =
+    variants.find((candidate) => candidate.isPurchasable && agreesWithChosen(candidate)) ??
+    variants.find((candidate) => candidate.isPurchasable);
   const fromVariant = variant
     ? removeEdgesAndNodes(variant.productOptions).flatMap((option) => {
         const valueEntityId =
@@ -232,10 +255,14 @@ export default async function Product({ params, searchParams }: Props) {
   const defaultQuantity =
     typeof options.qty === 'string' && Number(options.qty) > 0 ? Number(options.qty) : undefined;
 
+  // A repeated key (`?123=4&123=4`, from an older card link) arrives as an array: take its last
+  // value rather than dropping the whole selection.
+  const lastValue = (value: string | string[] | undefined) =>
+    Array.isArray(value) ? value[value.length - 1] : value;
   const optionValueIds = Object.keys(options)
     .map((option) => ({
       optionEntityId: Number(option),
-      valueEntityId: Number(options[option]),
+      valueEntityId: Number(lastValue(options[option])),
     }))
     .filter(
       (option) => !Number.isNaN(option.optionEntityId) && !Number.isNaN(option.valueEntityId),

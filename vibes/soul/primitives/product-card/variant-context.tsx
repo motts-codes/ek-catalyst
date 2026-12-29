@@ -200,6 +200,19 @@ export function CardImage({
   );
 }
 
+// `href` with `?optionId=valueId` set (replaced, not appended): the transformer's href may
+// already carry the listing's preferred colour, and a repeated key reaches the product page as
+// an array that it cannot parse, so the colour was dropped and the page opened on the wrong
+// variant (QA BUG-063).
+function hrefWithOption(href: string, optionId: number, valueId: string): string {
+  const [path, query = ''] = href.split('?');
+  const params = new URLSearchParams(query);
+
+  params.set(String(optionId), valueId);
+
+  return `${path}?${params.toString()}`;
+}
+
 // The card's link to the product page, carrying the chosen swatch (?optionId=valueId) so the
 // page opens on that variant.
 export function CardLink({
@@ -217,7 +230,7 @@ export function CardLink({
   const state = useCardVariant();
   const withChoice =
     state?.optionId != null && state.selected != null
-      ? `${href}${href.includes('?') ? '&' : '?'}${state.optionId}=${state.selected}`
+      ? hrefWithOption(href, state.optionId, state.selected)
       : href;
 
   return (
