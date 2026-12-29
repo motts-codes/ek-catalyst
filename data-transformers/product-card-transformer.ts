@@ -67,6 +67,14 @@ const getInventoryMessage = (
 
 // Marketing pills shown on the card, driven by the __is_* custom fields (value "yes"). Order:
 // New, Bestseller, Trending. Colors reuse the PDP pill CSS variables so cards match the PDP.
+// The pill colours for a free-text __badge value.
+export const customBadgeStyle = (
+  label: string,
+): { label: string; color: string; textColor?: string } =>
+  label.trim().toLowerCase() === 'clearance'
+    ? { label, color: 'var(--pill-clearance-background)', textColor: 'var(--pill-clearance-text)' }
+    : { label, color: 'var(--pill-badge-background)' };
+
 // Sale percentage from the __sale custom field. Returns a positive number, or undefined when the
 // field is absent / empty / non-positive (so the card shows nothing).
 const getSalePercent = (
@@ -117,8 +125,9 @@ const getCardBadges = (
     isYes('__is_new') && { label: 'New', color: 'var(--pill-new-background)' },
     isYes('__is_bestseller') && { label: 'Bestseller', color: 'var(--pill-bestseller-background)' },
     isYes('__is_trending') && { label: 'Trending', color: 'var(--pill-trending-background)' },
-    // Free-text pill from the __badge custom field ("SHIPS NEXT DAY" on the vanity tops).
-    customBadge != null && { label: customBadge, color: 'var(--pill-badge-background)' },
+    // Free-text pill from the __badge custom field ("SHIPS NEXT DAY" on the vanity tops);
+    // "Clearance" reads black with white text (Arun, 29 Dec 2026).
+    customBadge != null && customBadgeStyle(customBadge),
   ].filter((b): b is { label: string; color: string; textColor?: string } => Boolean(b));
 };
 

@@ -17,7 +17,10 @@ import { featuresGridTransformer } from '~/data-transformers/features-grid-trans
 import { rewriteWysiwygContentUrls } from '~/data-transformers/html-content-transformer';
 import { buildOptionDependencyMap } from '~/data-transformers/option-dependency-transformer';
 import { pricesTransformer } from '~/data-transformers/prices-transformer';
-import { productCardTransformer } from '~/data-transformers/product-card-transformer';
+import {
+  customBadgeStyle,
+  productCardTransformer,
+} from '~/data-transformers/product-card-transformer';
 import { productInfoFeaturesTransformer } from '~/data-transformers/product-info-features-transformer';
 import {
   OptionPriceLabels,
@@ -188,7 +191,7 @@ function defaultOptionSelections(product: ProductForDefaults, chosen: Selection[
 // the Product Details spec table (which filters out all __-prefixed fields).
 function pdpBadges(
   productFlags: Array<{ name: string; value: string | null }>,
-): Array<{ label: string; color: string }> {
+): Array<{ label: string; color: string; textColor?: string }> {
   const isFlagYes = (name: string) =>
     productFlags
       .find((field) => field.name === name)
@@ -204,8 +207,10 @@ function pdpBadges(
       color: 'var(--pill-bestseller-background)',
     },
     isFlagYes('__is_trending') && { label: 'Trending', color: 'var(--pill-trending-background)' },
-    customBadge != null && { label: customBadge, color: 'var(--pill-badge-background)' },
-  ].filter((badge): badge is { label: string; color: string } => Boolean(badge));
+    customBadge != null && customBadgeStyle(customBadge),
+  ].filter((badge): badge is { label: string; color: string; textColor?: string } =>
+    Boolean(badge),
+  );
 }
 
 // The same defaults applied to the form fields, so the option shows as selected.

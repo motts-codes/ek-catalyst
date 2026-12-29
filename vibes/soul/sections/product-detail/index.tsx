@@ -50,7 +50,7 @@ interface ProductDetailProduct {
    * Marketing pills shown above the product name (e.g. Bestseller, Trending).
    * Rendered absolutely-positioned so they never shift the product name's baseline.
    */
-  badges?: Array<{ label: string; color: string }>;
+  badges?: Array<{ label: string; color: string; textColor?: string }>;
   rating?: Streamable<number | null>;
   reviewsEnabled?: boolean;
   showRating?: boolean;
@@ -308,7 +308,10 @@ export function ProductDetail<F extends Field>({
                                         <span
                                           className="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase leading-none tracking-wide text-foreground"
                                           key={badge.label}
-                                          style={{ backgroundColor: badge.color }}
+                                          style={{
+                                            backgroundColor: badge.color,
+                                            color: badge.textColor,
+                                          }}
                                         >
                                           {badge.label}
                                         </span>
