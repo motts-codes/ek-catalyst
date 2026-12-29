@@ -1,5 +1,6 @@
 'use client';
 
+import { useConsentManager } from '@c15t/nextjs/client';
 import { useEffect } from 'react';
 
 // REVE Chat live-chat widget, on the same account as the Stencil store (snippet from EK,
@@ -9,6 +10,10 @@ import { useEffect } from 'react';
 // launcher still appears within a second or two of arriving; a lab run that never interacts
 // does not pay for it. REVE's own Trusted Domains list (Settings > Security) decides where it
 // renders: on a host that is not listed the script loads but draws nothing.
+// The widget sets its own cookies and loads third-party assets, so it waits for the visitor to
+// accept functionality cookies (Accept All, or Functionality in the preferences); after Reject
+// All nothing of REVE loads (QA BUG-065, 29 Dec 2026). The showroom pages' phone numbers and
+// the contact forms stay as the way to reach EK without it.
 // REVECHAT_DISABLED=true turns it off (dev, screenshots, audits).
 const ACCOUNT = '7473918';
 const IDLE_FALLBACK_MS = 10_000;
@@ -29,8 +34,11 @@ function loadReveChat() {
 }
 
 export function ReveChat() {
+  const { consents, hasConsented } = useConsentManager();
+  const allowed = hasConsented() && consents.functionality;
+
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_REVECHAT_DISABLED === 'true') return;
+    if (process.env.NEXT_PUBLIC_REVECHAT_DISABLED === 'true' || !allowed) return;
 
     let done = false;
     let timer = 0;
@@ -53,7 +61,7 @@ export function ReveChat() {
       SIGNS_OF_LIFE.forEach((type) => window.removeEventListener(type, start));
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [allowed]);
 
   return null;
 }

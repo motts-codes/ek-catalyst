@@ -204,13 +204,14 @@ export default async function RootLayout({ params, children }: Props) {
                 {/* EK's GTM container (Ads, second GA4 property, Clarity): consent-gated and
                     loaded after the page is idle; only where NEXT_PUBLIC_GTM_ID is set. */}
                 <GoogleTagManager containerId={process.env.NEXT_PUBLIC_GTM_ID} />
+                {/* REVE Chat: inside the consent provider, loads only with functionality consent. */}
+                <ReveChat />
               </NuqsAdapter>
             </ConsentManager>
           </NextIntlClientProvider>
           <SiteSchema />
           <VercelComponents />
           <ContainerQueryPolyfill />
-          <ReveChat />
         </body>
       </html>
     </MakeswiftProvider>
