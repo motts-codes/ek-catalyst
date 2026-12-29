@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { codePageMeta } from '~/lib/seo/social';
 
 export const metadata: Metadata = codePageMeta('/purchase-order', {
@@ -21,18 +22,26 @@ export default async function PurchaseOrder({ params }: { params: Promise<{ loca
   setRequestLocale(locale);
 
   return (
-    <section className="@container">
-      <div className="mx-auto max-w-screen-2xl px-6 py-8 @xl:px-9 @4xl:px-14">
-        <h1 className="mb-6 font-heading text-2xl font-bold leading-tight @xl:text-3xl">
-          Purchase Order
-        </h1>
-        <iframe
-          className="block h-[1400px] w-full border-0"
-          loading="lazy"
-          src={FORM_SRC}
-          title="Purchase order form"
-        />
-      </div>
-    </section>
+    <>
+      <PageBreadcrumbs
+        breadcrumbs={[
+          { label: 'Support', href: '/support' },
+          { label: 'Purchase order', href: '/purchase-order' },
+        ]}
+      />
+      <section className="@container">
+        <div className="mx-auto max-w-screen-2xl px-6 py-8 @xl:px-9 @4xl:px-14">
+          <h1 className="mb-6 font-heading text-2xl font-bold leading-tight @xl:text-3xl">
+            Purchase Order
+          </h1>
+          <iframe
+            className="block h-[1400px] w-full border-0"
+            loading="lazy"
+            src={FORM_SRC}
+            title="Purchase order form"
+          />
+        </div>
+      </section>
+    </>
   );
 }
