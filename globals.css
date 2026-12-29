@@ -226,9 +226,6 @@ h6,
   --pill-new-background: #d1f0d9;
   /* Free-text pill from the __badge custom field ("SHIPS NEXT DAY") */
   --pill-badge-background: #fff1c9;
-  /* "Clearance" __badge: black with white text */
-  --pill-clearance-background: #111111;
-  --pill-clearance-text: #ffffff;
   /* SALE pill: solid brand red with white text (driven by the __sale custom field) */
   --pill-sale-background: #d90716;
   --pill-sale-text: #ffffff;
