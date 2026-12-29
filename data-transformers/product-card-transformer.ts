@@ -104,6 +104,7 @@ const getCardBadges = (
       .toLowerCase() === 'yes';
   // A product is "on sale" when __sale holds a positive percentage.
   const onSale = getSalePercent(product) != null;
+  const customBadge = fields.find((f) => f.name === '__badge')?.value.trim() || undefined;
 
   return [
     // Sale first (most prominent) — solid red pill with white text, unlike the pastel badges.
@@ -115,6 +116,8 @@ const getCardBadges = (
     isYes('__is_new') && { label: 'New', color: 'var(--pill-new-background)' },
     isYes('__is_bestseller') && { label: 'Bestseller', color: 'var(--pill-bestseller-background)' },
     isYes('__is_trending') && { label: 'Trending', color: 'var(--pill-trending-background)' },
+    // Free-text pill from the __badge custom field ("SHIPS NEXT DAY" on the vanity tops).
+    customBadge != null && { label: customBadge, color: 'var(--pill-badge-background)' },
   ].filter((b): b is { label: string; color: string; textColor?: string } => Boolean(b));
 };
 

@@ -181,6 +181,32 @@ function defaultOptionSelections(product: ProductForDefaults, chosen: Selection[
   });
 }
 
+// Marketing pills above the product name, driven by the __is_bestseller / __is_trending custom
+// fields (only when the value is exactly "yes"), plus the free-text __badge ("SHIPS NEXT DAY" on
+// the vanity tops). Products without these fields show no pills. The __ prefix keeps them out of
+// the Product Details spec table (which filters out all __-prefixed fields).
+function pdpBadges(
+  productFlags: Array<{ name: string; value: string | null }>,
+): Array<{ label: string; color: string }> {
+  const isFlagYes = (name: string) =>
+    productFlags
+      .find((field) => field.name === name)
+      ?.value?.trim()
+      .toLowerCase() === 'yes';
+  const customBadge =
+    productFlags.find((field) => field.name === '__badge')?.value?.trim() || undefined;
+
+  return [
+    isFlagYes('__is_new') && { label: 'New', color: 'var(--pill-new-background)' },
+    isFlagYes('__is_bestseller') && {
+      label: 'Bestseller',
+      color: 'var(--pill-bestseller-background)',
+    },
+    isFlagYes('__is_trending') && { label: 'Trending', color: 'var(--pill-trending-background)' },
+    customBadge != null && { label: customBadge, color: 'var(--pill-badge-background)' },
+  ].filter((badge): badge is { label: string; color: string } => Boolean(badge));
+}
+
 // The same defaults applied to the form fields, so the option shows as selected.
 async function withDefaultSelections<F extends { name: string; defaultValue?: unknown }>(
   fields: Promise<F[]>,
@@ -397,24 +423,7 @@ export default async function Product({ params, searchParams }: Props) {
   const boughtLastMonth =
     boughtLastMonthRaw && boughtLastMonthRaw !== '' ? Number(boughtLastMonthRaw) : undefined;
 
-  // Marketing pills above the product name, driven by the __is_bestseller / __is_trending custom
-  // fields (only when the value is exactly "yes"). Bestseller shows first. Products without these
-  // fields show no pills. The __ prefix keeps them out of the Product Details spec table (which
-  // filters out all __-prefixed fields).
-  const productFlags = removeEdgesAndNodes(baseProduct.customFields);
-  const isFlagYes = (name: string) =>
-    productFlags
-      .find((field) => field.name === name)
-      ?.value?.trim()
-      .toLowerCase() === 'yes';
-  const badges = [
-    isFlagYes('__is_new') && { label: 'New', color: 'var(--pill-new-background)' },
-    isFlagYes('__is_bestseller') && {
-      label: 'Bestseller',
-      color: 'var(--pill-bestseller-background)',
-    },
-    isFlagYes('__is_trending') && { label: 'Trending', color: 'var(--pill-trending-background)' },
-  ].filter((badge): badge is { label: string; color: string } => Boolean(badge));
+  const badges = pdpBadges(removeEdgesAndNodes(baseProduct.customFields));
 
   // Features grid (from the `features/grid` JSON metafield). Null when the product has none.
   const featuresGrid = featuresGridTransformer(baseProduct.featuresMetafield);
