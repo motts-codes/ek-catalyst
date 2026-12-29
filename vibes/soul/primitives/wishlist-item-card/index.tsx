@@ -43,7 +43,7 @@ export const WishlistItemCard = ({
         {...props}
       />
       {removeAction && (
-        <div className="absolute -right-2 -top-2 z-20 rounded-full transition-shadow hover:shadow-md">
+        <div className="absolute -right-1.5 -top-1.5 z-20 rounded-full shadow-sm transition-shadow hover:shadow-md">
           <RemoveWishlistItemButton
             action={removeAction}
             itemId={itemId}
