@@ -10,6 +10,7 @@ import {
   useContext,
   useEffect,
   useOptimistic,
+  useRef,
 } from 'react';
 
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
@@ -150,15 +151,55 @@ export function CompareDrawer({
   const [params, setParam] = useQueryState(paramName, compareParser);
 
   const { optimisticItems, setOptimisticItems } = useCompareDrawer();
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const open = optimisticItems.length > 0;
+
+  // While the drawer is up, tell the page (html.compare-drawer-open + its height) so the chat
+  // launcher, which sits over the drawer's right end and hid the Compare button, moves above it
+  // (globals.css; QA REG-03).
+  useEffect(() => {
+    const root = document.documentElement;
+
+    if (!open) return undefined;
+
+    const measure = () => {
+      const height = drawerRef.current?.offsetHeight ?? 0;
+
+      root.style.setProperty('--compare-drawer-height', `${height}px`);
+    };
+
+    root.classList.add('compare-drawer-open');
+
+    // The drawer renders through a portal, so it is in the DOM a frame after this effect.
+    let observer: ResizeObserver | undefined;
+    const frame = window.requestAnimationFrame(() => {
+      measure();
+
+      if (drawerRef.current && 'ResizeObserver' in window) {
+        observer = new ResizeObserver(measure);
+        observer.observe(drawerRef.current);
+      }
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+      root.classList.remove('compare-drawer-open');
+      root.style.removeProperty('--compare-drawer-height');
+    };
+  }, [open]);
 
   // One link for both buttons. Upstream gave the phone button the bare href, so on a phone the
   // compare page opened with no ids and said "no products to compare" (EK QA, 19 Dec 2026).
   const compareHref = params && params.length > 0 ? `${href}?ids=${params.toString()}` : href;
 
   return (
-    optimisticItems.length > 0 && (
+    open && (
       <Portal.Root asChild>
-        <div className="sticky bottom-0 z-10 w-full border-t border-[var(--compare-drawer-card-border,hsl(var(--contrast-100)))] bg-[var(--compare-drawer-background,hsl(var(--background)))] px-3 py-4 @container @md:py-5 @xl:px-6 @5xl:px-10">
+        <div
+          className="sticky bottom-0 z-10 w-full border-t border-[var(--compare-drawer-card-border,hsl(var(--contrast-100)))] bg-[var(--compare-drawer-background,hsl(var(--background)))] px-3 py-4 @container @md:py-5 @xl:px-6 @5xl:px-10"
+          ref={drawerRef}
+        >
           <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-end gap-x-3 gap-y-4 @md:flex-row">
             <div className="flex flex-1 flex-wrap justify-end gap-4">
               {optimisticItems.map((item) => (
