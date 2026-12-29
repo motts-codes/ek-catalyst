@@ -12,6 +12,7 @@ import {
 } from '@/vibes/soul/primitives/carousel';
 import {
   type CardSavedItems,
+  cardWishlistState,
   type Product,
   ProductCard,
   type ProductCardAddToCartAction,
@@ -147,10 +148,7 @@ export function ProductCarousel({
                     colorScheme={colorScheme}
                     imageSizes="(min-width: 42rem) 25vw, (min-width: 32rem) 33vw, (min-width: 28rem) 50vw, 100vw"
                     product={{ id, ...product }}
-                    wishlist={
-                      savedItems?.items[id] ??
-                      (savedItems ? { wishlistId: savedItems.defaultWishlistId } : undefined)
-                    }
+                    wishlist={cardWishlistState(savedItems, id)}
                     wishlistAction={wishlistAction}
                   />
                 </CarouselItem>

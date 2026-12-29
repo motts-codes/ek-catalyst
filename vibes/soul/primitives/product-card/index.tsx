@@ -40,11 +40,12 @@ import {
 
 export type { CardVariants } from './variant-context';
 
+export { cardWishlistState } from './wishlist-state';
 export type {
   CardSavedItems,
   CardWishlistState,
   ProductCardWishlistAction,
-} from './wishlist-heart';
+} from './wishlist-state';
 
 export type { RequiredOption } from './options';
 

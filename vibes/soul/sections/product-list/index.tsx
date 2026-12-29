@@ -4,6 +4,7 @@ import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
 import { CompareDrawer, CompareDrawerProvider } from '@/vibes/soul/primitives/compare-drawer';
 import {
   type CardSavedItems,
+  cardWishlistState,
   type Product,
   ProductCard,
   type ProductCardAddToCartAction,
@@ -141,10 +142,7 @@ export function ProductList({
                     quoteHref={quoteHref}
                     showCompare={showCompare}
                     showRating={showRating}
-                    wishlist={
-                      savedItems?.items[product.id] ??
-                      (savedItems ? { wishlistId: savedItems.defaultWishlistId } : undefined)
-                    }
+                    wishlist={cardWishlistState(savedItems, product.id)}
                     wishlistAction={wishlistAction}
                   />
                 ))}
