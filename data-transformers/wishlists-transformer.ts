@@ -1,6 +1,7 @@
 import { removeEdgesAndNodes } from '@bigcommerce/catalyst-client';
 import { getFormatter, getTranslations } from 'next-intl/server';
 
+import { optionsCtaLabel } from '@/vibes/soul/primitives/product-card/options';
 import { WishlistItem } from '@/vibes/soul/primitives/wishlist-item-card';
 import { Wishlist } from '@/vibes/soul/sections/wishlist-details';
 import { ResultOf } from '~/client/graphql';
@@ -51,6 +52,25 @@ const getCtaDisabled = (product: ResultOf<typeof WishlistItemProductFragment>): 
   return false;
 };
 
+// The card's one button. A product that needs options (a cabinet's colour) saved without a
+// variant links to its page, labelled with what there is to choose; everything else adds to the
+// cart as before, or sits disabled when it cannot be bought.
+function callToActionFor(
+  item: { variantEntityId?: number | null; product: ResultOf<typeof WishlistItemProductFragment> },
+  pt: ExistingResultType<typeof getTranslations<'Product.ProductDetails'>>,
+): NonNullable<WishlistItem['callToAction']> {
+  const required = removeEdgesAndNodes(item.product.requiredOptions)
+    .filter((option) => option.isRequired)
+    .map((option) => ({ id: option.entityId, name: option.displayName }));
+  const disabled = getCtaDisabled(item.product);
+
+  if (!disabled && item.variantEntityId == null && required.length > 0) {
+    return { label: optionsCtaLabel(required), href: item.product.path };
+  }
+
+  return { label: getCtaLabel(item.product, pt), disabled };
+}
+
 function wishlistItemsTransformer(
   wishlistItems: ResultOf<typeof WishlistFragment | typeof WishlistPaginatedItemsFragment>['items'],
   formatter: ExistingResultType<typeof getFormatter>,
@@ -66,12 +86,7 @@ function wishlistItemsTransformer(
       itemId: item.entityId.toString(),
       productId: item.productEntityId.toString(),
       variantId: item.variantEntityId?.toString() ?? undefined,
-      callToAction: pt
-        ? {
-            label: getCtaLabel(item.product, pt),
-            disabled: getCtaDisabled(item.product),
-          }
-        : undefined,
+      callToAction: pt ? callToActionFor(item, pt) : undefined,
       product: singleProductCardTransformer(
         item.product,
         formatter,

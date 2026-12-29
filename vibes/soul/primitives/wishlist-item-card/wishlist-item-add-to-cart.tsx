@@ -5,6 +5,7 @@ import { startTransition, useActionState, useEffect } from 'react';
 import { requestFormReset, useFormStatus } from 'react-dom';
 
 import { Button } from '@/vibes/soul/primitives/button';
+import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { toast } from '@/vibes/soul/primitives/toaster';
 import { useEvents } from '~/components/analytics/events';
 import { useRouter } from '~/i18n/routing';
@@ -64,6 +65,19 @@ export const WishlistItemAddToCart = ({
       toast.error(errorMessage);
     }
   }, [lastResult, successMessage, errorMessage, router]);
+
+  // A product saved without its options chosen (a cabinet's colour, a closet unit's size) cannot
+  // be added from here: BigCommerce refuses the line. The button opens the product page instead
+  // (QA BUG-057, 29 Dec 2026).
+  if (callToAction.href != null) {
+    return (
+      <div className="flex">
+        <ButtonLink className="flex-1" href={callToAction.href} size="small">
+          {callToAction.label}
+        </ButtonLink>
+      </div>
+    );
+  }
 
   return (
     <form {...getFormProps(form)} action={formAction} className="flex">

@@ -18,6 +18,8 @@ export interface WishlistItem {
   callToAction?: {
     label: string;
     disabled?: boolean;
+    /** Set when the product needs options chosen first: the button links to the product page. */
+    href?: string;
   };
   product: Product;
 }
@@ -43,7 +45,14 @@ export const WishlistItemCard = ({
       className="relative flex max-w-md basis-[calc(100%-1rem)] flex-col justify-between gap-3 @md:basis-[calc(50%-0.75rem)] @lg:basis-[calc(33%-0.5rem)] @2xl:basis-[calc(25%-0.25rem)]"
       key={product.id}
     >
-      <ProductCard aspectRatio="3:4" product={product} showCompare={false} {...props} />
+      {/* The wishlist's own button below is the card's one CTA. */}
+      <ProductCard
+        aspectRatio="3:4"
+        product={product}
+        showCompare={false}
+        showCta={false}
+        {...props}
+      />
       {callToAction && (
         <WishlistItemAddToCart
           action={action}

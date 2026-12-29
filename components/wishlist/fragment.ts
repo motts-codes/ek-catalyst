@@ -22,6 +22,18 @@ export const WishlistItemProductFragment = graphql(
       }
       sku
       showCartAction
+      # Which options the product needs chosen: a saved product without a variant then links to
+      # its page instead of an add-to-cart that BigCommerce would refuse. Aliased so the card
+      # transformer does not take it for the full card option set.
+      requiredOptions: productOptions(first: 5) {
+        edges {
+          node {
+            entityId
+            displayName
+            isRequired
+          }
+        }
+      }
       inventory {
         isInStock
       }

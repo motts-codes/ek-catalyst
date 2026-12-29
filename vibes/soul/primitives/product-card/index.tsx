@@ -95,6 +95,8 @@ export interface ProductCardProps {
   colorScheme?: 'light' | 'dark';
   aspectRatio?: '5:6' | '3:4' | '1:1';
   showCompare?: boolean;
+  /** False hides the card's own CTA; a wishlist card has its own button beneath it. */
+  showCta?: boolean;
   imagePriority?: boolean;
   imageSizes?: string;
   compareLabel?: string;
@@ -200,6 +202,7 @@ export function ProductCard({
   colorScheme = 'light',
   className,
   showCompare = false,
+  showCta = true,
   aspectRatio = '5:6',
   compareLabel,
   compareParamName,
@@ -396,7 +399,7 @@ export function ProductCard({
               >
                 {outOfStock ? null : inventoryMessage}
               </span>
-              {href !== '#' && (
+              {ctaShown(href, showCta) && (
                 // CTA wrapper: mt-auto pins it to the card bottom so buttons align across a row;
                 // pt-2 guarantees a little space above the button even on the tallest card.
                 <div className="relative z-10 mt-auto pt-3 max-sm:pt-2">
@@ -469,6 +472,11 @@ function SkuPill({ sku }: { sku: Product['sku'] }) {
       <span className="sr-only">SKU {sku.full}</span>
     </span>
   );
+}
+
+// A placeholder link (href '#') and a wishlist card (its own button beneath) get no CTA.
+function ctaShown(href: string, showCta: boolean): boolean {
+  return href !== '#' && showCta;
 }
 
 // The card's one CTA: "Request a quote" for quote-only products; "Call to order" when the store
