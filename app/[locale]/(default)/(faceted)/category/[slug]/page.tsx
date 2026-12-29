@@ -31,7 +31,7 @@ import { SeoContentSection } from '@/vibes/soul/sections/seo-content';
 import { getSessionCustomerAccessToken } from '~/auth';
 import { JsonLd } from '~/components/seo/json-ld';
 import { WebPageSchema } from '~/components/seo/web-page-schema';
-import { facetsTransformer } from '~/data-transformers/facets-transformer';
+import { facetsTransformer, withoutFacetCounts } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { permanentRedirect, redirect } from '~/i18n/routing';
 import {
@@ -986,7 +986,13 @@ export default async function Category(props: Props) {
       searchParams: { ...searchParams, ...parsedSearchParams },
     });
 
-    const filters = transformedFacets.filter((facet) => facet != null);
+    // A listing narrowed by a search term (the appliance finish / type links): no counts on the
+    // facets, since BigCommerce's figures do not follow the term and read as nonsense next to
+    // the grid (QA REG-04).
+    const term = typeof searchParams.term === 'string' ? searchParams.term.trim() : '';
+    const filters = transformedFacets
+      .filter((facet) => facet != null)
+      .map((facet) => (term !== '' ? withoutFacetCounts(facet) : facet));
 
     const tree = categoryTree[0];
     // The samples pages list their kinds as chips above the grid, so no second list here.
@@ -1008,7 +1014,7 @@ export default async function Category(props: Props) {
 
     // Appliance pages: type / finish / width search terms as groups after the subcategories,
     // since BigCommerce returns no facets for them.
-    return [...subCategoriesFilters, ...applianceTermFilters(category.path), ...filters];
+    return [...subCategoriesFilters, ...applianceTermFilters(category.path, term), ...filters];
   });
 
   const streamableCompareProducts = Streamable.from(async () => {

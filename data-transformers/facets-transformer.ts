@@ -2,6 +2,7 @@
 import { getTranslations } from 'next-intl/server';
 import { z } from 'zod';
 
+import { Filter } from '@/vibes/soul/sections/products-list-section/filters-panel';
 import {
   fetchFacetedSearch,
   PublicSearchParamsSchema,
@@ -214,3 +215,18 @@ export const facetsTransformer = async ({
     return null;
   });
 };
+
+// The same facet without option counts (listings narrowed by a search term, where BigCommerce's
+// counts do not follow the term).
+export function withoutFacetCounts(facet: Filter): Filter {
+  if (facet.type !== 'toggle-group') return facet;
+
+  return {
+    ...facet,
+    options: facet.options.map((option) => ({
+      label: option.label,
+      value: option.value,
+      disabled: option.disabled,
+    })),
+  };
+}
