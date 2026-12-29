@@ -5,7 +5,6 @@ import { PaginationFragment } from '~/client/fragments/pagination';
 import { graphql } from '~/client/graphql';
 import { revalidate } from '~/client/revalidate-target';
 import { TAGS } from '~/client/tags';
-import { ProductCardFragment } from '~/components/product-card/fragment';
 import { WishlistItemFragment } from '~/components/wishlist/fragment';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 
@@ -46,7 +45,7 @@ const PublicWishlistQuery = graphql(
       }
     }
   `,
-  [WishlistItemFragment, ProductCardFragment, PaginationFragment],
+  [WishlistItemFragment, PaginationFragment],
 );
 
 interface Pagination {
