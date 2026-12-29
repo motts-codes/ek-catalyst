@@ -23,7 +23,6 @@ export const FOOTER_SECTIONS: Section[] = [
       { label: 'Bath', href: '/bath' },
       { label: 'Cabinet hardware', href: '/cabinet-hardware' },
       { label: 'Sinks & faucets', href: '/sinks-faucets' },
-      { label: 'Pay Online', href: '/pay-online' },
     ],
   },
   {
@@ -82,6 +81,7 @@ export const FOOTER_SECTIONS: Section[] = [
       { label: 'Returns', href: '/returns-policy' },
       { label: 'Warranty', href: '/warranty' },
       { label: 'Price match', href: '/price-match-guarantee' },
+      { label: 'Pay online', href: '/pay-online' },
       {
         label: 'Find an installer',
         href: 'https://www.contractors.com/g/contractor-search/?category=Additions+and+Remodels&subcategory=Remodel%20-%20Multiple%20Rooms',
