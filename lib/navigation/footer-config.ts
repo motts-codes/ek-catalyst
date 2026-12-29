@@ -82,6 +82,7 @@ export const FOOTER_SECTIONS: Section[] = [
       { label: 'Warranty', href: '/warranty' },
       { label: 'Price match', href: '/price-match-guarantee' },
       { label: 'Pay online', href: '/pay-online' },
+      { label: 'Purchase order', href: '/purchase-order' },
       {
         label: 'Find an installer',
         href: 'https://www.contractors.com/g/contractor-search/?category=Additions+and+Remodels&subcategory=Remodel%20-%20Multiple%20Rooms',
