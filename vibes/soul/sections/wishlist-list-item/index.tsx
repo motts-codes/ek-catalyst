@@ -3,7 +3,11 @@ import { clsx } from 'clsx';
 import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
 import { Badge } from '@/vibes/soul/primitives/badge';
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
-import { ProductCard, ProductCardSkeleton } from '@/vibes/soul/primitives/product-card';
+import {
+  ProductCard,
+  type ProductCardAddToCartAction,
+  ProductCardSkeleton,
+} from '@/vibes/soul/primitives/product-card';
 import * as Skeleton from '@/vibes/soul/primitives/skeleton';
 import { WishlistItem } from '@/vibes/soul/primitives/wishlist-item-card';
 import { Wishlist } from '@/vibes/soul/sections/wishlist-details';
@@ -20,6 +24,7 @@ interface Props {
   className?: string;
   placeholderCount?: number;
   emptyStateText?: Streamable<string | null>;
+  addToCartAction?: ProductCardAddToCartAction;
 }
 
 export const WishlistListItem = ({
@@ -29,6 +34,7 @@ export const WishlistListItem = ({
   viewWishlistLabel = 'View list',
   placeholderCount,
   emptyStateText,
+  addToCartAction,
 }: Props) => {
   const { component: actionsComponent, position: actionsPosition = 'right' } = itemActions ?? {};
 
@@ -75,6 +81,7 @@ export const WishlistListItem = ({
               </div>
             </div>
             <WishlistListItemItems
+              addToCartAction={addToCartAction}
               emptyStateText={emptyStateText}
               items={items}
               placeholderCount={placeholderCount}
@@ -90,10 +97,12 @@ function WishlistListItemItems({
   emptyStateText,
   items: streamableWishlistItems,
   placeholderCount,
+  addToCartAction,
 }: {
   items: Streamable<WishlistItem[]>;
   emptyStateText?: Streamable<string | null>;
   placeholderCount?: number;
+  addToCartAction?: ProductCardAddToCartAction;
 }) {
   return (
     <Stream
@@ -116,7 +125,12 @@ function WishlistListItemItems({
           <div className="-mx-5 mb-[-1rem] mt-6 flex flex-1 gap-4 overflow-hidden px-5 pb-12 pt-2 [mask-image:linear-gradient(to_right,_black_70%,_transparent_100%)]">
             {items.map(({ product }) => (
               <div className="w-44 shrink-0 @sm:w-56 @2xl:w-64" key={product.id}>
-                <ProductCard aspectRatio="1:1" product={product} />
+                <ProductCard
+                  addToCartAction={addToCartAction}
+                  aspectRatio="1:1"
+                  product={product}
+                  showCompare={false}
+                />
               </div>
             ))}
           </div>

@@ -1,5 +1,6 @@
 import { Streamable } from '@/vibes/soul/lib/streamable';
 import { CursorPagination, CursorPaginationInfo } from '@/vibes/soul/primitives/cursor-pagination';
+import { type ProductCardAddToCartAction } from '@/vibes/soul/primitives/product-card';
 import { Wishlist } from '@/vibes/soul/sections/wishlist-details';
 import { WishlistList } from '@/vibes/soul/sections/wishlist-list';
 import { WishlistItemActions } from '@/vibes/soul/sections/wishlist-list-item';
@@ -14,6 +15,8 @@ interface Props {
   viewWishlistLabel?: string;
   actions?: React.ReactNode;
   itemActions?: WishlistItemActions;
+  /** The product cards' own add-to-cart; without it a card only links to the product page. */
+  addToCartAction?: ProductCardAddToCartAction;
 }
 
 /**
@@ -39,6 +42,7 @@ export const WishlistsSection = ({
   viewWishlistLabel,
   actions,
   itemActions,
+  addToCartAction,
 }: Props) => {
   return (
     <section className="w-full">
@@ -52,6 +56,7 @@ export const WishlistsSection = ({
       </header>
 
       <WishlistList
+        addToCartAction={addToCartAction}
         emptyStateCallToAction={emptyStateCallToAction}
         emptyStateTitle={emptyStateTitle}
         emptyWishlistStateText={emptyWishlistStateText}

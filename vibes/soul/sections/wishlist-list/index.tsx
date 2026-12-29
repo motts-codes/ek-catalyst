@@ -1,4 +1,5 @@
 import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
+import { type ProductCardAddToCartAction } from '@/vibes/soul/primitives/product-card';
 import { Wishlist } from '@/vibes/soul/sections/wishlist-details';
 import {
   WishlistItemActions,
@@ -13,6 +14,7 @@ interface Props {
   emptyWishlistStateText?: Streamable<string | null>;
   viewWishlistLabel?: string;
   itemActions?: WishlistItemActions;
+  addToCartAction?: ProductCardAddToCartAction;
 }
 
 export const WishlistList = ({
@@ -22,6 +24,7 @@ export const WishlistList = ({
   emptyWishlistStateText,
   viewWishlistLabel,
   itemActions,
+  addToCartAction,
 }: Props) => {
   return (
     <div className="@container">
@@ -42,6 +45,7 @@ export const WishlistList = ({
 
           return wishlists.map((wishlist) => (
             <WishlistListItem
+              addToCartAction={addToCartAction}
               className="border-b border-b-contrast-100 last:border-b-transparent"
               emptyStateText={emptyWishlistStateText}
               itemActions={itemActions}

@@ -8,6 +8,7 @@ import { CursorPaginationInfo } from '@/vibes/soul/primitives/cursor-pagination'
 import * as Skeleton from '@/vibes/soul/primitives/skeleton';
 import { Wishlist } from '@/vibes/soul/sections/wishlist-details';
 import { WishlistsSection } from '@/vibes/soul/sections/wishlists-section';
+import { productCardAddToCartAction } from '~/app/[locale]/(default)/(faceted)/product-card-add-to-cart';
 import { ExistingResultType } from '~/client/util';
 import { defaultPageInfo, pageInfoTransformer } from '~/data-transformers/page-info-transformer';
 import { wishlistsTransformer } from '~/data-transformers/wishlists-transformer';
@@ -75,6 +76,7 @@ export default async function Wishlists({ params, searchParams }: Props) {
   return (
     <WishlistsSection
       actions={<NewWishlistButton label={t('new')} modal={newWishlistModal} variant="tertiary" />}
+      addToCartAction={productCardAddToCartAction}
       emptyStateCallToAction={
         <NewWishlistButton label={t('noWishlistsCallToAction')} modal={newWishlistModal} />
       }
