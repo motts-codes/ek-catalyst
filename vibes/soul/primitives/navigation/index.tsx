@@ -1549,7 +1549,12 @@ function SearchResults({
             return (
               <section
                 aria-label={result.title}
-                className="flex w-full flex-col gap-1 border-b border-[var(--nav-search-divider,hsl(var(--contrast-100)))] p-5 @2xl:max-w-80 @2xl:border-b-0 @2xl:border-r"
+                className={clsx(
+                  'flex w-full flex-col gap-1 border-b border-[var(--nav-search-divider,hsl(var(--contrast-100)))] p-5 @2xl:border-b-0',
+                  // A lone group (a term nothing matches: only "See all products") fills the
+                  // dropdown instead of leaving an empty pane beside it (QA BUG-066).
+                  searchResults.length > 1 && '@2xl:max-w-80 @2xl:border-r',
+                )}
                 key={`result-${index}`}
               >
                 <h3 className="mb-4 font-[family-name:var(--nav-search-result-title-font-family,var(--font-family-mono))] text-sm uppercase text-[var(--nav-search-result-title,hsl(var(--foreground)))]">
