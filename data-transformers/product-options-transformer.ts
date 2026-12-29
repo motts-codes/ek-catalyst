@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { Field, FieldRule } from '@/vibes/soul/sections/product-detail/schema';
 import { ProductOptionsFragment } from '~/app/[locale]/(default)/product/[slug]/page-data';
+import { finishSwatchFor, FinishSwatchMap } from '~/lib/cabinets/finish-swatches';
 import { OptionRuleSpec } from '~/lib/products/option-rules';
 import { OptionValueImages } from '~/lib/products/option-value-images';
 
@@ -215,6 +216,8 @@ export const productOptionsTransformer = async (
   swatchPreview = false,
   // Show / require / disable rules between this product's options (lib/products/option-rules).
   rules: OptionRuleSpec[] = [],
+  // Master-list swatch photos by colour name, for values BigCommerce holds only a hex for.
+  finishSwatches?: FinishSwatchMap,
 ): Promise<Field[]> => {
   const t = await getTranslations('Product.ProductDetails');
   const priceAdjustment = (valueId: number) => priceLabels.get(valueId);
@@ -247,12 +250,15 @@ export const productOptionsTransformer = async (
                   (value) => '__typename' in value && value.__typename === 'SwatchOptionValue',
                 )
                 .map((value) => {
-                  if (value.imageUrl) {
+                  const image =
+                    value.imageUrl ?? finishSwatchFor(finishSwatches, value.label)?.image;
+
+                  if (image) {
                     return {
                       type: 'image',
                       label: value.label,
                       value: value.entityId.toString(),
-                      image: { src: value.imageUrl, alt: value.label },
+                      image: { src: image, alt: value.label },
                     };
                   }
 

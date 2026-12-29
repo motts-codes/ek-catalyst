@@ -12,6 +12,7 @@ import { getSessionCustomerAccessToken } from '~/auth';
 import { facetsTransformer } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
+import { getFinishSwatches } from '~/lib/cabinets/finish-swatches';
 import { QUOTE_PAGE_HREF } from '~/lib/countertops/quote-form';
 import { getPreferredCurrencyCode } from '~/lib/currency';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
@@ -201,6 +202,9 @@ export default async function Search(props: Props) {
       showOutOfStockMessage ? defaultOutOfStockMessage : undefined,
       showBackorderMessage,
       taxDisplay,
+      undefined,
+      undefined,
+      await getFinishSwatches(),
     );
   });
 

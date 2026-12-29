@@ -12,6 +12,7 @@ import { productCardAddToCartAction } from '~/app/[locale]/(default)/(faceted)/p
 import { ExistingResultType } from '~/client/util';
 import { defaultPageInfo, pageInfoTransformer } from '~/data-transformers/page-info-transformer';
 import { wishlistsTransformer } from '~/data-transformers/wishlists-transformer';
+import { getFinishSwatches } from '~/lib/cabinets/finish-swatches';
 import { pageMeta } from '~/lib/seo/page-meta';
 import { isMobileUser } from '~/lib/user-agent';
 
@@ -52,7 +53,14 @@ async function listWishlists(
     return [];
   }
 
-  return wishlistsTransformer(result.wishlists, t, formatter, result.taxDisplay, result.cards);
+  return wishlistsTransformer(
+    result.wishlists,
+    t,
+    formatter,
+    result.taxDisplay,
+    result.cards,
+    await getFinishSwatches(),
+  );
 }
 
 async function getPaginationInfo(

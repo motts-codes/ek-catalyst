@@ -15,6 +15,7 @@ import {
 import { ExistingResultType } from '~/client/util';
 import { ProductCardFragment } from '~/components/product-card/fragment';
 import { WishlistItemProductFragment } from '~/components/wishlist/fragment';
+import { finishSwatchFor, FinishSwatchMap } from '~/lib/cabinets/finish-swatches';
 import {
   COUNTERTOP_PRICE_UNIT,
   isQuotedCountertop,
@@ -224,6 +225,8 @@ const getSpecLine = (
 // shows swatches for a single small swatch option and names the choice in the CTA otherwise.
 const getRequiredOptions = (
   product: ResultOf<typeof ProductCardFragment | typeof WishlistItemProductFragment>,
+  // Master-list swatch photos by colour name, for values BigCommerce holds only a hex for.
+  finishSwatches?: FinishSwatchMap,
 ): RequiredOption[] | undefined => {
   if (!('productOptions' in product)) {
     return undefined;
@@ -243,7 +246,7 @@ const getRequiredOptions = (
                 id: value.entityId,
                 label: value.label,
                 color: value.hexColors[0] ?? undefined,
-                image: value.imageUrl ?? undefined,
+                image: value.imageUrl ?? finishSwatchFor(finishSwatches, value.label)?.image,
                 isDefault: value.isDefault,
               },
             ]
@@ -486,6 +489,8 @@ export const singleProductCardTransformer = (
   taxDisplay?: TaxDisplay | null,
   preferredColor?: string,
   scope?: VariantScope,
+  /** Cabinet colour swatch photos by name (lib/cabinets/finish-swatches). */
+  swatches?: FinishSwatchMap,
 ): Product => {
   const preferred = preferredColorVariant(
     product,
@@ -527,12 +532,12 @@ export const singleProductCardTransformer = (
         ? removeEdgesAndNodes(product.productOptions).some((o) => o.isRequired)
         : undefined,
     requiredOptions: withPreferredDefault(
-      getRequiredOptions(product),
+      getRequiredOptions(product, swatches),
       preferred?.valueId ?? scoped?.valueId,
     ),
     cardVariants: getCardVariants(
       product,
-      getRequiredOptions(product)?.find((option) => option.swatches != null)?.id,
+      getRequiredOptions(product, swatches)?.find((option) => option.swatches != null)?.id,
       format,
     ),
     rating: product.reviewSummary.averageRating,
@@ -558,6 +563,8 @@ export const productCardTransformer = (
   preferredColor?: string,
   /** The one option value this listing stands for (lib/products/variant-scope.ts). */
   scope?: VariantScope,
+  /** Cabinet colour swatch photos by name (lib/cabinets/finish-swatches). */
+  swatches?: FinishSwatchMap,
 ): Product[] => {
   return products.map((product) =>
     singleProductCardTransformer(
@@ -568,6 +575,7 @@ export const productCardTransformer = (
       taxDisplay,
       preferredColor,
       scope,
+      swatches,
     ),
   );
 };

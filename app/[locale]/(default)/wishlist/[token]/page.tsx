@@ -19,6 +19,7 @@ import {
 } from '~/components/wishlist/share-button';
 import { defaultPageInfo, pageInfoTransformer } from '~/data-transformers/page-info-transformer';
 import { publicWishlistDetailsTransformer } from '~/data-transformers/wishlists-transformer';
+import { getFinishSwatches } from '~/lib/cabinets/finish-swatches';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
 import { pickPricesForTaxDisplay } from '~/lib/tax-pricing';
 import { isMobileUser } from '~/lib/user-agent';
@@ -57,6 +58,7 @@ async function getWishlist(
     formatter,
     result.taxDisplay,
     result.cards,
+    await getFinishSwatches(),
   );
 }
 

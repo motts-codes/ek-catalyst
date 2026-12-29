@@ -24,6 +24,7 @@ import {
   productOptionsTransformer,
 } from '~/data-transformers/product-options-transformer';
 import { collectionProgramPath, programListingPath } from '~/lib/cabinets/collection-url';
+import { getFinishSwatches } from '~/lib/cabinets/finish-swatches';
 import { EK_PHONE } from '~/lib/contact/phone';
 import {
   COUNTERTOP_PHONE,
@@ -917,7 +918,16 @@ export default async function Product({ params, searchParams }: Props) {
 
     const relatedProducts = removeEdgesAndNodes(product.relatedProducts);
 
-    return productCardTransformer(relatedProducts, format, undefined, undefined, taxDisplay);
+    return productCardTransformer(
+      relatedProducts,
+      format,
+      undefined,
+      undefined,
+      taxDisplay,
+      undefined,
+      undefined,
+      await getFinishSwatches(),
+    );
   });
 
   const streamableMinQuantity = Streamable.from(async () => {
@@ -1001,7 +1011,7 @@ export default async function Product({ params, searchParams }: Props) {
           editLineItemId={editLineItemId}
           emptySelectPlaceholder={t('ProductDetails.emptySelectPlaceholder')}
           fields={withDefaultSelections(
-            optionPriceLabels.then((labels) =>
+            optionPriceLabels.then(async (labels) =>
               productOptionsTransformer(
                 baseProduct.productOptions,
                 labels,
@@ -1010,6 +1020,7 @@ export default async function Product({ params, searchParams }: Props) {
                 // 15 Dec 2026); only cabinet collection pages keep their own swatch behaviour.
                 true,
                 optionRules?.rules,
+                await getFinishSwatches(),
               ),
             ),
             defaultSelections,

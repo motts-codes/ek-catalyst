@@ -53,6 +53,7 @@ import {
   collectionProgramPath,
   programListingPath,
 } from '~/lib/cabinets/collection-url';
+import { getFinishSwatches } from '~/lib/cabinets/finish-swatches';
 import {
   type CabinetGridFilters,
   cabinetSizeOptions,
@@ -904,6 +905,7 @@ export default async function Category(props: Props) {
       undefined,
       // A core page of the interior doors prices and links each card for that core.
       variantScopeForPath(category.path),
+      await getFinishSwatches(),
     );
   });
 

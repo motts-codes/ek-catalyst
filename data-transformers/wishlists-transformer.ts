@@ -11,6 +11,7 @@ import {
   WishlistPaginatedItemsFragment,
   WishlistsFragment,
 } from '~/components/wishlist/fragment';
+import { FinishSwatchMap } from '~/lib/cabinets/finish-swatches';
 import { type WishlistCardProduct, type WishlistCardProducts } from '~/lib/wishlist/card-products';
 
 import { TaxDisplay } from './prices-transformer';
@@ -47,6 +48,7 @@ function wishlistItemsTransformer(
   formatter: ExistingResultType<typeof getFormatter>,
   taxDisplay?: TaxDisplay | null,
   cards?: WishlistCardProducts,
+  swatches?: FinishSwatchMap,
 ): WishlistItem[] {
   return removeEdgesAndNodes(wishlistItems)
     .filter(
@@ -67,6 +69,8 @@ function wishlistItemsTransformer(
           undefined,
           taxDisplay,
           savedColorFor(item.variantEntityId, card),
+          undefined,
+          swatches,
         ),
       };
     });
@@ -78,6 +82,7 @@ function wishlistTransformer(
   formatter: ExistingResultType<typeof getFormatter>,
   taxDisplay?: TaxDisplay | null,
   cards?: WishlistCardProducts,
+  swatches?: FinishSwatchMap,
 ): Wishlist {
   const totalItems = wishlist.items.collectionInfo?.totalItems ?? 0;
 
@@ -92,7 +97,7 @@ function wishlistTransformer(
       privateLabel: t('Visibility.private'),
     },
     href: `/account/wishlists/${wishlist.entityId}`,
-    items: wishlistItemsTransformer(wishlist.items, formatter, taxDisplay, cards),
+    items: wishlistItemsTransformer(wishlist.items, formatter, taxDisplay, cards, swatches),
     totalItems: {
       value: totalItems,
       label: t('items', { count: totalItems }),
@@ -106,9 +111,10 @@ export const wishlistsTransformer = (
   formatter: ExistingResultType<typeof getFormatter>,
   taxDisplay?: TaxDisplay | null,
   cards?: WishlistCardProducts,
+  swatches?: FinishSwatchMap,
 ): Wishlist[] =>
   removeEdgesAndNodes(wishlists).map((wishlist) =>
-    wishlistTransformer(wishlist, t, formatter, taxDisplay, cards),
+    wishlistTransformer(wishlist, t, formatter, taxDisplay, cards, swatches),
   );
 
 export const wishlistDetailsTransformer = (
@@ -117,7 +123,8 @@ export const wishlistDetailsTransformer = (
   formatter: ExistingResultType<typeof getFormatter>,
   taxDisplay?: TaxDisplay | null,
   cards?: WishlistCardProducts,
-): Wishlist => wishlistTransformer(wishlist, t, formatter, taxDisplay, cards);
+  swatches?: FinishSwatchMap,
+): Wishlist => wishlistTransformer(wishlist, t, formatter, taxDisplay, cards, swatches);
 
 export const publicWishlistDetailsTransformer = (
   wishlist: ResultOf<typeof PublicWishlistFragment>,
@@ -125,5 +132,6 @@ export const publicWishlistDetailsTransformer = (
   formatter: ExistingResultType<typeof getFormatter>,
   taxDisplay?: TaxDisplay | null,
   cards?: WishlistCardProducts,
+  swatches?: FinishSwatchMap,
 ): Wishlist =>
-  wishlistTransformer({ ...wishlist, isPublic: true }, t, formatter, taxDisplay, cards);
+  wishlistTransformer({ ...wishlist, isPublic: true }, t, formatter, taxDisplay, cards, swatches);

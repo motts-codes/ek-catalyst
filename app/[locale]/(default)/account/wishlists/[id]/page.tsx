@@ -11,6 +11,7 @@ import { ExistingResultType } from '~/client/util';
 import { defaultPageInfo, pageInfoTransformer } from '~/data-transformers/page-info-transformer';
 import { wishlistDetailsTransformer } from '~/data-transformers/wishlists-transformer';
 import { redirect } from '~/i18n/routing';
+import { getFinishSwatches } from '~/lib/cabinets/finish-swatches';
 import { pickPricesForTaxDisplay } from '~/lib/tax-pricing';
 import { isMobileUser } from '~/lib/user-agent';
 
@@ -49,7 +50,14 @@ async function getWishlist(
     return redirect({ href: '/account/wishlists/', locale });
   }
 
-  return wishlistDetailsTransformer(result.wishlist, t, formatter, result.taxDisplay, result.cards);
+  return wishlistDetailsTransformer(
+    result.wishlist,
+    t,
+    formatter,
+    result.taxDisplay,
+    result.cards,
+    await getFinishSwatches(),
+  );
 }
 
 const getAnalyticsData = async (id: string, searchParamsPromise: Promise<SearchParams>) => {
