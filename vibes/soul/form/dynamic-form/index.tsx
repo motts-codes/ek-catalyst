@@ -641,6 +641,17 @@ export function DynamicForm<F extends Field>({
       .finally(() => setChecking(false));
   }, [advancing, stepHasErrors, validateStep, form.id, stepNames]);
 
+  // A form-level error (reCAPTCHA missing, a server refusal) sits under the submit button; on a
+  // long form that can be below the fold, so it is scrolled into view (QA BUG-052, 29 Dec 2026).
+  const formErrorRef = useRef<HTMLDivElement>(null);
+  const formErrorCount = form.errors?.length ?? 0;
+
+  useEffect(() => {
+    if (formErrorCount > 0) {
+      formErrorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [formErrorCount, lastResult]);
+
   // A failed submit with an error on an earlier step jumps back to that step.
   useEffect(() => {
     if (steps == null || lastResult?.status !== 'error') return;
@@ -848,7 +859,12 @@ export function DynamicForm<F extends Field>({
             )}
           </div>
           {form.errors?.map((error, index) => (
-            <FormStatus key={index} type="error">
+            <FormStatus
+              key={index}
+              ref={index === 0 ? formErrorRef : undefined}
+              role="alert"
+              type="error"
+            >
               {error}
             </FormStatus>
           ))}

@@ -26,6 +26,7 @@ export function FormStatus({
   colorScheme = 'light',
   ...rest
 }: React.ComponentPropsWithoutRef<'div'> & {
+  ref?: React.Ref<HTMLDivElement>;
   type?: 'error' | 'success';
   colorScheme?: 'light' | 'dark';
 }) {
