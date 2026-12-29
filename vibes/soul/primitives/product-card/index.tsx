@@ -292,10 +292,10 @@ export function ProductCard({
           {/* Marketing pills — positioned against the (non-clipped) card wrapper, NOT the image
             container (which is overflow-hidden and would clip them at the corner). */}
           {badges != null && badges.length > 0 && (
-            <div className="absolute left-0 top-0 flex flex-wrap items-start gap-1">
+            <div className="absolute left-2 top-2 flex flex-wrap items-start gap-1">
               {badges.map((b) => (
                 <span
-                  className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide text-foreground"
+                  className="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase leading-none tracking-wide text-foreground"
                   key={b.label}
                   style={{ backgroundColor: b.color, color: b.textColor }}
                 >
