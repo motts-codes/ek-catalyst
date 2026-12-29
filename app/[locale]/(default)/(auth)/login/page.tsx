@@ -4,8 +4,10 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { SignInSection } from '@/vibes/soul/sections/sign-in-section';
+import { getSessionCustomerAccessToken } from '~/auth';
 import { buildConfig } from '~/build-config/reader';
 import { ForceRefresh } from '~/components/force-refresh';
+import { redirect } from '~/i18n/routing';
 import { Slot } from '~/lib/makeswift/slot';
 import { pageMeta } from '~/lib/seo/page-meta';
 
@@ -33,6 +35,13 @@ export default async function Login({ params, searchParams }: Props) {
   const redirectUrl = new URL(redirectTo, vanityUrl);
   const redirectTarget = redirectUrl.pathname + redirectUrl.search;
   const tokenErrorMessage = error === 'InvalidToken' ? t('invalidToken') : undefined;
+
+  // A signed-in customer who lands here (the header's account link before it has refreshed, a
+  // bookmark, the back button) goes straight on instead of being asked to sign in again
+  // (QA BUG-054, 29 Dec 2026).
+  if (await getSessionCustomerAccessToken()) {
+    redirect({ href: redirectTarget, locale });
+  }
 
   return (
     <>
