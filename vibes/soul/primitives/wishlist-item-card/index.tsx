@@ -1,68 +1,49 @@
-import { clsx } from 'clsx';
-
 import {
   Product,
   ProductCard,
+  type ProductCardAddToCartAction,
   ProductCardProps,
   ProductCardSkeleton,
 } from '@/vibes/soul/primitives/product-card';
-import * as Skeleton from '@/vibes/soul/primitives/skeleton';
 
 import { RemoveWishlistItemAction, RemoveWishlistItemButton } from './remove-wishlist-item';
-import { AddWishlistItemToCartAction, WishlistItemAddToCart } from './wishlist-item-add-to-cart';
 
 export interface WishlistItem {
   itemId: string;
   productId: string;
   variantId?: string;
-  callToAction?: {
-    label: string;
-    disabled?: boolean;
-    /** Set when the product needs options chosen first: the button links to the product page. */
-    href?: string;
-  };
   product: Product;
 }
 
 interface WishlistItemCardProps extends Omit<ProductCardProps, 'product' | 'showCompare'> {
   wishlistId: string;
   item: WishlistItem;
-  action: AddWishlistItemToCartAction;
+  action: ProductCardAddToCartAction;
   removeAction?: RemoveWishlistItemAction;
   removeButtonTitle?: string;
 }
 
+// A saved product is the regular listing card (swatches, badges, hover photo, its own add-to-cart
+// or "Choose colour" link), with the wish list's remove button on the corner.
 export const WishlistItemCard = ({
   wishlistId,
-  item: { itemId, productId, variantId, callToAction, product },
+  item: { itemId, product },
   action,
   removeAction,
   removeButtonTitle,
   ...props
 }: WishlistItemCardProps) => {
   return (
-    <div
-      className="relative flex max-w-md basis-[calc(100%-1rem)] flex-col justify-between gap-3 @md:basis-[calc(50%-0.75rem)] @lg:basis-[calc(33%-0.5rem)] @2xl:basis-[calc(25%-0.25rem)]"
-      key={product.id}
-    >
-      {/* The wishlist's own button below is the card's one CTA. */}
+    <div className="relative" key={product.id}>
       <ProductCard
-        aspectRatio="3:4"
+        addToCartAction={action}
+        aspectRatio="1:1"
         product={product}
         showCompare={false}
-        showCta={false}
         {...props}
       />
-      {callToAction && (
-        <WishlistItemAddToCart
-          action={action}
-          callToAction={callToAction}
-          productId={productId}
-          variantId={variantId}
-        />
-      )}
       {removeAction && (
-        <div className="absolute -right-3 -top-3 rounded-full transition-shadow hover:shadow-md">
+        <div className="absolute -right-2 -top-2 z-20 rounded-full transition-shadow hover:shadow-md">
           <RemoveWishlistItemButton
             action={removeAction}
             itemId={itemId}
@@ -75,16 +56,6 @@ export const WishlistItemCard = ({
   );
 };
 
-export function WishlistItemSkeleton({ className = '' }: { className?: string }) {
-  return (
-    <div
-      className={clsx(
-        'flex basis-[calc(100%-1rem)] flex-col justify-between gap-3 @md:basis-[calc(50%-0.75rem)] @lg:basis-[calc(33%-0.5rem)] @2xl:basis-[calc(25%-0.25rem)]',
-        className,
-      )}
-    >
-      <ProductCardSkeleton aspectRatio="3:4" />
-      <Skeleton.Box className="min-h-10 rounded-full" />
-    </div>
-  );
+export function WishlistItemSkeleton() {
+  return <ProductCardSkeleton aspectRatio="1:1" />;
 }

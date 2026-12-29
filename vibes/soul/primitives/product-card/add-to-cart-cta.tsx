@@ -6,6 +6,7 @@ import { requestFormReset } from 'react-dom';
 
 import { type CartDrawerData, openCartDrawer } from '@/vibes/soul/primitives/cart-drawer/store';
 import { toast } from '@/vibes/soul/primitives/toaster';
+import { useEvents } from '~/components/analytics/events';
 import { useRouter } from '~/i18n/routing';
 import { EK_PHONE } from '~/lib/contact/phone';
 
@@ -52,6 +53,7 @@ export function CallToOrderCta() {
 // "Add to Cart" CTA for no-option products: fires the add-to-cart action directly.
 export function AddToCartCta({ id, action, selectedOption, disabled = false }: Props) {
   const router = useRouter();
+  const events = useEvents();
   const [{ lastResult, successMessage, cartDrawer }, formAction, pending] = useActionState(action, {
     lastResult: null,
     successMessage: undefined,
@@ -66,6 +68,8 @@ export function AddToCartCta({ id, action, selectedOption, disabled = false }: P
         requestFormReset(event.currentTarget);
         formAction(formData);
       });
+      // Pages that track adds (the wish-list pages' analytics provider) hear about it here.
+      events.onAddToCart?.(formData);
     },
   });
 

@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Stream, Streamable } from '@/vibes/soul/lib/streamable';
 import { ButtonLink } from '@/vibes/soul/primitives/button-link';
 import { CursorPagination, CursorPaginationInfo } from '@/vibes/soul/primitives/cursor-pagination';
+import { type ProductCardAddToCartAction } from '@/vibes/soul/primitives/product-card';
 import * as Skeleton from '@/vibes/soul/primitives/skeleton';
 import {
   WishlistItem,
@@ -11,7 +12,7 @@ import {
   WishlistItemSkeleton,
 } from '@/vibes/soul/primitives/wishlist-item-card';
 import { RemoveWishlistItemAction } from '@/vibes/soul/primitives/wishlist-item-card/remove-wishlist-item';
-import { AddWishlistItemToCartAction } from '@/vibes/soul/primitives/wishlist-item-card/wishlist-item-add-to-cart';
+import { PRODUCT_GRID_CLASS } from '@/vibes/soul/sections/product-list';
 
 export interface Wishlist {
   id: string;
@@ -39,7 +40,7 @@ interface Props {
   emptyStateText?: Streamable<string | null>;
   placeholderCount?: number;
   headerActions?: React.ReactNode | ((wishlist?: Wishlist) => React.ReactNode);
-  action: AddWishlistItemToCartAction;
+  action: ProductCardAddToCartAction;
   removeAction?: RemoveWishlistItemAction;
   removeButtonTitle?: string;
 }
@@ -121,7 +122,7 @@ function WishlistItems({
   items: Streamable<WishlistItem[]>;
   emptyStateText?: Streamable<string | null>;
   placeholderCount?: number;
-  action: AddWishlistItemToCartAction;
+  action: ProductCardAddToCartAction;
   removeAction?: RemoveWishlistItemAction;
   removeButtonTitle?: string;
 }) {
@@ -142,8 +143,8 @@ function WishlistItems({
 
         return (
           <div className="w-full @container">
-            {/* At most four across so each card is wide enough for a one-line Add to cart. */}
-            <div className="mx-auto grid grid-cols-1 gap-x-4 gap-y-6 @sm:grid-cols-2 @2xl:gap-x-5 @2xl:gap-y-8 @3xl:grid-cols-3 @6xl:grid-cols-4">
+            {/* The listing grid, so saved products look exactly like they do in the shop. */}
+            <div className={PRODUCT_GRID_CLASS.default}>
               {items.map((item, index) => (
                 <WishlistItemCard
                   action={action}
@@ -195,7 +196,8 @@ function WishlistItemsSkeleton({
   return (
     <div
       className={clsx(
-        'mx-auto grid grid-cols-1 gap-x-4 gap-y-6 [mask-image:linear-gradient(to_bottom,_black_0%,_transparent_100%)] @sm:grid-cols-2 @2xl:gap-x-5 @2xl:gap-y-8 @3xl:grid-cols-3 @6xl:grid-cols-4',
+        PRODUCT_GRID_CLASS.default,
+        '[mask-image:linear-gradient(to_bottom,_black_0%,_transparent_100%)]',
         pending ? 'animate-pulse' : '',
         className,
       )}

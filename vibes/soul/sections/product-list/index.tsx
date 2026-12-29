@@ -44,7 +44,7 @@ interface ProductListProps {
 // Default (non-listing uses): capped at 4 columns.
 // Compact (listings): 4 columns beside the filter sidebar, 5 once it's hidden (the grid passes
 // 80rem), never more — so a card stays ~250px either way instead of growing or shrinking.
-const GRID_CLASS = {
+export const PRODUCT_GRID_CLASS = {
   default:
     'mx-auto grid grid-cols-2 gap-x-4 gap-y-3.5 @md:gap-y-7 @2xl:grid-cols-3 @2xl:gap-x-6 @2xl:gap-y-10 @5xl:grid-cols-4',
   compact:
@@ -128,7 +128,7 @@ export function ProductList({
             maxItems={maxItems}
           >
             <div className={clsx('ek-fade-in w-full @container', className)}>
-              <div className={GRID_CLASS[density]}>
+              <div className={PRODUCT_GRID_CLASS[density]}>
                 {products.map((product) => (
                   <ProductCard
                     addToCartAction={addToCartAction}
@@ -173,7 +173,7 @@ export function ProductListSkeleton({
       className={clsx('group-has-[[data-pending]]/product-list:animate-pulse', className)}
       pending
     >
-      <div className={GRID_CLASS[density]}>
+      <div className={PRODUCT_GRID_CLASS[density]}>
         {Array.from({ length: placeholderCount }).map((_, index) => (
           <ProductCardSkeleton key={index} />
         ))}

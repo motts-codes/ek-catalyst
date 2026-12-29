@@ -6,6 +6,7 @@ import { createSearchParamsCache, parseAsInteger, parseAsString } from 'nuqs/ser
 import { Streamable } from '@/vibes/soul/lib/streamable';
 import { CursorPaginationInfo } from '@/vibes/soul/primitives/cursor-pagination';
 import { Wishlist, WishlistDetails } from '@/vibes/soul/sections/wishlist-details';
+import { productCardAddToCartAction } from '~/app/[locale]/(default)/(faceted)/product-card-add-to-cart';
 import { ExistingResultType } from '~/client/util';
 import { defaultPageInfo, pageInfoTransformer } from '~/data-transformers/page-info-transformer';
 import { wishlistDetailsTransformer } from '~/data-transformers/wishlists-transformer';
@@ -16,7 +17,6 @@ import { isMobileUser } from '~/lib/user-agent';
 import { removeWishlistItem } from '../_actions/remove-wishlist-item';
 import { getDeleteWishlistModal, getRenameWishlistModal } from '../modals';
 
-import { addWishlistItemToCart } from './_actions/add-to-cart';
 import { WishlistActions, WishlistActionsSkeleton } from './_components/wishlist-actions';
 import { WishlistAnalyticsProvider } from './_components/wishlist-analytics-provider';
 import { getCustomerWishlist } from './page-data';
@@ -37,7 +37,6 @@ const searchParamsCache = createSearchParamsCache({
 async function getWishlist(
   id: string,
   t: ExistingResultType<typeof getTranslations<'Wishlist'>>,
-  pt: ExistingResultType<typeof getTranslations<'Product.ProductDetails'>>,
   searchParamsPromise: Promise<SearchParams>,
   locale: string,
 ): Promise<Wishlist> {
@@ -50,7 +49,7 @@ async function getWishlist(
     return redirect({ href: '/account/wishlists/', locale });
   }
 
-  return wishlistDetailsTransformer(result.wishlist, t, pt, formatter, result.taxDisplay);
+  return wishlistDetailsTransformer(result.wishlist, t, formatter, result.taxDisplay);
 }
 
 const getAnalyticsData = async (id: string, searchParamsPromise: Promise<SearchParams>) => {
@@ -96,7 +95,6 @@ export default async function WishlistPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
 
   const t = await getTranslations('Wishlist');
-  const pt = await getTranslations('Product.ProductDetails');
   const wishlistActions = (wishlist?: Wishlist) => {
     if (!wishlist) {
       return <WishlistActionsSkeleton />;
@@ -132,14 +130,14 @@ export default async function WishlistPage({ params, searchParams }: Props) {
   return (
     <WishlistAnalyticsProvider data={Streamable.from(() => getAnalyticsData(id, searchParams))}>
       <WishlistDetails
-        action={addWishlistItemToCart}
+        action={productCardAddToCartAction}
         emptyStateText={t('emptyWishlist')}
         headerActions={wishlistActions}
         paginationInfo={Streamable.from(() => getPaginationInfo(id, searchParams))}
         prevHref="/account/wishlists"
         removeAction={removeWishlistItem}
         removeButtonTitle={t('removeButtonTitle')}
-        wishlist={Streamable.from(() => getWishlist(id, t, pt, searchParams, locale))}
+        wishlist={Streamable.from(() => getWishlist(id, t, searchParams, locale))}
       />
     </WishlistAnalyticsProvider>
   );

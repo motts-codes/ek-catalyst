@@ -1,49 +1,16 @@
 import { PaginationFragment } from '~/client/fragments/pagination';
-import { PricingFragment } from '~/client/fragments/pricing';
 import { graphql } from '~/client/graphql';
+import { ProductCardFragment } from '~/components/product-card/fragment';
 
+// A saved product is the same card as the listings (photos, swatches, badges, variant prices),
+// so the wish-list pages render ProductCard unchanged.
 export const WishlistItemProductFragment = graphql(
   `
     fragment WishlistItemProductFragment on Product {
-      entityId
-      name
-      defaultImage {
-        altText
-        url: urlTemplate(lossy: true)
-      }
-      path
-      brand {
-        name
-        path
-      }
-      reviewSummary {
-        numberOfReviews
-        averageRating
-      }
-      sku
-      showCartAction
-      # Which options the product needs chosen: a saved product without a variant then links to
-      # its page instead of an add-to-cart that BigCommerce would refuse. Aliased so the card
-      # transformer does not take it for the full card option set.
-      requiredOptions: productOptions(first: 5) {
-        edges {
-          node {
-            entityId
-            displayName
-            isRequired
-          }
-        }
-      }
-      inventory {
-        isInStock
-      }
-      availabilityV2 {
-        status
-      }
-      ...PricingFragment
+      ...ProductCardFragment
     }
   `,
-  [PricingFragment],
+  [ProductCardFragment],
 );
 
 export const WishlistItemFragment = graphql(

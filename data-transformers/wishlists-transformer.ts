@@ -1,7 +1,6 @@
 import { removeEdgesAndNodes } from '@bigcommerce/catalyst-client';
 import { getFormatter, getTranslations } from 'next-intl/server';
 
-import { optionsCtaLabel } from '@/vibes/soul/primitives/product-card/options';
 import { WishlistItem } from '@/vibes/soul/primitives/wishlist-item-card';
 import { Wishlist } from '@/vibes/soul/sections/wishlist-details';
 import { ResultOf } from '~/client/graphql';
@@ -17,64 +16,35 @@ import {
 import { TaxDisplay } from './prices-transformer';
 import { singleProductCardTransformer } from './product-card-transformer';
 
-const getCtaLabel = (
-  product: ResultOf<typeof WishlistItemProductFragment>,
-  pt: ExistingResultType<typeof getTranslations<'Product.ProductDetails'>>,
-): string => {
-  if (product.availabilityV2.status === 'Unavailable') {
-    return pt('Submit.unavailable');
-  }
+// The colour the customer saved: the "Color"-type option value the saved variant is composed
+// with, so the card opens on that swatch instead of the listing default.
+function savedColorFor(item: {
+  variantEntityId?: number | null;
+  product: ResultOf<typeof WishlistItemProductFragment>;
+}): string | undefined {
+  if (item.variantEntityId == null) return undefined;
 
-  if (product.availabilityV2.status === 'Preorder') {
-    return pt('Submit.preorder');
-  }
+  const variant = removeEdgesAndNodes(item.product.variants).find(
+    (candidate) => candidate.entityId === item.variantEntityId,
+  );
 
-  if (!product.inventory.isInStock) {
-    return pt('Submit.outOfStock');
-  }
+  if (!variant) return undefined;
 
-  return pt('Submit.addToCart');
-};
+  const valueIds = new Set(
+    removeEdgesAndNodes(variant.options).flatMap((option) =>
+      removeEdgesAndNodes(option.values).map((value) => value.entityId),
+    ),
+  );
 
-const getCtaDisabled = (product: ResultOf<typeof WishlistItemProductFragment>): boolean => {
-  if (product.availabilityV2.status === 'Unavailable') {
-    return true;
-  }
-
-  if (product.availabilityV2.status === 'Preorder') {
-    return false;
-  }
-
-  if (!product.inventory.isInStock) {
-    return true;
-  }
-
-  return false;
-};
-
-// The card's one button. A product that needs options (a cabinet's colour) saved without a
-// variant links to its page, labelled with what there is to choose; everything else adds to the
-// cart as before, or sits disabled when it cannot be bought.
-function callToActionFor(
-  item: { variantEntityId?: number | null; product: ResultOf<typeof WishlistItemProductFragment> },
-  pt: ExistingResultType<typeof getTranslations<'Product.ProductDetails'>>,
-): NonNullable<WishlistItem['callToAction']> {
-  const required = removeEdgesAndNodes(item.product.requiredOptions)
-    .filter((option) => option.isRequired)
-    .map((option) => ({ id: option.entityId, name: option.displayName }));
-  const disabled = getCtaDisabled(item.product);
-
-  if (!disabled && item.variantEntityId == null && required.length > 0) {
-    return { label: optionsCtaLabel(required), href: item.product.path };
-  }
-
-  return { label: getCtaLabel(item.product, pt), disabled };
+  return removeEdgesAndNodes(item.product.productOptions)
+    .filter((option) => /colou?r/i.test(option.displayName) && 'values' in option)
+    .flatMap((option) => ('values' in option ? removeEdgesAndNodes(option.values) : []))
+    .find((value) => valueIds.has(value.entityId))?.label;
 }
 
 function wishlistItemsTransformer(
   wishlistItems: ResultOf<typeof WishlistFragment | typeof WishlistPaginatedItemsFragment>['items'],
   formatter: ExistingResultType<typeof getFormatter>,
-  pt?: ExistingResultType<typeof getTranslations<'Product.ProductDetails'>>,
   taxDisplay?: TaxDisplay | null,
 ): WishlistItem[] {
   return removeEdgesAndNodes(wishlistItems)
@@ -86,13 +56,13 @@ function wishlistItemsTransformer(
       itemId: item.entityId.toString(),
       productId: item.productEntityId.toString(),
       variantId: item.variantEntityId?.toString() ?? undefined,
-      callToAction: pt ? callToActionFor(item, pt) : undefined,
       product: singleProductCardTransformer(
         item.product,
         formatter,
         undefined,
         undefined,
         taxDisplay,
+        savedColorFor(item),
       ),
     }));
 }
@@ -101,7 +71,6 @@ function wishlistTransformer(
   wishlist: ResultOf<typeof WishlistFragment | typeof WishlistPaginatedItemsFragment>,
   t: ExistingResultType<typeof getTranslations<'Wishlist'>>,
   formatter: ExistingResultType<typeof getFormatter>,
-  pt?: ExistingResultType<typeof getTranslations<'Product.ProductDetails'>>,
   taxDisplay?: TaxDisplay | null,
 ): Wishlist {
   const totalItems = wishlist.items.collectionInfo?.totalItems ?? 0;
@@ -117,7 +86,7 @@ function wishlistTransformer(
       privateLabel: t('Visibility.private'),
     },
     href: `/account/wishlists/${wishlist.entityId}`,
-    items: wishlistItemsTransformer(wishlist.items, formatter, pt, taxDisplay),
+    items: wishlistItemsTransformer(wishlist.items, formatter, taxDisplay),
     totalItems: {
       value: totalItems,
       label: t('items', { count: totalItems }),
@@ -132,21 +101,19 @@ export const wishlistsTransformer = (
   taxDisplay?: TaxDisplay | null,
 ): Wishlist[] =>
   removeEdgesAndNodes(wishlists).map((wishlist) =>
-    wishlistTransformer(wishlist, t, formatter, undefined, taxDisplay),
+    wishlistTransformer(wishlist, t, formatter, taxDisplay),
   );
 
 export const wishlistDetailsTransformer = (
   wishlist: ResultOf<typeof WishlistPaginatedItemsFragment>,
   t: ExistingResultType<typeof getTranslations<'Wishlist'>>,
-  pt: ExistingResultType<typeof getTranslations<'Product.ProductDetails'>>,
   formatter: ExistingResultType<typeof getFormatter>,
   taxDisplay?: TaxDisplay | null,
-): Wishlist => wishlistTransformer(wishlist, t, formatter, pt, taxDisplay);
+): Wishlist => wishlistTransformer(wishlist, t, formatter, taxDisplay);
 
 export const publicWishlistDetailsTransformer = (
   wishlist: ResultOf<typeof PublicWishlistFragment>,
   t: ExistingResultType<typeof getTranslations<'Wishlist'>>,
-  pt: ExistingResultType<typeof getTranslations<'Product.ProductDetails'>>,
   formatter: ExistingResultType<typeof getFormatter>,
   taxDisplay?: TaxDisplay | null,
-): Wishlist => wishlistTransformer({ ...wishlist, isPublic: true }, t, formatter, pt, taxDisplay);
+): Wishlist => wishlistTransformer({ ...wishlist, isPublic: true }, t, formatter, taxDisplay);

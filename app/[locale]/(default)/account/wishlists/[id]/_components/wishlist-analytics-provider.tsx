@@ -16,9 +16,11 @@ interface AddToCartContext {
   price: number;
 }
 
+// The product card's add-to-cart form: the product id plus, when a swatch was picked, the
+// chosen option as "optionId:valueId".
 const AddToCartSchema = z.object({
-  productId: z.number({ coerce: true }),
-  variantId: z.number({ coerce: true }),
+  id: z.number({ coerce: true }),
+  option: z.string().optional(),
 });
 
 export function WishlistAnalyticsProvider(
@@ -42,7 +44,7 @@ function WishlistAnalyticsProviderResolved({
     const parsedPayload = AddToCartSchema.safeParse(Object.fromEntries(payload?.entries() ?? []));
 
     if (parsedPayload.success) {
-      const { productId, variantId: variant_id } = parsedPayload.data;
+      const productId = parsedPayload.data.id;
       const product = products.find(({ id }) => id === productId);
 
       if (product) {
@@ -59,7 +61,6 @@ function WishlistAnalyticsProviderResolved({
               sku,
               price,
               quantity: 1,
-              variant_id,
             },
           ],
         });

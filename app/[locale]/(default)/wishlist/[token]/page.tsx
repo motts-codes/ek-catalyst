@@ -10,7 +10,7 @@ import { CursorPaginationInfo } from '@/vibes/soul/primitives/cursor-pagination'
 import { Breadcrumb, Breadcrumbs } from '@/vibes/soul/sections/breadcrumbs';
 import { SectionLayout } from '@/vibes/soul/sections/section-layout';
 import { Wishlist, WishlistDetails } from '@/vibes/soul/sections/wishlist-details';
-import { addWishlistItemToCart } from '~/app/[locale]/(default)/account/wishlists/[id]/_actions/add-to-cart';
+import { productCardAddToCartAction } from '~/app/[locale]/(default)/(faceted)/product-card-add-to-cart';
 import { WishlistAnalyticsProvider } from '~/app/[locale]/(default)/account/wishlists/[id]/_components/wishlist-analytics-provider';
 import { ExistingResultType } from '~/client/util';
 import {
@@ -41,7 +41,6 @@ const searchParamsCache = createSearchParamsCache({
 async function getWishlist(
   token: string,
   t: ExistingResultType<typeof getTranslations<'Wishlist'>>,
-  pt: ExistingResultType<typeof getTranslations<'Product.ProductDetails'>>,
   searchParams: Promise<SearchParams>,
 ): Promise<Wishlist> {
   const searchParamsParsed = searchParamsCache.parse(await searchParams);
@@ -52,7 +51,7 @@ async function getWishlist(
     return notFound();
   }
 
-  return publicWishlistDetailsTransformer(result.wishlist, t, pt, formatter, result.taxDisplay);
+  return publicWishlistDetailsTransformer(result.wishlist, t, formatter, result.taxDisplay);
 }
 
 async function getPaginationInfo(
@@ -127,7 +126,6 @@ export default async function PublicWishlist({ params, searchParams }: Props) {
 
   const t = await getTranslations('Wishlist');
   const pwt = await getTranslations('PublicWishlist');
-  const pt = await getTranslations('Product.ProductDetails');
   const wishlistActions = (wishlist?: Wishlist) => {
     if (!wishlist) {
       return (
@@ -169,12 +167,12 @@ export default async function PublicWishlist({ params, searchParams }: Props) {
         <Breadcrumbs breadcrumbs={Streamable.from(() => getBreadcrumbs(token, searchParams))} />
 
         <WishlistDetails
-          action={addWishlistItemToCart}
+          action={productCardAddToCartAction}
           className="mt-8"
           emptyStateText={pwt('emptyWishlist')}
           headerActions={wishlistActions}
           paginationInfo={Streamable.from(() => getPaginationInfo(token, searchParams))}
-          wishlist={Streamable.from(() => getWishlist(token, t, pt, searchParams))}
+          wishlist={Streamable.from(() => getWishlist(token, t, searchParams))}
         />
       </SectionLayout>
     </WishlistAnalyticsProvider>
