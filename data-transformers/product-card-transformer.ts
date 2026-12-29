@@ -67,13 +67,19 @@ const getInventoryMessage = (
 
 // Marketing pills shown on the card, driven by the __is_* custom fields (value "yes"). Order:
 // New, Bestseller, Trending. Colors reuse the PDP pill CSS variables so cards match the PDP.
-// The pill colours for a free-text __badge value.
+// The pill for a free-text __badge value, or undefined for one not worth a pill: "Ships next
+// day" already reads on the card's delivery line and the product page (Arun, 29 Dec 2026).
 export const customBadgeStyle = (
   label: string,
-): { label: string; color: string; textColor?: string } =>
-  label.trim().toLowerCase() === 'clearance'
+): { label: string; color: string; textColor?: string } | undefined => {
+  const key = label.trim().toLowerCase();
+
+  if (key === 'ships next day') return undefined;
+
+  return key === 'clearance'
     ? { label, color: 'var(--pill-clearance-background)', textColor: 'var(--pill-clearance-text)' }
     : { label, color: 'var(--pill-badge-background)' };
+};
 
 // Sale percentage from the __sale custom field. Returns a positive number, or undefined when the
 // field is absent / empty / non-positive (so the card shows nothing).
