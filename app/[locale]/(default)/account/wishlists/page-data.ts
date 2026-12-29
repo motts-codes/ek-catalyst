@@ -1,3 +1,4 @@
+import { removeEdgesAndNodes } from '@bigcommerce/catalyst-client';
 import { cache } from 'react';
 
 import { getSessionCustomerAccessToken } from '~/auth';
@@ -6,6 +7,7 @@ import { graphql } from '~/client/graphql';
 import { TAGS } from '~/client/tags';
 import { WishlistsFragment } from '~/components/wishlist/fragment';
 import { getPreferredCurrencyCode } from '~/lib/currency';
+import { getWishlistCardProducts, wishlistProductIds } from '~/lib/wishlist/card-products';
 
 const WishlistsPageQuery = graphql(
   `
@@ -57,5 +59,9 @@ export const getCustomerWishlists = cache(async ({ limit, before, after }: Pagin
     return null;
   }
 
-  return { wishlists, taxDisplay: response.data.site.settings?.tax?.plp };
+  const cards = await getWishlistCardProducts(
+    removeEdgesAndNodes(wishlists).flatMap((wishlist) => wishlistProductIds(wishlist.items)),
+  );
+
+  return { wishlists, taxDisplay: response.data.site.settings?.tax?.plp, cards };
 });

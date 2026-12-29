@@ -7,6 +7,7 @@ import { revalidate } from '~/client/revalidate-target';
 import { TAGS } from '~/client/tags';
 import { WishlistItemFragment } from '~/components/wishlist/fragment';
 import { getPreferredCurrencyCode } from '~/lib/currency';
+import { getWishlistCardProducts, wishlistProductIds } from '~/lib/wishlist/card-products';
 
 const PublicWishlistQuery = graphql(
   `
@@ -71,5 +72,7 @@ export const getPublicWishlist = cache(async (token: string, pagination: Paginat
     return null;
   }
 
-  return { wishlist, taxDisplay: response.data.site.settings?.tax?.plp };
+  const cards = await getWishlistCardProducts(wishlistProductIds(wishlist.items));
+
+  return { wishlist, taxDisplay: response.data.site.settings?.tax?.plp, cards };
 });

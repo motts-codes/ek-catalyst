@@ -6,6 +6,7 @@ import { graphql } from '~/client/graphql';
 import { TAGS } from '~/client/tags';
 import { WishlistPaginatedItemsFragment } from '~/components/wishlist/fragment';
 import { getPreferredCurrencyCode } from '~/lib/currency';
+import { getWishlistCardProducts, wishlistProductIds } from '~/lib/wishlist/card-products';
 
 const WishlistDetailsQuery = graphql(
   `
@@ -62,5 +63,7 @@ export const getCustomerWishlist = cache(async (entityId: number, pagination: Pa
     return null;
   }
 
-  return { wishlist, taxDisplay: response.data.site.settings?.tax?.plp };
+  const cards = await getWishlistCardProducts(wishlistProductIds(wishlist.items));
+
+  return { wishlist, taxDisplay: response.data.site.settings?.tax?.plp, cards };
 });

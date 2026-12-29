@@ -49,7 +49,7 @@ async function getWishlist(
     return redirect({ href: '/account/wishlists/', locale });
   }
 
-  return wishlistDetailsTransformer(result.wishlist, t, formatter, result.taxDisplay);
+  return wishlistDetailsTransformer(result.wishlist, t, formatter, result.taxDisplay, result.cards);
 }
 
 const getAnalyticsData = async (id: string, searchParamsPromise: Promise<SearchParams>) => {

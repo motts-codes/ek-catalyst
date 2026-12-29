@@ -51,7 +51,7 @@ async function listWishlists(
     return [];
   }
 
-  return wishlistsTransformer(result.wishlists, t, formatter, result.taxDisplay);
+  return wishlistsTransformer(result.wishlists, t, formatter, result.taxDisplay, result.cards);
 }
 
 async function getPaginationInfo(

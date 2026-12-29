@@ -1,16 +1,33 @@
 import { PaginationFragment } from '~/client/fragments/pagination';
+import { PricingFragment } from '~/client/fragments/pricing';
 import { graphql } from '~/client/graphql';
-import { ProductCardFragment } from '~/components/product-card/fragment';
 
-// A saved product is the same card as the listings (photos, swatches, badges, variant prices),
-// so the wish-list pages render ProductCard unchanged.
+// Kept slim: the wishlist sits five levels under `customer`, and the full card fragment under it
+// would pass BigCommerce's query depth limit (16). The pages fetch the card data in a second
+// query by product id (lib/wishlist/card-products.ts); this is the fallback and the analytics data.
 export const WishlistItemProductFragment = graphql(
   `
     fragment WishlistItemProductFragment on Product {
-      ...ProductCardFragment
+      entityId
+      name
+      sku
+      path
+      defaultImage {
+        altText
+        url: urlTemplate(lossy: true)
+      }
+      brand {
+        name
+        path
+      }
+      reviewSummary {
+        numberOfReviews
+        averageRating
+      }
+      ...PricingFragment
     }
   `,
-  [ProductCardFragment],
+  [PricingFragment],
 );
 
 export const WishlistItemFragment = graphql(

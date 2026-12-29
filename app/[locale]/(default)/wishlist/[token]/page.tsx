@@ -51,7 +51,13 @@ async function getWishlist(
     return notFound();
   }
 
-  return publicWishlistDetailsTransformer(result.wishlist, t, formatter, result.taxDisplay);
+  return publicWishlistDetailsTransformer(
+    result.wishlist,
+    t,
+    formatter,
+    result.taxDisplay,
+    result.cards,
+  );
 }
 
 async function getPaginationInfo(
