@@ -111,12 +111,7 @@ function WishlistListItemItems({
     >
       {(items) => {
         if (items.length === 0) {
-          return (
-            <WishlistListItemItemsEmptyState
-              emptyStateText={emptyStateText}
-              placeholderCount={placeholderCount}
-            />
-          );
+          return <WishlistListItemItemsEmptyState emptyStateText={emptyStateText} />;
         }
 
         return (
@@ -140,25 +135,14 @@ function WishlistListItemItems({
   );
 }
 
+// Just the line: no faded ghost cards behind it (the loading shimmer read as a page that never
+// finished loading, Arun 29 Dec 2026).
 function WishlistListItemItemsEmptyState({
-  emptyStateText = "You haven't added products to your wish list.",
-  placeholderCount = 8,
+  emptyStateText = "You haven't added products to this wish list.",
 }: {
   emptyStateText?: Streamable<string | null>;
-  placeholderCount?: number;
 }) {
-  return (
-    <div className="relative">
-      <div className="[mask-image:linear-gradient(to_bottom,_black_25%,_transparent_100%)]">
-        <WishlistListItemItemsSkeleton placeholderCount={placeholderCount} />
-      </div>
-      <div className="absolute inset-0 mx-auto px-3 py-24 pb-3 @4xl:px-10 @4xl:pb-10 @4xl:pt-24">
-        <div className="mx-auto max-w-xl space-y-2 text-center @4xl:space-y-3">
-          <p className="text-sm text-contrast-500 @4xl:text-lg">{emptyStateText}</p>
-        </div>
-      </div>
-    </div>
-  );
+  return <p className="mt-6 pb-4 text-sm text-contrast-500 @4xl:text-base">{emptyStateText}</p>;
 }
 
 function WishlistListItemItemsSkeleton({

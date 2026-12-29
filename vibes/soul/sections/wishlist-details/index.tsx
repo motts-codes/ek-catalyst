@@ -128,17 +128,12 @@ function WishlistItems({
 }) {
   return (
     <Stream
-      fallback={<WishlistItemsSkeleton pending placeholderCount={8} />}
+      fallback={<WishlistItemsSkeleton pending placeholderCount={placeholderCount} />}
       value={streamableWishlistItems}
     >
       {(items) => {
         if (items.length === 0) {
-          return (
-            <WishlistItemsEmptyState
-              emptyStateText={emptyStateText}
-              placeholderCount={placeholderCount}
-            />
-          );
+          return <WishlistItemsEmptyState emptyStateText={emptyStateText} />;
         }
 
         return (
@@ -163,25 +158,14 @@ function WishlistItems({
   );
 }
 
+// Just the line: no faded ghost cards behind it (the loading shimmer read as a page that never
+// finished loading, Arun 29 Dec 2026).
 function WishlistItemsEmptyState({
-  emptyStateText = "You haven't added products to your wish list.",
-  placeholderCount = 8,
+  emptyStateText = "You haven't added products to this wish list.",
 }: {
   emptyStateText?: Streamable<string | null>;
-  placeholderCount?: number;
 }) {
-  return (
-    <div className="relative">
-      <div className="[mask-image:linear-gradient(to_bottom,_black_25%,_transparent_100%)]">
-        <WishlistItemsSkeleton placeholderCount={placeholderCount} />
-      </div>
-      <div className="absolute inset-0 mx-auto px-3 py-24 pb-3 @4xl:px-10 @4xl:pb-10 @4xl:pt-24">
-        <div className="mx-auto max-w-xl space-y-2 text-center @4xl:space-y-3">
-          <p className="text-sm text-contrast-500 @4xl:text-lg">{emptyStateText}</p>
-        </div>
-      </div>
-    </div>
-  );
+  return <p className="py-6 text-sm text-contrast-500 @4xl:text-base">{emptyStateText}</p>;
 }
 
 function WishlistItemsSkeleton({
