@@ -2686,6 +2686,33 @@
       /* the original cream (#f8efde) was 3.9:1 on this red; white reads at 4.6:1 */
       color: var(--ek-white);
     }
+    .tr-subheadline-strong {
+      font-weight: 800;
+      color: var(--ek-white);
+    }
+    .tr-rtb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px 20px;
+      margin: 0 0 32px 0;
+      padding: 0;
+      list-style: none;
+    }
+    .tr-rtb-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 130%;
+      color: var(--ek-white);
+    }
+    .tr-rtb-check {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
     .tr-form-box {
       background-color: #fdf8f8;
       border-radius: 12px;
@@ -2923,6 +2950,10 @@
       .tr-right-col {
         height: 50vh;
         min-height: 300px;
+      }
+      .tr-rtb-grid {
+        grid-template-columns: repeat(2, 1fr);
+        width: 100%;
       }
       .tr-input-row {
         grid-template-columns: 1fr;

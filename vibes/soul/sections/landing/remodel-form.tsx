@@ -8,24 +8,31 @@ import { submitLandingLead } from '~/lib/forms/landing-lead';
 
 import { formatPhone } from './phone';
 
-const OPTIONS: Array<{ value: string; checked?: boolean }> = [
+export interface RedFormOption {
+  value: string;
+  checked?: boolean;
+}
+
+export const REMODEL_OPTIONS: RedFormOption[] = [
   { value: 'At Home Consult', checked: true },
   { value: 'Virtual Consult' },
   { value: 'Get a callback' },
   { value: 'Visit Showroom' },
 ];
 
-// The cream form box on the kitchen-remodeling page: first name, email, phone beside the four
-// meeting options. On success the visitor goes to the landing thank-you page, then `next`.
-export function RemodelForm({
-  form,
-  source,
-  next,
-}: {
+interface Props {
   form: string;
   source: string;
+  /** Where the thank-you page sends the visitor afterwards. */
   next: string;
-}) {
+  title: string;
+  options: RedFormOption[];
+  submitLabel: string;
+}
+
+// The cream form box on the red landing pages: first name, email, phone beside the radio
+// options. On success the visitor goes to the landing thank-you page, then `next`.
+export function RemodelForm({ form, source, next, title, options, submitLabel }: Props) {
   const [pending, startTransition] = useTransition();
   const [phone, setPhone] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +61,7 @@ export function RemodelForm({
   return (
     <div className="tr-form-box" id="book-consult">
       <h2 className="tr-form-title">
-        <span className="tr-form-title-bold">Book your FREE Kitchen Design Consult</span>
+        <span className="tr-form-title-bold">{title}</span>
       </h2>
       <form className="tr-form" noValidate onSubmit={onSubmit}>
         <AntiSpamFields />
@@ -93,7 +100,7 @@ export function RemodelForm({
             />
           </div>
           <div className="tr-radio-group">
-            {OPTIONS.map((option) => (
+            {options.map((option) => (
               <label className="tr-radio-label" key={option.value}>
                 <input
                   defaultChecked={option.checked}
@@ -115,7 +122,7 @@ export function RemodelForm({
 
         <div className="tr-input-row tr-submit-row">
           <button className="tr-submit-btn" disabled={pending} type="submit">
-            {pending ? 'Sending...' : 'Book My Free Consult'}
+            {pending ? 'Sending...' : submitLabel}
           </button>
           <div className="tr-disclaimer">
             *Your details stay with us - no spam, ever. View{' '}

@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
 import { LandingFooter } from '@/vibes/soul/sections/landing/footer';
+import { REMODEL_OPTIONS } from '@/vibes/soul/sections/landing/remodel-form';
 import { RemodelHero } from '@/vibes/soul/sections/landing/remodel-hero';
 import { getLandingSocialLinks } from '~/lib/landing/footer-data';
 import { codePageMeta } from '~/lib/seo/social';
@@ -31,9 +32,23 @@ export default async function KitchenRemodellingLanding({
   return (
     <>
       <RemodelHero
+        designers={{ src: '/images/landing/remodel/designers.png', width: 390, height: 34 }}
         form="lp-kitchen-remodelling"
+        formTitle="Book your FREE Kitchen Design Consult"
+        gallery={{ folder: 'remodel', width: 198, height: 255 }}
+        headline="Plan your remodel with a real designer. Free, no obligation."
+        image={{
+          src: '/images/landing/consult/consultation.webp',
+          width: 584,
+          height: 275,
+          alt: 'Kitchen design consultation',
+        }}
+        logoHref="/cabinets/assembled-cabinets"
         next="/cabinets/assembled-cabinets"
+        options={REMODEL_OPTIONS}
         source="Kitchen Remodeling Landing Page"
+        subheadline="Sit down with an Express Kitchens designer — at home or virtually — and plan around your space, your style, and your budget."
+        submitLabel="Book My Free Consult"
       />
       <LandingFooter social={social} />
     </>
