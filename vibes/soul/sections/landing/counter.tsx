@@ -13,7 +13,7 @@ export interface CounterStat {
 }
 
 export const ASSEMBLED_STATS: CounterStat[] = [
-  { value: '108', label: 'Years Making\nKitchens Right', target: 108, suffix: '' },
+  { value: '110+', label: 'Years Making\nKitchens Right', target: 110, suffix: '+' },
   { value: '50,000+', label: 'All-Plywood Cabinets,\nReady to Ship', target: 50000, suffix: '+' },
   { value: '5,000+', label: 'Happy Customer\nReviews', target: 5000, suffix: '+' },
   { value: '100K+', label: 'Kitchens\nDesigned', target: 100, suffix: 'K+' },

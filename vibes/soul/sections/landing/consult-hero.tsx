@@ -24,6 +24,7 @@ export function ConsultHero({
               alt="Virtual consultation"
               className="tr-consultation-image"
               height={275}
+              fetchPriority="high"
               preload
               sizes="(min-width: 576px) 500px, 100vw"
               src={`${C}/consultation.webp`}
@@ -39,10 +40,10 @@ export function ConsultHero({
               there&apos;s no obligation.
             </p>
             <div className="tr-designers-row">
-              <img
+              <Image
                 alt="Award-winning designers"
                 height={51}
-                loading="lazy"
+                sizes="400px"
                 src={`${C}/designers.png`}
                 width={585}
               />

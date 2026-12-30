@@ -78,6 +78,7 @@ export function LandingHero({
                 alt="Kitchen"
                 className="ek-hero-video ek-hero-image-mobile"
                 height={1000}
+                fetchPriority="high"
                 preload
                 sizes="(min-width: 992px) 50vw, 100vw"
                 src={poster}
