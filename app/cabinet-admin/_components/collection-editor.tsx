@@ -13,6 +13,7 @@ import { emptyFinishEntry, type FinishEntry } from '~/lib/cabinet-admin/finish-e
 import { saveCollectionAction } from '../actions';
 
 import { FaqEditor, Field, Group } from './faq-editor';
+import { showSaveResult } from './save-toast';
 import { validatePrice, validateProductId, validateUrl } from './validators';
 
 const PROGRAM_LABEL = { assembled: 'Assembled', rta: 'RTA' } as const;
@@ -42,14 +43,12 @@ export function CollectionEditor({
 }) {
   const [data, setData] = useState<CollectionMetafields>(collection.metafields);
   const [pending, startTransition] = useTransition();
-  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
   const save = () => {
-    setStatus(null);
     startTransition(async () => {
       const res = await saveCollectionAction(collection.id, data);
 
-      setStatus({ ok: res.ok, msg: res.ok ? 'Saved.' : (res.error ?? 'Save failed.') });
+      showSaveResult(res);
     });
   };
 
@@ -498,11 +497,6 @@ export function CollectionEditor({
           </button>
           {hasErrors && (
             <span className="text-sm text-red-600">Fix the highlighted fields to save.</span>
-          )}
-          {status && !hasErrors && (
-            <span className={status.ok ? 'text-sm text-green-600' : 'text-sm text-red-600'}>
-              {status.msg}
-            </span>
           )}
         </div>
       </section>

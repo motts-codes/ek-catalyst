@@ -13,6 +13,7 @@ import {
 import { saveProductAction } from '../actions';
 
 import { FaqEditor, Field, Group } from './faq-editor';
+import { showSaveResult } from './save-toast';
 import { validateUrl } from './validators';
 
 interface ProductData {
@@ -23,15 +24,13 @@ interface ProductData {
 export function ProductEditor({ product }: { product: ProductData }) {
   const [content, setContent] = useState<ProductContent>(product.content);
   const [pending, startTransition] = useTransition();
-  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const { view } = product;
 
   const save = () => {
-    setStatus(null);
     startTransition(async () => {
       const res = await saveProductAction(view.id, content);
 
-      setStatus({ ok: res.ok, msg: res.ok ? 'Saved.' : (res.error ?? 'Save failed.') });
+      showSaveResult(res);
     });
   };
 
@@ -140,11 +139,6 @@ export function ProductEditor({ product }: { product: ProductData }) {
           </button>
           {hasErrors && (
             <span className="text-sm text-red-600">Fix the highlighted fields to save.</span>
-          )}
-          {status && !hasErrors && (
-            <span className={status.ok ? 'text-sm text-green-600' : 'text-sm text-red-600'}>
-              {status.msg}
-            </span>
           )}
         </div>
       </section>

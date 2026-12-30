@@ -12,6 +12,7 @@ import {
 import { saveAttributesAction } from '../actions';
 
 import { Group } from './faq-editor';
+import { showSaveResult } from './save-toast';
 import { validateHex, validateUrl } from './validators';
 
 // Master-list editor for the reusable cabinet attributes (category 863). Product lines and
@@ -24,14 +25,12 @@ function newId(): string {
 export function AttributesEditor({ initial }: { initial: CabinetAttributes }) {
   const [data, setData] = useState<CabinetAttributes>(initial);
   const [pending, startTransition] = useTransition();
-  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
   const save = () => {
-    setStatus(null);
     startTransition(async () => {
       const res = await saveAttributesAction(data);
 
-      setStatus({ ok: res.ok, msg: res.ok ? 'Saved.' : (res.error ?? 'Save failed.') });
+      showSaveResult(res);
     });
   };
 
@@ -106,11 +105,6 @@ export function AttributesEditor({ initial }: { initial: CabinetAttributes }) {
           </button>
           {hasErrors && (
             <span className="text-sm text-red-600">Fix the highlighted fields to save.</span>
-          )}
-          {status && !hasErrors && (
-            <span className={status.ok ? 'text-sm text-green-600' : 'text-sm text-red-600'}>
-              {status.msg}
-            </span>
           )}
         </div>
       </section>

@@ -7,6 +7,7 @@ import { closureDates, ISO_DAY, type ShowroomClosure } from '~/lib/pages/showroo
 import { saveClosuresAction } from '../actions';
 
 import { Field } from './faq-editor';
+import { showSaveResult } from './save-toast';
 
 interface ShowroomOption {
   slug: string;
@@ -57,7 +58,6 @@ export function ClosuresEditor({
 }) {
   const [closures, setClosures] = useState<ShowroomClosure[]>(initial);
   const [pending, startTransition] = useTransition();
-  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const today = todayIso();
 
   const update = (i: number, patch: Partial<ShowroomClosure>) =>
@@ -78,13 +78,12 @@ export function ClosuresEditor({
   const pastCount = closures.filter((c) => (c.to || c.from) < today && ISO_DAY.test(c.from)).length;
 
   const save = () => {
-    setStatus(null);
     startTransition(async () => {
       const res = await saveClosuresAction(
         closures.map((c) => ({ ...c, to: c.to === '' ? c.from : c.to })),
       );
 
-      setStatus({ ok: res.ok, msg: res.ok ? 'Saved.' : (res.error ?? 'Save failed.') });
+      showSaveResult(res);
     });
   };
 
@@ -221,11 +220,6 @@ export function ClosuresEditor({
         </button>
         {hasErrors && (
           <span className="text-sm text-red-600">Fix the highlighted fields to save.</span>
-        )}
-        {status && !hasErrors && (
-          <span className={status.ok ? 'text-sm text-green-600' : 'text-sm text-red-600'}>
-            {status.msg}
-          </span>
         )}
       </div>
     </div>

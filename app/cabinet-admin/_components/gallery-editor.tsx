@@ -10,6 +10,7 @@ import {
 
 import { saveGalleryAction } from '../actions';
 
+import { showSaveResult } from './save-toast';
 import { validateUrl } from './validators';
 
 export interface KitchenOption {
@@ -37,7 +38,6 @@ export function GalleryEditor({
 }) {
   const [columns, setColumns] = useState<GallerySlot[][]>(initial?.columns ?? suggested);
   const [pending, startTransition] = useTransition();
-  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const bySrc = new Map(options.map((o) => [o.ref, o]));
 
   const setSlot = (c: number, r: number, patch: Partial<GallerySlot>) =>
@@ -102,11 +102,10 @@ export function GalleryEditor({
   const total = columns.reduce((n, col) => n + col.length, 0);
 
   const save = () => {
-    setStatus(null);
     startTransition(async () => {
       const res = await saveGalleryAction({ columns });
 
-      setStatus({ ok: res.ok, msg: res.ok ? 'Saved.' : (res.error ?? 'Save failed.') });
+      showSaveResult(res);
     });
   };
 
@@ -258,9 +257,6 @@ export function GalleryEditor({
         >
           {pending ? 'Saving…' : 'Save gallery'}
         </button>
-        {status && (
-          <p className={`text-sm ${status.ok ? 'text-green-700' : 'text-red-600'}`}>{status.msg}</p>
-        )}
         {hasErrors && <p className="text-sm text-red-600">Fix the custom image fields first.</p>}
       </div>
     </div>

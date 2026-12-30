@@ -8,6 +8,7 @@ import { type CabinetOffer } from '~/lib/cabinet-admin/offers-shape';
 import { saveOffersAction } from '../actions';
 
 import { Field } from './faq-editor';
+import { showSaveResult } from './save-toast';
 import { validateUrl } from './validators';
 
 const toScope = (v: string): CabinetOffer['scope'] =>
@@ -45,7 +46,6 @@ export function OffersEditor({
 }) {
   const [offers, setOffers] = useState<CabinetOffer[]>(initial);
   const [pending, startTransition] = useTransition();
-  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
   const update = (i: number, patch: Partial<CabinetOffer>) =>
     setOffers((list) => list.map((o, idx) => (idx === i ? { ...o, ...patch } : o)));
@@ -74,11 +74,10 @@ export function OffersEditor({
   );
 
   const save = () => {
-    setStatus(null);
     startTransition(async () => {
       const res = await saveOffersAction(offers);
 
-      setStatus({ ok: res.ok, msg: res.ok ? 'Saved.' : (res.error ?? 'Save failed.') });
+      showSaveResult(res);
     });
   };
 
@@ -268,11 +267,6 @@ export function OffersEditor({
         </button>
         {hasErrors && (
           <span className="text-sm text-red-600">Fix the highlighted fields to save.</span>
-        )}
-        {status && !hasErrors && (
-          <span className={status.ok ? 'text-sm text-green-600' : 'text-sm text-red-600'}>
-            {status.msg}
-          </span>
         )}
       </div>
     </div>

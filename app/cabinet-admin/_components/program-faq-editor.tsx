@@ -7,20 +7,19 @@ import { type ProgramFaq } from '~/lib/cabinet-admin/collection-shape';
 import { saveProgramFaqAction } from '../actions';
 
 import { FaqEditor, Group } from './faq-editor';
+import { showSaveResult } from './save-toast';
 
 // Editor for the program-wide FAQ (Cabinets parent category 863), shown on the
 // /cabinets/assembled-cabinets and /rta-cabinets listing pages. One FAQ per program.
 export function ProgramFaqEditor({ initial }: { initial: ProgramFaq }) {
   const [data, setData] = useState<ProgramFaq>(initial);
   const [pending, startTransition] = useTransition();
-  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
   const save = () => {
-    setStatus(null);
     startTransition(async () => {
       const res = await saveProgramFaqAction(data);
 
-      setStatus({ ok: res.ok, msg: res.ok ? 'Saved.' : (res.error ?? 'Save failed.') });
+      showSaveResult(res);
     });
   };
 
@@ -53,11 +52,6 @@ export function ProgramFaqEditor({ initial }: { initial: ProgramFaq }) {
           >
             {pending ? 'Saving…' : 'Save changes'}
           </button>
-          {status && (
-            <span className={status.ok ? 'text-sm text-green-600' : 'text-sm text-red-600'}>
-              {status.msg}
-            </span>
-          )}
         </div>
       </section>
     </div>
