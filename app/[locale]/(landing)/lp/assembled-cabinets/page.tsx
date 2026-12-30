@@ -12,6 +12,7 @@ import { NotSeeingStyle } from '@/vibes/soul/sections/landing/not-seeing-style';
 import { PopularStyles } from '@/vibes/soul/sections/landing/popular-styles';
 import { ProcessSteps } from '@/vibes/soul/sections/landing/process-steps';
 import { LandingTestimonials } from '@/vibes/soul/sections/landing/testimonials';
+import { getLandingAssembledLines } from '~/lib/landing/assembled-lines';
 import { codePageMeta } from '~/lib/seo/social';
 
 // The "Shop Online Assembled Cabinets" ad landing page, ported from the Astro project EK ran on
@@ -33,6 +34,8 @@ export default async function AssembledCabinetsLanding({
   const { locale } = await params;
 
   setRequestLocale(locale);
+
+  const lines = await getLandingAssembledLines();
 
   return (
     <>
@@ -65,7 +68,7 @@ export default async function AssembledCabinetsLanding({
       <KitchenTransformation />
       <LandingTestimonials />
       <ProcessSteps />
-      <PopularStyles />
+      <PopularStyles lines={lines} />
       <NotSeeingStyle />
       <LandingFaqSection />
       <LandingContactSection

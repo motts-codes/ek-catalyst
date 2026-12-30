@@ -49,30 +49,23 @@
   background-color: var(--ek-white);
   -webkit-font-smoothing: antialiased;
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
   /* globals.css forces every heading to Gilroy Bold with !important (element selector). These
      win on specificity: Gilroy from the landing family, and the weight from --ek-hw, which the
      few non-bold headings (hero 800, counters 900, review names 500) set on their own class. */
-  :where(h1, h2, h3, h4, h5, h6) {
+  :where(h1, h2, h3, h4, h5, h6):not(.ek-lp-native *) {
     font-family: var(--ek-primary-font) !important;
     font-weight: var(--ek-hw, 700) !important;
     letter-spacing: 0;
     color: var(--ek-heading-color);
   }
 
-  img {
+  /* Unlayered rules beat Tailwind's utilities, so the storefront components a landing page
+     embeds (the collection cards in .ek-lp-native) are kept out of these base rules; the
+     Astro pages' own `*` reset is not needed, Tailwind's preflight already zeroes the same. */
+  img:not(.ek-lp-native *) {
     max-width: 100%;
     height: auto;
     display: block;
-  }
-
-  a {
-    color: inherit;
   }
 
   /* ===== Grid (the project's grid.css: the subset of Bootstrap the pages use) ===== */
@@ -1324,219 +1317,14 @@
     .style-grid-item[hidden] {
       display: none;
     }
-    .ek-product-card {
-      display: flex;
-      flex-direction: column;
+    /* The grid cells hold the storefront's own CabinetLineCard. */
+    .style-grid-item > article {
       height: 100%;
-      background: var(--ek-white);
-    }
-    .ek-product-img-wrap {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      overflow: hidden;
-      margin-bottom: 15px;
-      background: #f5f5f5;
-      position: relative;
-    }
-    .ek-product-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.3s ease;
-    }
-    .ek-product-card:hover .ek-product-img {
-      transform: scale(1.03);
-    }
-    .ek-product-details {
-      display: flex;
-      flex-direction: column;
-      flex-grow: 1;
-    }
-    .ek-product-title {
-      font-size: 23px;
-      font-weight: 700;
-      line-height: 100%;
-      color: var(--ek-heading-color);
-      margin: 15px 0 25px;
-      text-transform: uppercase;
-    }
-    .ek-price-grid {
-      display: flex;
-      align-items: stretch;
-      border: 1px solid var(--ek-red-tint-60);
-      background-color: #fdf8f8;
-      border-radius: 12px;
-      overflow: hidden;
-      margin-bottom: 20px;
-      width: fit-content;
-    }
-    .ek-price-block {
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-right: 1px solid var(--ek-red-tint-60);
-    }
-    .ek-price-block:last-child {
-      border-right: none;
-    }
-    .ek-price-primary {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      padding: 8px 13px;
-    }
-    .ek-price-current {
-      color: var(--ek-primary-red);
-      font-weight: 800;
-      display: flex;
-      align-items: flex-start;
-    }
-    .ek-price-current .currency {
-      font-size: 14px;
-      margin-top: -2px;
-      font-weight: 700;
-    }
-    .ek-price-current .dollars {
-      font-size: 24px;
-      line-height: 1;
-      font-weight: 700;
-    }
-    .ek-price-current .cents {
-      font-size: 16px;
-      margin-top: -3px;
-      font-weight: 700;
-    }
-    .ek-price-old {
-      color: #d4d4d4;
-      font-weight: 400;
-      display: flex;
-      align-items: flex-start;
-      margin-top: 6px;
-    }
-    .ek-price-old .currency {
-      font-size: 12px;
-      margin-top: -2px;
-    }
-    .ek-price-old .dollars {
-      font-size: 18px;
-      line-height: 1;
-      text-decoration: line-through;
-      text-decoration-thickness: 1.2px;
-    }
-    .ek-price-old .cents {
-      font-size: 12px;
-      margin-top: -2px;
-    }
-    .ek-price-monthly {
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 6px 16px;
-      color: var(--ek-red-tint-40);
-    }
-    .ek-price-monthly .as-low {
-      font-size: 11px;
-      font-weight: 500;
-      line-height: 1.2;
-      margin-bottom: 2px;
-    }
-    .monthly-val {
-      display: flex;
-      align-items: flex-start;
-    }
-    .monthly-val .currency-small {
-      font-size: 10px;
-      margin-top: -2px;
-    }
-    .monthly-val .dollars-small {
-      font-size: 11px;
-      font-weight: 500;
-      line-height: 1;
-    }
-    .monthly-val .cents-small {
-      font-size: 8px;
-      font-weight: 500;
-      margin-top: -3px;
-    }
-    .monthly-val .per-month {
-      font-size: 11px;
-      font-weight: 400;
-      align-self: flex-end;
-      line-height: 1;
-    }
-    .ek-price-lead {
-      color: var(--ek-gray-tint-25);
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 150%;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .truck-icon {
-      width: 24px;
-      height: auto;
-    }
-    .ek-product-desc {
-      font-size: 14px;
-      line-height: 150%;
-      color: var(--ek-gray-tint-40);
-      margin-bottom: 25px;
-      flex-grow: 1;
-    }
-    .ek-btn-shop {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background-color: var(--ek-red-shade-60);
-      color: var(--ek-white);
-      font-family: var(--ek-primary-font);
-      font-size: 18px;
-      font-weight: 500;
-      padding: 12px 24px;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      transition:
-        background-color 0.2s,
-        color 0.2s;
-      width: 160px;
-      text-decoration: none;
-    }
-    .ek-btn-shop:hover {
-      background-color: var(--ek-primary-red);
-      color: var(--ek-white);
-      text-decoration: none;
-    }
-    .cart-icon {
-      width: 18px;
-      height: auto;
     }
     .ek-popular-footer p {
       font-size: 12px;
       color: var(--ek-gray-tint-40);
       margin: 2rem 0 0;
-    }
-    @media (max-width: 1399px) {
-      .ek-price-grid {
-        flex-wrap: wrap;
-        justify-content: center;
-        width: 100%;
-      }
-      .ek-price-block {
-        border-right: none;
-        border-bottom: 1px solid var(--ek-red-tint-40);
-        width: 100%;
-      }
-      .ek-price-block:last-child {
-        border-bottom: none;
-      }
-      .ek-price-primary {
-        justify-content: center;
-      }
     }
     @media (max-width: 991px) {
       .ek-section-title {
@@ -1553,23 +1341,8 @@
       }
     }
     @media (max-width: 767px) {
-      .ek-product-title {
-        font-size: 20px;
-        text-align: center;
-      }
       .ek-popular-footer p {
         text-align: center;
-      }
-      .ek-price-grid {
-        flex-direction: column;
-        padding: 0;
-      }
-      .ek-product-desc {
-        text-align: center;
-      }
-      .ek-btn-shop {
-        margin-left: auto;
-        margin-right: auto;
       }
       .ek-popular-subtitle,
       .ek-popular-highlight-text {
