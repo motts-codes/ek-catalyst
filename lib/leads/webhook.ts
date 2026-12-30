@@ -13,6 +13,9 @@ import 'server-only';
 //                      return-authorization, clearance, lp-assembled-cabinets). A form may list
 //                      several targets separated by commas (the landing pages post to their
 //                      own Pabbly workflow and their own sheet script).
+//   LEAD_WEBHOOK_MAP_LANDING  the same shape for the ad landing pages (lp-*), merged over the
+//                      map above; kept separate so adding a landing page never means re-pasting
+//                      the whole map in Vercel.
 // A form posts the same payload to the shared URLs plus its own; one failing does not stop the
 // others.
 
@@ -25,9 +28,9 @@ export interface WebhookResult {
   error?: string;
 }
 
-export function leadWebhookMap(): Record<string, string> {
+function parseMap(name: string): Record<string, string> {
   // Tolerate the value being pasted into a dashboard with the quotes that wrap it in .env.local.
-  const raw = (process.env.LEAD_WEBHOOK_MAP ?? '').trim().replace(/^(['"])([\s\S]*)\1$/, '$2');
+  const raw = (process.env[name] ?? '').trim().replace(/^(['"])([\s\S]*)\1$/, '$2');
 
   if (!raw) return {};
 
@@ -46,11 +49,15 @@ export function leadWebhookMap(): Record<string, string> {
     // Shape only, never the content: enough to see a bad paste in the logs.
     // eslint-disable-next-line no-console
     console.error(
-      `[lead:config] LEAD_WEBHOOK_MAP is set but is not valid JSON (length ${raw.length}, starts with ${JSON.stringify(raw.slice(0, 1))})`,
+      `[lead:config] ${name} is set but is not valid JSON (length ${raw.length}, starts with ${JSON.stringify(raw.slice(0, 1))})`,
     );
 
     return {};
   }
+}
+
+export function leadWebhookMap(): Record<string, string> {
+  return { ...parseMap('LEAD_WEBHOOK_MAP'), ...parseMap('LEAD_WEBHOOK_MAP_LANDING') };
 }
 
 export function leadWebhookUrls(form?: string): string[] {
