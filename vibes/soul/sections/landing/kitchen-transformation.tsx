@@ -1,0 +1,140 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+
+// Before / after slider. The position lives in a CSS variable (--pos) on the container; the
+// stylesheet derives both clip paths and the handle from it. On first sight it "peeks" 40 → 60 →
+// 50 % so visitors notice it can be dragged.
+export function KitchenTransformation({
+  before = '/images/landing/before_img.webp',
+  after = '/images/landing/after_img.webp',
+}: {
+  before?: string;
+  after?: string;
+}) {
+  const container = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+  const [mode, setMode] = useState<'idle' | 'peeking' | 'dragging'>('idle');
+
+  const setPos = (pct: number) => {
+    container.current?.style.setProperty('--pos', `${Math.min(100, Math.max(0, pct))}%`);
+  };
+
+  useEffect(() => {
+    const el = container.current;
+
+    if (!el) return;
+
+    const timers: number[] = [];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+
+        observer.disconnect();
+        setMode('peeking');
+        [
+          [300, 40],
+          [1100, 60],
+          [1900, 50],
+        ].forEach(([delay, pct]) =>
+          timers.push(
+            window.setTimeout(() => {
+              if (!dragging.current) setPos(pct ?? 50);
+            }, delay),
+          ),
+        );
+        timers.push(window.setTimeout(() => setMode((m) => (m === 'peeking' ? 'idle' : m)), 2700));
+      },
+      { threshold: 0.5 },
+    );
+
+    observer.observe(el);
+
+    const move = (clientX: number) => {
+      const rect = el.getBoundingClientRect();
+
+      setPos(((clientX - rect.left) / rect.width) * 100);
+    };
+    const onMouseMove = (event: MouseEvent) => {
+      if (dragging.current) move(event.clientX);
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const touch = event.touches[0];
+
+      if (dragging.current && touch) move(touch.clientX);
+    };
+    const stop = () => {
+      if (!dragging.current) return;
+
+      dragging.current = false;
+      setMode('idle');
+    };
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', stop);
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', stop);
+
+    return () => {
+      observer.disconnect();
+      timers.forEach((t) => window.clearTimeout(t));
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', stop);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', stop);
+    };
+  }, []);
+
+  const start = (event: { preventDefault: () => void; cancelable?: boolean }) => {
+    dragging.current = true;
+    setMode('dragging');
+    if (event.cancelable !== false) event.preventDefault();
+  };
+
+  return (
+    <section className="kitchen-transformation" id="difference">
+      <div className="container-narrow">
+        <div className="transformation-header">
+          <span className="transformation-tagline">THE DIFFERENCE IT MAKES</span>
+          <h2 className="transformation-title">
+            This is what <span className="highlight">changing your kitchen</span> actually changes.
+          </h2>
+        </div>
+
+        <div className="slider-wrapper">
+          <div className={`slider-container ${mode === 'idle' ? '' : mode}`} ref={container}>
+            <div className="before-image">
+              <img alt="Before" height={720} loading="lazy" src={before} width={1280} />
+            </div>
+            <div className="after-image">
+              <img alt="After" height={720} loading="lazy" src={after} width={1280} />
+            </div>
+            {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the
+                drag handle; keyboard users see both images via the footer copy */}
+            <div className="slider-handle" onMouseDown={start} onTouchStart={start} />
+            <div className="slider-line">
+              {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
+              <div className="pulse-container" onMouseDown={start} onTouchStart={start}>
+                <img alt="" height={20} src="/images/landing/slider-icon.svg" width={20} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="transformation-footer">
+          <div className="footer-block footer-before">
+            <span className="footer-label">BEFORE</span>
+            <p className="footer-text">The kitchen you&apos;ve been apologizing for.</p>
+          </div>
+          <div className="footer-center">
+            <p className="footer-promo">An Express Kitchens transformation.</p>
+          </div>
+          <div className="footer-block footer-after">
+            <span className="footer-label">AFTER</span>
+            <p className="footer-text">The kitchen you can&apos;t wait to show people.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

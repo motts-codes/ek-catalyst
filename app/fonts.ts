@@ -22,6 +22,22 @@ export const gilroy = localFont({
   variable: '--font-family-gilroy',
 });
 
+// The ad landing pages (app/[locale]/(landing)) were designed with Gilroy Light, Heavy and
+// extra-bold as well, so they get their own family with every weight; it is applied only in
+// that layout, so the extra files are preloaded only there.
+export const gilroyLanding = localFont({
+  src: [
+    { path: './fonts/Gilroy-Light.woff2', weight: '300', style: 'normal' },
+    { path: './fonts/Gilroy-Regular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/Gilroy-Medium.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/Gilroy-Bold.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/Gilroy-Heavy.woff2', weight: '900', style: 'normal' },
+  ],
+  display: 'swap',
+  preload: false,
+  variable: '--ek-primary-font',
+});
+
 export const robotoMono = Roboto_Mono({
   subsets: ['latin'],
   display: 'swap',

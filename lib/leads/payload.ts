@@ -20,6 +20,7 @@ export const FORM_LABELS: Record<string, string> = {
   'return-authorization': 'Return',
   'price-match': 'Price match',
   estimate: 'Kitchen estimate',
+  'lp-assembled-cabinets': 'Assembled cabinets landing page',
 };
 
 export type Tracking = Partial<Record<TrackingKey | typeof PAGE_URL_FIELD, string>>;

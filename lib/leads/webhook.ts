@@ -7,10 +7,12 @@ import 'server-only';
 //
 // Env:
 //   LEAD_WEBHOOK_URLS  comma-separated; every form posts here (e.g. the Google Sheet logger).
-//   LEAD_WEBHOOK_MAP   JSON {"<form>":"<url>"}: one Pabbly workflow per form, keyed by the form
-//                      id the server action passes (contact, free-design, booking, quote,
-//                      siding-quote, industry, multifamily, support, return-authorization,
-//                      clearance).
+//   LEAD_WEBHOOK_MAP   JSON {"<form>":"<url>[,<url>]"}: the Pabbly workflow per form, keyed by
+//                      the form id the server action passes (contact, free-design, booking,
+//                      quote, siding-quote, industry, multifamily, support,
+//                      return-authorization, clearance, lp-assembled-cabinets). A form may list
+//                      several targets separated by commas (the landing pages post to their
+//                      own Pabbly workflow and their own sheet script).
 // A form posts the same payload to the shared URLs plus its own; one failing does not stop the
 // others.
 
@@ -35,7 +37,7 @@ export function leadWebhookMap(): Record<string, string> {
 
     if (parsed != null && typeof parsed === 'object') {
       Object.entries(parsed).forEach(([form, url]) => {
-        if (typeof url === 'string' && url.startsWith('https://')) out[form] = url;
+        if (typeof url === 'string' && url.trim().startsWith('https://')) out[form] = url;
       });
     }
 
@@ -56,9 +58,12 @@ export function leadWebhookUrls(form?: string): string[] {
     .split(',')
     .map((u) => u.trim())
     .filter((u) => u.startsWith('https://'));
-  const own = form ? leadWebhookMap()[form] : undefined;
+  const own = (form ? (leadWebhookMap()[form] ?? '') : '')
+    .split(',')
+    .map((u) => u.trim())
+    .filter((u) => u.startsWith('https://'));
 
-  return [...new Set(own ? [own, ...shared] : shared)];
+  return [...new Set([...own, ...shared])];
 }
 
 export async function postLeadWebhooks(
