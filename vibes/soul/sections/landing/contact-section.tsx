@@ -163,7 +163,7 @@ export function LandingContactSection({ form, source }: { form: string; source: 
                     />
                   </div>
                   <div className="ek-info-text">
-                    <h4>{item.title}</h4>
+                    <h3>{item.title}</h3>
                     <p>{item.text}</p>
                   </div>
                 </div>

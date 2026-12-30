@@ -15,9 +15,24 @@ export function KitchenTransformation({
   const container = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
   const [mode, setMode] = useState<'idle' | 'peeking' | 'dragging'>('idle');
+  const [pos, setPosState] = useState(50);
 
   const setPos = (pct: number) => {
-    container.current?.style.setProperty('--pos', `${Math.min(100, Math.max(0, pct))}%`);
+    const next = Math.min(100, Math.max(0, pct));
+
+    container.current?.style.setProperty('--pos', `${next}%`);
+    setPosState(Math.round(next));
+  };
+
+  // Left / right arrows move the divider 5 % (Home / End to either edge).
+  const onKeyDown = (event: { key: string; preventDefault: () => void }) => {
+    const step = { ArrowLeft: -5, ArrowRight: 5, Home: -100, End: 100 }[event.key];
+
+    if (step == null) return;
+
+    event.preventDefault();
+    setMode('idle');
+    setPos(pos + step);
   };
 
   useEffect(() => {
@@ -109,12 +124,22 @@ export function KitchenTransformation({
             <div className="after-image">
               <img alt="After" height={720} loading="lazy" src={after} width={1280} />
             </div>
-            {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the
-                drag handle; keyboard users see both images via the footer copy */}
+            {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the wide
+                drag strip; the round handle below is the keyboard-operable control */}
             <div className="slider-handle" onMouseDown={start} onTouchStart={start} />
             <div className="slider-line">
-              {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
-              <div className="pulse-container" onMouseDown={start} onTouchStart={start}>
+              <div
+                aria-label="Compare before and after"
+                aria-valuemax={100}
+                aria-valuemin={0}
+                aria-valuenow={pos}
+                className="pulse-container"
+                onKeyDown={onKeyDown}
+                onMouseDown={start}
+                onTouchStart={start}
+                role="slider"
+                tabIndex={0}
+              >
                 <img alt="" height={20} src="/images/landing/slider-icon.svg" width={20} />
               </div>
             </div>

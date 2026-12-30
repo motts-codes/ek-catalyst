@@ -161,11 +161,11 @@ export function LandingTestimonials({
                       width={380}
                     />
                     <div className="ek-card-content">
-                      <h4>{t.name}</h4>
+                      <h3 className="ek-card-name">{t.name}</h3>
                       <div aria-label="5 stars" className="ek-stars">
                         ★★★★★
                       </div>
-                      <h5>{t.title}</h5>
+                      <p className="ek-card-title">{t.title}</p>
                       <p>{t.text}</p>
                     </div>
                   </div>

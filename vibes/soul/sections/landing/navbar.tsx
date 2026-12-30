@@ -33,10 +33,8 @@ export function LandingNavbar({ ctaHref, ctaLabel }: { ctaHref: string; ctaLabel
           </div>
         </div>
         <div className="ek-cta-container">
-          <a href={ctaHref}>
-            <button className="ek-cta-button" type="button">
-              {ctaLabel}
-            </button>
+          <a className="ek-cta-button" href={ctaHref}>
+            {ctaLabel}
           </a>
         </div>
       </div>

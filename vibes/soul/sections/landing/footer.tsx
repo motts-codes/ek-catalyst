@@ -34,8 +34,16 @@ export function LandingFooter() {
                 width={50}
               />
               <div className="ek-contact-info text-start">
-                <p className="mb-0">18 Main Street, Bristol CT, 06010</p>
-                <p className="mb-0">www.expresskitchens.com</p>
+                <p className="mb-0">
+                  <a className="ek-footer-link" href="/showrooms/bristol">
+                    18 Main Street, Bristol CT, 06010
+                  </a>
+                </p>
+                <p className="mb-0">
+                  <a className="ek-footer-link" href="/">
+                    www.expresskitchens.com
+                  </a>
+                </p>
                 <a className="ek-phone-link" href="tel:860-247-1000">
                   <h3 className="ek-phone mb-0">860-247-1000</h3>
                 </a>

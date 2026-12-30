@@ -62,6 +62,11 @@
   /* Unlayered rules beat Tailwind's utilities, so the storefront components a landing page
      embeds (the collection cards in .ek-lp-native) are kept out of these base rules; the
      Astro pages' own `*` reset is not needed, Tailwind's preflight already zeroes the same. */
+  /* In-page links land below the sticky bar. */
+  [id] {
+    scroll-margin-top: 96px;
+  }
+
   img:not(.ek-lp-native *) {
     max-width: 100%;
     height: auto;
@@ -316,8 +321,8 @@
     }
     .ek-cta-button {
       background: transparent;
-      border: 1px solid var(--ek-primary-red);
-      color: var(--ek-primary-red);
+      border: 1px solid var(--ek-red-shade-10);
+      color: var(--ek-red-shade-10);
       padding: 0.6rem 1.75rem;
       border-radius: 6px;
       font-family: var(--ek-primary-font);
@@ -755,6 +760,10 @@
       cursor: col-resize;
       z-index: 12;
     }
+    .pulse-container:focus-visible {
+      outline: 2px solid var(--ek-primary-red);
+      outline-offset: 2px;
+    }
     .pulse-container img {
       position: relative;
       z-index: 4;
@@ -778,7 +787,7 @@
       font-size: 16px;
       font-weight: 500;
       line-height: 100%;
-      color: var(--ek-gray-tint-60);
+      color: #6b6b6b;
       margin-bottom: 12px;
     }
     .footer-text {
@@ -807,7 +816,7 @@
       padding-top: 35px;
     }
     .footer-promo {
-      color: var(--ek-primary-red);
+      color: var(--ek-red-shade-10);
       font-size: 18px;
       font-weight: 500;
       line-height: 100%;
@@ -923,7 +932,7 @@
     .ek-card-content {
       padding: 18px;
     }
-    .ek-card-content h4 {
+    .ek-card-name {
       --ek-hw: 500;
       margin: 0;
       font-size: 15px;
@@ -934,9 +943,8 @@
       color: #ffc107;
       margin: 5px 0;
     }
-    .ek-card-content h5 {
-      --ek-hw: 500;
-      color: var(--ek-primary-red);
+    .ek-card-title {
+      color: var(--ek-red-shade-10);
       font-size: 16px;
       margin: 6px 0;
       font-weight: 500;
@@ -972,7 +980,7 @@
     }
     .ek-testimonial-cta .ek-cta-button {
       display: inline-block;
-      background: var(--ek-primary-red);
+      background: var(--ek-red-shade-10);
       color: var(--ek-white);
       padding: 16px 32px;
       border-radius: 8px;
@@ -1166,7 +1174,7 @@
       border-color: var(--ek-red-tint-25);
     }
     .theme-red .ek-step-body {
-      background-color: var(--ek-red-tint-25);
+      background-color: #d63a45;
     }
     .theme-dark .ek-step-body {
       background-color: var(--ek-gray-tint-25);
@@ -1233,7 +1241,7 @@
       font-size: 16px;
       font-weight: 400;
       line-height: 100%;
-      color: var(--ek-red-tint-40);
+      color: #c63a44;
       margin-bottom: 20px;
     }
     .ek-header-badges {
@@ -1396,7 +1404,7 @@
     }
     .ek-btn-view-all {
       display: inline-block;
-      background-color: var(--ek-primary-red);
+      background-color: var(--ek-red-shade-10);
       color: var(--ek-white);
       font-size: 16px;
       font-weight: 600;
@@ -1670,6 +1678,7 @@
     .ek-radio-label {
       display: flex;
       align-items: center;
+      min-height: 24px;
       gap: 8px;
       font-size: 14px;
       font-weight: 400;
@@ -1684,7 +1693,7 @@
       cursor: pointer;
     }
     .ek-btn-submit {
-      background-color: var(--ek-primary-red);
+      background-color: var(--ek-red-shade-10);
       color: var(--ek-white);
       border: none;
       padding: 15px 0;
@@ -1722,16 +1731,16 @@
     }
     .ek-form-msg.err {
       background: #fee3e5;
-      color: #ed1c24;
+      color: #b80613;
     }
     .ek-form-disclaimer {
       font-size: 11px;
-      color: var(--ek-gray-tint-60);
+      color: #6b6b6b;
       text-align: center;
       margin: 0;
     }
     .ek-form-disclaimer a {
-      color: var(--ek-gray-tint-60);
+      color: #6b6b6b;
       text-decoration: underline;
     }
     .ek-info-col {
@@ -1756,11 +1765,11 @@
       border-radius: 50%;
       color: var(--ek-primary-red);
     }
-    .ek-info-text h4 {
+    .ek-info-text h3 {
       --ek-hw: 500;
       font-size: 18px;
       font-weight: 500;
-      color: var(--ek-primary-red);
+      color: var(--ek-red-shade-10);
       margin: 0 0 6px 0;
     }
     .ek-info-text p {
@@ -1848,6 +1857,16 @@
     .ek-contact-info p {
       font-size: 13px;
       color: rgba(255, 255, 255, 0.9);
+    }
+    .ek-footer-link {
+      display: inline-block;
+      min-height: 24px;
+      line-height: 24px;
+      color: inherit;
+      text-decoration: none;
+    }
+    .ek-footer-link:hover {
+      text-decoration: underline;
     }
     .ek-phone-link {
       text-decoration: none;

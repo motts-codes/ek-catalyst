@@ -64,7 +64,7 @@ export function ProcessSteps({ steps = ASSEMBLED_STEPS }: { steps?: ProcessStep[
                   </span>
                 </div>
                 <div className="ek-step-body">
-                  <h4 className="ek-step-title">{step.title}</h4>
+                  <h3 className="ek-step-title">{step.title}</h3>
                   <p className="ek-step-desc">{step.desc}</p>
                 </div>
               </div>
