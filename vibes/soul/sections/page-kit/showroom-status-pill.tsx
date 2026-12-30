@@ -15,17 +15,19 @@ interface Props {
 }
 
 // The hero's eyebrow pill for a showroom: "NEW LONDON, CT" on white, turning green and reading
-// "NEW LONDON | OPEN" while the showroom is open (Connecticut time, checked every minute).
+// "NEW LONDON | OPEN" while the showroom is open (Connecticut time, checked every minute). While
+// closed for a holiday it reads "NEW LONDON | OPENS TUE, JAN 5" on white, so nobody has to scroll
+// to the hours box to learn the doors are shut; before opening time the same slot says "OPENS 9 AM".
 const NO_CLOSURES: ShowroomClosure[] = [];
 
 export function ShowroomStatusPill({ name, slug, hours, closures = NO_CLOSURES }: Props) {
-  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState<{ open: boolean; label: string } | null>(null);
 
   useEffect(() => {
     const update = () => {
       const now = new Date();
 
-      setOpen(openStatus(hours, now, holidayStatus(closures, { slug, hours }, now)).open);
+      setStatus(openStatus(hours, now, holidayStatus(closures, { slug, hours }, now)));
     };
 
     update();
@@ -35,6 +37,9 @@ export function ShowroomStatusPill({ name, slug, hours, closures = NO_CLOSURES }
     return () => window.clearInterval(timer);
   }, [hours, closures, slug]);
 
+  const open = status?.open === true;
+  const opens = !open && status?.label.startsWith('Opens') ? status.label : null;
+
   return (
     <p
       className={clsx(
@@ -42,13 +47,23 @@ export function ShowroomStatusPill({ name, slug, hours, closures = NO_CLOSURES }
         open ? 'bg-[#2dff2d] text-black' : 'bg-white text-foreground',
       )}
     >
-      {open ? (
+      {open || opens != null ? (
         <>
           {name}
-          <span aria-hidden className="h-3 w-px bg-black/40" />
-          <span>
-            <span className="sr-only">is </span>Open<span className="sr-only"> now</span>
-          </span>
+          <span
+            aria-hidden
+            className={clsx('h-3 w-px', open ? 'bg-black/40' : 'bg-foreground/30')}
+          />
+          {open ? (
+            <span>
+              <span className="sr-only">is </span>Open<span className="sr-only"> now</span>
+            </span>
+          ) : (
+            <span>
+              <span className="sr-only">is closed, </span>
+              {opens}
+            </span>
+          )}
         </>
       ) : (
         `${name}, CT`
