@@ -1,6 +1,7 @@
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { CalendarIcon } from 'lucide-react';
 import { ComponentPropsWithoutRef, ComponentRef, forwardRef, useState } from 'react';
+import { dateMatchModifiers } from 'react-day-picker';
 
 import { Input } from '@/vibes/soul/form/input';
 import { Calendar } from '@/vibes/soul/primitives/calendar';
@@ -40,6 +41,23 @@ export function startOfToday(): Date {
   const now = new Date();
 
   return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+// The first day that can be picked, from today, within a year: the calendar opens on its month
+// rather than on a month whose every day is greyed out (late December with the holidays blocked).
+function firstSelectableDay(disabled: CalendarProps['disabled']): Date | undefined {
+  if (disabled == null) return undefined;
+
+  const matchers = Array.isArray(disabled) ? disabled : [disabled];
+  const day = startOfToday();
+
+  for (let i = 0; i < 366; i += 1) {
+    if (!dateMatchModifiers(day, matchers)) return day;
+
+    day.setDate(day.getDate() + 1);
+  }
+
+  return undefined;
 }
 
 // Always month first, to match the MM/DD/YYYY placeholder: a UK or Indian browser would
@@ -119,6 +137,7 @@ const DatePicker = forwardRef<ComponentRef<typeof Input>, Props>(
                 after it opened, and Radix would flip it from below the field to above it. */}
             <Calendar
               colorScheme={colorScheme}
+              defaultMonth={current ?? firstSelectableDay(disabledDays)}
               disabled={disabledDays}
               fixedWeeks
               mode="single"
