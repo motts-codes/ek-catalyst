@@ -335,6 +335,7 @@ const CODE_OWNED_PATHS = [
   '/book-a-free-design-consult',
   '/kitchen-remodelling',
   '/trade-windows',
+  '/countertop-sale',
 ];
 
 const isCodeOwnedPath = (pathname: string, locale: string) => {
