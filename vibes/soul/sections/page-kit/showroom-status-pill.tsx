@@ -3,7 +3,7 @@
 import { clsx } from 'clsx';
 import { useEffect, useState } from 'react';
 
-import { closureOn, easternDate, type ShowroomClosure } from '~/lib/pages/showroom-closures';
+import { holidayStatus, type ShowroomClosure } from '~/lib/pages/showroom-closures';
 import { type Hours, openStatus } from '~/lib/pages/showrooms';
 
 interface Props {
@@ -24,9 +24,8 @@ export function ShowroomStatusPill({ name, slug, hours, closures = NO_CLOSURES }
   useEffect(() => {
     const update = () => {
       const now = new Date();
-      const closed = closureOn(closures, slug, easternDate(now)) != null;
 
-      setOpen(openStatus(hours, now, closed).open);
+      setOpen(openStatus(hours, now, holidayStatus(closures, { slug, hours }, now)).open);
     };
 
     update();

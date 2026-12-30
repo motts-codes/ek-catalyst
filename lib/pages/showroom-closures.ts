@@ -1,3 +1,5 @@
+import { closedWeekdays, type Hours } from '~/lib/pages/showrooms';
+
 // Showroom closures: holidays and one-off closed days, as EK keeps them in the cabinet admin
 // ("Showroom closures" tab; stored as the showrooms.closures metafield on the Cabinets parent).
 // A closure names a day or a run of days and the showrooms it covers; an empty list of
@@ -124,6 +126,56 @@ export function closedDatesFor(
   });
 
   return [...days].sort();
+}
+
+// The first day a showroom opens again after the closure covering `date` (YYYY-MM-DD): the
+// rest of that run, any closure that follows straight on, and the weekdays the showroom never
+// opens (Sunday everywhere, Monday at the Tuesday – Saturday showrooms) are all skipped. Null
+// when nothing opens within the horizon.
+export function reopensAfter(
+  closures: ShowroomClosure[],
+  slug: string,
+  date: string,
+  neverOpen: number[],
+  horizonDays = 60,
+): string | null {
+  const limit = utcOf(date) + horizonDays * DAY_MS;
+
+  for (let t = utcOf(date) + DAY_MS; t <= limit; t += DAY_MS) {
+    const day = isoOf(t);
+
+    if (closureOn(closures, slug, day) == null && !neverOpen.includes(new Date(t).getUTCDay())) {
+      return day;
+    }
+  }
+
+  return null;
+}
+
+// "Mon, Jan 4" from YYYY-MM-DD.
+export const shortDay = (date: string): string =>
+  new Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date(utcOf(date)));
+
+// What a showroom's status line reads while a closure covers today: "Opens Mon, Jan 4" (the
+// real reopening day from its hours), or "Closed today" when none is in sight. Undefined on an
+// ordinary day, so the hours table decides.
+export function holidayStatus(
+  closures: ShowroomClosure[],
+  showroom: { slug: string; hours: Hours[] },
+  now: Date = new Date(),
+): string | undefined {
+  const today = easternDate(now);
+
+  if (closureOn(closures, showroom.slug, today) == null) return undefined;
+
+  const reopens = reopensAfter(closures, showroom.slug, today, closedWeekdays(showroom.hours));
+
+  return reopens ? `Opens ${shortDay(reopens)}` : 'Closed today';
 }
 
 // Closures of a showroom that end today or later, soonest first, for the "Holiday hours" note

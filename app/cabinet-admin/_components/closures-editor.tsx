@@ -47,7 +47,7 @@ function dateError(closure: ShowroomClosure): string | null {
 
 // Showroom closures editor: one row per holiday or one-off closed day, with the day (or run of
 // days), a label visitors see, and which showrooms it covers (all, or a pick). Showroom pages
-// show them under the hours, the status pill reads "Closed today", and the booking calendars grey
+// show them under the hours, the status line reads "Opens Mon, Jan 4", and the booking calendars grey
 // the days out.
 export function ClosuresEditor({
   initial,
@@ -92,8 +92,9 @@ export function ClosuresEditor({
       <h1 className="mb-1 text-2xl font-semibold">Showroom closures</h1>
       <p className="mb-2 max-w-2xl text-sm text-gray-500">
         Holidays and one-off closed days. Each one shows under the hours on the showroom pages,
-        turns the showroom&apos;s status to &ldquo;Closed today&rdquo; on the day, and greys the day
-        out in the Book and Free design consult calendars. Regular weekly hours stay as they are.
+        turns the showroom&apos;s status to &ldquo;Opens Mon, Jan 4&rdquo; (its next open day) while
+        closed, and greys the day out in the Book and Free design consult calendars. Regular weekly
+        hours stay as they are.
       </p>
       <p className="mb-5 max-w-2xl text-sm text-gray-500">
         Changes reach the site within a minute of saving. Block the same days in the Project

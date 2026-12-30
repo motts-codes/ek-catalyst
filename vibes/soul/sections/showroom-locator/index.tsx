@@ -12,7 +12,7 @@ import { retryStyleOnce } from '@/vibes/soul/lib/mapbox-style-retry';
 import { animatedUnderlineClassName } from '@/vibes/soul/primitives/animated-underline';
 import { HomeSection, MediaPlaceholder } from '@/vibes/soul/sections/home-section';
 import { Link } from '~/components/link';
-import { closureOn, easternDate, type ShowroomClosure } from '~/lib/pages/showroom-closures';
+import { holidayStatus, type ShowroomClosure } from '~/lib/pages/showroom-closures';
 import {
   FAR_AWAY_MILES,
   formatMiles,
@@ -31,7 +31,7 @@ import { ZipSearch } from './zip-search';
 
 interface Props {
   showrooms: Showroom[];
-  /** Holiday and one-off closures (all showrooms); a closed showroom reads "Closed today". */
+  /** Holiday and one-off closures (all showrooms); a closed showroom reads "Opens Mon, Jan 4". */
   closures?: ShowroomClosure[];
   /** A Mapbox public token. Without one the list still renders, beside a placeholder. */
   token?: string;
@@ -106,14 +106,10 @@ export function ShowroomLocator({
   useEffect(() => {
     const update = () => {
       const now = new Date();
-      const today = easternDate(now);
 
       setStatus(
         Object.fromEntries(
-          showrooms.map((s) => [
-            s.slug,
-            openStatus(s.hours, now, closureOn(closures, s.slug, today) != null),
-          ]),
+          showrooms.map((s) => [s.slug, openStatus(s.hours, now, holidayStatus(closures, s, now))]),
         ),
       );
     };

@@ -539,14 +539,15 @@ export interface OpenStatus {
 }
 
 // Whether a showroom is open at `now`, with a short line to print. Eastern time, from the hours
-// table. `closedToday` is a holiday or one-off closure (lib/pages/showroom-closures.ts): the
-// showroom then reads "Closed today" whatever the table says.
+// table. `closedLabel` is set on a holiday or one-off closure (holidayStatus in
+// lib/pages/showroom-closures.ts, "Opens Mon, Jan 4"): the showroom then reads that whatever the
+// table says.
 export function openStatus(
   hours: Hours[],
   now: Date = new Date(),
-  closedToday = false,
+  closedLabel?: string,
 ): OpenStatus {
-  if (closedToday) return { open: false, label: 'Closed today' };
+  if (closedLabel != null) return { open: false, label: closedLabel };
 
   const windows = windowsOf(hours);
   const { day, minutes } = easternNow(now);

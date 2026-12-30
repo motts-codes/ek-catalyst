@@ -54,7 +54,7 @@ Star-led mix. Code: `lib/inspiration/kitchen-gallery-config.ts` (types, parsing)
 Holidays and one-off closed days for the showrooms, edited on the admin's **Showroom closures**
 tab. JSON: `[{ "id", "label", "from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "showrooms": [slug…] }]`;
 an empty `showrooms` list means every showroom. Read by the showroom pages (holiday note under
-the hours, "Closed today" status), the `/showrooms` locator, the `/book` and free-design-consult
+the hours, "Opens Mon, Jan 4" status while closed, worked out from its weekly hours), the `/showrooms` locator, the `/book` and free-design-consult
 calendars (the days are greyed out per showroom, with the showroom's own closed weekdays) and
 the slot loader (a closed day answers "closed", not "no openings"); `ShowroomSchema` emits them
 as `specialOpeningHoursSpecification`. Cached an hour on the storefront read; saving refreshes

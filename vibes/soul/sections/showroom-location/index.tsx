@@ -13,12 +13,15 @@ import { slideFill } from '@/vibes/soul/lib/slide-fill';
 import { HomeSection, MediaPlaceholder } from '@/vibes/soul/sections/home-section';
 import {
   closureDates,
-  closureOn,
   easternDate,
+  holidayStatus,
+  reopensAfter,
+  shortDay,
   type ShowroomClosure,
   upcomingClosures,
 } from '~/lib/pages/showroom-closures';
 import {
+  closedWeekdays,
   easternDay,
   mapsHref,
   openStatus,
@@ -73,7 +76,11 @@ export function ShowroomLocation({
         </Box>
         <Box icon={<Clock aria-hidden size={18} />} title="Showroom hours" tone="light">
           <HoursTable closures={closures} showroom={showroom} />
-          <HolidayHours closures={closures} slug={showroom.slug} />
+          <HolidayHours
+            closures={closures}
+            neverOpen={closedWeekdays(showroom.hours)}
+            slug={showroom.slug}
+          />
           {showroom.outlet && (
             <p className="mt-4 text-xs leading-relaxed text-contrast-500">
               {showroom.outlet.name}:{' '}
@@ -149,7 +156,7 @@ function Rows({ rows, onRed = false }: { rows: Array<[string, ReactNode]>; onRed
   );
 }
 
-// The chip on today's row: "Open", "Opens 9 AM" before the doors open, "Closed today" on a
+// The chip on today's row: "Open", "Opens 9 AM" before the doors open, "Opens Mon, Jan 4" on a
 // holiday, else "Closed now".
 function chipLabel(today: { open: boolean; label: string } | null): string {
   if (today == null) return 'Today';
@@ -167,8 +174,7 @@ function HoursTable({ showroom, closures }: { showroom: Showroom; closures: Show
   useEffect(() => {
     const update = () => {
       const now = new Date();
-      const closed = closureOn(closures, showroom.slug, easternDate(now)) != null;
-      const status = openStatus(showroom.hours, now, closed);
+      const status = openStatus(showroom.hours, now, holidayStatus(closures, showroom, now));
 
       setToday({ day: easternDay(now), open: status.open, label: status.label });
     };
@@ -178,7 +184,7 @@ function HoursTable({ showroom, closures }: { showroom: Showroom; closures: Show
     const timer = window.setInterval(update, 60_000);
 
     return () => window.clearInterval(timer);
-  }, [showroom.hours, showroom.slug, closures]);
+  }, [showroom, closures]);
 
   const days = weeklyHours(showroom.hours);
 
@@ -222,15 +228,39 @@ function HoursTable({ showroom, closures }: { showroom: Showroom; closures: Show
   );
 }
 
-// Holidays and one-off closures in the next two months, under the weekly table: "Closed Thu,
-// Dec 25 · Christmas Day". Worked out in the browser so a closure that has passed drops off
+// Holidays and one-off closures in the next two months, under the weekly table. One under way
+// reads "Opens Mon, Jan 4 · Holiday break"; one still ahead "Closed Dec 25 – Jan 3, opens Mon,
+// Jan 4 · Holiday break". Worked out in the browser so a closure that has passed drops off
 // without a rebuild.
-function HolidayHours({ closures, slug }: { closures: ShowroomClosure[]; slug: string }) {
-  const [upcoming, setUpcoming] = useState<ShowroomClosure[]>([]);
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+function HolidayHours({
+  closures,
+  slug,
+  neverOpen,
+}: {
+  closures: ShowroomClosure[];
+  slug: string;
+  neverOpen: number[];
+}) {
+  const [upcoming, setUpcoming] = useState<Array<{ closure: ShowroomClosure; line: string }>>([]);
 
   useEffect(() => {
-    setUpcoming(upcomingClosures(closures, slug, easternDate()));
-  }, [closures, slug]);
+    const today = easternDate();
+
+    setUpcoming(
+      upcomingClosures(closures, slug, today).map((closure) => {
+        const reopens = reopensAfter(closures, slug, closure.to, neverOpen);
+        const opens = reopens ? `opens ${shortDay(reopens)}` : '';
+        const line =
+          closure.from <= today
+            ? capitalize(opens) || 'Closed today'
+            : [`Closed ${closureDates(closure)}`, opens].filter(Boolean).join(', ');
+
+        return { closure, line };
+      }),
+    );
+  }, [closures, slug, neverOpen]);
 
   if (upcoming.length === 0) return null;
 
@@ -240,9 +270,9 @@ function HolidayHours({ closures, slug }: { closures: ShowroomClosure[]; slug: s
         Holiday hours
       </p>
       <ul className="mt-1.5 space-y-1">
-        {upcoming.map((closure) => (
+        {upcoming.map(({ closure, line }) => (
           <li className="flex flex-wrap items-baseline gap-x-2" key={closure.id}>
-            <span className="font-semibold">Closed {closureDates(closure)}</span>
+            <span className="font-semibold">{line}</span>
             {closure.label !== '' && <span className="text-[#404040]">{closure.label}</span>}
           </li>
         ))}
