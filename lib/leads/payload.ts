@@ -25,6 +25,7 @@ export const FORM_LABELS: Record<string, string> = {
   'lp-kitchen-remodelling': 'Kitchen remodeling landing page',
   'lp-trade-windows': 'Windows for contractors landing page',
   'lp-countertop-sale': 'Countertop sale landing page',
+  'lp-tax-refund': 'Tax refund landing page',
 };
 
 export type Tracking = Partial<Record<TrackingKey | typeof PAGE_URL_FIELD, string>>;
