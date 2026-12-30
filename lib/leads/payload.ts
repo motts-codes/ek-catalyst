@@ -21,6 +21,7 @@ export const FORM_LABELS: Record<string, string> = {
   'price-match': 'Price match',
   estimate: 'Kitchen estimate',
   'lp-assembled-cabinets': 'Assembled cabinets landing page',
+  'lp-book-a-design-consult': 'Book a design consult landing page',
 };
 
 export type Tracking = Partial<Record<TrackingKey | typeof PAGE_URL_FIELD, string>>;

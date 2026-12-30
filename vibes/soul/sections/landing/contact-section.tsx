@@ -6,6 +6,8 @@ import { AntiSpamFields } from '@/vibes/soul/form/anti-spam-fields';
 import { TrackingFields } from '@/vibes/soul/form/tracking-fields';
 import { submitLandingLead } from '~/lib/forms/landing-lead';
 
+import { formatPhone } from './phone';
+
 const OPTIONS = ['Visit Showroom', 'Design Consult', 'Callback'];
 
 const INFO = [
@@ -25,17 +27,6 @@ const INFO = [
     text: 'Tell us when suits you and a real person will call',
   },
 ];
-
-// (555) 123-4567 as the visitor types, ten digits at most.
-const formatPhone = (raw: string) => {
-  const digits = raw.replace(/\D/g, '').slice(0, 10);
-  let out = digits.length > 0 ? `(${digits.slice(0, 3)}` : '';
-
-  if (digits.length >= 4) out += `) ${digits.slice(3, 6)}`;
-  if (digits.length >= 7) out += `-${digits.slice(6, 10)}`;
-
-  return out;
-};
 
 // "Want to talk it through before you order?": the short lead form plus the three ways EK will
 // follow up. Posts through submitLandingLead (lib/forms/landing-lead.ts).

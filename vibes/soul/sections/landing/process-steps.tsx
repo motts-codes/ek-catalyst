@@ -34,6 +34,33 @@ export const ASSEMBLED_STEPS: ProcessStep[] = [
   },
 ];
 
+export const CONSULT_STEPS: ProcessStep[] = [
+  {
+    id: '01',
+    title: 'Share your space',
+    desc: 'Send us dimensions, a few photos, or just tell us your wishlist. No measurements? We’ll help.',
+    theme: 'red',
+  },
+  {
+    id: '02',
+    title: 'Design together',
+    desc: 'A designer walks you through styles, finishes and layouts — virtual or in a showroom.',
+    theme: 'dark',
+  },
+  {
+    id: '03',
+    title: 'See your quote',
+    desc: 'A clear, itemized price — with 0% APR financing and a price-match guarantee. No surprises.',
+    theme: 'red',
+  },
+  {
+    id: '04',
+    title: 'We handle the rest',
+    desc: 'Assembled cabinets arrive at your door — doors on, drawers in — in days, not months.',
+    theme: 'dark',
+  },
+];
+
 // "The process": the cabinet arch clip and four step cards.
 export function ProcessSteps({ steps = ASSEMBLED_STEPS }: { steps?: ProcessStep[] }) {
   return (

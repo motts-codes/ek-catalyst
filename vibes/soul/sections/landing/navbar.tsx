@@ -4,7 +4,15 @@ import { useEffect, useState } from 'react';
 
 // Sticky landing-page bar: the EK logo and one outlined call to action. Past 50 px of scroll it
 // thins out and frosts (the `scrolled` class), as on the Astro original.
-export function LandingNavbar({ ctaHref, ctaLabel }: { ctaHref: string; ctaLabel: string }) {
+export function LandingNavbar({
+  ctaHref,
+  ctaLabel,
+  logoHref = '/',
+}: {
+  ctaHref: string;
+  ctaLabel: string;
+  logoHref?: string;
+}) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -21,7 +29,7 @@ export function LandingNavbar({ ctaHref, ctaLabel }: { ctaHref: string; ctaLabel
       <div className="ek-container ek-navbar-content">
         <div className="ek-logo">
           <div className="ek-logo-wrapper">
-            <a href="/">
+            <a href={logoHref}>
               <img
                 alt="Express Kitchens"
                 className="ek-logo-img"

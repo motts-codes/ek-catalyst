@@ -78,10 +78,13 @@ export function LandingTestimonials({
   testimonials = EK_TESTIMONIALS,
   ctaHref = '#productSection',
   ctaLabel = 'Shop Trending Cabinets',
+  showCta = true,
 }: {
   testimonials?: Testimonial[];
   ctaHref?: string;
   ctaLabel?: string;
+  /** The consult page hides the "Shop Trending Cabinets" button. */
+  showCta?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -176,7 +179,7 @@ export function LandingTestimonials({
                         ★★★★★
                       </div>
                       <p className="ek-card-title">{t.title}</p>
-                      <p>{t.text}</p>
+                      <p className="ek-card-quote">{t.text}</p>
                     </div>
                   </div>
                 ))}
@@ -186,11 +189,13 @@ export function LandingTestimonials({
           {desktop.next}
         </div>
 
-        <div className="ek-testimonial-cta">
-          <a className="ek-cta-button" href={ctaHref}>
-            {ctaLabel}
-          </a>
-        </div>
+        {showCta && (
+          <div className="ek-testimonial-cta">
+            <a className="ek-cta-button" href={ctaHref}>
+              {ctaLabel}
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );
