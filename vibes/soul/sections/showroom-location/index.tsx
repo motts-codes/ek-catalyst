@@ -209,7 +209,7 @@ function HoursTable({ showroom, closures }: { showroom: Showroom; closures: Show
               {isToday && (
                 <span
                   className={clsx(
-                    'rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
+                    'whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
                     // EK's green with black text: 15:1.
                     openNow
                       ? 'bg-[#2dff2d] text-black'
@@ -228,12 +228,9 @@ function HoursTable({ showroom, closures }: { showroom: Showroom; closures: Show
   );
 }
 
-// Holidays and one-off closures in the next two months, under the weekly table. One under way
-// reads "Opens Mon, Jan 4 · Holiday break"; one still ahead "Closed Dec 25 – Jan 3, opens Mon,
-// Jan 4 · Holiday break". Worked out in the browser so a closure that has passed drops off
-// without a rebuild.
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
+// Holidays and one-off closures still ahead in the next two months, under the weekly table:
+// "Closed Dec 25 – Jan 3, opens Mon, Jan 4 · Holiday break". Worked out in the browser so a
+// closure that has started or passed drops off without a rebuild.
 function HolidayHours({
   closures,
   slug,
@@ -248,17 +245,18 @@ function HolidayHours({
   useEffect(() => {
     const today = easternDate();
 
+    // Only closures still ahead: one under way is already on today's row chip ("Opens Tue,
+    // Jan 5"), so repeating it under the table says nothing new (Arun, 31 Dec 2026).
     setUpcoming(
-      upcomingClosures(closures, slug, today).map((closure) => {
-        const reopens = reopensAfter(closures, slug, closure.to, neverOpen);
-        const opens = reopens ? `opens ${shortDay(reopens)}` : '';
-        const line =
-          closure.from <= today
-            ? capitalize(opens) || 'Closed today'
-            : [`Closed ${closureDates(closure)}`, opens].filter(Boolean).join(', ');
+      upcomingClosures(closures, slug, today)
+        .filter((closure) => closure.from > today)
+        .map((closure) => {
+          const reopens = reopensAfter(closures, slug, closure.to, neverOpen);
+          const opens = reopens ? `opens ${shortDay(reopens)}` : '';
+          const line = [`Closed ${closureDates(closure)}`, opens].filter(Boolean).join(', ');
 
-        return { closure, line };
-      }),
+          return { closure, line };
+        }),
     );
   }, [closures, slug, neverOpen]);
 
