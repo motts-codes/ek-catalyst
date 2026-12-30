@@ -22,6 +22,7 @@ export const FORM_LABELS: Record<string, string> = {
   estimate: 'Kitchen estimate',
   'lp-assembled-cabinets': 'Assembled cabinets landing page',
   'lp-book-a-design-consult': 'Book a design consult landing page',
+  'lp-kitchen-remodelling': 'Kitchen remodeling landing page',
 };
 
 export type Tracking = Partial<Record<TrackingKey | typeof PAGE_URL_FIELD, string>>;
