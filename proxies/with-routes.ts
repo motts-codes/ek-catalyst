@@ -324,7 +324,15 @@ const getRouteInfo = async (
 // /siding is also category 908 (the in-stock Concord D4 product's home); the code page keeps the URL.
 // /privacy-policy was a BigCommerce redirect to /privacy until 20 Dec 2026; the page is code now and
 // the lookup is skipped so no stale route-cache entry can send it back round.
-const CODE_OWNED_PATHS = ['/cabinets', '/brands', '/siding', '/privacy-policy'];
+const CODE_OWNED_PATHS = [
+  '/cabinets',
+  '/brands',
+  '/siding',
+  '/privacy-policy',
+  // Ad landing pages ported to code (app/[locale]/(landing)); BigCommerce still holds a hidden
+  // web page at the same URL.
+  '/shop-assembled-cabinets-lp',
+];
 
 const isCodeOwnedPath = (pathname: string, locale: string) => {
   const path = clearLocaleFromPath(pathname, locale).replace(/\/+$/, '') || '/';
