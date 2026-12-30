@@ -17,6 +17,7 @@ import {
   SAMPLES_HREF,
   SHOWROOMS as SHOWROOM_LINKS,
 } from '~/lib/home/home-content';
+import { getShowroomClosures } from '~/lib/pages/showroom-closures-data';
 import { showroomHref, SHOWROOMS } from '~/lib/pages/showrooms';
 import { pageMeta } from '~/lib/seo/page-meta';
 
@@ -28,7 +29,7 @@ export default async function Showrooms({ params }: { params: Promise<{ locale: 
   setRequestLocale(locale);
 
   // The utility bar's delivery ZIP pre-fills the showroom search; a ZIP searched here is remembered.
-  const deliveryZip = await getDeliveryZip();
+  const [deliveryZip, closures] = await Promise.all([getDeliveryZip(), getShowroomClosures()]);
 
   return (
     <>
@@ -101,6 +102,7 @@ export default async function Showrooms({ params }: { params: Promise<{ locale: 
         Price match and financing aren't available online or at our Factory Outlet.
       </FinePrint>
       <ShowroomLocator
+        closures={closures}
         initialZip={deliveryZip?.zip}
         onRememberZip={rememberShowroomZip}
         showrooms={SHOWROOMS}

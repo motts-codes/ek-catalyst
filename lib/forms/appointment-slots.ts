@@ -10,6 +10,9 @@ import {
   minutesOf,
   type ShowroomSlot,
 } from '~/lib/appointment/api';
+import { closureOn } from '~/lib/pages/showroom-closures';
+import { getShowroomClosures } from '~/lib/pages/showroom-closures-data';
+import { getShowroom } from '~/lib/pages/showrooms';
 
 // Live time slots for the consult forms: the open 90-minute slots of the chosen showroom's
 // designers on the chosen day, from EK's Appointment API, as one merged list (`options`) and one
@@ -108,6 +111,17 @@ export async function loadConsultSlots(values: Record<string, string>): Promise<
 
   if (ahead < -1 || ahead > MAX_DAYS_AHEAD) {
     return { options: [], note: 'Pick a day within the next few months.' };
+  }
+
+  // A holiday or one-off closure (cabinet admin): the calendar greys the day out, but a saved
+  // draft or a typed URL can still land here.
+  const closure = closureOn(await getShowroomClosures(), showroom, date);
+
+  if (closure) {
+    const name = getShowroom(showroom)?.name ?? 'The showroom';
+    const why = closure.label !== '' ? ` for ${closure.label}` : '';
+
+    return { options: [], note: `${name} is closed that day${why}. Pick another day.` };
   }
 
   const designers = DESIGNERS_BY_SHOWROOM[showroom] ?? [];

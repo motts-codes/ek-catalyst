@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { easternDate, type ShowroomClosure } from '~/lib/pages/showroom-closures';
 import { type Showroom, showroomHref } from '~/lib/pages/showrooms';
 import { absoluteUrl, getSiteBaseUrl } from '~/lib/seo/canonical';
 import {
@@ -7,6 +8,7 @@ import {
   openingHoursSpecification,
   organizationId,
   postalAddress,
+  specialOpeningHoursSpecification,
   webPageId,
 } from '~/lib/seo/schema';
 
@@ -25,9 +27,17 @@ export const showroomId = (base: string, slug: string) =>
 // One LocalBusiness record per showroom (HomeAndConstructionBusiness, the subtype the live site
 // uses): verified address, phone, hours and map position, linked to the main business. No rating:
 // a business's own aggregate rating is ineligible for local review stars.
-export async function ShowroomSchema({ showroom }: { showroom: Showroom }) {
+export async function ShowroomSchema({
+  showroom,
+  closures = [],
+}: {
+  showroom: Showroom;
+  /** Holiday and one-off closures that cover this showroom. */
+  closures?: ShowroomClosure[];
+}) {
   const base = await getSiteBaseUrl();
   const path = showroomHref(showroom.slug);
+  const special = specialOpeningHoursSpecification(closures, easternDate());
 
   return (
     <JsonLd
@@ -46,6 +56,7 @@ export async function ShowroomSchema({ showroom }: { showroom: Showroom }) {
           longitude: showroom.coords.lng,
         },
         openingHoursSpecification: openingHoursSpecification(showroom.hours),
+        ...(special.length > 0 ? { specialOpeningHoursSpecification: special } : {}),
         parentOrganization: { '@id': organizationId(base) },
         mainEntityOfPage: { '@id': webPageId(base, path) },
       }}

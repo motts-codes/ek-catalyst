@@ -14,6 +14,8 @@ import { ShowroomLocation } from '@/vibes/soul/sections/showroom-location';
 import { ShowroomSchema } from '~/components/seo/showroom-schema';
 import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { HOME_REVIEWS } from '~/lib/home/home-content';
+import { closuresFor } from '~/lib/pages/showroom-closures';
+import { getShowroomClosures } from '~/lib/pages/showroom-closures-data';
 import {
   directionsHref,
   getShowroom,
@@ -74,6 +76,8 @@ export default async function ShowroomPage({ params }: Props) {
 
   if (!showroom) return notFound();
 
+  // Holidays and one-off closures that cover this showroom (cabinet admin, "Showroom closures").
+  const closures = closuresFor(await getShowroomClosures(), showroom.slug);
   const bookHref = `/book?showroom=${showroom.slug}`;
   const who = pmNames(showroom);
   // The call button: the Project Manager's direct line, else the showroom's.
@@ -92,7 +96,7 @@ export default async function ShowroomPage({ params }: Props) {
         path={`/showrooms/${slug}`}
         type="WebPage"
       />
-      <ShowroomSchema showroom={showroom} />
+      <ShowroomSchema closures={closures} showroom={showroom} />
       {/* The same deep-red panel as the Assembled listing: copy inside the box and, on the
           right, one of the client's family collages instead of the showroom photo (18 Dec 2026). */}
       <CategoryHero
@@ -101,7 +105,14 @@ export default async function ShowroomPage({ params }: Props) {
           { label: 'Get directions', href: directionsHref(showroom.address) },
         ]}
         description={`Walk through full kitchens, hold the doors, and sit down with ${who}, who'll go through your kitchen and price it while you're here. Free, and walk-ins are welcome.`}
-        eyebrowSlot={<ShowroomStatusPill hours={showroom.hours} name={showroom.name} />}
+        eyebrowSlot={
+          <ShowroomStatusPill
+            closures={closures}
+            hours={showroom.hours}
+            name={showroom.name}
+            slug={showroom.slug}
+          />
+        }
         image={showroom.heroImage}
         imageLabel={`${showroom.name} showroom`}
         promises={[
@@ -147,7 +158,11 @@ export default async function ShowroomPage({ params }: Props) {
           ],
         }}
       />
-      <ShowroomLocation showroom={showroom} token={process.env.NEXT_PUBLIC_MAPBOX_TOKEN} />
+      <ShowroomLocation
+        closures={closures}
+        showroom={showroom}
+        token={process.env.NEXT_PUBLIC_MAPBOX_TOKEN}
+      />
       <ClosingBand
         description={`Walk in any time, or book a visit with ${who}.`}
         phone={{ label: `Call ${phone}`, href: telHref(phone) }}

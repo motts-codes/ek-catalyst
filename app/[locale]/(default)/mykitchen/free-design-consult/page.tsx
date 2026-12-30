@@ -11,10 +11,12 @@ import { ReviewMarquee } from '@/vibes/soul/sections/review-marquee';
 import { SamplesCallout } from '@/vibes/soul/sections/samples-callout';
 import { SHAPES } from '~/lib/estimator/ten-by-ten';
 import { loadConsultSlots } from '~/lib/forms/appointment-slots';
+import { withBookingClosedDays } from '~/lib/forms/closed-days';
 import { contactRows, SHOWROOM_OPTIONS } from '~/lib/forms/fields';
 import { submitDesignLead } from '~/lib/forms/submit-lead';
 import { HOME_REVIEWS, SAMPLES_HREF, SAMPLES_VIDEO } from '~/lib/home/home-content';
 import { getAudienceMode } from '~/lib/navigation/audience-mode';
+import { getShowroomClosures } from '~/lib/pages/showroom-closures-data';
 import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/mykitchen/free-design-consult');
@@ -158,7 +160,7 @@ export default async function FreeDesign({ params }: { params: Promise<{ locale:
 
   setRequestLocale(locale);
 
-  const audience = await getAudienceMode();
+  const [audience, closures] = await Promise.all([getAudienceMode(), getShowroomClosures()]);
   const pro = audience === 'pro';
 
   return (
@@ -202,7 +204,7 @@ export default async function FreeDesign({ params }: { params: Promise<{ locale:
       <LeadFormCard
         action={submitDesignLead}
         description="Two minutes. Only how you'd like to meet and your contact details are required."
-        fields={pro ? PRO_FIELDS : FIELDS}
+        fields={withBookingClosedDays(pro ? PRO_FIELDS : FIELDS, closures)}
         fine={
           <>
             We get back to you within 1 business day. You&apos;ll talk to a real designer, not a

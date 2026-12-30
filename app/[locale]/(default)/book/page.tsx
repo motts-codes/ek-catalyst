@@ -6,8 +6,11 @@ import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { LeadFormCard } from '@/vibes/soul/sections/lead-form-card';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { loadConsultSlots } from '~/lib/forms/appointment-slots';
+import { bookingClosedDays } from '~/lib/forms/closed-days';
 import { contactRows, SHOWROOM_OPTIONS } from '~/lib/forms/fields';
 import { submitBookingLead } from '~/lib/forms/submit-lead';
+import { type ShowroomClosure } from '~/lib/pages/showroom-closures';
+import { getShowroomClosures } from '~/lib/pages/showroom-closures-data';
 import { getShowroom } from '~/lib/pages/showrooms';
 import { pageMeta } from '~/lib/seo/page-meta';
 
@@ -17,7 +20,7 @@ export const metadata: Metadata = pageMeta('/book');
 // grid follows the showroom and the day, one column per Project Manager, and picking a cell
 // names the Project Manager too. There is no "no preference" here: the appointment API books
 // against one designer, so the visitor picks a cell.
-function fields(showroom: string | undefined): Array<Field | Field[]> {
+function fields(showroom: string | undefined, closures: ShowroomClosure[]): Array<Field | Field[]> {
   return [
     {
       type: 'select',
@@ -44,8 +47,10 @@ function fields(showroom: string | undefined): Array<Field | Field[]> {
       name: 'appointmentDate',
       label: 'Pick a date',
       required: true,
-      // The visitor's own today, not the server's: no past days offered.
+      // The visitor's own today, not the server's: no past days offered. Closed weekdays and
+      // holidays are greyed out too, for the chosen showroom.
       minDate: 'today',
+      ...bookingClosedDays(closures),
     },
     {
       type: 'slot-grid',
@@ -90,7 +95,11 @@ export default async function Book({
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ showroom?: string; pm?: string }>;
 }) {
-  const [{ locale }, { showroom, pm }] = await Promise.all([params, searchParams]);
+  const [{ locale }, { showroom, pm }, closures] = await Promise.all([
+    params,
+    searchParams,
+    getShowroomClosures(),
+  ]);
 
   setRequestLocale(locale);
 
@@ -118,7 +127,7 @@ export default async function Book({
             ? `Book time with ${chosenPm ?? (chosen.secondPm ? `${chosen.pm.name} or ${chosen.secondPm.name}` : chosen.pm.name)} at our ${chosen.name} showroom. `
             : ''
         }Your Project Manager confirms by text and email within 1 business day. Times are Eastern.`}
-        fields={fields(chosen?.slug)}
+        fields={fields(chosen?.slug, closures)}
         fine={
           <>
             The times shown are live from each Project Manager's calendar. Showrooms are closed on

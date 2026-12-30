@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 
 import { getAdminEmail } from '~/lib/cabinet-admin/admin-auth';
 import { readCabinetAttributes } from '~/lib/cabinet-admin/attributes-shape';
+import { readShowroomClosures } from '~/lib/cabinet-admin/closures-shape';
 import {
   listCollectionRows,
   readCollectionMetafields,
@@ -16,9 +17,11 @@ import { getAdminProducts } from '~/lib/cabinet-admin/products-list';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { fromPricesByCollection, getTenByTenTable } from '~/lib/estimator/live-prices';
 import { galleryKitchens, kitchenOptions } from '~/lib/inspiration/kitchen-gallery-data';
+import { SHOWROOMS } from '~/lib/pages/showrooms';
 
 import { AdminShell, type AdminTab } from './_components/admin-shell';
 import { AttributesEditor } from './_components/attributes-editor';
+import { ClosuresEditor } from './_components/closures-editor';
 import { CollectionsTable } from './_components/collections-table';
 import { EstimatorStatus } from './_components/estimator-status';
 import { GalleryEditor } from './_components/gallery-editor';
@@ -62,6 +65,7 @@ export default async function CabinetAdminPage(props: Props) {
     'offers',
     'gallery',
     'estimator',
+    'closures',
   ];
   const tab: AdminTab = validTabs.includes(sp.tab as AdminTab)
     ? (sp.tab as AdminTab)
@@ -85,6 +89,7 @@ export default async function CabinetAdminPage(props: Props) {
       {tab === 'offers' && <OffersContent />}
       {tab === 'gallery' && <GalleryContent />}
       {tab === 'estimator' && <EstimatorStatus />}
+      {tab === 'closures' && <ClosuresContent />}
     </AdminShell>
   );
 }
@@ -126,6 +131,17 @@ async function GalleryContent() {
   );
 
   return <GalleryEditor initial={config} options={options} suggested={suggested} />;
+}
+
+async function ClosuresContent() {
+  const initial = await readShowroomClosures();
+
+  return (
+    <ClosuresEditor
+      initial={initial}
+      showrooms={SHOWROOMS.map((s) => ({ slug: s.slug, name: s.name }))}
+    />
+  );
 }
 
 async function ProgramFaqContent() {

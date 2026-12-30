@@ -122,6 +122,12 @@ type TextAreaField = {
   defaultValue?: string;
 } & FormField;
 
+/** Days a date field greys out: weekdays (0 = Sunday) and single days (`yyyy-mm-dd`). */
+export interface ClosedDays {
+  weekdays?: number[];
+  dates?: string[];
+}
+
 type DateField = {
   type: 'date';
   /** `yyyy-mm-dd`. The field's value is always sent in this form, whatever the visitor's locale. */
@@ -129,6 +135,13 @@ type DateField = {
   /** `yyyy-mm-dd`, or `'today'` for the visitor's current date (worked out in their browser). */
   minDate?: string;
   maxDate?: string;
+  /**
+   * Days to grey out besides the bounds: always (`closedDays`), or by the value of another field
+   * (`closedDaysBy`: the showroom's own closed weekdays and holidays once one is chosen, else the
+   * days every showroom is closed).
+   */
+  closedDays?: ClosedDays;
+  closedDaysBy?: { field: string; rules: Record<string, ClosedDays> };
 } & FormField;
 
 type SwatchRadioFieldOption =

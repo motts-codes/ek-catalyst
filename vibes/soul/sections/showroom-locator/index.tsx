@@ -12,6 +12,7 @@ import { retryStyleOnce } from '@/vibes/soul/lib/mapbox-style-retry';
 import { animatedUnderlineClassName } from '@/vibes/soul/primitives/animated-underline';
 import { HomeSection, MediaPlaceholder } from '@/vibes/soul/sections/home-section';
 import { Link } from '~/components/link';
+import { closureOn, easternDate, type ShowroomClosure } from '~/lib/pages/showroom-closures';
 import {
   FAR_AWAY_MILES,
   formatMiles,
@@ -30,6 +31,8 @@ import { ZipSearch } from './zip-search';
 
 interface Props {
   showrooms: Showroom[];
+  /** Holiday and one-off closures (all showrooms); a closed showroom reads "Closed today". */
+  closures?: ShowroomClosure[];
   /** A Mapbox public token. Without one the list still renders, beside a placeholder. */
   token?: string;
   /** The visitor's remembered delivery ZIP: the search runs for it on load. */
@@ -70,8 +73,12 @@ const setLabel = (element: HTMLElement, zoom: number) => {
 // "Where to find us": the six showrooms on a Mapbox map with a list beside it. Pick a card or a
 // pin and the map flies there (jumps, with reduced motion); the chosen card and pin are marked.
 // Built after Osmo Supply's store locator, in the site's own markup and look.
+// A stable "no closures" default: a fresh array each render would re-run the status effect.
+const NO_CLOSURES: ShowroomClosure[] = [];
+
 export function ShowroomLocator({
   showrooms: showroomsProp,
+  closures = NO_CLOSURES,
   token,
   initialZip,
   onRememberZip,
@@ -99,8 +106,16 @@ export function ShowroomLocator({
   useEffect(() => {
     const update = () => {
       const now = new Date();
+      const today = easternDate(now);
 
-      setStatus(Object.fromEntries(showrooms.map((s) => [s.slug, openStatus(s.hours, now)])));
+      setStatus(
+        Object.fromEntries(
+          showrooms.map((s) => [
+            s.slug,
+            openStatus(s.hours, now, closureOn(closures, s.slug, today) != null),
+          ]),
+        ),
+      );
     };
 
     update();
@@ -108,7 +123,7 @@ export function ShowroomLocator({
     const timer = window.setInterval(update, 60_000);
 
     return () => window.clearInterval(timer);
-  }, [showrooms]);
+  }, [showrooms, closures]);
 
   // Marker elements, once the map has made them, so React can draw the pin icons into them.
   const [pins, setPins] = useState<Array<{ slug: string; element: HTMLButtonElement }>>([]);

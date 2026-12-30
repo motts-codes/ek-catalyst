@@ -539,8 +539,15 @@ export interface OpenStatus {
 }
 
 // Whether a showroom is open at `now`, with a short line to print. Eastern time, from the hours
-// table. Holidays are not known here, so a closed day just reads "Closed", never an opening time.
-export function openStatus(hours: Hours[], now: Date = new Date()): OpenStatus {
+// table. `closedToday` is a holiday or one-off closure (lib/pages/showroom-closures.ts): the
+// showroom then reads "Closed today" whatever the table says.
+export function openStatus(
+  hours: Hours[],
+  now: Date = new Date(),
+  closedToday = false,
+): OpenStatus {
+  if (closedToday) return { open: false, label: 'Closed today' };
+
   const windows = windowsOf(hours);
   const { day, minutes } = easternNow(now);
   const today = windows[day];
@@ -578,6 +585,12 @@ export function weeklyHours(hours: Hours[]): DayHours[] {
 
 // Today's weekday index in Connecticut (0 = Sunday), for marking the row in the hours box.
 export const easternDay = (now: Date = new Date()) => easternNow(now).day;
+
+// The weekdays a showroom never opens (0 = Sunday), for greying them in the booking calendar.
+export const closedWeekdays = (hours: Hours[]): number[] =>
+  windowsOf(hours)
+    .map((window, day) => (window ? -1 : day))
+    .filter((day) => day >= 0);
 
 // ---- Search copy -------------------------------------------------------------------------------
 

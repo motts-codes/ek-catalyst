@@ -2,6 +2,7 @@
 // node (OnlineStore, an Organization subtype) and one WebSite node carry stable ids that every
 // other page's markup points back to, as the SEO team's December 2026 schema brief asks. Nothing
 // here fetches; the components pass in the site's base URL.
+import { type ShowroomClosure } from '~/lib/pages/showroom-closures';
 import { type Hours, weeklyHours } from '~/lib/pages/showrooms';
 
 import { absoluteUrl } from './canonical';
@@ -104,6 +105,20 @@ function clock(time: string): string | null {
 
 // The showroom hours table as OpeningHoursSpecification entries, one per weekday it opens; days
 // with the same window are grouped so the markup reads like the printed table.
+// Holidays and one-off closures as specialOpeningHoursSpecification entries: a validity range
+// with no opens/closes means closed all day (schema.org's convention). Past closures are left
+// out; a day in the list is harmless but noise.
+export function specialOpeningHoursSpecification(closures: ShowroomClosure[], today: string) {
+  return closures
+    .filter((closure) => closure.to >= today)
+    .map((closure) => ({
+      '@type': 'OpeningHoursSpecification' as const,
+      ...(closure.label !== '' ? { name: closure.label } : {}),
+      validFrom: closure.from,
+      validThrough: closure.to,
+    }));
+}
+
 export function openingHoursSpecification(hours: Hours[]) {
   const groups = new Map<string, { opens: string; closes: string; days: string[] }>();
 

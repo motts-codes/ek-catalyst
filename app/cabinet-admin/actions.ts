@@ -12,6 +12,7 @@ import {
   type CabinetAttributes,
   writeCabinetAttributes,
 } from '~/lib/cabinet-admin/attributes-shape';
+import { writeShowroomClosures } from '~/lib/cabinet-admin/closures-shape';
 import {
   type CollectionMetafields,
   type ProgramFaq,
@@ -24,6 +25,8 @@ import { type CabinetOffer, writeCabinetOffers } from '~/lib/cabinet-admin/offer
 import { type ProductContent, writeProductContent } from '~/lib/cabinet-admin/product-shape';
 import { ESTIMATOR_PRICES_TAG } from '~/lib/estimator/live-prices';
 import type { GalleryConfig } from '~/lib/inspiration/kitchen-gallery-config';
+import { type ShowroomClosure } from '~/lib/pages/showroom-closures';
+import { SHOWROOM_CLOSURES_TAG } from '~/lib/pages/showroom-closures-data';
 
 export interface ActionResult {
   ok: boolean;
@@ -207,5 +210,28 @@ export async function recalculateEstimatorAction(): Promise<ActionResult> {
     return { ok: true };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : 'Recalculation failed.' };
+  }
+}
+
+// Save the showroom closures (holidays, one-off closed days): showrooms.closures on the Cabinets
+// parent. Showroom pages, the locator and the booking calendars read it.
+export async function saveClosuresAction(closures: ShowroomClosure[]): Promise<ActionResult> {
+  const adminEmail = await getAdminEmail();
+
+  if (!adminEmail || !(await isAdminAuthenticated())) {
+    return { ok: false, error: 'Not authenticated.' };
+  }
+
+  try {
+    await writeShowroomClosures(closures);
+    updateTag(SHOWROOM_CLOSURES_TAG);
+    revalidatePath('/cabinet-admin');
+    revalidatePath('/showrooms', 'layout');
+    revalidatePath('/book');
+    revalidatePath('/mykitchen/free-design-consult');
+
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : 'Save failed.' };
   }
 }

@@ -25,6 +25,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import type { Matcher } from 'react-day-picker';
 import { useFormStatus } from 'react-dom';
 import RecaptchaWidget from 'react-google-recaptcha';
 import { z } from 'zod';
@@ -51,6 +52,7 @@ import { LiveSlotGrid } from './live-slot-grid';
 import { formatUsPhone } from './phone';
 import { requiredMessageFor } from './required-message';
 import {
+  ClosedDays,
   Field,
   FieldGroup,
   FormErrorTranslationMap,
@@ -59,17 +61,41 @@ import {
 } from './schema';
 import { removeOptionsFromFields } from './utils';
 
-// Which days a date field greys out: before its minimum, after its maximum, or both. `'today'`
-// is the visitor's own date, worked out in their browser, so yesterday is never offered.
-function dateBounds(field: { minDate?: string; maxDate?: string }) {
+// Which days a date field greys out: before its minimum, after its maximum, the weekdays and
+// single days it is told are closed (`closedDays`, plus the rule for the current value of the
+// field `closedDaysBy` names). `'today'` is the visitor's own date, worked out in their browser,
+// so yesterday is never offered.
+function dateBounds(
+  field: {
+    minDate?: string;
+    maxDate?: string;
+    closedDays?: ClosedDays;
+    closedDaysBy?: { field: string; rules: Record<string, ClosedDays> };
+  },
+  dependentValue?: string,
+): Matcher[] | undefined {
+  const matchers: Matcher[] = [];
   const before = field.minDate === 'today' ? startOfToday() : parseISODate(field.minDate);
   const after = parseISODate(field.maxDate);
 
-  if (before && after) return { before, after };
-  if (before) return { before };
-  if (after) return { after };
+  if (before) matchers.push({ before });
+  if (after) matchers.push({ after });
 
-  return undefined;
+  const rule =
+    field.closedDaysBy != null && dependentValue != null && dependentValue !== ''
+      ? field.closedDaysBy.rules[dependentValue]
+      : undefined;
+  const closed = rule ?? field.closedDays;
+
+  if (closed?.weekdays?.length) matchers.push({ dayOfWeek: closed.weekdays });
+
+  closed?.dates?.forEach((date) => {
+    const day = parseISODate(date);
+
+    if (day) matchers.push(day);
+  });
+
+  return matchers.length > 0 ? matchers : undefined;
 }
 
 export interface DynamicFormActionArgs<F extends Field> {
@@ -711,6 +737,14 @@ export function DynamicForm<F extends Field>({
   // A slot grid writes the designer of the chosen slot into a second, hidden field.
   const designerFieldFor = (field: F) =>
     field.type === 'slot-grid' ? formFields[field.designerField] : undefined;
+  // A date field with `closedDaysBy` greys out days by another field's current value.
+  const closedDaysValueFor = (field: F) => {
+    if (field.type !== 'date' || field.closedDaysBy == null) return undefined;
+
+    const current = formFields[field.closedDaysBy.field]?.value;
+
+    return typeof current === 'string' ? current : '';
+  };
 
   return (
     <FormProvider context={form.context}>
@@ -771,6 +805,7 @@ export function DynamicForm<F extends Field>({
 
                     return (
                       <DynamicFormField
+                        closedDaysValue={closedDaysValueFor(f)}
                         designerFormField={designerFieldFor(f)}
                         field={labelled(f)}
                         formField={groupFormField}
@@ -790,6 +825,7 @@ export function DynamicForm<F extends Field>({
             return (
               <div className={fieldClass(field)} key={formField.id}>
                 <DynamicFormField
+                  closedDaysValue={closedDaysValueFor(field)}
                   designerFormField={designerFieldFor(field)}
                   field={labelled(field)}
                   formField={formField}
@@ -899,6 +935,7 @@ function DynamicFormField({
   field,
   formField,
   liveOptions,
+  closedDaysValue,
 }: {
   /** For a slot grid: the hidden field that takes the designer of the chosen slot. */
   designerFormField?: FieldMetadata<string | string[] | number | boolean | Date | undefined>;
@@ -906,6 +943,8 @@ function DynamicFormField({
   formField: FieldMetadata<string | string[] | number | boolean | Date | undefined>;
   /** Set for a select or slot grid whose options follow other fields (see `optionLoaders`). */
   liveOptions?: { loader: OptionsLoader; dependencies: Record<string, string> };
+  /** For a date field with `closedDaysBy`: the current value of the field it follows. */
+  closedDaysValue?: string;
 }) {
   const controls = useInputControl(formField);
 
@@ -1164,7 +1203,7 @@ function DynamicFormField({
       return (
         <DatePicker
           defaultValue={field.defaultValue}
-          disabledDays={dateBounds(field)}
+          disabledDays={dateBounds(field, closedDaysValue)}
           errors={formField.errors}
           key={field.name}
           label={field.label}

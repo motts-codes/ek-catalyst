@@ -49,6 +49,20 @@ Star-led mix. Code: `lib/inspiration/kitchen-gallery-config.ts` (types, parsing)
 `lib/cabinet-admin/gallery-shape.ts` (read/write), `lib/inspiration/kitchen-gallery-read.ts`
 (storefront read).
 
+### showrooms.closures (added 30 Dec 2026)
+
+Holidays and one-off closed days for the showrooms, edited on the admin's **Showroom closures**
+tab. JSON: `[{ "id", "label", "from": "YYYY-MM-DD", "to": "YYYY-MM-DD", "showrooms": [slug…] }]`;
+an empty `showrooms` list means every showroom. Read by the showroom pages (holiday note under
+the hours, "Closed today" status), the `/showrooms` locator, the `/book` and free-design-consult
+calendars (the days are greyed out per showroom, with the showroom's own closed weekdays) and
+the slot loader (a closed day answers "closed", not "no openings"); `ShowroomSchema` emits them
+as `specialOpeningHoursSpecification`. Cached an hour on the storefront read; saving refreshes
+the `showroom-closures` tag. Not connected to EK's appointment API: EK still blocks the day in
+the Project Managers' calendars. Code: `lib/pages/showroom-closures.ts` (types, helpers),
+`lib/pages/showroom-closures-data.ts` (storefront read), `lib/cabinet-admin/closures-shape.ts`
+(read/write), `lib/forms/closed-days.ts` (calendar rules).
+
 ## On each collection category (Avon = 864, Dover, …)
 
 | namespace       | key                             | value shape                                                                                                                                   | Purpose                                                                                                                                                                                                                                                                                                                                                                                            | Renders                                                                                                                                                                                                                                                                                                                                                                                   |

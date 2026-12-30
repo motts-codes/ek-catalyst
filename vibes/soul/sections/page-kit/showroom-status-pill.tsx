@@ -3,27 +3,38 @@
 import { clsx } from 'clsx';
 import { useEffect, useState } from 'react';
 
+import { closureOn, easternDate, type ShowroomClosure } from '~/lib/pages/showroom-closures';
 import { type Hours, openStatus } from '~/lib/pages/showrooms';
 
 interface Props {
   name: string;
+  slug: string;
   hours: Hours[];
+  /** Holiday and one-off closures that cover this showroom. */
+  closures?: ShowroomClosure[];
 }
 
 // The hero's eyebrow pill for a showroom: "NEW LONDON, CT" on white, turning green and reading
 // "NEW LONDON | OPEN" while the showroom is open (Connecticut time, checked every minute).
-export function ShowroomStatusPill({ name, hours }: Props) {
+const NO_CLOSURES: ShowroomClosure[] = [];
+
+export function ShowroomStatusPill({ name, slug, hours, closures = NO_CLOSURES }: Props) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const update = () => setOpen(openStatus(hours).open);
+    const update = () => {
+      const now = new Date();
+      const closed = closureOn(closures, slug, easternDate(now)) != null;
+
+      setOpen(openStatus(hours, now, closed).open);
+    };
 
     update();
 
     const timer = window.setInterval(update, 60_000);
 
     return () => window.clearInterval(timer);
-  }, [hours]);
+  }, [hours, closures, slug]);
 
   return (
     <p

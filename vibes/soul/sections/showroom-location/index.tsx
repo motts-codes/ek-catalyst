@@ -12,6 +12,13 @@ import { retryStyleOnce } from '@/vibes/soul/lib/mapbox-style-retry';
 import { slideFill } from '@/vibes/soul/lib/slide-fill';
 import { HomeSection, MediaPlaceholder } from '@/vibes/soul/sections/home-section';
 import {
+  closureDates,
+  closureOn,
+  easternDate,
+  type ShowroomClosure,
+  upcomingClosures,
+} from '~/lib/pages/showroom-closures';
+import {
   easternDay,
   mapsHref,
   openStatus,
@@ -21,10 +28,14 @@ import {
 
 interface Props {
   showroom: Showroom;
+  /** Holiday and one-off closures that cover this showroom (soonest first). */
+  closures?: ShowroomClosure[];
   /** A Mapbox public token. Without one the map box shows a placeholder. */
   token?: string;
   id?: string;
 }
+
+const NO_CLOSURES: ShowroomClosure[] = [];
 
 const MAP_STYLE = 'mapbox://styles/mapbox/light-v11';
 const ZOOM = 13.5;
@@ -34,7 +45,12 @@ const telHref = (phone: string) => `tel:${phone.replace(/\D/g, '')}`;
 // The showroom's address, hours and map in three boxes at the foot of its page: contact on the
 // deep red, hours on the cream (today's row marked, "Open now" while it is), and a Mapbox
 // map with one pin and an "Open in Maps" card that opens the showroom's place in Google Maps.
-export function ShowroomLocation({ showroom, token, id = 'location' }: Props) {
+export function ShowroomLocation({
+  showroom,
+  closures = NO_CLOSURES,
+  token,
+  id = 'location',
+}: Props) {
   const phoneLink = (phone: string, href = telHref(phone)) => (
     <a className="font-semibold text-white underline-offset-4 hover:underline" href={href}>
       {phone}
@@ -56,7 +72,8 @@ export function ShowroomLocation({ showroom, token, id = 'location' }: Props) {
           <Rows onRed rows={contact} />
         </Box>
         <Box icon={<Clock aria-hidden size={18} />} title="Showroom hours" tone="light">
-          <HoursTable showroom={showroom} />
+          <HoursTable closures={closures} showroom={showroom} />
+          <HolidayHours closures={closures} slug={showroom.slug} />
           {showroom.outlet && (
             <p className="mt-4 text-xs leading-relaxed text-contrast-500">
               {showroom.outlet.name}:{' '}
@@ -132,25 +149,26 @@ function Rows({ rows, onRed = false }: { rows: Array<[string, ReactNode]>; onRed
   );
 }
 
-// The chip on today's row: "Open", "Opens 9 AM" before the doors open, else "Closed now".
+// The chip on today's row: "Open", "Opens 9 AM" before the doors open, "Closed today" on a
+// holiday, else "Closed now".
 function chipLabel(today: { open: boolean; label: string } | null): string {
   if (today == null) return 'Today';
   if (today.open) return 'Open';
-  if (today.label.startsWith('Opens')) return today.label;
+  if (today.label.startsWith('Opens') || today.label === 'Closed today') return today.label;
 
   return 'Closed now';
 }
 
 // Seven rows, Monday first. Today is marked once the page is on the client (the day depends on
 // the clock in Connecticut, so the server renders no mark and the browser adds it).
-function HoursTable({ showroom }: { showroom: Showroom }) {
+function HoursTable({ showroom, closures }: { showroom: Showroom; closures: ShowroomClosure[] }) {
   const [today, setToday] = useState<{ day: number; open: boolean; label: string } | null>(null);
 
   useEffect(() => {
     const update = () => {
       const now = new Date();
-
-      const status = openStatus(showroom.hours, now);
+      const closed = closureOn(closures, showroom.slug, easternDate(now)) != null;
+      const status = openStatus(showroom.hours, now, closed);
 
       setToday({ day: easternDay(now), open: status.open, label: status.label });
     };
@@ -160,7 +178,7 @@ function HoursTable({ showroom }: { showroom: Showroom }) {
     const timer = window.setInterval(update, 60_000);
 
     return () => window.clearInterval(timer);
-  }, [showroom.hours]);
+  }, [showroom.hours, showroom.slug, closures]);
 
   const days = weeklyHours(showroom.hours);
 
@@ -201,6 +219,35 @@ function HoursTable({ showroom }: { showroom: Showroom }) {
         );
       })}
     </dl>
+  );
+}
+
+// Holidays and one-off closures in the next two months, under the weekly table: "Closed Thu,
+// Dec 25 · Christmas Day". Worked out in the browser so a closure that has passed drops off
+// without a rebuild.
+function HolidayHours({ closures, slug }: { closures: ShowroomClosure[]; slug: string }) {
+  const [upcoming, setUpcoming] = useState<ShowroomClosure[]>([]);
+
+  useEffect(() => {
+    setUpcoming(upcomingClosures(closures, slug, easternDate()));
+  }, [closures, slug]);
+
+  if (upcoming.length === 0) return null;
+
+  return (
+    <div className="mt-4 border-t border-[#1a1a1a]/10 pt-3 text-sm">
+      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-contrast-500">
+        Holiday hours
+      </p>
+      <ul className="mt-1.5 space-y-1">
+        {upcoming.map((closure) => (
+          <li className="flex flex-wrap items-baseline gap-x-2" key={closure.id}>
+            <span className="font-semibold">Closed {closureDates(closure)}</span>
+            {closure.label !== '' && <span className="text-[#404040]">{closure.label}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
