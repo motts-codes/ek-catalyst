@@ -2947,3 +2947,23 @@
     }
   }
 }
+
+/* Kitchen-remodeling gallery: each column drifts by half its height (its photos are listed
+   twice), so the loop is seamless. Keyframes live at the top level, outside .ek-lp. */
+@keyframes ek-scroll-down {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes ek-scroll-up {
+  0% {
+    transform: translateY(-50%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
