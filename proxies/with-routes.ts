@@ -333,6 +333,8 @@ const CODE_OWNED_PATHS = [
   // web page at the same URL.
   '/shop-assembled-cabinets-lp',
   '/book-a-free-design-consult',
+  '/kitchen-remodelling',
+  '/trade-windows',
 ];
 
 const isCodeOwnedPath = (pathname: string, locale: string) => {
