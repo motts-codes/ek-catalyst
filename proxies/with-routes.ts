@@ -332,6 +332,7 @@ const CODE_OWNED_PATHS = [
   // Ad landing pages ported to code (app/[locale]/(landing)); BigCommerce still holds a hidden
   // web page at the same URL.
   '/shop-assembled-cabinets-lp',
+  '/book-a-free-design-consult',
 ];
 
 const isCodeOwnedPath = (pathname: string, locale: string) => {
