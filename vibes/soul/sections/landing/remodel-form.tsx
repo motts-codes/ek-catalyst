@@ -10,6 +10,8 @@ import { formatPhone } from './phone';
 
 export interface RedFormOption {
   value: string;
+  /** Shown text when it differs from the stored value. */
+  label?: string;
   checked?: boolean;
 }
 
@@ -23,40 +25,77 @@ export const REMODEL_OPTIONS: RedFormOption[] = [
 interface Props {
   form: string;
   source: string;
-  /** Where the thank-you page sends the visitor afterwards. */
-  next: string;
+  /** Where the thank-you page sends the visitor afterwards; omit to thank them in place. */
+  next?: string;
   title: string;
+  /** Small line above the options ("Select one"). */
+  radioHeader?: string;
+  namePlaceholder?: string;
   options: RedFormOption[];
   submitLabel: string;
+  /** Button text after an in-place thank-you (the countertop page's "Send My Info"). */
+  submittedLabel?: string;
 }
 
 // The cream form box on the red landing pages: first name, email, phone beside the radio
 // options. On success the visitor goes to the landing thank-you page, then `next`.
-export function RemodelForm({ form, source, next, title, options, submitLabel }: Props) {
+export function RemodelForm({
+  form,
+  source,
+  next,
+  title,
+  radioHeader,
+  namePlaceholder = 'First Name*',
+  options,
+  submitLabel,
+  submittedLabel,
+}: Props) {
   const [pending, startTransition] = useTransition();
   const [phone, setPhone] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [sent, setSent] = useState(false);
 
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const data = new FormData(event.currentTarget);
+    const element = event.currentTarget;
+    const data = new FormData(element);
     const raw = data.get('name');
     const name = typeof raw === 'string' ? raw.trim() : '';
 
-    setError(null);
+    setMessage(null);
     startTransition(async () => {
       const result = await submitLandingLead({ form, source }, data);
 
-      if (result.ok) {
+      if (!result.ok) {
+        setMessage({
+          ok: false,
+          text: `⚠ ${result.error ?? 'Something went wrong. Please try again.'}`,
+        });
+
+        return;
+      }
+
+      if (next != null) {
         const params = new URLSearchParams({ name, next });
 
         window.location.assign(`/lp/thank-you?${params.toString()}`);
-      } else {
-        setError(`⚠ ${result.error ?? 'Something went wrong. Please try again.'}`);
+
+        return;
       }
+
+      // The countertop page thanks the visitor in place and clears the fields.
+      setMessage({
+        ok: true,
+        text: `✓ Thanks, ${name}. A member of our team will be in touch within a business day.`,
+      });
+      setSent(true);
+      element.reset();
+      setPhone('');
     });
   };
+
+  const buttonLabel = sent && submittedLabel != null ? submittedLabel : submitLabel;
 
   return (
     <div className="tr-form-box" id="book-consult">
@@ -69,11 +108,11 @@ export function RemodelForm({ form, source, next, title, options, submitLabel }:
         <div className="tr-input-row">
           <div className="tr-input-column">
             <input
-              aria-label="First name"
-              autoComplete="given-name"
+              aria-label={namePlaceholder.replace('*', '')}
+              autoComplete={namePlaceholder.startsWith('First') ? 'given-name' : 'name'}
               className="tr-input"
               name="name"
-              placeholder="First Name*"
+              placeholder={namePlaceholder}
               required
               type="text"
             />
@@ -99,30 +138,33 @@ export function RemodelForm({ form, source, next, title, options, submitLabel }:
               value={phone}
             />
           </div>
-          <div className="tr-radio-group">
-            {options.map((option) => (
-              <label className="tr-radio-label" key={option.value}>
-                <input
-                  defaultChecked={option.checked}
-                  name="preference"
-                  type="radio"
-                  value={option.value}
-                />
-                <span className="tr-radio-text">{option.value}</span>
-              </label>
-            ))}
+          <div>
+            {radioHeader != null && <p className="tr-radio-group-header">{radioHeader}</p>}
+            <div className="tr-radio-group">
+              {options.map((option) => (
+                <label className="tr-radio-label" key={option.value}>
+                  <input
+                    defaultChecked={option.checked}
+                    name="preference"
+                    type="radio"
+                    value={option.value}
+                  />
+                  <span className="tr-radio-text">{option.label ?? option.value}</span>
+                </label>
+              ))}
+            </div>
           </div>
         </div>
 
-        {error != null && (
-          <div aria-live="polite" className="tr-form-msg">
-            {error}
+        {message != null && (
+          <div aria-live="polite" className={message.ok ? 'tr-form-msg ok' : 'tr-form-msg'}>
+            {message.text}
           </div>
         )}
 
         <div className="tr-input-row tr-submit-row">
           <button className="tr-submit-btn" disabled={pending} type="submit">
-            {pending ? 'Sending...' : submitLabel}
+            {pending ? 'Sending...' : buttonLabel}
           </button>
           <div className="tr-disclaimer">
             *Your details stay with us - no spam, ever. View{' '}

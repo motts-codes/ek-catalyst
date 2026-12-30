@@ -2237,6 +2237,72 @@
     }
   }
 
+  /* ===== Countertop sale: the red template on a dark stone photo ===== */
+  .tr-remodel.tr-dark {
+    background-color: #000;
+    background-image: url('/images/landing/countertop/bg-countertop.webp');
+    background-size: cover;
+    background-position: center;
+
+    .tr-left-col,
+    .tr-right-col {
+      background-color: transparent;
+    }
+    .tr-left-col {
+      padding: 40px 0 80px;
+    }
+    .tr-logo-area {
+      margin-bottom: 60px;
+    }
+    .tr-headline {
+      font-size: 48px;
+    }
+    .tr-subheadline {
+      font-size: 20px;
+    }
+    .tr-form-box {
+      padding: 32px 25px;
+    }
+    .tr-form-title {
+      --ek-hw: 700;
+      color: var(--ek-red-shade-10);
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .tr-form,
+    .tr-input-row,
+    .tr-input-column {
+      gap: 16px;
+    }
+    .tr-radio-group {
+      gap: 12px;
+      padding: 16px;
+    }
+    .tr-submit-btn {
+      font-weight: 600;
+    }
+    .tr-right-col::before,
+    .tr-right-col::after {
+      display: none;
+    }
+    @media (max-width: 991px) {
+      .tr-left-col {
+        padding: 40px 0 60px;
+      }
+      .tr-headline {
+        font-size: 36px;
+      }
+    }
+    @media (max-width: 640px) {
+      .tr-headline {
+        font-size: 32px;
+      }
+      .tr-subheadline {
+        font-size: 16px;
+      }
+    }
+  }
+
   /* ===== Photo banner ===== */
   .tr-banner-section {
     position: relative;
@@ -2685,6 +2751,48 @@
       margin: 0 0 32px 0;
       /* the original cream (#f8efde) was 3.9:1 on this red; white reads at 4.6:1 */
       color: var(--ek-white);
+    }
+    .tr-red-text {
+      color: var(--ek-red-shade-10);
+    }
+    .tr-offer-badge {
+      display: inline-block;
+      background-color: var(--ek-red-shade-10);
+      color: var(--ek-white);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 4px 20px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+    .tr-figure {
+      width: 100%;
+      max-width: 288px;
+      height: auto;
+      margin: 20px 0;
+      display: block;
+    }
+    .tr-radio-group-header {
+      font-size: 14px;
+      font-weight: 400;
+      color: #000;
+      margin: 0 0 12px 0;
+      line-height: 140%;
+    }
+    .tr-kitchen-hero {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .tr-form-msg.ok {
+      background: #e8f5e9;
+      color: #1b5e20;
     }
     .tr-subheadline-strong {
       font-weight: 800;

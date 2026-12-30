@@ -33,7 +33,7 @@ export default async function TradeWindowsLanding({
       <RemodelHero
         form="lp-trade-windows"
         formTitle="Lock in pricing for your next bid"
-        gallery={{ folder: 'windows', width: 248, height: 319 }}
+        media={{ kind: 'gallery', folder: 'windows', width: 248, height: 319 }}
         headline="Your competition is still waiting on their supplier."
         logoHref="/windows"
         next="/windows"

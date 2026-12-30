@@ -6,6 +6,8 @@ interface Props extends Omit<VideoHTMLAttributes<HTMLVideoElement>, 'src' | 'pos
   src: string;
   /** Set together with the source, so a hidden (phone) clip never fetches its poster. */
   poster?: string;
+  /** Show the poster from the start (a clip that is always visible, like the countertop page's). */
+  posterNow?: boolean;
   type?: string;
   /** Skip loading on narrow screens (the hero shows a still there instead). */
   minWidth?: number;
@@ -14,7 +16,14 @@ interface Props extends Omit<VideoHTMLAttributes<HTMLVideoElement>, 'src' | 'pos
 // A muted looping video that is only fetched once it comes within 200 px of the viewport, then
 // played. Keeps the two landing-page clips (hero 0.7 MB, process arch 4.6 MB) off the critical
 // path, as the Astro hero did with its own IntersectionObserver.
-export function LazyVideo({ src, poster, type = 'video/webm', minWidth = 0, ...props }: Props) {
+export function LazyVideo({
+  src,
+  poster,
+  posterNow = false,
+  type = 'video/webm',
+  minWidth = 0,
+  ...props
+}: Props) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -44,5 +53,15 @@ export function LazyVideo({ src, poster, type = 'video/webm', minWidth = 0, ...p
     return () => observer.disconnect();
   }, [src, poster, type, minWidth]);
 
-  return <video loop muted playsInline preload="none" ref={ref} {...props} />;
+  return (
+    <video
+      loop
+      muted
+      playsInline
+      poster={posterNow ? poster : undefined}
+      preload="none"
+      ref={ref}
+      {...props}
+    />
+  );
 }

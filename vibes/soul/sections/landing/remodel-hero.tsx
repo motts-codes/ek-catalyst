@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 
 import { Image } from '~/components/image';
 
+import { LazyVideo } from './lazy-video';
 import { type RedFormOption, RemodelForm } from './remodel-form';
 
 const Check = () => (
@@ -43,11 +44,22 @@ function GalleryColumn({
   );
 }
 
+type Media =
+  | { kind: 'gallery'; folder: string; width: number; height: number }
+  | { kind: 'video'; src: string; poster: string };
+
 interface Props {
   form: string;
   source: string;
-  next: string;
+  /** Thank-you forward; omit to thank the visitor in place. */
+  next?: string;
   logoHref: string;
+  /** The white-on-red logo by default; the countertop page uses the white-and-red one. */
+  logo?: { src: string; width: number; height: number };
+  /** Dark photo background instead of the flat red (the countertop sale). */
+  dark?: boolean;
+  /** Small red pill above the headline ("LIMITED PERIOD OFFER | ENDS 30th JUNE"). */
+  badge?: string;
   /** Photo above the headline (the consult pair), if the page has one. */
   image?: { src: string; width: number; height: number; alt: string };
   headline: ReactNode;
@@ -56,11 +68,17 @@ interface Props {
   subheadline: ReactNode;
   /** Check-marked reasons to believe (the windows page). */
   reasons?: string[];
+  /** A graphic between the copy and the form (the countertop prices). */
+  figure?: { src: string; width: number; height: number; alt: string };
   formTitle: string;
+  radioHeader?: string;
+  /** "First Name*" unless the page asks for the full name. */
+  namePlaceholder?: string;
   options: RedFormOption[];
   submitLabel: string;
-  /** Folder under /images/landing with 1.webp … 18.webp, and their size. */
-  gallery: { folder: string; width: number; height: number };
+  submittedLabel?: string;
+  /** Right column: scrolling photo columns, or one looping clip. */
+  media: Media;
 }
 
 // The red one-screen landing pages (kitchen remodeling, windows for contractors): logo, copy
@@ -70,23 +88,30 @@ export function RemodelHero({
   source,
   next,
   logoHref,
+  logo = { src: '/images/landing/consult/EK_logo_white.png', width: 462, height: 66 },
+  dark = false,
+  badge,
   image,
   headline,
   designers,
   subheadline,
   reasons,
+  figure,
   formTitle,
+  radioHeader,
+  namePlaceholder,
   options,
   submitLabel,
-  gallery,
+  submittedLabel,
+  media,
 }: Props) {
-  const images = Array.from(
-    { length: 18 },
-    (_, i) => `/images/landing/${gallery.folder}/${i + 1}.webp`,
-  );
+  const images =
+    media.kind === 'gallery'
+      ? Array.from({ length: 18 }, (_, i) => `/images/landing/${media.folder}/${i + 1}.webp`)
+      : [];
 
   return (
-    <section className="tr-remodel">
+    <section className={dark ? 'tr-remodel tr-dark' : 'tr-remodel'}>
       <div className="tr-grid">
         <div className="tr-left-col">
           <div className="tr-container">
@@ -95,12 +120,13 @@ export function RemodelHero({
                 <img
                   alt="Express Kitchens"
                   className="tr-landing-logo"
-                  height={66}
-                  src="/images/landing/consult/EK_logo_white.png"
-                  width={462}
+                  height={logo.height}
+                  src={logo.src}
+                  width={logo.width}
                 />
               </a>
             </div>
+            {badge != null && <div className="tr-offer-badge">{badge}</div>}
             {image != null && (
               <Image
                 alt={image.alt}
@@ -124,6 +150,15 @@ export function RemodelHero({
               />
             )}
             <p className="tr-subheadline">{subheadline}</p>
+            {figure != null && (
+              <img
+                alt={figure.alt}
+                className="tr-figure"
+                height={figure.height}
+                src={figure.src}
+                width={figure.width}
+              />
+            )}
             {reasons != null && (
               <ul className="tr-rtb-grid">
                 {reasons.map((reason) => (
@@ -136,21 +171,35 @@ export function RemodelHero({
             )}
             <RemodelForm
               form={form}
+              namePlaceholder={namePlaceholder}
               next={next}
               options={options}
+              radioHeader={radioHeader}
               source={source}
               submitLabel={submitLabel}
+              submittedLabel={submittedLabel}
               title={formTitle}
             />
           </div>
         </div>
 
         <div aria-hidden className="tr-right-col">
-          <div className="tr-gallery-container">
-            <GalleryColumn images={images.slice(0, 6)} size={gallery} />
-            <GalleryColumn images={images.slice(6, 12)} size={gallery} />
-            <GalleryColumn images={images.slice(12, 18)} size={gallery} />
-          </div>
+          {media.kind === 'gallery' ? (
+            <div className="tr-gallery-container">
+              <GalleryColumn images={images.slice(0, 6)} size={media} />
+              <GalleryColumn images={images.slice(6, 12)} size={media} />
+              <GalleryColumn images={images.slice(12, 18)} size={media} />
+            </div>
+          ) : (
+            <LazyVideo
+              className="tr-kitchen-hero"
+              height={800}
+              poster={media.poster}
+              posterNow
+              src={media.src}
+              width={600}
+            />
+          )}
         </div>
       </div>
     </section>

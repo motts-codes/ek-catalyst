@@ -35,7 +35,7 @@ export default async function KitchenRemodellingLanding({
         designers={{ src: '/images/landing/remodel/designers.png', width: 390, height: 34 }}
         form="lp-kitchen-remodelling"
         formTitle="Book your FREE Kitchen Design Consult"
-        gallery={{ folder: 'remodel', width: 198, height: 255 }}
+        media={{ kind: 'gallery', folder: 'remodel', width: 198, height: 255 }}
         headline="Plan your remodel with a real designer. Free, no obligation."
         image={{
           src: '/images/landing/consult/consultation.webp',
