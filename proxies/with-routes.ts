@@ -336,6 +336,8 @@ const CODE_OWNED_PATHS = [
   '/kitchen-remodelling',
   '/trade-windows',
   '/countertop-sale',
+  '/tax-refund-lp',
+  '/tax-refund-nogtag',
 ];
 
 const isCodeOwnedPath = (pathname: string, locale: string) => {
