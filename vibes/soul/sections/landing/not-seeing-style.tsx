@@ -1,3 +1,5 @@
+import { Image } from '~/components/image';
+
 // Cream banner: "Not seeing your style?" with a link to the full assembled range.
 export function NotSeeingStyle({
   href = '/cabinets/assembled-cabinets',
@@ -30,11 +32,11 @@ export function NotSeeingStyle({
               </div>
             </div>
             <div className="col-md-6 col-lg-7 ek-nss-img-col">
-              <img
+              <Image
                 alt="More kitchen styles"
                 className="ek-nss-image"
-                height={400}
-                loading="lazy"
+                height={450}
+                sizes="(min-width: 992px) 58vw, 100vw"
                 src={image}
                 width={800}
               />

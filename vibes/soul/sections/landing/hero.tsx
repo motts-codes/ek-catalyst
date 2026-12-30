@@ -1,5 +1,7 @@
 import { type ReactNode } from 'react';
 
+import { Image } from '~/components/image';
+
 import { LazyVideo } from './lazy-video';
 
 interface Pill {
@@ -70,13 +72,16 @@ export function LandingHero({
           </div>
           <div className="col-lg-6 col-md-12 d-flex align-items-start justify-content-center">
             <div className="ek-hero-img-wrapper">
-              <img
+              {/* The LCP element on phones: a responsive still, preloaded (priority). On desktop
+                  the same file is the clip's poster, so it is fetched once either way. */}
+              <Image
                 alt="Kitchen"
                 className="ek-hero-video ek-hero-image-mobile"
-                fetchPriority="high"
-                height={1080}
+                height={1000}
+                preload
+                sizes="(min-width: 992px) 50vw, 100vw"
                 src={poster}
-                width={1920}
+                width={1400}
               />
               {video != null && (
                 <LazyVideo

@@ -3,7 +3,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { PropsWithChildren } from 'react';
 
 import { TrackingCapture } from '@/vibes/soul/form/tracking-fields';
-import { gilroyLanding } from '~/app/fonts';
+import { gilroyDisplay } from '~/app/fonts';
 
 import '@/vibes/soul/sections/landing/landing.css';
 
@@ -21,7 +21,7 @@ export default async function LandingLayout({ params, children }: Props) {
   setRequestLocale(locale);
 
   return (
-    <main className={clsx('ek-lp', gilroyLanding.variable)}>
+    <main className={clsx('ek-lp', gilroyDisplay.variable)}>
       <TrackingCapture />
       {children}
     </main>

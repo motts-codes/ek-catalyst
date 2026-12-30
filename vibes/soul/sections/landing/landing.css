@@ -33,7 +33,9 @@
   /* Tertiary */
   --ek-soft-cream: #f6ebd6;
   --ek-soft-blue: #a9d6e0;
-  /* Typography: the landing layout sets --ek-primary-font from next/font (Gilroy, five weights) */
+  /* Typography: the site's Gilroy (400 / 500 / 700); Heavy and Light come from the landing
+     layout's --ek-font-gilroy-display for the few elements that use them. */
+  --ek-primary-font: var(--font-family-gilroy), system-ui, -apple-system, sans-serif;
   --ek-secondary-font: 'Poppins', system-ui, -apple-system, sans-serif;
   /* Aliases */
   --ek-volcano-flame: var(--ek-primary-red);
@@ -53,7 +55,7 @@
      win on specificity: Gilroy from the landing family, and the weight from --ek-hw, which the
      few non-bold headings (hero 800, counters 900, review names 500) set on their own class. */
   :where(h1, h2, h3, h4, h5, h6):not(.ek-lp-native *) {
-    font-family: var(--ek-primary-font) !important;
+    font-family: var(--ek-hf, var(--ek-primary-font)) !important;
     font-weight: var(--ek-hw, 700) !important;
     letter-spacing: 0;
     color: var(--ek-heading-color);
@@ -71,6 +73,21 @@
     max-width: 100%;
     height: auto;
     display: block;
+  }
+
+  /* Sections well below the first screen skip layout and paint until they come near; the
+     placeholder height keeps the scrollbar steady (modern-web-guidance: defer-rendering-heavy-
+     content). Their photo backgrounds sit on inner layers, so those downloads wait too. */
+  .kitchen-transformation,
+  .ek-testimonial-section,
+  .ek-process-section,
+  .ek-popular-section,
+  .ek-not-seeing-style-section,
+  .ek-faq-section,
+  .ek-contact-section,
+  .ek-footer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 800px;
   }
 
   /* ===== Grid (the project's grid.css: the subset of Bootstrap the pages use) ===== */
@@ -357,10 +374,11 @@
     background-color: var(--ek-white);
 
     .ek-hero-title {
-      font-family: var(--ek-primary-font);
+      --ek-hf: var(--ek-font-gilroy-display);
+      font-family: var(--ek-font-gilroy-display);
       font-size: 46px;
-      --ek-hw: 800;
-      font-weight: 800;
+      --ek-hw: 900;
+      font-weight: 900;
       line-height: 110%;
       color: var(--ek-heading-color);
       max-width: 600px;
@@ -540,7 +558,8 @@
       min-width: 0;
     }
     .ek-counter-value {
-      font-family: var(--ek-primary-font);
+      --ek-hf: var(--ek-font-gilroy-display);
+      font-family: var(--ek-font-gilroy-display);
       color: var(--ek-primary-red);
       font-size: 50px;
       --ek-hw: 900;
@@ -852,9 +871,6 @@
   /* ===== Testimonials ===== */
   .ek-testimonial-section {
     background: var(--ek-gray-shade-premium);
-    background-image: url('/images/landing/testimonial_bg_image.webp');
-    background-size: cover;
-    background-position: center;
     padding: 100px 20px;
     color: var(--ek-white);
     text-align: center;
@@ -862,6 +878,20 @@
     overflow: hidden;
     font-family: var(--ek-primary-font);
 
+    .ek-testimonial-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .ek-testimonial-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .ek-testimonial-container {
+      position: relative;
+      z-index: 1;
+    }
     .ek-testimonial-header h2 {
       font-size: 35px;
       font-weight: 700;
@@ -1139,6 +1169,7 @@
       border-radius: 0 24px 0 0;
     }
     .ek-step-label {
+      font-family: var(--ek-font-gilroy-display);
       font-size: 30px;
       font-weight: 300;
       line-height: 120%;
@@ -1283,18 +1314,6 @@
       border: 1px solid var(--ek-red-tint-10);
       border-radius: 30px;
       box-shadow: 0 4.63px 28.95px 0 #0000001f;
-    }
-    .ek-color-swatches {
-      display: flex;
-      gap: 10px;
-      background-color: #fff9f9;
-      padding: 8px 20px;
-      border-radius: 30px;
-    }
-    .ek-swatch {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
     }
     .ek-feature-list {
       display: flex;
@@ -1819,9 +1838,6 @@
   .ek-footer {
     position: relative;
     background-color: #410207f2;
-    background-image: url('/images/landing/footer_bg.webp');
-    background-size: cover;
-    background-position: center;
     color: var(--ek-white);
     padding: 80px 0 80px;
     font-family: var(--ek-primary-font);
@@ -1833,7 +1849,9 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background: linear-gradient(180deg, rgba(76, 17, 20, 0.9) 0%, rgba(76, 17, 20, 0.95) 100%);
+      background:
+        linear-gradient(180deg, rgba(76, 17, 20, 0.9) 0%, rgba(76, 17, 20, 0.95) 100%),
+        url('/images/landing/footer_bg.webp') center / cover;
       z-index: 1;
     }
     .ek-footer-container {
@@ -1843,11 +1861,53 @@
       margin-top: 40px;
       padding-top: 24px;
       border-top: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 32px;
+    }
+    .ek-footer-legal {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 24px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ek-white);
     }
     .ek-footer-copyright {
       font-size: 14px;
       font-weight: 500;
       color: var(--ek-white);
+    }
+    .ek-footer-social {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .ek-footer-social a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: var(--ek-white);
+      transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+    }
+    .ek-footer-social a:hover {
+      background-color: var(--ek-white);
+      color: var(--ek-red-shade-80);
     }
     .ek-square-logo {
       width: 50px;
@@ -1914,6 +1974,11 @@
       }
       .ek-footer-bottom {
         margin-top: 30px;
+        justify-content: center;
+      }
+      .ek-footer-legal {
+        justify-content: center;
+        text-align: center;
       }
     }
   }

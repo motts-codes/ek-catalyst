@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { Image } from '~/components/image';
+
 // Before / after slider. The position lives in a CSS variable (--pos) on the container; the
 // stylesheet derives both clip paths and the handle from it. On first sight it "peeks" 40 → 60 →
 // 50 % so visitors notice it can be dragged.
@@ -119,10 +121,22 @@ export function KitchenTransformation({
         <div className="slider-wrapper">
           <div className={`slider-container ${mode === 'idle' ? '' : mode}`} ref={container}>
             <div className="before-image">
-              <img alt="Before" height={720} loading="lazy" src={before} width={1280} />
+              <Image
+                alt="Before"
+                height={893}
+                sizes="(min-width: 1064px) 984px, 100vw"
+                src={before}
+                width={1600}
+              />
             </div>
             <div className="after-image">
-              <img alt="After" height={720} loading="lazy" src={after} width={1280} />
+              <Image
+                alt="After"
+                height={900}
+                sizes="(min-width: 1064px) 984px, 100vw"
+                src={after}
+                width={1600}
+              />
             </div>
             {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the wide
                 drag strip; the round handle below is the keyboard-operable control */}

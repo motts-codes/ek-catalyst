@@ -17,8 +17,6 @@ const FEATURES = [
   { icon: '/images/landing/icon_semi_custom.svg', label: 'Semi-Custom' },
 ];
 
-const SWATCHES = ['#e8eceb', '#ffffff', '#d1b46a', '#bfa18f', '#8c3b1a', '#838d83'];
-
 // "Most popular styles": framed / frameless toggle over the site's own collection cards
 // (CabinetLineCard, with the live 10×10 price, as on /cabinets/assembled-cabinets). Hidden cards
 // fade out over 0.2 s, then leave the grid.
@@ -84,18 +82,6 @@ export function PopularStyles({ lines }: { lines: LandingLine[] }) {
               >
                 {type === 'framed' ? 'Framed' : 'Frameless'}
               </button>
-            ))}
-          </div>
-          <div aria-hidden className="ek-color-swatches d-flex align-items-center gap-2">
-            {SWATCHES.map((color) => (
-              <div
-                className="ek-swatch"
-                key={color}
-                style={{
-                  backgroundColor: color,
-                  border: color === '#ffffff' ? '1px solid #e0e0e0' : undefined,
-                }}
-              />
             ))}
           </div>
           <div className="ek-feature-list d-flex align-items-center flex-wrap gap-3">

@@ -1,3 +1,23 @@
+import {
+  SiFacebook,
+  SiInstagram,
+  SiPinterest,
+  SiX,
+  SiYoutube,
+} from '@icons-pack/react-simple-icons';
+import { type JSX } from 'react';
+
+import { FOOTER_LEGAL_LINKS } from '~/lib/navigation/footer-config';
+
+const SOCIAL_ICONS: Record<string, JSX.Element> = {
+  Facebook: <SiFacebook size={20} title="Facebook" />,
+  Twitter: <SiX size={20} title="X" />,
+  X: <SiX size={20} title="X" />,
+  Pinterest: <SiPinterest size={20} title="Pinterest" />,
+  Instagram: <SiInstagram size={20} title="Instagram" />,
+  YouTube: <SiYoutube size={20} title="YouTube" />,
+};
+
 const BADGES = [
   { src: 'badge_nkba.svg', alt: 'NKBA' },
   { src: 'badge_kcma.svg', alt: 'KCMA' },
@@ -14,10 +34,13 @@ const CARDS = [
 ];
 
 // Landing-page footer: the square logo with the Bristol address and phone on the left, the
-// accreditation and payment badges on the right, the copyright on a row of its own below. The
+// accreditation and payment badges on the right; below, the storefront's legal strip (copyright,
+// Privacy Policy, Terms, Accessibility, Sitemap) with the store's social links on the right. The
 // Stencil original also had a "108 Year Journey" logo and a two-line promise; Arun asked for both
 // to go (30 Dec 2026).
-export function LandingFooter() {
+export function LandingFooter({ social = [] }: { social?: Array<{ name: string; href: string }> }) {
+  const socialLinks = social.filter((link) => SOCIAL_ICONS[link.name] != null);
+
   return (
     <footer className="ek-footer">
       <div className="ek-footer-overlay" />
@@ -81,10 +104,30 @@ export function LandingFooter() {
           </div>
         </div>
 
-        <div className="ek-footer-bottom text-center">
-          <p className="ek-footer-copyright mb-0">
-            &copy; {new Date().getFullYear()} Express Kitchens.
-          </p>
+        <div className="ek-footer-bottom">
+          <ul className="ek-footer-legal">
+            <li className="ek-footer-copyright">
+              &copy; {new Date().getFullYear()} Express Kitchens
+            </li>
+            {FOOTER_LEGAL_LINKS.map((link) => (
+              <li key={link.href}>
+                <a className="ek-footer-link" href={link.href}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {socialLinks.length > 0 && (
+            <ul className="ek-footer-social">
+              {socialLinks.map((link) => (
+                <li key={link.name}>
+                  <a href={link.href} rel="noopener noreferrer" target="_blank">
+                    {SOCIAL_ICONS[link.name]}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </footer>

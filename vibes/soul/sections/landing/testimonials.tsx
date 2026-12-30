@@ -131,6 +131,15 @@ export function LandingTestimonials({
 
   return (
     <section className="ek-testimonial-section" id="ek-testimonial-section">
+      <div aria-hidden className="ek-testimonial-bg">
+        <img
+          alt=""
+          height={1041}
+          loading="lazy"
+          src="/images/landing/testimonial_bg_image.webp"
+          width={2000}
+        />
+      </div>
       <div className="ek-testimonial-container">
         <div className="ek-testimonial-header">
           <span className="ek-testimonial-tag">REAL KITCHENS. REAL FAMILIES.</span>
