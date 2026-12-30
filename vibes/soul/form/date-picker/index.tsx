@@ -115,12 +115,16 @@ const DatePicker = forwardRef<ComponentRef<typeof Input>, Props>(
             className="z-50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
             sideOffset={8}
           >
+            {/* Always six rows: a five-row month followed by a six-row one would grow the popover
+                after it opened, and Radix would flip it from below the field to above it. */}
             <Calendar
               colorScheme={colorScheme}
               disabled={disabledDays}
+              fixedWeeks
               mode="single"
               onSelect={handleSelect}
               selected={current}
+              showOutsideDays
             />
           </PopoverPrimitive.Content>
         </PopoverPrimitive.Portal>
