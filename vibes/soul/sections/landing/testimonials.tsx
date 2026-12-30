@@ -9,36 +9,37 @@ export interface Testimonial {
   text: string;
 }
 
+// First name and initial only, as on the home page (Arun, 30 Dec 2026).
 const CDN = 'https://cdn11.bigcommerce.com/s-dsdbflh9ev/images/stencil/original/image-manager';
 
 export const EK_TESTIMONIALS: Testimonial[] = [
   {
     image: `${CDN}/review-1-elizabeth.png?t=1774706604`,
-    name: 'Elizabeth Masalin',
+    name: 'Elizabeth M.',
     title: 'Exactly what I wanted!',
     text: '"I am so very pleased with Express Kitchen!! I can\'t say enough great things about Susan!! She is so kind and so very knowledgeable..."',
   },
   {
     image: `${CDN}/review-2-lauren.png?t=1774706606`,
-    name: 'Lauren Fuller',
+    name: 'Lauren F.',
     title: 'Collaboration was amazing',
     text: '"I had such a great experience. This being the first time I\'ve ever done a kitchen remodel I appreciated Deb Wolak\'s ability..."',
   },
   {
     image: `${CDN}/review-3-uncle-brad.png?t=1774706608`,
-    name: 'Uncle Brad',
+    name: 'Brad',
     title: 'TOP-NOTCH Customer Service',
     text: '"This was a great buying experience. Sharmin and Raffi are to be commended for their TOP-NOTCH customer service..."',
   },
   {
     image: `${CDN}/review-4-maria.png?t=1774706611`,
-    name: 'Maria Santos',
+    name: 'Maria S.',
     title: 'Dream kitchen delivered!',
     text: '"The whole process from design to delivery was seamless. The team made it so easy and stress-free. Absolutely love the result..."',
   },
   {
     image: `${CDN}/review-5-james.png?t=1774706614`,
-    name: 'James Thornton',
+    name: 'James T.',
     title: 'Worth every penny',
     text: '"Skeptical about ordering cabinets online, but Express Kitchens exceeded every expectation. Quality is truly outstanding..."',
   },

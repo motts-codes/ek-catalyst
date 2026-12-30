@@ -7,7 +7,8 @@ export interface LandingLine {
 }
 
 // The collections the assembled-cabinets landing page features, in its order (Barcelona, on the
-// old page, is discontinued and left out). Matched to the live assembled lines by collection
+// old page, is discontinued and left out; Northampton Walnut makes the sixth framed card, Arun
+// 30 Dec 2026). Matched to the live assembled lines by collection
 // slug, so the card, photo and 10×10 price are the ones the /cabinets/assembled-cabinets listing
 // shows; a slug with no live line is skipped.
 const FEATURED = [
@@ -16,6 +17,7 @@ const FEATURED = [
   'derry-stratus',
   'dover',
   'dublin',
+  'northampton',
   'euro-max-eden',
   'euro-max-madison',
   'euro-value-manhattan-pm',
