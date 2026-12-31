@@ -23,6 +23,7 @@ import { SHOWROOMS } from '~/lib/pages/showrooms';
 import { AdminShell, type AdminTab } from './_components/admin-shell';
 import { AttributesEditor } from './_components/attributes-editor';
 import { CategorySeoEditor } from './_components/category-seo-editor';
+import { CategorySeoTable } from './_components/category-seo-table';
 import { ClosuresEditor } from './_components/closures-editor';
 import { CollectionsTable } from './_components/collections-table';
 import { EstimatorStatus } from './_components/estimator-status';
@@ -216,17 +217,12 @@ async function ProductsContent({
 }
 
 async function CategorySeoContent({ id }: { id: number | null }) {
-  const [categories, initial] = await Promise.all([
-    listSeoCategories(),
-    id != null && Number.isFinite(id) ? readCategorySeo(id) : Promise.resolve(null),
-  ]);
+  const categories = await listSeoCategories();
+  const category = id != null ? categories.find((c) => c.id === id) : undefined;
 
-  return (
-    <CategorySeoEditor
-      categories={categories}
-      initial={initial}
-      key={id ?? 'none'}
-      selectedId={id}
-    />
-  );
+  if (category == null) return <CategorySeoTable rows={categories} />;
+
+  const initial = await readCategorySeo(category.id);
+
+  return <CategorySeoEditor category={category} initial={initial} key={category.id} />;
 }
