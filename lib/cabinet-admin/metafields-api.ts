@@ -116,3 +116,55 @@ export async function listCabinetCollections(): Promise<
       slug: (c.url?.path ?? '').split('/').filter(Boolean).pop() ?? '',
     }));
 }
+
+export interface CategoryTreeRow {
+  category_id: number;
+  name: string;
+  parent_id: number;
+  tree_id: number;
+  url?: { path?: string };
+}
+
+interface TreePage {
+  rows: CategoryTreeRow[];
+  totalPages: number;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+// Narrows a trees/categories response without trusting its shape.
+function treePage(value: unknown): TreePage {
+  const data = isRecord(value) ? value.data : undefined;
+  const meta = isRecord(value) && isRecord(value.meta) ? value.meta.pagination : undefined;
+  const totalPages = isRecord(meta) && typeof meta.total_pages === 'number' ? meta.total_pages : 1;
+  const rows = Array.isArray(data)
+    ? data.filter(
+        (row): row is CategoryTreeRow =>
+          isRecord(row) && typeof row.category_id === 'number' && typeof row.name === 'string',
+      )
+    : [];
+
+  return { rows, totalPages };
+}
+
+// Every category in the tree that holds `anchorCategoryId` (the storefront's tree), across pages.
+export async function listCategoryTree(anchorCategoryId: number): Promise<CategoryTreeRow[]> {
+  const anchor = treePage(
+    await apiFetch('GET', `/catalog/trees/categories?category_id:in=${anchorCategoryId}&limit=1`),
+  );
+  const treeId = anchor.rows[0]?.tree_id;
+
+  if (treeId == null) return [];
+
+  const pageUrl = (page: number) =>
+    `/catalog/trees/categories?tree_id:in=${treeId}&limit=250&page=${page}`;
+  const first = treePage(await apiFetch('GET', pageUrl(1)));
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, first.totalPages - 1) }, async (_, index) =>
+      treePage(await apiFetch('GET', pageUrl(index + 2))),
+    ),
+  );
+
+  return [...first.rows, ...rest.flatMap((page) => page.rows)];
+}

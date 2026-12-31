@@ -12,6 +12,7 @@ import {
   type CabinetAttributes,
   writeCabinetAttributes,
 } from '~/lib/cabinet-admin/attributes-shape';
+import { type CategorySeo, writeCategorySeo } from '~/lib/cabinet-admin/category-seo-shape';
 import { writeShowroomClosures } from '~/lib/cabinet-admin/closures-shape';
 import {
   type CollectionMetafields,
@@ -229,6 +230,29 @@ export async function saveClosuresAction(closures: ShowroomClosure[]): Promise<A
     revalidatePath('/showrooms', 'layout');
     revalidatePath('/book');
     revalidatePath('/mykitchen/free-design-consult');
+
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : 'Save failed.' };
+  }
+}
+
+// Save a category's SEO copy (seo.content + seo.h1). Every category page is rendered from the
+// same route, so the whole route is revalidated; pages regenerate on their next visit.
+export async function saveCategorySeoAction(
+  categoryId: number,
+  data: CategorySeo,
+): Promise<ActionResult> {
+  const adminEmail = await getAdminEmail();
+
+  if (!adminEmail || !(await isAdminAuthenticated())) {
+    return { ok: false, error: 'Not authenticated.' };
+  }
+
+  try {
+    await writeCategorySeo(categoryId, data);
+    revalidatePath('/cabinet-admin');
+    revalidatePath('/[locale]/(default)/(faceted)/category/[slug]', 'page');
 
     return { ok: true };
   } catch (error) {

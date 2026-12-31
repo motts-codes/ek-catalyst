@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 
 import { getAdminEmail } from '~/lib/cabinet-admin/admin-auth';
 import { readCabinetAttributes } from '~/lib/cabinet-admin/attributes-shape';
+import { listSeoCategories, readCategorySeo } from '~/lib/cabinet-admin/category-seo-shape';
 import { readShowroomClosures } from '~/lib/cabinet-admin/closures-shape';
 import {
   listCollectionRows,
@@ -21,6 +22,7 @@ import { SHOWROOMS } from '~/lib/pages/showrooms';
 
 import { AdminShell, type AdminTab } from './_components/admin-shell';
 import { AttributesEditor } from './_components/attributes-editor';
+import { CategorySeoEditor } from './_components/category-seo-editor';
 import { ClosuresEditor } from './_components/closures-editor';
 import { CollectionsTable } from './_components/collections-table';
 import { EstimatorStatus } from './_components/estimator-status';
@@ -42,6 +44,7 @@ interface Props {
     page?: string;
     q?: string;
     status?: string; // Products tab: active (default) | hidden | all
+    id?: string; // Category SEO tab: category being edited
   }>;
 }
 
@@ -66,6 +69,7 @@ export default async function CabinetAdminPage(props: Props) {
     'gallery',
     'estimator',
     'closures',
+    'category-seo',
   ];
   const tab: AdminTab = validTabs.includes(sp.tab as AdminTab)
     ? (sp.tab as AdminTab)
@@ -90,6 +94,7 @@ export default async function CabinetAdminPage(props: Props) {
       {tab === 'gallery' && <GalleryContent />}
       {tab === 'estimator' && <EstimatorStatus />}
       {tab === 'closures' && <ClosuresContent />}
+      {tab === 'category-seo' && <CategorySeoContent id={sp.id ? Number(sp.id) : null} />}
     </AdminShell>
   );
 }
@@ -208,4 +213,20 @@ async function ProductsContent({
   const data = await getAdminProducts({ page, perPage: 25, search, status });
 
   return <ProductsTable data={data} search={search} status={status} />;
+}
+
+async function CategorySeoContent({ id }: { id: number | null }) {
+  const [categories, initial] = await Promise.all([
+    listSeoCategories(),
+    id != null && Number.isFinite(id) ? readCategorySeo(id) : Promise.resolve(null),
+  ]);
+
+  return (
+    <CategorySeoEditor
+      categories={categories}
+      initial={initial}
+      key={id ?? 'none'}
+      selectedId={id}
+    />
+  );
 }
