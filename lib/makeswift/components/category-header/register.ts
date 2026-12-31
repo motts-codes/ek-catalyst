@@ -41,7 +41,8 @@ runtime.registerComponent(MSCategoryHero, {
   props: {
     className: Style(),
     eyebrow: TextInput({
-      label: 'Page name pill above the headline (the h1 when a tagline is set; empty = keep)',
+      label:
+        'Kicker (the pill above the headline; it is the h1 on pages with a tagline; empty = keep)',
     }),
     title: TextInput({ label: 'Headline (empty = category name)' }),
     description: TextArea({ label: 'Paragraph (empty = category description)' }),
