@@ -5,7 +5,7 @@ const config = {
     './components/**/*.{ts,tsx}',
     './vibes/**/*.{ts,tsx}',
     // Makeswift component clients and other lib UI carry utility classes too (phone-only
-    // variants in category-header/client.tsx were silently dropped before this line).
+    // variants in category-header/tiles.tsx were silently dropped before this line).
     './lib/**/*.{ts,tsx}',
     '!./node_modules/**', // Exclude everything in node_modules to speed up builds
   ],

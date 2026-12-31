@@ -3,4 +3,6 @@
 export const HERO_SLIDES_TYPE = 'home-hero-slides';
 export const HERO_OFFER_TYPE = 'home-hero-offer';
 export const CATEGORY_CAROUSEL_TYPE = 'home-category-carousel';
-export const CATEGORY_HEADER_TYPE = 'category-header';
+export const CATEGORY_HERO_TYPE = 'category-hero';
+export const CATEGORY_POINTS_TYPE = 'category-points';
+export const CATEGORY_TILES_TYPE = 'category-tiles';

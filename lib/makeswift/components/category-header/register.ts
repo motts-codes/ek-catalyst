@@ -11,9 +11,11 @@ import {
 
 import { runtime } from '~/lib/makeswift/runtime';
 
-import { CATEGORY_HEADER_TYPE } from '../section-types';
+import { CATEGORY_HERO_TYPE, CATEGORY_POINTS_TYPE, CATEGORY_TILES_TYPE } from '../section-types';
 
-import { MSCategoryHeader } from './client';
+import { MSCategoryHero } from './hero';
+import { MSCategoryPoints } from './points';
+import { MSCategoryTiles } from './tiles';
 
 const ICON_OPTIONS = [
   { value: 'stock', label: 'In stock (box)' },
@@ -24,20 +26,31 @@ const ICON_OPTIONS = [
   { value: 'price', label: 'Price (dollar)' },
 ] as const;
 
-runtime.registerComponent(MSCategoryHeader, {
-  type: CATEGORY_HEADER_TYPE,
-  label: 'Category / Header',
+// The category page header is three components so each part is edited on its own: the red hero,
+// the icon points row, and the "Shop by" tiles. Every field is optional: empty = keep the
+// BigCommerce value / the page default.
+runtime.registerComponent(MSCategoryHero, {
+  type: CATEGORY_HERO_TYPE,
+  label: 'Category / Hero',
   icon: 'layout',
   props: {
     className: Style(),
-    // Every field is optional: empty = keep the BigCommerce value / the page default.
     title: TextInput({ label: 'Headline (empty = category name)' }),
     description: TextArea({ label: 'Paragraph (empty = category description)' }),
     imageSrc: Image({
       label: 'Photo (WebP, 1600px wide, under 300 KB; empty = category image)',
     }),
     imageAlt: TextInput({ label: 'Photo alt text' }),
-    showPoints: Checkbox({ label: 'Show points row', defaultValue: true }),
+  },
+});
+
+runtime.registerComponent(MSCategoryPoints, {
+  type: CATEGORY_POINTS_TYPE,
+  label: 'Category / Points',
+  icon: 'layout',
+  props: {
+    className: Style(),
+    show: Checkbox({ label: 'Show points row', defaultValue: true }),
     points: List({
       label: 'Points (empty = page default)',
       type: Group({
@@ -52,7 +65,16 @@ runtime.registerComponent(MSCategoryHeader, {
       },
     }),
     fine: TextInput({ label: 'Small print (right of the points)' }),
-    showTiles: Checkbox({ label: 'Show subcategory tiles', defaultValue: true }),
+  },
+});
+
+runtime.registerComponent(MSCategoryTiles, {
+  type: CATEGORY_TILES_TYPE,
+  label: 'Category / Shop by',
+  icon: 'layout',
+  props: {
+    className: Style(),
+    show: Checkbox({ label: 'Show "Shop by" rows', defaultValue: true }),
     subTitle: TextInput({ label: 'Tiles heading (empty = "Shop by type")' }),
   },
 });

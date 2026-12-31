@@ -1,7 +1,11 @@
 import { SamplesHeader } from '@/vibes/soul/sections/samples-header';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { EditableSection } from '~/lib/makeswift/components/editable-section';
-import { CATEGORY_HEADER_TYPE } from '~/lib/makeswift/components/section-types';
+import {
+  CATEGORY_HERO_TYPE,
+  CATEGORY_POINTS_TYPE,
+  CATEGORY_TILES_TYPE,
+} from '~/lib/makeswift/components/section-types';
 import { groupSampleCollections, isSamplesPath, type SampleKind } from '~/lib/samples/samples-page';
 
 import { getCategoryHeaderDefaults } from './category-header';
@@ -50,15 +54,32 @@ export async function CategoryTopHeader({
   }
 
   if (kind === 'generic') {
+    // Three components so the hero, the points row and the "Shop by" tiles are edited separately.
+    const defaults = {
+      categoryHeader: getCategoryHeaderDefaults({ category, subcategories, seoIntro }),
+    };
+
     return (
-      <EditableSection
-        defaults={{
-          categoryHeader: getCategoryHeaderDefaults({ category, subcategories, seoIntro }),
-        }}
-        label={`${category.name} header`}
-        snapshotId={`category-${categoryId}-header`}
-        type={CATEGORY_HEADER_TYPE}
-      />
+      <>
+        <EditableSection
+          defaults={defaults}
+          label={`${category.name} hero`}
+          snapshotId={`category-${categoryId}-hero`}
+          type={CATEGORY_HERO_TYPE}
+        />
+        <EditableSection
+          defaults={defaults}
+          label={`${category.name} points`}
+          snapshotId={`category-${categoryId}-points`}
+          type={CATEGORY_POINTS_TYPE}
+        />
+        <EditableSection
+          defaults={defaults}
+          label={`${category.name} shop by`}
+          snapshotId={`category-${categoryId}-tiles`}
+          type={CATEGORY_TILES_TYPE}
+        />
+      </>
     );
   }
 
