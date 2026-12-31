@@ -17,7 +17,8 @@ import { HERO_SLIDES_TYPE } from '../section-types';
 
 import { MSHomeHeroSlides } from './client';
 
-// Button colors — chosen per slide to suit whatever photo marketing sets.
+// Button colors — chosen per slide to suit whatever photo marketing sets. No defaults on any
+// field: an untouched control must keep the current slide's value.
 const CTA_COLOR_OPTIONS = [
   { value: 'red', label: 'Red' },
   { value: 'black', label: 'Black' },
@@ -31,32 +32,25 @@ runtime.registerComponent(MSHomeHeroSlides, {
   props: {
     className: Style(),
     slides: List({
-      label: 'Photo slides',
+      label: 'Slides (items 1–3 edit the current slides in order; add more for new slides)',
       type: Group({
         label: 'Slide',
         props: {
-          title: TextArea({
-            label: 'Headline (one line per row)',
-            defaultValue: 'Your whole kitchen.\nMade in Connecticut.',
-          }),
-          imageSrc: Image({ label: 'Photo' }),
+          hidden: Checkbox({ label: 'Hide this slide' }),
+          title: TextArea({ label: 'Headline (one line per row; empty = keep current)' }),
+          imageSrc: Image({ label: 'Photo (empty = keep current)' }),
           mobileImageSrc: Image({ label: 'Phone photo (optional, about 1200×800)' }),
-          imageAlt: TextInput({ label: 'Photo alt text', defaultValue: 'Kitchen' }),
-          link: Link({ label: 'Link' }),
-          showCta: Checkbox({ label: 'Show button', defaultValue: true }),
-          ctaLabel: TextInput({ label: 'Button text', defaultValue: 'Shop now' }),
-          ctaColor: Select({
-            label: 'Button color',
-            options: CTA_COLOR_OPTIONS,
-            defaultValue: 'red',
-          }),
+          imageAlt: TextInput({ label: 'Photo alt text (empty = keep current)' }),
+          link: Link({ label: 'Link (empty = keep current)' }),
+          showCta: Checkbox({ label: 'Show button' }),
+          ctaLabel: TextInput({ label: 'Button text (empty = keep current)' }),
+          ctaColor: Select({ label: 'Button color', options: CTA_COLOR_OPTIONS }),
           textPosition: Select({
             label: 'Text position',
             options: [
               { label: 'Bottom (headline left, button right)', value: 'bottom' },
               { label: 'Top (headline and button top-left)', value: 'top' },
             ],
-            defaultValue: 'bottom',
           }),
           imagePosition: Select({
             label: 'Photo anchor (when cropped)',
@@ -65,12 +59,13 @@ runtime.registerComponent(MSHomeHeroSlides, {
               { label: 'Left', value: 'left' },
               { label: 'Right', value: 'right' },
             ],
-            defaultValue: 'center',
           }),
         },
       }),
       getItemLabel(slide) {
-        return slide?.title.split('\n')[0] || 'Slide';
+        if (slide?.hidden) return 'Hidden slide';
+
+        return slide?.title?.split('\n')[0] || 'Slide (current)';
       },
     }),
     slideInterval: Number({ label: 'Photo rotation', defaultValue: 8, suffix: 's' }),
