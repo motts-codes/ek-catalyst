@@ -5,6 +5,7 @@ import { createContext, type PropsWithChildren, useContext } from 'react';
 import { type CategoryTile } from '@/vibes/soul/sections/category-carousel';
 import { type SubcategoryTile } from '@/vibes/soul/sections/category-hero';
 import { type HeroOffer, type HeroSlide } from '@/vibes/soul/sections/home-hero-split';
+import { type ProgramHeroDefaults } from '~/lib/cabinets/program-hero-content';
 import {
   type BrandTile,
   type CategoryPoint,
@@ -25,6 +26,8 @@ export interface SectionDefaults {
   tightTop?: boolean;
   /** Category page header: hero copy from BigCommerce / category-content.ts, points, subcategories. */
   categoryHeader?: CategoryHeaderDefaults;
+  /** The Assembled / RTA listing hero (lib/cabinets/program-hero-content.ts). */
+  programHero?: ProgramHeroDefaults;
 }
 
 export interface CategoryHeaderDefaults {

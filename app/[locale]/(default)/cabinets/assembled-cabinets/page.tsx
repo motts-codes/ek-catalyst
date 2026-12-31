@@ -1,4 +1,3 @@
-import { ArrowRight, BookOpen } from 'lucide-react';
 import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
@@ -8,9 +7,7 @@ import { CabinetLineFilter } from '@/vibes/soul/sections/cabinet-line-filter';
 import { CabinetLines } from '@/vibes/soul/sections/cabinet-lines';
 import { ListingFiltersProvider } from '@/vibes/soul/sections/cabinet-lines/filters-visibility';
 import { CabinetProgramContentSection } from '@/vibes/soul/sections/cabinet-program-content';
-import { CategoryHero } from '@/vibes/soul/sections/category-hero';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
-import { Link } from '~/components/link';
 import { CABINET_LINE_COPY } from '~/lib/cabinets/cabinet-line-copy';
 import {
   cabinetLineOptions,
@@ -29,6 +26,9 @@ import {
   parseLineFilters,
 } from '~/lib/cabinets/cabinet-lines-filter';
 import { CABINET_PROGRAM_CONTENT } from '~/lib/cabinets/program-content';
+import { PROGRAM_HERO } from '~/lib/cabinets/program-hero-content';
+import { EditableSection } from '~/lib/makeswift/components/editable-section';
+import { PROGRAM_HERO_TYPE } from '~/lib/makeswift/components/section-types';
 import { codePageMeta } from '~/lib/seo/social';
 
 interface Props {
@@ -79,53 +79,13 @@ export default async function AssembledCabinets({ params, searchParams }: Props)
           { label: 'Assembled', href: '/cabinets/assembled-cabinets' },
         ]}
       />
-      {/* The same black-panel hero as the category pages, with the home page's program photo. */}
-      <CategoryHero
-        // The two program listings sit on the closing band's deeper red (Arun, Oct 25 2026); the
-        // other category pages stay on brand red.
-        description="Assembled and finished in our factory. Choose framed or frameless cabinets in shaker, modern and traditional styles, in 100+ colors, stains and finishes. Most collections ship in 3 weeks."
-        eyebrow="Assembled Kitchen Cabinets"
-        eyebrowIsHeading
-        image={{
-          src: '/images/home/programs/assembled.webp',
-          alt: 'A finished kitchen in sage-green shaker cabinets with a white quartz island and black pendants',
-        }}
-        imageOverlay={
-          // A frosted-glass chip, top-right of the photo, to the guide page; it grows leftwards on hover.
-          <Link
-            aria-label="New to Assembled? Assembled explained"
-            className="group inline-flex items-center gap-2 rounded-full bg-black/25 py-1.5 pl-3 pr-3.5 text-xs text-white shadow-sm ring-1 ring-white/30 backdrop-blur-md transition-colors hover:bg-black/40"
-            href="/mykitchen/what-are-assembled-cabinets"
-          >
-            <BookOpen size={15} strokeWidth={2} />
-            {/* "New to Assembled" at rest; on hover it crossfades to "Assembled explained". Both sit in
-                the same grid cell so the chip keeps one width. */}
-            <span className="grid font-semibold">
-              <span className="col-start-1 row-start-1 whitespace-nowrap transition-[opacity,transform] duration-300 ease-smooth group-hover:-translate-y-1 group-hover:opacity-0 motion-reduce:transition-none">
-                New to Assembled?
-              </span>
-              <span
-                aria-hidden
-                className="col-start-1 row-start-1 translate-y-1 whitespace-nowrap opacity-0 transition-[opacity,transform] duration-300 ease-smooth group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
-              >
-                Assembled explained
-              </span>
-            </span>
-            <ArrowRight size={14} strokeWidth={2.25} />
-          </Link>
-        }
-        imageOverlayPosition="top-right"
-        promises={[
-          { icon: 'clock', label: 'Save Time' },
-          { icon: 'price', label: 'Save Money' },
-          { icon: 'thumbs', label: 'Hassle-Free' },
-          { icon: 'plywood', label: 'All-Plywood Semi-Custom' },
-          { icon: 'shield-house', label: 'CARB2 Compliant' },
-        ]}
-        promisesAction={{ label: 'How it’s built', href: '#about-assembled' }}
-        tall
-        title="The kitchen you pictured, ready to install"
-        tone="deep-red"
+      {/* The tall deep-red hero. Editable in Makeswift ("Cabinets / Program Hero"); starting copy and
+          photo in lib/cabinets/program-hero-content.ts. */}
+      <EditableSection
+        defaults={{ programHero: PROGRAM_HERO.assembled }}
+        label="Assembled hero"
+        snapshotId="cabinets-assembled-hero"
+        type={PROGRAM_HERO_TYPE}
       />
       <ListingFiltersProvider open={showPanel}>
         <CabinetLineFilter

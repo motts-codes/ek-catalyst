@@ -1,4 +1,3 @@
-import { ArrowRight, BookOpen } from 'lucide-react';
 import { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 
@@ -8,9 +7,7 @@ import { CabinetLineFilter } from '@/vibes/soul/sections/cabinet-line-filter';
 import { CabinetLines } from '@/vibes/soul/sections/cabinet-lines';
 import { ListingFiltersProvider } from '@/vibes/soul/sections/cabinet-lines/filters-visibility';
 import { CabinetProgramContentSection } from '@/vibes/soul/sections/cabinet-program-content';
-import { CategoryHero } from '@/vibes/soul/sections/category-hero';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
-import { Link } from '~/components/link';
 import { CABINET_LINE_COPY } from '~/lib/cabinets/cabinet-line-copy';
 import {
   cabinetLineOptions,
@@ -29,6 +26,9 @@ import {
   parseLineFilters,
 } from '~/lib/cabinets/cabinet-lines-filter';
 import { CABINET_PROGRAM_CONTENT } from '~/lib/cabinets/program-content';
+import { PROGRAM_HERO } from '~/lib/cabinets/program-hero-content';
+import { EditableSection } from '~/lib/makeswift/components/editable-section';
+import { PROGRAM_HERO_TYPE } from '~/lib/makeswift/components/section-types';
 import { codePageMeta } from '~/lib/seo/social';
 
 interface Props {
@@ -73,52 +73,13 @@ export default async function RtaCabinets({ params, searchParams }: Props) {
           { label: 'RTA', href: '/cabinets/rta-cabinets' },
         ]}
       />
-      {/* The same black-panel hero as the category pages, with the home page's program photo. */}
-      <CategoryHero
-        // Brand red, like the other category pages.
-        description="Quality kitchen cabinets, shipped flat for you to put together and priced lower than assembled. Every one has a plywood box and soft-close doors and drawers, in framed or frameless styles. Star collections ship in 2 weeks."
-        eyebrow="RTA Kitchen Cabinets"
-        eyebrowIsHeading
-        image={{
-          src: '/images/home/programs/rta.webp',
-          alt: 'A kitchen in dark grey shaker cabinets',
-        }}
-        imageOverlay={
-          // A frosted-glass chip, top-right of the photo, to the guide page; it grows leftwards on hover.
-          <Link
-            aria-label="New to RTA? RTA explained"
-            className="group inline-flex items-center gap-2 rounded-full bg-black/25 py-1.5 pl-3 pr-3.5 text-xs text-white shadow-sm ring-1 ring-white/30 backdrop-blur-md transition-colors hover:bg-black/40"
-            href="/mykitchen/what-are-rta-cabinets"
-          >
-            <BookOpen size={15} strokeWidth={2} />
-            {/* "New to RTA" at rest; on hover it crossfades to "RTA explained". Both sit in
-                the same grid cell so the chip keeps one width. */}
-            <span className="grid font-semibold">
-              <span className="col-start-1 row-start-1 whitespace-nowrap transition-[opacity,transform] duration-300 ease-smooth group-hover:-translate-y-1 group-hover:opacity-0 motion-reduce:transition-none">
-                New to RTA?
-              </span>
-              <span
-                aria-hidden
-                className="col-start-1 row-start-1 translate-y-1 whitespace-nowrap opacity-0 transition-[opacity,transform] duration-300 ease-smooth group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
-              >
-                RTA explained
-              </span>
-            </span>
-            <ArrowRight size={14} strokeWidth={2.25} />
-          </Link>
-        }
-        imageOverlayPosition="top-right"
-        promises={[
-          { icon: 'price', label: 'Save Money' },
-          { icon: 'wrench', label: 'Easy to Assemble' },
-          { icon: 'plywood', label: 'All-Plywood' },
-          { icon: 'shield-house', label: 'CARB2 Compliant' },
-          { icon: 'hammer', label: 'DIY Friendly' },
-        ]}
-        promisesAction={{ label: 'How it’s built', href: '#about-rta' }}
-        tall
-        title="Your dream kitchen, for less"
-        tone="deep-red"
+      {/* The tall deep-red hero. Editable in Makeswift ("Cabinets / Program Hero"); starting copy and
+          photo in lib/cabinets/program-hero-content.ts. */}
+      <EditableSection
+        defaults={{ programHero: PROGRAM_HERO.rta }}
+        label="RTA hero"
+        snapshotId="cabinets-rta-hero"
+        type={PROGRAM_HERO_TYPE}
       />
       <ListingFiltersProvider open={showPanel}>
         <CabinetLineFilter

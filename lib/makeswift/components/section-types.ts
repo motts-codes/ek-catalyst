@@ -6,3 +6,4 @@ export const CATEGORY_CAROUSEL_TYPE = 'home-category-carousel';
 export const CATEGORY_HERO_TYPE = 'category-hero';
 export const CATEGORY_POINTS_TYPE = 'category-points';
 export const CATEGORY_TILES_TYPE = 'category-tiles';
+export const PROGRAM_HERO_TYPE = 'cabinet-program-hero';

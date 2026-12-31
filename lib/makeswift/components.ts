@@ -9,6 +9,7 @@ import './components/customer-group-slot/register';
 import './components/home-category-carousel/register';
 import './components/home-hero-offer/register';
 import './components/home-hero-slides/register';
+import './components/program-hero/register';
 import './components/home-product-tabs/register';
 import './components/home-review-carousel/register';
 import './components/home-showroom-band/register';

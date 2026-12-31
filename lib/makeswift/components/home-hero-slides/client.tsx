@@ -7,6 +7,7 @@ import {
 } from '@/vibes/soul/sections/home-hero-split';
 import { HERO_SLIDES } from '~/lib/home/home-content';
 
+import { linkHref } from '../link-href';
 import { useSectionDefaults } from '../section-defaults';
 
 interface SlideEdit {
@@ -47,7 +48,7 @@ function mergeSlide(edit: SlideEdit, base: HeroSlide | undefined): HeroSlide {
     title: edit.title || base?.title || '',
     image,
     mobileImage,
-    href: edit.link?.href || base?.href,
+    href: linkHref(edit.link) ?? base?.href,
     ctaLabel: edit.ctaLabel || base?.ctaLabel,
     showCta: edit.showCta ?? base?.showCta,
     ctaColor: edit.ctaColor ?? base?.ctaColor,

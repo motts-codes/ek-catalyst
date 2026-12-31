@@ -3,6 +3,7 @@
 import { type HeroCtaColor, HeroOfferCard } from '@/vibes/soul/sections/home-hero-split';
 import { HERO_OFFERS } from '~/lib/home/home-content';
 
+import { linkHref } from '../link-href';
 import { useSectionDefaults } from '../section-defaults';
 
 interface Props {
@@ -49,7 +50,7 @@ export function MSHomeHeroOffer({
         headline: headline || base.headline,
         description: description ?? base.description,
         image,
-        href: link?.href || base.href,
+        href: linkHref(link) ?? base.href,
         ctaLabel: ctaLabel || base.ctaLabel,
         showCta,
         ctaColor: ctaColor ?? base.ctaColor,

@@ -133,8 +133,11 @@ const POINT_ICONS = {
   store: Store,
 };
 
-interface HeroPromise {
-  icon: keyof typeof POINT_ICONS;
+/** Every icon the hero's promise / points rows can draw. */
+export type HeroPromiseIcon = keyof typeof POINT_ICONS;
+
+export interface HeroPromise {
+  icon: HeroPromiseIcon;
   label: string;
 }
 
