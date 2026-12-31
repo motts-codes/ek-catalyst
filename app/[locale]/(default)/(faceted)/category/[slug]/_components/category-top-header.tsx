@@ -1,3 +1,5 @@
+import { type ReactNode } from 'react';
+
 import { SamplesHeader } from '@/vibes/soul/sections/samples-header';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { EditableSection } from '~/lib/makeswift/components/editable-section';
@@ -29,6 +31,7 @@ export async function CategoryTopHeader({
   seoIntro,
   term,
   sampleKind,
+  topSlot,
 }: {
   kind: CategoryHeaderKind;
   categoryId: number;
@@ -39,17 +42,22 @@ export async function CategoryTopHeader({
   term: string;
   /** The samples page's kind chip in force (?kind=), null for all samples. */
   sampleKind: SampleKind | null;
+  /** The page's empty "top content" Makeswift slot; placed after the points row. */
+  topSlot: ReactNode;
 }) {
   if (kind === 'samples') {
     const lines = await getCabinetLines('assembled');
 
     return (
-      <SamplesHeader
-        groups={groupSampleCollections(lines)}
-        path={category.path}
-        selectedCollection={term}
-        selectedKind={sampleKind}
-      />
+      <>
+        <SamplesHeader
+          groups={groupSampleCollections(lines)}
+          path={category.path}
+          selectedCollection={term}
+          selectedKind={sampleKind}
+        />
+        {topSlot}
+      </>
     );
   }
 
@@ -73,6 +81,7 @@ export async function CategoryTopHeader({
           snapshotId={`category-${categoryId}-points`}
           type={CATEGORY_POINTS_TYPE}
         />
+        {topSlot}
         <EditableSection
           defaults={defaults}
           label={`${category.name} shop by`}

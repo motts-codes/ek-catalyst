@@ -1071,6 +1071,14 @@ export default async function Category(props: Props) {
   // narrow the grid by URL instead and get no provider.
   const pageFinish = collectionPageFinishes(cabinetHeader, selectedFinish);
 
+  // Empty Makeswift slot for temporary content (a promo, a notice). Placed by header kind below.
+  const topSlot = (
+    <Slot
+      label={`${category.name} top content`}
+      snapshotId={`category-${categoryId}-top-content`}
+    />
+  );
+
   const content = (
     <>
       <CategoryBreadcrumbs breadcrumbs={breadcrumbs} linkCurrent={pagedView} />
@@ -1100,10 +1108,7 @@ export default async function Category(props: Props) {
             seoIntro={seoContent?.blocks.find((block) => block.type === 'p')?.text}
             subcategories={categoryTree[0]?.children}
             term={emptyTerm}
-          />
-          <Slot
-            label={`${category.name} top content`}
-            snapshotId={`category-${categoryId}-top-content`}
+            topSlot={topSlot}
           />
           {cabinetHeader != null && cabinetProgram != null && (
             <>
@@ -1131,6 +1136,9 @@ export default async function Category(props: Props) {
               </Stream>
             </>
           )}
+          {/* Cabinet collections: the empty "top content" slot sits under the collection header
+              (the other kinds place it between the points row and the tiles). */}
+          {headerKind === 'cabinet' && topSlot}
         </>
       )}
       {/* The type tiles and size dropdowns are filters, so they stay on every page. */}
@@ -1273,11 +1281,12 @@ function BelowGridContent({
 
   return (
     <>
+      {cabinetAssembly.length > 0 && <CabinetAssembly videos={cabinetAssembly} />}
+      {/* Empty Makeswift slot for temporary content, just above the FAQ (else the SEO copy). */}
       <Slot
         label={`${categoryName} bottom content`}
         snapshotId={`category-${categoryId}-bottom-content`}
       />
-      {cabinetAssembly.length > 0 && <CabinetAssembly videos={cabinetAssembly} />}
       {faq && <CabinetFaq data={faq} />}
       <SeoContentSection content={seoContent} kicker={`About ${categoryName.toLowerCase()}`} />
       {Boolean(disclaimer) && <CabinetSpecs disclaimer={disclaimer ?? undefined} />}
