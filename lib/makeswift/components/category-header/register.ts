@@ -34,7 +34,7 @@ runtime.registerComponent(MSCategoryHeader, {
     title: TextInput({ label: 'Headline (empty = category name)' }),
     description: TextArea({ label: 'Paragraph (empty = category description)' }),
     imageSrc: Image({
-      label: 'Photo (about 1600px wide, under 300 KB; empty = category image)',
+      label: 'Photo (WebP, 1600px wide, under 300 KB; empty = category image)',
     }),
     imageAlt: TextInput({ label: 'Photo alt text' }),
     showPoints: Checkbox({ label: 'Show points row', defaultValue: true }),

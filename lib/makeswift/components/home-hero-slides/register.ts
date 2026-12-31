@@ -39,13 +39,13 @@ runtime.registerComponent(MSHomeHeroSlides, {
           hidden: Checkbox({ label: 'Hide this slide' }),
           title: TextArea({ label: 'Headline (one line per row; empty = keep current)' }),
           imageSrc: Image({
-            label: 'Photo (about 1600px wide, under 300 KB; empty = keep current)',
+            label: 'Desktop photo (WebP, 1600×600, under 300 KB; empty = keep current)',
           }),
           imagePath: TextInput({
             label: 'Or an existing site photo (path, e.g. /images/home/hero/designed-free.webp)',
           }),
           mobileImageSrc: Image({
-            label: 'Phone photo (optional, about 1200×800, under 200 KB)',
+            label: 'Phone photo (optional; WebP, 1200×800, under 200 KB)',
           }),
           imageAlt: TextInput({ label: 'Photo alt text (empty = keep current)' }),
           link: Link({ label: 'Link (empty = keep current)' }),

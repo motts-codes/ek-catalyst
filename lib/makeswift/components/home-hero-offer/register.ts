@@ -25,7 +25,7 @@ runtime.registerComponent(MSHomeHeroOffer, {
     headline: TextArea({ label: 'Headline (one line per row; empty = default)' }),
     description: TextArea({ label: 'Description (empty = default)' }),
     imageSrc: Image({
-      label: 'Photo (optional, about 1000×700, under 200 KB; bake in any darkening the text needs)',
+      label: 'Photo (optional; WebP, 1000×700, under 200 KB; bake in any darkening the text needs)',
     }),
     imageAlt: TextInput({ label: 'Photo alt text' }),
     link: Link({ label: 'Link (empty = default)' }),
