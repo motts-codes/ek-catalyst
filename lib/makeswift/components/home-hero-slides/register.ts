@@ -47,6 +47,10 @@ runtime.registerComponent(MSHomeHeroSlides, {
           mobileImageSrc: Image({
             label: 'Phone photo (optional; WebP, 1200×800, under 200 KB)',
           }),
+          mobileImagePath: TextInput({
+            label:
+              'Or an existing site phone photo (path, e.g. /images/home/hero/designed-free-mobile.webp)',
+          }),
           imageAlt: TextInput({ label: 'Photo alt text (empty = keep current)' }),
           link: Link({ label: 'Link (empty = keep current)' }),
           showCta: Checkbox({ label: 'Show button' }),

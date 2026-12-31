@@ -15,6 +15,7 @@ interface SlideEdit {
   imageSrc?: string;
   imagePath?: string;
   mobileImageSrc?: string;
+  mobileImagePath?: string;
   imageAlt?: string;
   link?: { href?: string; target?: string };
   ctaLabel?: string;
@@ -36,8 +37,9 @@ function mergeSlide(edit: SlideEdit, base: HeroSlide | undefined): HeroSlide {
   // An uploaded photo wins; otherwise a typed site path (reusing a photo already on the site).
   const src = edit.imageSrc || edit.imagePath?.trim();
   const image = src ? { src, alt: edit.imageAlt || base?.image?.alt || 'Kitchen' } : base?.image;
-  const mobileImage = edit.mobileImageSrc
-    ? { src: edit.mobileImageSrc, alt: edit.imageAlt || base?.image?.alt || 'Kitchen' }
+  const mobileSrc = edit.mobileImageSrc || edit.mobileImagePath?.trim();
+  const mobileImage = mobileSrc
+    ? { src: mobileSrc, alt: edit.imageAlt || base?.image?.alt || 'Kitchen' }
     : (!src && base?.mobileImage) || undefined;
 
   return {
