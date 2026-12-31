@@ -222,6 +222,9 @@ export default async function Home({ params }: Props) {
         type={CATEGORY_CAROUSEL_TYPE}
       />
 
+      {/* Empty Makeswift slot: a new band after the category tiles. Renders nothing until marketing drops a component in. */}
+      <Slot label="Extra section (after categories)" snapshotId="home-insert-after-categories" />
+
       {/* 3 · Assembled or RTA? */}
       <Slot
         fallback={
@@ -255,6 +258,12 @@ export default async function Home({ params }: Props) {
           video={SAMPLES_VIDEO}
         />
       </HomeSection>
+
+      {/* Empty Makeswift slot: a new band after the best sellers. Renders nothing until marketing drops a component in. */}
+      <Slot
+        label="Extra section (after best sellers)"
+        snapshotId="home-insert-after-best-sellers"
+      />
 
       {/* 6 · Not sure yet? Three ways to be sure. */}
       <Slot
@@ -328,6 +337,9 @@ export default async function Home({ params }: Props) {
         kicker="Blog"
         posts={streamablePosts}
       />
+
+      {/* Empty Makeswift slot: a new band before the closing band. Renders nothing until marketing drops a component in. */}
+      <Slot label="Extra section (before closing band)" snapshotId="home-insert-before-closing" />
 
       {/* 11 · Closing band — book, visit, or call */}
       <Slot

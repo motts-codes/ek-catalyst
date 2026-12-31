@@ -131,6 +131,9 @@ export default async function Pro({ params }: Props) {
         type={CATEGORY_CAROUSEL_TYPE}
       />
 
+      {/* Empty Makeswift slot: a new band after the category tiles. Renders nothing until marketing drops a component in. */}
+      <Slot label="Extra section (after categories)" snapshotId="pro-insert-after-categories" />
+
       {/* 3 · Which one sounds like your business? */}
       <Slot
         fallback={
@@ -214,6 +217,9 @@ export default async function Pro({ params }: Props) {
         snapshotId="pro-lines"
       />
 
+      {/* Empty Makeswift slot: a new band after the four lines. Renders nothing until marketing drops a component in. */}
+      <Slot label="Extra section (after the four lines)" snapshotId="pro-insert-after-lines" />
+
       {/* 8 · How every cabinet is built */}
       <Slot
         fallback={
@@ -244,6 +250,9 @@ export default async function Pro({ params }: Props) {
         label="Pro design band"
         snapshotId="pro-design"
       />
+
+      {/* Empty Makeswift slot: a new band before the closing band. Renders nothing until marketing drops a component in. */}
+      <Slot label="Extra section (before closing band)" snapshotId="pro-insert-before-closing" />
 
       {/* 11 · Closing — call or text, or visit the outlet */}
       <Slot
