@@ -77,7 +77,7 @@ export const HERO_SLIDES: HeroSlide[] = [
 // One stationary card beside the slides. Only the first entry is rendered (the right side no
 // longer rotates), so keep this list to the live offer.
 // Jan 2027: the Free Closet offer starts 4 Jan. Until midnight Eastern that day the card is a
-// teaser (the appliance photo under a satin cloth, with a live countdown); then it shows the
+// teaser (a closet and kitchen cabinets under a satin cloth, with a live countdown); then it shows the
 // offer below by itself. Offer copy drafted from Promotion #2743; confirm with EK before 4 Jan.
 export const HERO_OFFERS: HeroOffer[] = [
   {
@@ -91,8 +91,8 @@ export const HERO_OFFERS: HeroOffer[] = [
       headline: 'EXCITING OFFER\nrevealing soon',
       description: 'Something new unwraps on January 4.',
       image: {
-        src: '/images/home/offers/offer-reveal-satin.webp',
-        alt: 'A gift hidden under a red satin cloth, gold confetti falling around it',
+        src: '/images/home/offers/offer-reveal-closet-kitchen.webp',
+        alt: 'A tall closet and a run of kitchen cabinets hidden under a red satin cloth, gold confetti falling around them',
       },
       href: '/promotions',
       ctaLabel: 'See current offers',

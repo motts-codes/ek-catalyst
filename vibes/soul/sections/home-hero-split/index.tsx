@@ -498,9 +498,10 @@ const COUNTDOWN_UNITS: ReadonlyArray<[keyof CountdownParts, string]> = [
   ['seconds', 'Sec'],
 ];
 
-// Four small tiles (days, hours, minutes, seconds) under the teaser headline. Screen readers get
-// one sentence instead of four ticking numbers.
-function CountdownRow({ parts, onPhoto }: { parts: CountdownParts; onPhoto: boolean }) {
+// Four small tiles (days, hours, minutes, seconds) under the teaser headline: brand red to dark
+// red, white digits, so they stand out on the photo and on the light card alike. Screen readers
+// get one sentence instead of four ticking numbers.
+function CountdownRow({ parts }: { parts: CountdownParts }) {
   return (
     <p className="mt-3 flex gap-2 @xl:gap-2.5">
       <span className="sr-only">
@@ -509,12 +510,7 @@ function CountdownRow({ parts, onPhoto }: { parts: CountdownParts; onPhoto: bool
       {COUNTDOWN_UNITS.map(([key, label]) => (
         <span
           aria-hidden
-          className={clsx(
-            'flex min-w-11 flex-col items-center rounded-xl px-2 py-1.5 ring-1',
-            onPhoto
-              ? 'bg-white/15 ring-white/30 backdrop-blur-sm'
-              : 'bg-white text-foreground ring-contrast-100',
-          )}
+          className="flex min-w-11 flex-col items-center rounded-xl bg-gradient-to-br from-[var(--button-primary-background,#d90716)] to-[var(--button-primary-background-hover,#96050f)] px-2 py-1.5 text-white shadow-md shadow-black/20"
           key={key}
         >
           <span
@@ -594,7 +590,7 @@ export function HeroOfferCard({ offer, className }: { offer: HeroOffer; classNam
                 {face.description}
               </p>
             )}
-            {countdown && <CountdownRow onPhoto={Boolean(face.image)} parts={countdown} />}
+            {countdown && <CountdownRow parts={countdown} />}
           </div>
           {face.showCta !== false && (
             <Link className={clsx(CTA_BASE, CTA_COLOR[face.ctaColor ?? 'white'])} href={face.href}>
