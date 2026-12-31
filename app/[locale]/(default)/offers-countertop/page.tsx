@@ -7,7 +7,7 @@ import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/offers-countertop');
 
-// Offer page for the Star countertop credit (until Dec 31, 2026). Linked from the "Offers" row
+// Offer page for the Star countertop credit (until Jan 31, 2027). Linked from the "Offers" row
 // on Star collection pages via the offers registry in /cabinet-admin (scope: product line Star).
 export default async function CountertopOffer({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -32,8 +32,8 @@ export default async function CountertopOffer({ params }: { params: Promise<{ lo
           { label: 'See countertops', href: '/countertops', style: 'outline' },
         ]}
         banner={{
-          src: '/images/offers/banners/countertop-credit-dec26.webp',
-          alt: 'Get up to $500 toward your countertop with qualifying Star Cabinets purchases of $3,000 or more. Get the full $500 on purchases of $5,000 or more. Valid through December 31, 2026.',
+          src: '/images/offers/banners/countertop-credit-nodate.webp',
+          alt: 'Get up to $500 toward your countertop with qualifying Star Cabinets purchases of $3,000 or more. Get the full $500 on purchases of $5,000 or more.',
         }}
         details={{
           rows: [
@@ -43,7 +43,7 @@ export default async function CountertopOffer({ params }: { params: Promise<{ lo
             ['Star purchase of $3,000–$4,999', 'A partial credit'],
             ["How it's applied", 'As a credit on your countertop quote, not cash'],
             ['Countertops', 'Granite from $49.99 a sq ft, quartz from $59.99'],
-            ['Valid until', 'December 31, 2026'],
+            ['Valid until', 'January 31, 2027'],
           ],
         }}
         faq={[
@@ -76,7 +76,7 @@ export default async function CountertopOffer({ params }: { params: Promise<{ lo
           'One credit per kitchen.',
           'If returns bring the cabinet purchase below $3,000, the credit is withdrawn.',
           "Online orders don't include installation. On showroom orders, we can template and install your countertop.",
-          'Valid on purchases made by December 31, 2026. Express Kitchens may change or end the offer at any time. Orders already placed are honored.',
+          'Valid on purchases made by January 31, 2027. Express Kitchens may change or end the offer at any time. Orders already placed are honored.',
         ]}
         title="Up to $500 toward your countertop with Star Cabinets"
       />

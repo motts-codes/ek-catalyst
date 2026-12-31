@@ -8,10 +8,10 @@ import { codePageMeta } from '~/lib/seo/social';
 export const metadata: Metadata = codePageMeta('/offers-countertop-pricing', {
   title: 'Countertop Offer: Granite $49.99 & Quartz $59.99 a Sq Ft',
   description:
-    'Buy $3,000 or more in cabinets and get granite from $49.99 and quartz from $59.99 a square foot, on selected colors. Valid on orders until December 31, 2026.',
+    'Buy $3,000 or more in cabinets and get granite from $49.99 and quartz from $59.99 a square foot, on selected colors. Valid on orders until January 31, 2027.',
 });
 
-// Offer page for the countertop pricing with $3,000 in cabinets (until Dec 31, 2026).
+// Offer page for the countertop pricing with $3,000 in cabinets (until Jan 31, 2027).
 export default async function CountertopPricingOffer({
   params,
 }: {
@@ -35,8 +35,8 @@ export default async function CountertopPricingOffer({
           { label: 'Get a countertop quote', href: '/countertops/get-a-quote', style: 'outline' },
         ]}
         banner={{
-          src: '/images/offers/banners/countertop-pricing-dec26.webp',
-          alt: 'Granite or quartz? Explore countertop options with a cabinet purchase of $3,000 or more. Granite $49.99 per square foot, quartz $59.99 per square foot, conditions apply. Valid through December 31, 2026.',
+          src: '/images/offers/banners/countertop-pricing-nodate.webp',
+          alt: 'Granite or quartz? Explore countertop options with a cabinet purchase of $3,000 or more. Granite $49.99 per square foot, quartz $59.99 per square foot, conditions apply.',
           width: 2048,
           height: 768,
         }}
@@ -50,7 +50,7 @@ export default async function CountertopPricingOffer({
               'Aruca White, Blanca Arabescato, Calacatta Arno, Calacatta Botanica, Calacatta Sierra, Calacatta Trevi, Carrara Mist, Macabo Gray, New Carrara Marmi',
             ],
             ['How to claim', 'Order your cabinets, then request a countertop quote'],
-            ['Valid until', 'December 31, 2026'],
+            ['Valid until', 'January 31, 2027'],
           ],
         }}
         faq={[
@@ -64,7 +64,7 @@ export default async function CountertopPricingOffer({
           'Applies to cabinet purchases of $3,000 or more before tax.',
           'Prices are per square foot, on the colors listed.',
           "Countertops are cut to your measurements. Online orders don't include installation. On showroom orders, we can template and install.",
-          'Valid on purchases made by December 31, 2026. Express Kitchens may change or end the offer at any time. Orders already placed are honored.',
+          'Valid on purchases made by January 31, 2027. Express Kitchens may change or end the offer at any time. Orders already placed are honored.',
         ]}
         title="Countertop Offer: Granite from $49.99 and Quartz from $59.99 a Square Foot"
       />

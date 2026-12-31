@@ -8,26 +8,27 @@ import { pageMeta } from '~/lib/seo/page-meta';
 
 export const metadata: Metadata = pageMeta('/promotions');
 
-const DEC = 'Until December 31, 2026';
+const JAN = 'Until January 31, 2027';
 const BANNERS = '/images/offers/banners';
 
-// The five current offers (Dec 2026 artwork; the free-appliance offer ended 31 Dec 2026), each as EK's banner in a card that links to its
-// offer page. The banner text is pixels, so the card says the offer in words as well.
+// The five current offers, each as EK's banner in a card that links to its offer page. Dec 2026
+// artwork with the date line removed: the offers run to 31 Jan 2027 (the free-appliance offer
+// ended 31 Dec 2026). The banner text is pixels, so the card says the offer in words as well.
 const OFFERS: OfferStackItem[] = [
   {
     title: 'Up to $500 toward your countertop',
     description:
       'With Star Cabinets purchases of $3,000 or more, and the full $500 from $5,000. It comes off your countertop quote.',
-    ends: DEC,
+    ends: JAN,
     href: '/offers-countertop',
     banner: {
-      src: `${BANNERS}/countertop-credit-dec26.webp`,
+      src: `${BANNERS}/countertop-credit-nodate.webp`,
       width: 2079,
       height: 756,
-      alt: 'Get up to $500 toward your countertop with qualifying Star Cabinets purchases of $3,000 or more. Get the full $500 on purchases of $5,000 or more. Valid through December 31, 2026.',
+      alt: 'Get up to $500 toward your countertop with qualifying Star Cabinets purchases of $3,000 or more. Get the full $500 on purchases of $5,000 or more.',
     },
     mobileBanner: {
-      src: `${BANNERS}/countertop-credit-mobile-dec26.webp`,
+      src: `${BANNERS}/countertop-credit-mobile-nodate.webp`,
       width: 1254,
       height: 1254,
     },
@@ -36,16 +37,16 @@ const OFFERS: OfferStackItem[] = [
     title: 'Granite from $49.99, quartz from $59.99 a sq ft',
     description:
       'Start with $3,000 in cabinets, then pick from three granites and nine quartz colors at these prices.',
-    ends: DEC,
+    ends: JAN,
     href: '/offers-countertop-pricing',
     banner: {
-      src: `${BANNERS}/countertop-pricing-dec26.webp`,
+      src: `${BANNERS}/countertop-pricing-nodate.webp`,
       width: 2048,
       height: 768,
-      alt: 'Granite or quartz? Explore countertop options with a cabinet purchase of $3,000 or more. Granite $49.99 per square foot, quartz $59.99 per square foot, conditions apply. Valid through December 31, 2026.',
+      alt: 'Granite or quartz? Explore countertop options with a cabinet purchase of $3,000 or more. Granite $49.99 per square foot, quartz $59.99 per square foot, conditions apply.',
     },
     mobileBanner: {
-      src: `${BANNERS}/countertop-pricing-mobile-dec26.webp`,
+      src: `${BANNERS}/countertop-pricing-mobile-nodate.webp`,
       width: 1254,
       height: 1254,
     },
@@ -54,16 +55,16 @@ const OFFERS: OfferStackItem[] = [
     title: "We'll beat any quote, or give you a $500 credit",
     description:
       'Bring a competitor quote of $3,000 or more to a showroom. We price the same kitchen with plywood boxes, soft-close hinges and full-extension glides, and beat it.',
-    ends: DEC,
+    ends: JAN,
     href: '/price-match-guarantee',
     banner: {
-      src: `${BANNERS}/price-match-dec26.webp`,
+      src: `${BANNERS}/price-match-nodate.webp`,
       width: 2079,
       height: 756,
-      alt: "We'll beat any competitor quote of $3,000 or more, or give you a $500 credit. Before we match it, we upgrade you to all-plywood cabinets with soft-close hinges and full-extension glides at no charge. Valid through December 31, 2026.",
+      alt: "We'll beat any competitor quote of $3,000 or more, or give you a $500 credit. Before we match it, we upgrade you to all-plywood cabinets with soft-close hinges and full-extension glides at no charge.",
     },
     mobileBanner: {
-      src: `${BANNERS}/price-match-mobile-dec26.webp`,
+      src: `${BANNERS}/price-match-mobile-nodate.webp`,
       width: 1254,
       height: 1254,
     },
@@ -72,16 +73,16 @@ const OFFERS: OfferStackItem[] = [
     title: 'First 2 quarter-door samples free',
     description:
       'Hold the real door before you choose. Any collection, code FREESAMPLES at checkout, and the samples are yours to keep.',
-    ends: DEC,
+    ends: JAN,
     href: '/offers-freesamples',
     banner: {
-      src: `${BANNERS}/free-samples-dec26.webp`,
+      src: `${BANNERS}/free-samples-nodate.webp`,
       width: 2079,
       height: 756,
-      alt: 'Cabinet door samples. Quality you can hold before you choose. Your first 2 quarter-door samples are free with code FREESAMPLES. Valid through December 31, 2026.',
+      alt: 'Cabinet door samples. Quality you can hold before you choose. Your first 2 quarter-door samples are free with code FREESAMPLES.',
     },
     mobileBanner: {
-      src: `${BANNERS}/free-samples-mobile-dec26.webp`,
+      src: `${BANNERS}/free-samples-mobile-nodate.webp`,
       width: 1254,
       height: 1254,
     },
