@@ -41,6 +41,9 @@ runtime.registerComponent(MSHomeHeroSlides, {
           imageSrc: Image({
             label: 'Photo (about 1600px wide, under 300 KB; empty = keep current)',
           }),
+          imagePath: TextInput({
+            label: 'Or an existing site photo (path, e.g. /images/home/hero/designed-free.webp)',
+          }),
           mobileImageSrc: Image({
             label: 'Phone photo (optional, about 1200×800, under 200 KB)',
           }),

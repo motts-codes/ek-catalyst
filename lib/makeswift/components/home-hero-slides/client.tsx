@@ -13,6 +13,7 @@ interface SlideEdit {
   hidden?: boolean;
   title?: string;
   imageSrc?: string;
+  imagePath?: string;
   mobileImageSrc?: string;
   imageAlt?: string;
   link?: { href?: string; target?: string };
@@ -32,12 +33,12 @@ interface Props {
 // One builder item laid over one current slide: every empty field keeps the current value. A new
 // desktop photo also drops the current phone photo (they would no longer be the same picture).
 function mergeSlide(edit: SlideEdit, base: HeroSlide | undefined): HeroSlide {
-  const image = edit.imageSrc
-    ? { src: edit.imageSrc, alt: edit.imageAlt || base?.image?.alt || 'Kitchen' }
-    : base?.image;
+  // An uploaded photo wins; otherwise a typed site path (reusing a photo already on the site).
+  const src = edit.imageSrc || edit.imagePath?.trim();
+  const image = src ? { src, alt: edit.imageAlt || base?.image?.alt || 'Kitchen' } : base?.image;
   const mobileImage = edit.mobileImageSrc
     ? { src: edit.mobileImageSrc, alt: edit.imageAlt || base?.image?.alt || 'Kitchen' }
-    : (!edit.imageSrc && base?.mobileImage) || undefined;
+    : (!src && base?.mobileImage) || undefined;
 
   return {
     kicker: base?.kicker,
