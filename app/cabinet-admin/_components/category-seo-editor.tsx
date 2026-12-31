@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from 'react';
 
-import { useRouter } from '~/i18n/routing';
 import { type CategorySeo, type SeoCategory } from '~/lib/cabinet-admin/category-seo-shape';
 import { type SeoBlock } from '~/lib/category/category-seo';
 
@@ -11,6 +10,7 @@ import { saveCategorySeoAction } from '../actions';
 import { Field } from './faq-editor';
 import { showSaveResult } from './save-toast';
 
+const BLOCK_TYPES: Array<SeoBlock['type']> = ['p', 'h3', 'ul'];
 const BLOCK_LABELS: Record<SeoBlock['type'], string> = {
   p: 'Paragraph',
   h3: 'Subheading',
@@ -42,7 +42,6 @@ export function CategorySeoEditor({
   selectedId: number | null;
   initial: CategorySeo | null;
 }) {
-  const router = useRouter();
   const [data, setData] = useState<CategorySeo>(initial ?? { h1: '', headline: '', blocks: [] });
   const [pending, startTransition] = useTransition();
   const selected = categories.find((c) => c.id === selectedId);
@@ -93,7 +92,10 @@ export function CategorySeoEditor({
         <span className="mb-1 block text-xs font-medium text-gray-600">Category</span>
         <select
           className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-gray-900 focus:outline-none"
-          onChange={(e) => router.push(`/cabinet-admin?tab=category-seo&id=${e.target.value}`)}
+          // Plain navigation: cabinet-admin sits outside the locale provider the site router needs.
+          onChange={(e) =>
+            window.location.assign(`/cabinet-admin?tab=category-seo&id=${e.target.value}`)
+          }
           value={selectedId ?? ''}
         >
           <option value="">Choose a category…</option>
@@ -133,7 +135,7 @@ export function CategorySeoEditor({
                     }}
                     value={block.type}
                   >
-                    {(Object.keys(BLOCK_LABELS) as Array<SeoBlock['type']>).map((type) => (
+                    {BLOCK_TYPES.map((type) => (
                       <option key={type} value={type}>
                         {BLOCK_LABELS[type]}
                       </option>
@@ -176,7 +178,7 @@ export function CategorySeoEditor({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {(Object.keys(BLOCK_LABELS) as Array<SeoBlock['type']>).map((type) => (
+            {BLOCK_TYPES.map((type) => (
               <button
                 className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium hover:bg-gray-50"
                 key={type}
