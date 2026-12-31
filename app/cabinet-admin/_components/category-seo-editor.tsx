@@ -7,7 +7,7 @@ import { type SeoBlock } from '~/lib/category/category-seo';
 
 import { saveCategorySeoAction } from '../actions';
 
-import { Field } from './faq-editor';
+import { FaqEditor, Field, Group } from './faq-editor';
 import { showSaveResult } from './save-toast';
 
 const BLOCK_TYPES: Array<SeoBlock['type']> = ['p', 'h3', 'ul'];
@@ -32,7 +32,8 @@ function withType(block: SeoBlock, type: SeoBlock['type']): SeoBlock {
 }
 
 // The "About <category>" copy at the foot of one category page: headline, then blocks
-// (paragraphs, subheadings, bullet lists) in order. The page h1 lives in Makeswift, not here.
+// (paragraphs, subheadings, bullet lists) in order, plus the page's FAQ. The page h1 lives in
+// Makeswift, not here; cabinet collections keep their per-program FAQ in Collections.
 export function CategorySeoEditor({
   category,
   initial,
@@ -164,7 +165,29 @@ export function CategorySeoEditor({
               + {BLOCK_LABELS[type]}
             </button>
           ))}
-          <span className="flex-1" />
+        </div>
+
+        {category.isCabinetCollection ? (
+          <p className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-600">
+            This is a cabinet collection: its FAQ is per program (Assembled / RTA) and is edited in{' '}
+            <a
+              className="underline hover:text-gray-900"
+              href={`/cabinet-admin?tab=collections&edit=${category.id}`}
+            >
+              Collections
+            </a>
+            .
+          </p>
+        ) : (
+          <Group title="FAQ (the accordion above the “About …” section)">
+            <FaqEditor
+              onChange={(next) => setData((d) => ({ ...d, faq: next }))}
+              value={data.faq}
+            />
+          </Group>
+        )}
+
+        <div className="flex items-center justify-end">
           <button
             className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 disabled:opacity-50"
             disabled={pending}
