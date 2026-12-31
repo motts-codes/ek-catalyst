@@ -24,7 +24,9 @@ runtime.registerComponent(MSHomeHeroOffer, {
     kicker: TextInput({ label: 'Kicker (empty = default)' }),
     headline: TextArea({ label: 'Headline (one line per row; empty = default)' }),
     description: TextArea({ label: 'Description (empty = default)' }),
-    imageSrc: Image({ label: 'Photo (optional; bake in any darkening the text needs)' }),
+    imageSrc: Image({
+      label: 'Photo (optional, about 1000×700, under 200 KB; bake in any darkening the text needs)',
+    }),
     imageAlt: TextInput({ label: 'Photo alt text' }),
     link: Link({ label: 'Link (empty = default)' }),
     showCta: Checkbox({ label: 'Show button', defaultValue: true }),

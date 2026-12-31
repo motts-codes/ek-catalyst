@@ -38,8 +38,12 @@ runtime.registerComponent(MSHomeHeroSlides, {
         props: {
           hidden: Checkbox({ label: 'Hide this slide' }),
           title: TextArea({ label: 'Headline (one line per row; empty = keep current)' }),
-          imageSrc: Image({ label: 'Photo (empty = keep current)' }),
-          mobileImageSrc: Image({ label: 'Phone photo (optional, about 1200×800)' }),
+          imageSrc: Image({
+            label: 'Photo (about 1600px wide, under 300 KB; empty = keep current)',
+          }),
+          mobileImageSrc: Image({
+            label: 'Phone photo (optional, about 1200×800, under 200 KB)',
+          }),
           imageAlt: TextInput({ label: 'Photo alt text (empty = keep current)' }),
           link: Link({ label: 'Link (empty = keep current)' }),
           showCta: Checkbox({ label: 'Show button' }),

@@ -33,7 +33,9 @@ runtime.registerComponent(MSCategoryHeader, {
     // Every field is optional: empty = keep the BigCommerce value / the page default.
     title: TextInput({ label: 'Headline (empty = category name)' }),
     description: TextArea({ label: 'Paragraph (empty = category description)' }),
-    imageSrc: Image({ label: 'Photo (empty = category image)' }),
+    imageSrc: Image({
+      label: 'Photo (about 1600px wide, under 300 KB; empty = category image)',
+    }),
     imageAlt: TextInput({ label: 'Photo alt text' }),
     showPoints: Checkbox({ label: 'Show points row', defaultValue: true }),
     points: List({
