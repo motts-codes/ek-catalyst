@@ -357,22 +357,8 @@ export async function writeCollectionMetafields(
     Object.keys(finishes).length > 0 ? JSON.stringify(finishes) : '',
   );
 
-  // Collection FAQ, split by program. Drop empty Q&A rows on save so the stored list is clean.
-  const cleanSide = (side: { headline: string; items: FaqItem[] }) => ({
-    headline: side.headline,
-    items: side.items.filter((it) => it.q.trim() !== '' || it.a.trim() !== ''),
-  });
-
-  await upsertMetafield(
-    'categories',
-    categoryId,
-    'faq',
-    'by_program',
-    JSON.stringify({
-      assembled: cleanSide(data.faq.assembled),
-      rta: cleanSide(data.faq.rta),
-    }),
-  );
+  // The per-program FAQ (faq.by_program) and the per-program title / description (seo.*) are
+  // written by the Category SEO copy editor (category-seo-shape.ts), not here.
 
   // Attribute selections (references into the 863 master-lists). Drop a default color that isn't in
   // the selected set so the two stay consistent.
@@ -472,31 +458,6 @@ export async function writeCollectionMetafields(
     'media',
     'kitchen_image',
     data.kitchenImage.trim(),
-  );
-
-  // Per-program page title / meta description (plain text; an empty value removes the field, so
-  // the storefront falls back to the category's own copy).
-  await upsertMetafield(
-    'categories',
-    categoryId,
-    'seo',
-    'title_assembled',
-    data.seo.title.assembled.trim(),
-  );
-  await upsertMetafield('categories', categoryId, 'seo', 'title_rta', data.seo.title.rta.trim());
-  await upsertMetafield(
-    'categories',
-    categoryId,
-    'seo',
-    'description_assembled',
-    data.seo.description.assembled.trim(),
-  );
-  await upsertMetafield(
-    'categories',
-    categoryId,
-    'seo',
-    'description_rta',
-    data.seo.description.rta.trim(),
   );
 }
 

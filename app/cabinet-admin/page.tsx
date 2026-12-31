@@ -222,7 +222,7 @@ async function CategorySeoContent({ id }: { id: number | null }) {
 
   if (category == null) return <CategorySeoTable rows={categories} />;
 
-  const initial = await readCategorySeo(category.id);
+  const initial = await readCategorySeo(category);
 
   return <CategorySeoEditor category={category} initial={initial} key={category.id} />;
 }

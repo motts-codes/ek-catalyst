@@ -26,10 +26,25 @@ export interface CategoryFaqItem {
   a: string;
 }
 
+export interface CategoryFaq {
+  headline: string;
+  items: CategoryFaqItem[];
+}
+
+// A cabinet collection's per-program page: title, meta description and FAQ for its Assembled and
+// RTA URLs (seo.title_<program>, seo.description_<program>, faq.by_program).
+export interface ProgramSeo {
+  title: string;
+  description: string;
+  faq: CategoryFaq;
+}
+
 export interface CategorySeo {
   headline: string;
   blocks: SeoBlock[];
-  faq: { headline: string; items: CategoryFaqItem[] };
+  faq: CategoryFaq;
+  /** Only on cabinet collections. */
+  programs?: { assembled: ProgramSeo; rta: ProgramSeo };
 }
 
 // Every category in the storefront's tree (the one holding the Cabinets parent), ordered by URL so
@@ -49,8 +64,43 @@ export async function listSeoCategories(): Promise<SeoCategory[]> {
     .sort((a, b) => a.path.localeCompare(b.path));
 }
 
-export async function readCategorySeo(categoryId: number): Promise<CategorySeo> {
-  const mfs = await listMetafields('categories', categoryId);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const str = (value: unknown) => (typeof value === 'string' ? value : '');
+
+function faqSide(value: unknown): CategoryFaq {
+  if (!isRecord(value) || !Array.isArray(value.items)) return { headline: '', items: [] };
+
+  return {
+    headline: str(value.headline),
+    items: value.items.filter(isRecord).map((item) => ({ q: str(item.q), a: str(item.a) })),
+  };
+}
+
+function programSeo(
+  mfs: Array<{ namespace: string; key: string; value: string }>,
+  program: 'assembled' | 'rta',
+): ProgramSeo {
+  const raw = (namespace: string, key: string) =>
+    mfs.find((m) => m.namespace === namespace && m.key === key)?.value ?? '';
+  let byProgram: unknown;
+
+  try {
+    byProgram = JSON.parse(raw('faq', 'by_program') || 'null');
+  } catch {
+    byProgram = null;
+  }
+
+  return {
+    title: raw('seo', `title_${program}`),
+    description: raw('seo', `description_${program}`),
+    faq: faqSide(isRecord(byProgram) ? byProgram[program] : undefined),
+  };
+}
+
+export async function readCategorySeo(category: SeoCategory): Promise<CategorySeo> {
+  const mfs = await listMetafields('categories', category.id);
   const edgesOf = (namespace: string) =>
     mfs
       .filter((m) => m.namespace === namespace)
@@ -62,6 +112,9 @@ export async function readCategorySeo(categoryId: number): Promise<CategorySeo> 
     headline: content?.headline ?? '',
     blocks: content?.blocks ?? [],
     faq: { headline: faq?.headline ?? '', items: faq?.items ?? [] },
+    ...(category.isCabinetCollection && {
+      programs: { assembled: programSeo(mfs, 'assembled'), rta: programSeo(mfs, 'rta') },
+    }),
   };
 }
 
@@ -81,14 +134,28 @@ export function cleanCategorySeo(data: CategorySeo): CategorySeo {
       return text !== '' ? { type: block.type, text } : null;
     })
     .filter((block): block is SeoBlock => block !== null);
-  const faqItems = data.faq.items
-    .map((item) => ({ q: item.q.trim(), a: item.a.trim() }))
-    .filter((item) => item.q !== '' || item.a !== '');
+  const cleanFaq = (faq: CategoryFaq): CategoryFaq => ({
+    headline: faq.headline.trim(),
+    items: faq.items
+      .map((item) => ({ q: item.q.trim(), a: item.a.trim() }))
+      .filter((item) => item.q !== '' || item.a !== ''),
+  });
+  const cleanProgram = (side: ProgramSeo): ProgramSeo => ({
+    title: side.title.trim(),
+    description: side.description.trim(),
+    faq: cleanFaq(side.faq),
+  });
 
   return {
     headline: data.headline.trim(),
     blocks,
-    faq: { headline: data.faq.headline.trim(), items: faqItems },
+    faq: cleanFaq(data.faq),
+    ...(data.programs && {
+      programs: {
+        assembled: cleanProgram(data.programs.assembled),
+        rta: cleanProgram(data.programs.rta),
+      },
+    }),
   };
 }
 
@@ -110,5 +177,29 @@ export async function writeCategorySeo(categoryId: number, data: CategorySeo): P
     'faq',
     'list',
     clean.faq.items.length > 0 ? JSON.stringify(clean.faq) : '',
+  );
+
+  if (!clean.programs) return;
+
+  // Cabinet collections: the per-program title / description (an empty value removes the field,
+  // so the storefront falls back to the category's own copy) and the per-program FAQ.
+  const { assembled, rta } = clean.programs;
+
+  await upsertMetafield('categories', categoryId, 'seo', 'title_assembled', assembled.title);
+  await upsertMetafield('categories', categoryId, 'seo', 'title_rta', rta.title);
+  await upsertMetafield(
+    'categories',
+    categoryId,
+    'seo',
+    'description_assembled',
+    assembled.description,
+  );
+  await upsertMetafield('categories', categoryId, 'seo', 'description_rta', rta.description);
+  await upsertMetafield(
+    'categories',
+    categoryId,
+    'faq',
+    'by_program',
+    JSON.stringify({ assembled: assembled.faq, rta: rta.faq }),
   );
 }

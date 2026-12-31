@@ -2,7 +2,11 @@
 
 import { useState, useTransition } from 'react';
 
-import { type CategorySeo, type SeoCategory } from '~/lib/cabinet-admin/category-seo-shape';
+import {
+  type CategorySeo,
+  type ProgramSeo,
+  type SeoCategory,
+} from '~/lib/cabinet-admin/category-seo-shape';
 import { type SeoBlock } from '~/lib/category/category-seo';
 
 import { saveCategorySeoAction } from '../actions';
@@ -11,6 +15,8 @@ import { FaqEditor, Field, Group } from './faq-editor';
 import { showSaveResult } from './save-toast';
 
 const BLOCK_TYPES: Array<SeoBlock['type']> = ['p', 'h3', 'ul'];
+const PROGRAMS = ['assembled', 'rta'] as const;
+const PROGRAM_LABEL = { assembled: 'Assembled', rta: 'RTA' } as const;
 const BLOCK_LABELS: Record<SeoBlock['type'], string> = {
   p: 'Paragraph',
   h3: 'Subheading',
@@ -33,7 +39,8 @@ function withType(block: SeoBlock, type: SeoBlock['type']): SeoBlock {
 
 // The "About <category>" copy at the foot of one category page: headline, then blocks
 // (paragraphs, subheadings, bullet lists) in order, plus the page's FAQ. The page h1 lives in
-// Makeswift, not here; cabinet collections keep their per-program FAQ in Collections.
+// Makeswift, not here. Cabinet collections get, per program, the page title, meta description
+// and FAQ of their Assembled and RTA URLs instead of the single FAQ.
 export function CategorySeoEditor({
   category,
   initial,
@@ -167,17 +174,43 @@ export function CategorySeoEditor({
           ))}
         </div>
 
-        {category.isCabinetCollection ? (
-          <p className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-600">
-            This is a cabinet collection: its FAQ is per program (Assembled / RTA) and is edited in{' '}
-            <a
-              className="underline hover:text-gray-900"
-              href={`/cabinet-admin?tab=collections&edit=${category.id}`}
-            >
-              Collections
-            </a>
-            .
-          </p>
+        {data.programs ? (
+          PROGRAMS.map((prog) => {
+            const side = data.programs?.[prog];
+
+            if (!side) return null;
+
+            const setSide = (patch: Partial<ProgramSeo>) =>
+              setData((d) =>
+                d.programs
+                  ? { ...d, programs: { ...d.programs, [prog]: { ...d.programs[prog], ...patch } } }
+                  : d,
+              );
+
+            return (
+              <Group key={prog} title={`${PROGRAM_LABEL[prog]} page: title, description, FAQ`}>
+                <p className="text-xs text-neutral-500">
+                  /cabinets/{prog}-cabinets/{category.path.split('/').filter(Boolean).pop()}. Leave
+                  the title empty to use the category&apos;s title with &ldquo;
+                  {PROGRAM_LABEL[prog]}&rdquo; in front; leave the description empty to use the
+                  category&apos;s. The site adds &ldquo;- Express Kitchens&rdquo; after every title.
+                </p>
+                <div className="grid gap-3 md:grid-cols-2">
+                  <Field
+                    label={`Page title (${side.title.length}/60)`}
+                    onChange={(v) => setSide({ title: v })}
+                    value={side.title}
+                  />
+                  <Field
+                    label={`Meta description (${side.description.length}/160)`}
+                    onChange={(v) => setSide({ description: v })}
+                    value={side.description}
+                  />
+                </div>
+                <FaqEditor onChange={(next) => setSide({ faq: next })} value={side.faq} />
+              </Group>
+            );
+          })
         ) : (
           <Group title="FAQ (the accordion above the “About …” section)">
             <FaqEditor

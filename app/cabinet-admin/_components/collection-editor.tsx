@@ -12,7 +12,7 @@ import { emptyFinishEntry, type FinishEntry } from '~/lib/cabinet-admin/finish-e
 
 import { saveCollectionAction } from '../actions';
 
-import { FaqEditor, Field, Group } from './faq-editor';
+import { Field, Group } from './faq-editor';
 import { showSaveResult } from './save-toast';
 import { validatePrice, validateProductId, validateUrl } from './validators';
 
@@ -386,29 +386,6 @@ export function CollectionEditor({
           </Group>
         ))}
 
-        <Group title="SEO: page title and meta description, per program">
-          <p className="text-xs text-neutral-500">
-            Each collection has two pages, /cabinets/assembled-cabinets/… and
-            /cabinets/rta-cabinets/…. Leave a title empty to use the category's title with
-            &ldquo;Assembled&rdquo; or &ldquo;RTA&rdquo; in front; leave a description empty to use
-            the category's. The site adds &ldquo;- Express Kitchens&rdquo; after every title.
-          </p>
-          {(['assembled', 'rta'] as const).map((prog) => (
-            <div className="grid gap-3 md:grid-cols-2" key={prog}>
-              <Field
-                label={`${PROGRAM_LABEL[prog]} title (${data.seo.title[prog].length}/60)`}
-                onChange={(v) => setData((d) => set(d, ['seo', 'title', prog], v))}
-                value={data.seo.title[prog]}
-              />
-              <Field
-                label={`${PROGRAM_LABEL[prog]} description (${data.seo.description[prog].length}/160)`}
-                onChange={(v) => setData((d) => set(d, ['seo', 'description', prog], v))}
-                value={data.seo.description[prog]}
-              />
-            </div>
-          ))}
-        </Group>
-
         <Group title="Shop-now URLs (reference)">
           <Field
             error={validateUrl(data.shopNowUrl.assembled)}
@@ -476,15 +453,16 @@ export function CollectionEditor({
           />
         </Group>
 
-        {/* FAQ — one editor per program (RTA and Assembled have different questions). */}
-        {(['assembled', 'rta'] as const).map((prog) => (
-          <Group key={prog} title={`FAQ: ${prog === 'assembled' ? 'Assembled' : 'RTA'}`}>
-            <FaqEditor
-              onChange={(next) => setData((d) => ({ ...d, faq: { ...d.faq, [prog]: next } }))}
-              value={data.faq[prog]}
-            />
-          </Group>
-        ))}
+        <p className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-600">
+          Page title, meta description and FAQ for the Assembled and RTA pages are edited under{' '}
+          <a
+            className="underline hover:text-gray-900"
+            href={`/cabinet-admin?tab=category-seo&id=${collection.id}`}
+          >
+            Category SEO copy
+          </a>
+          .
+        </p>
 
         <div className="mt-6 flex items-center gap-3">
           <button
