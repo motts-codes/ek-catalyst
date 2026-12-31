@@ -14,9 +14,19 @@ category_access is widened to include every tree-3 category the group can alread
 
     python3 scripts/live/mirror-group-discounts.py                 # dry run, both groups
     python3 scripts/live/mirror-group-discounts.py --group 41      # one group
+    python3 scripts/live/mirror-group-discounts.py --group 27,28,29 # other groups (names looked up)
     python3 scripts/live/mirror-group-discounts.py --apply         # PUT (needs a Customers-modify token)
     python3 scripts/live/mirror-group-discounts.py --only 837 --apply   # one tree-3 category (a trial run)
     python3 scripts/live/mirror-group-discounts.py --extra 862=14.35    # a tree-3 category with no tree-1 twin
+    python3 scripts/live/mirror-group-discounts.py --group 28 --program-children [--only 909] [--apply]
+
+--program-children (for the ESP / Appliance level groups 27, 28, 29, 35-39): on tree 1 these groups
+discount the Assembled collection categories but not the RTA ones, and the merged tree-3 collection
+would give both. scripts/live/create-program-subcategories.py builds a hidden "Assembled" / "RTA"
+child under each collection with exactly the tree-1 category's products and writes
+scripts/live/program-subcategories.json; with this flag a tree-1 Assembled/RTA category maps to
+that child instead of the collection (access gets parent + child). Refused for Guest/Retail, whose
+rules already sit on the collections.
 
 --extra covers the cascade gap: a tree-1 rule on a parent ("Faucets" 19) reaches every child, but
 a tree-3 child filed under a different parent (Sinks & Faucets > Accessories 862, holding the old
@@ -45,6 +55,7 @@ from lib.bc_guard import Guard, _load_env  # noqa: E402
 REDIRECTS = os.path.join(ROOT, "docs", "redirects", "category-redirects.csv")
 BACKUPS = os.path.join(ROOT, "scripts", "live", "backups")
 GROUPS = {41: "Guest Customer", 7: "Retail Customer"}
+PROGRAM_MAP = os.path.join(ROOT, "scripts", "live", "program-subcategories.json")
 STENCIL_TREE, CATALYST_TREE = 1, 3
 
 
@@ -120,6 +131,26 @@ def build_mapper(cats: dict[int, dict], redirects: dict[int, int]):
     return to_catalyst
 
 
+def with_program_children(to_catalyst, cats: dict[int, dict]):
+    # Tree-1 Assembled / RTA category -> its hidden program child on tree 3 (exact product twin).
+    if not os.path.exists(PROGRAM_MAP):
+        sys.exit(f"{os.path.relpath(PROGRAM_MAP, ROOT)} missing: run create-program-subcategories.py first")
+    children = {int(k): v for k, v in json.load(open(PROGRAM_MAP)).items()}
+
+    def mapper(cat_id: int):
+        hit = children.get(cat_id)
+        if hit and hit["child"] in cats:
+            return hit["child"], "program child"
+        path = cats.get(cat_id, {}).get("url", "")
+        if path.startswith(("/cabinets/assembled/", "/cabinets/rta-cabinets/")):
+            # Never fall back to the merged collection for a program category.
+            return None, "no program child yet (create-program-subcategories.py)"
+        return to_catalyst(cat_id)
+
+    mapper.children = children  # type: ignore[attr-defined]
+    return mapper
+
+
 def plan_group(group: dict, cats: dict[int, dict], to_catalyst, only: set[int] | None = None, extra: dict[int, str] | None = None) -> dict:
     rules = group["discount_rules"]
     existing = {(r["type"], r.get("category_id"), r.get("product_id")) for r in rules}
@@ -175,6 +206,9 @@ def plan_group(group: dict, cats: dict[int, dict], to_catalyst, only: set[int] |
             if target and target not in access_ids and how != "already tree 3":
                 if only is None or target in only:
                     access_add.append(target)
+                    # A program child is hidden; the group still needs its collection visible.
+                    if how == "program child":
+                        access_add.append(cats[target]["parent"])
         access_add += [cid for cid in (extra or {}) if cid in cats and cid not in access_ids]
         access_add = sorted(set(access_add))
 
@@ -188,7 +222,9 @@ def plan_group(group: dict, cats: dict[int, dict], to_catalyst, only: set[int] |
 def main():
     args = sys.argv[1:]
     apply = "--apply" in args
-    only = int(args[args.index("--group") + 1]) if "--group" in args else None
+    group_ids = (
+        [int(x) for x in args[args.index("--group") + 1].split(",")] if "--group" in args else list(GROUPS)
+    )
     only_cats = (
         {int(x) for x in args[args.index("--only") + 1].split(",")} if "--only" in args else None
     )
@@ -197,16 +233,20 @@ def main():
         for part in args[args.index("--extra") + 1].split(","):
             cid, amount = part.split("=")
             extra[int(cid)] = f"{float(amount):.4f}"
+    program_children = "--program-children" in args
+    if program_children and ("--group" not in args or any(gid in GROUPS for gid in group_ids)):
+        sys.exit("--program-children needs --group with ids other than Guest (41) / Retail (7)")
     env = _load_env(os.path.join(ROOT, ".env.local"))
     g = Guard(apply=False)  # catalog reads only
     cats = load_categories(g)
     to_catalyst = build_mapper(cats, load_redirect_map())
+    if program_children:
+        to_catalyst = with_program_children(to_catalyst, cats)
     os.makedirs(BACKUPS, exist_ok=True)
 
-    for gid, gname in GROUPS.items():
-        if only and gid != only:
-            continue
+    for gid in group_ids:
         group = api(env, "BIGCOMMERCE_CUSTOMERS_READ_TOKEN", "GET", f"/v2/customer_groups/{gid}")
+        gname = GROUPS.get(gid) or group.get("name", "?")
         plan = plan_group(group, cats, to_catalyst, only_cats, extra)
         n_rules = len(group["discount_rules"])
         print(f"\n== {gname} ({gid}): {n_rules} rules now -> {len(plan['merged_rules'])} after; +{len(plan['additions'])} tree-3 rules, access +{len(plan['access_add'])} categories")

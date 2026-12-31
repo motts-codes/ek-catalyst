@@ -1,0 +1,175 @@
+{
+ "id": 28,
+ "name": "ESP MF1",
+ "category_access": {
+  "type": "all"
+ },
+ "discount_rules": [
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "439"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "455"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "442"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "443"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "451"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "430"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "446"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "447"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "441"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "11.6500",
+   "category_id": "22"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "433"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "436"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "440"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "450"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "26.5300",
+   "category_id": "612"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "20.0000",
+   "category_id": "640"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "20.0000",
+   "category_id": "641"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "20.0000",
+   "category_id": "642"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "20.0000",
+   "category_id": "643"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "20.0000",
+   "category_id": "644"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "20.0000",
+   "category_id": "652"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "20.0000",
+   "category_id": "653"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "20.0000",
+   "category_id": "654"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "20.0000",
+   "category_id": "655"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "20.0000",
+   "category_id": "656"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "20.0000",
+   "category_id": "657"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "20.0000",
+   "category_id": "658"
+  }
+ ],
+ "date_created": "2024-04-12 11:34:38",
+ "date_modified": "2026-04-16 14:23:15",
+ "is_group_for_guests": false,
+ "is_default": false
+}
