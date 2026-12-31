@@ -14,8 +14,8 @@ import {
 
 // Page-level defaults for a directly-editable Makeswift section. The page (server) supplies the
 // content to show until marketing edits the component in the builder; the registered component
-// (client) reads it here whenever its own lists are still empty. This is how the same "Home /
-// Hero Split" component can start with homeowner slides on `/` and trade slides on `/pro`.
+// (client) reads it here whenever its own fields are still empty. This is how the same "Home /
+// Hero Slides" component can start with homeowner slides on `/` and trade slides on `/pro`.
 export interface SectionDefaults {
   slides?: HeroSlide[];
   offers?: HeroOffer[];

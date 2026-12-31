@@ -6,6 +6,7 @@ import { BlogPostCarousel } from '@/vibes/soul/sections/blog-post-carousel';
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { CollectionCarousel } from '@/vibes/soul/sections/collection-carousel';
+import { HeroSplitFrame } from '@/vibes/soul/sections/home-hero-split';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { ProductTabs } from '@/vibes/soul/sections/product-tabs';
 import { ProgramSplit } from '@/vibes/soul/sections/program-split';
@@ -46,7 +47,11 @@ import {
 import { interleave, SALE_SOURCES, SALE_TAB_MAX } from '~/lib/home/sale-sources';
 import { getMakeswiftPageMetadata } from '~/lib/makeswift';
 import { EditableSection } from '~/lib/makeswift/components/editable-section';
-import { CATEGORY_CAROUSEL_TYPE, HERO_SPLIT_TYPE } from '~/lib/makeswift/components/section-types';
+import {
+  CATEGORY_CAROUSEL_TYPE,
+  HERO_OFFER_TYPE,
+  HERO_SLIDES_TYPE,
+} from '~/lib/makeswift/components/section-types';
 import { Slot } from '~/lib/makeswift/slot';
 import { SHOWROOMS as SHOWROOM_DETAILS } from '~/lib/pages/showrooms';
 import { getMetadataAlternates } from '~/lib/seo/canonical';
@@ -189,12 +194,24 @@ export default async function Home({ params }: Props) {
   return (
     <>
       <WebPageSchema aboutBusiness name="Express Kitchens" path="/" type="WebPage" />
-      {/* 1 · Hero — 65/35: rotating photos + the offers. Editable in Makeswift ("Home / Hero Split"). */}
-      <EditableSection
-        defaults={{ slides: HERO_SLIDES, offers: HERO_OFFERS }}
-        label="Home hero"
-        snapshotId="home-hero-split"
-        type={HERO_SPLIT_TYPE}
+      {/* 1 · Hero — 65/35: rotating photos + the offers. Two Makeswift components ("Home / Hero Slides", "Home / Hero Offer"). */}
+      <HeroSplitFrame
+        left={
+          <EditableSection
+            defaults={{ slides: HERO_SLIDES }}
+            label="Home hero slides"
+            snapshotId="home-hero-slides"
+            type={HERO_SLIDES_TYPE}
+          />
+        }
+        right={
+          <EditableSection
+            defaults={{ offers: HERO_OFFERS }}
+            label="Home hero offer"
+            snapshotId="home-hero-offer"
+            type={HERO_OFFER_TYPE}
+          />
+        }
       />
 
       {/* 2 · Shop what you're working on (the category tiles) */}

@@ -1,7 +1,7 @@
 'use client';
 
-import { type HeroCtaColor, HomeHeroSplit } from '@/vibes/soul/sections/home-hero-split';
-import { HERO_OFFERS, HERO_SLIDES } from '~/lib/home/home-content';
+import { type HeroCtaColor, HeroSlideshow } from '@/vibes/soul/sections/home-hero-split';
+import { HERO_SLIDES } from '~/lib/home/home-content';
 
 import { useSectionDefaults } from '../section-defaults';
 
@@ -18,59 +18,21 @@ interface Slide {
   imagePosition?: 'left' | 'center' | 'right';
 }
 
-interface Offer {
-  kicker: string;
-  headline: string;
-  description: string;
-  imageSrc?: string;
-  imageAlt: string;
-  link?: { href?: string; target?: string };
-  ctaLabel: string;
-  showCta: boolean;
-  ctaColor: HeroCtaColor;
-}
-
 interface Props {
   className: string;
   slides: Slide[];
-  offers: Offer[];
   slideInterval: number;
 }
 
-// Empty lists (not edited yet, or freshly dropped) show the page's defaults — or the homeowner
-// wireframe content when there is no page context — so the builder never renders an empty hero.
-export function MSHomeHeroSplit({ className, slides, offers, slideInterval }: Props) {
+// The hero's left column. An empty list (not edited yet, or freshly dropped) shows the page's
+// default slides — or the homeowner wireframe slides when there is no page context — so the
+// builder never renders an empty banner.
+export function MSHomeHeroSlides({ className, slides, slideInterval }: Props) {
   const defaults = useSectionDefaults();
 
   return (
-    <HomeHeroSplit
+    <HeroSlideshow
       className={className}
-      offers={
-        offers.length > 0
-          ? offers.map(
-              ({
-                kicker,
-                headline,
-                description,
-                imageSrc,
-                imageAlt,
-                link,
-                ctaLabel,
-                showCta,
-                ctaColor,
-              }) => ({
-                kicker,
-                headline,
-                description,
-                image: imageSrc ? { src: imageSrc, alt: imageAlt } : undefined,
-                href: link?.href ?? '#',
-                ctaLabel,
-                showCta,
-                ctaColor,
-              }),
-            )
-          : (defaults.offers ?? HERO_OFFERS)
-      }
       slideInterval={slideInterval * 1000}
       slides={
         slides.length > 0

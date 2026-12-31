@@ -13,25 +13,25 @@ import {
 
 import { runtime } from '~/lib/makeswift/runtime';
 
-import { HERO_SPLIT_TYPE } from '../section-types';
+import { HERO_SLIDES_TYPE } from '../section-types';
 
-import { MSHomeHeroSplit } from './client';
+import { MSHomeHeroSlides } from './client';
 
-// Button colors — chosen per slide/offer to suit whatever background marketing sets.
+// Button colors — chosen per slide to suit whatever photo marketing sets.
 const CTA_COLOR_OPTIONS = [
   { value: 'red', label: 'Red' },
   { value: 'black', label: 'Black' },
   { value: 'white', label: 'White' },
 ] as const;
 
-runtime.registerComponent(MSHomeHeroSplit, {
-  type: HERO_SPLIT_TYPE,
-  label: 'Home / Hero Split',
+runtime.registerComponent(MSHomeHeroSlides, {
+  type: HERO_SLIDES_TYPE,
+  label: 'Home / Hero Slides',
   icon: 'carousel',
   props: {
     className: Style(),
     slides: List({
-      label: 'Photo slides (left)',
+      label: 'Photo slides',
       type: Group({
         label: 'Slide',
         props: {
@@ -71,36 +71,6 @@ runtime.registerComponent(MSHomeHeroSplit, {
       }),
       getItemLabel(slide) {
         return slide?.title.split('\n')[0] || 'Slide';
-      },
-    }),
-    offers: List({
-      label: 'Offer cards (right)',
-      type: Group({
-        label: 'Offer',
-        props: {
-          kicker: TextInput({ label: 'Kicker', defaultValue: 'Kitchens @$299/month' }),
-          headline: TextArea({
-            label: 'Headline (one line per row)',
-            defaultValue: 'FREE APPLIANCE\nwith every kitchen',
-          }),
-          description: TextArea({
-            label: 'Description',
-            defaultValue: '+ up to 4 Bonus gifts: Roll-out trays, organizers, handle, faucet',
-          }),
-          imageSrc: Image({ label: 'Photo (optional; bake in any darkening the text needs)' }),
-          imageAlt: TextInput({ label: 'Photo alt text', defaultValue: 'Offer' }),
-          link: Link({ label: 'Link' }),
-          showCta: Checkbox({ label: 'Show button', defaultValue: true }),
-          ctaLabel: TextInput({ label: 'Button text', defaultValue: 'View offer' }),
-          ctaColor: Select({
-            label: 'Button color',
-            options: CTA_COLOR_OPTIONS,
-            defaultValue: 'white',
-          }),
-        },
-      }),
-      getItemLabel(offer) {
-        return offer?.kicker || 'Offer';
       },
     }),
     slideInterval: Number({ label: 'Photo rotation', defaultValue: 8, suffix: 's' }),

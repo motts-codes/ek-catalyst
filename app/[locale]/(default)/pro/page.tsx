@@ -5,6 +5,7 @@ import { Build } from '@/vibes/soul/sections/cabinet-program-content';
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { DeliveryLadder } from '@/vibes/soul/sections/delivery-ladder';
+import { HeroSplitFrame } from '@/vibes/soul/sections/home-hero-split';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { ProgramSplit } from '@/vibes/soul/sections/program-split';
 import { SamplesCallout } from '@/vibes/soul/sections/samples-callout';
@@ -28,7 +29,11 @@ import {
   WINDOWS_OFFER,
 } from '~/lib/home/pro-content';
 import { EditableSection } from '~/lib/makeswift/components/editable-section';
-import { CATEGORY_CAROUSEL_TYPE, HERO_SPLIT_TYPE } from '~/lib/makeswift/components/section-types';
+import {
+  CATEGORY_CAROUSEL_TYPE,
+  HERO_OFFER_TYPE,
+  HERO_SLIDES_TYPE,
+} from '~/lib/makeswift/components/section-types';
 import { Slot } from '~/lib/makeswift/slot';
 import { pageMeta } from '~/lib/seo/page-meta';
 
@@ -49,7 +54,7 @@ export function generateStaticParams(): Params[] {
 // Pro (contractor) home — wireframe `/pro`, a trade landing page (there is no Pro Program on the
 // site). Same mechanics as the homeowner home: every band is a Makeswift <Slot> whose fallback
 // renders lib/home/pro-content.ts, so the page is complete now and any band can be replaced in
-// the builder. The hero reuses the "Home / Hero Split" layout (65/35, rotating photos + the same
+// the builder. The hero reuses the home hero frame (65/35, rotating photos + the same
 // offer cards as the homepage).
 export default async function Pro({ params }: Props) {
   const { locale } = await params;
@@ -95,11 +100,23 @@ export default async function Pro({ params }: Props) {
   return (
     <>
       {/* 1 · Hero — trade welcome slides + the homepage's offer cards */}
-      <EditableSection
-        defaults={{ slides: PRO_HERO_SLIDES, offers: HERO_OFFERS }}
-        label="Pro hero"
-        snapshotId="pro-hero-split"
-        type={HERO_SPLIT_TYPE}
+      <HeroSplitFrame
+        left={
+          <EditableSection
+            defaults={{ slides: PRO_HERO_SLIDES }}
+            label="Pro hero slides"
+            snapshotId="pro-hero-slides"
+            type={HERO_SLIDES_TYPE}
+          />
+        }
+        right={
+          <EditableSection
+            defaults={{ offers: HERO_OFFERS }}
+            label="Pro hero offer"
+            snapshotId="pro-hero-offer"
+            type={HERO_OFFER_TYPE}
+          />
+        }
       />
 
       {/* 2 · Everything for the job: shopping first */}

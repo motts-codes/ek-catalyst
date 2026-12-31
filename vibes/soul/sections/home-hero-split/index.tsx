@@ -74,15 +74,6 @@ const CTA_COLOR: Record<HeroCtaColor, string> = {
     'border-white bg-white text-foreground after:bg-foreground hover:border-foreground hover:text-white',
 };
 
-interface Props {
-  slides: HeroSlide[];
-  /** The offer card is stationary: the first offer is shown, so it is always on screen. */
-  offers: HeroOffer[];
-  /** Photo rotation, ms (8 s: three slides, headline and button only). */
-  slideInterval?: number;
-  className?: string;
-}
-
 // Embla wrapper for the photo column: loop + autoplay + fade. Autoplay runs by default, pauses
 // while the pointer or keyboard focus is on the banner, and the visitor can stop/start it with the
 // button (WCAG 2.2.2). `playing` follows the plugin; `held` is the visitor's own choice to stop.
@@ -255,235 +246,269 @@ function SlideControls({
   );
 }
 
-// Home hero, 65 / 35: a rotating photo slideshow with a two-line headline bottom-left, beside one
-// stationary offer card. One moving thing on the screen; the offer is always readable.
-export function HomeHeroSplit({ slides, offers, slideInterval = 8000, className }: Props) {
-  const photos = useRotator(slideInterval, slides.length > 1);
-  const offer = offers[0];
-
+// The 65 / 35 frame: section, page container and the two-column grid. The columns are passed in
+// so the home and /pro pages can mount the slideshow and the offer card as two separately
+// editable Makeswift components.
+export function HeroSplitFrame({
+  left,
+  right,
+  className,
+}: {
+  left: React.ReactNode;
+  right?: React.ReactNode;
+  className?: string;
+}) {
   return (
     <section className={clsx('@container', className)}>
       {/* The hero alone sits on the nav card's edges (not the logo gutter the rest of the page
           uses), so the banner and the floating nav read as one block. */}
       <div className="mx-auto max-w-screen-2xl px-4 pb-2 pt-3 @xl:px-6 @4xl:px-8">
         <div className="grid gap-3.5 @3xl:grid-cols-[65fr_35fr]">
-          {/* Left: photo slideshow */}
-          <div
-            className="relative h-[325px] overflow-hidden rounded-3xl bg-contrast-100 @xl:h-[320px] @3xl:h-[350px]"
-            onBlur={photos.resume}
-            onFocus={photos.suspend}
-            onMouseEnter={photos.suspend}
-            onMouseLeave={photos.resume}
-          >
-            <div className="h-full overflow-hidden" ref={photos.ref}>
-              <div className="flex h-full">
-                {slides.map((slide, index) => {
-                  // Only the first slide is the page's h1; the others are h2 so the page keeps one.
-                  const Heading = index === 0 ? 'h1' : 'h2';
-                  const content = (
-                    <>
-                      {slide.image?.src ? (
-                        <>
-                          <Image
-                            alt={slide.image.alt}
-                            className={clsx(
-                              'object-cover',
-                              // A phone photo, when supplied, replaces this one below @xl.
-                              Boolean(slide.mobileImage?.src) && 'hidden @xl:block',
-                              // On phones the anchor eases toward the centre so the subject isn't cut off at the edge.
-                              slide.imagePosition === 'left' && 'object-[35%_50%] @xl:object-left',
-                              slide.imagePosition === 'right' && 'object-right',
-                            )}
-                            fetchPriority={index === 0 ? 'high' : undefined}
-                            fill
-                            preload={index === 0}
-                            sizes="(min-width: 56rem) 65vw, 100vw"
-                            src={slide.image.src}
-                          />
-                          {Boolean(slide.mobileImage?.src) && slide.mobileImage != null && (
-                            <Image
-                              alt={slide.mobileImage.alt}
-                              className="object-cover @xl:hidden"
-                              fetchPriority={index === 0 ? 'high' : undefined}
-                              fill
-                              preload={index === 0}
-                              sizes="100vw"
-                              src={slide.mobileImage.src}
-                            />
-                          )}
-                        </>
-                      ) : (
-                        <div
-                          aria-hidden
-                          className="flex h-full w-full items-center justify-center bg-neutral-600 p-6 text-center text-sm text-white/70"
-                        >
-                          Photo: {slide.image?.alt ?? 'kitchen'}
-                        </div>
-                      )}
-                      {/* Bottom row: headline left, button right. No tint here — any darkening for
-                          legibility is baked into the photo itself. The button is a styled span
-                          because the whole slide is already the link. */}
-                      <div
-                        className={clsx(
-                          'absolute inset-x-0 px-4 @xl:px-8',
-                          slide.textPosition === 'top'
-                            ? 'top-0 pb-10 pt-5 @xl:pt-7'
-                            : 'bottom-0 pb-5 pt-16 @xl:pb-8',
-                        )}
-                      >
-                        <div
-                          className={clsx(
-                            'flex gap-x-2 gap-y-3 @xl:gap-x-6',
-                            slide.textPosition === 'top'
-                              ? 'flex-col items-start pr-28 @xl:pr-36'
-                              : 'flex-wrap items-end justify-between',
-                          )}
-                        >
-                          <div className="max-w-xl">
-                            {Boolean(slide.kicker) && (
-                              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-white/70 [text-shadow:0_1px_2px_rgb(0_0_0/0.35),0_2px_14px_rgb(0_0_0/0.25)] @xl:text-xs">
-                                {slide.kicker}
-                              </p>
-                            )}
-                            <Heading
-                              className={clsx(
-                                'm-0 font-heading text-[28px] font-bold leading-[1.05] text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.35),0_2px_14px_rgb(0_0_0/0.25)]',
-                                // Top-left copy shares the frame with the photo's subject, so a step smaller.
-                                slide.textPosition === 'top'
-                                  ? '@xl:text-2xl @4xl:text-[27px]'
-                                  : '@xl:text-3xl @4xl:text-[2.5rem]',
-                              )}
-                            >
-                              {slide.title.split('\n').map((line, lineIndex) => (
-                                <Fragment key={lineIndex}>
-                                  {lineIndex > 0 && (
-                                    <>
-                                      {' '}
-                                      <br />
-                                    </>
-                                  )}
-                                  {line}
-                                </Fragment>
-                              ))}
-                            </Heading>
-                          </div>
-                          {slide.showCta !== false &&
-                            Boolean(slide.ctaLabel) &&
-                            Boolean(slide.href) && (
-                              <span
-                                className={clsx(
-                                  CTA_BASE,
-                                  'shrink-0',
-                                  CTA_COLOR[slide.ctaColor ?? 'red'],
-                                )}
-                              >
-                                {slide.ctaLabel}
-                              </span>
-                            )}
-                        </div>
-                      </div>
-                    </>
-                  );
-
-                  return (
-                    <div className="relative h-full min-w-0 shrink-0 grow-0 basis-full" key={index}>
-                      {slide.href ? (
-                        <Link className="block h-full" href={slide.href}>
-                          {content}
-                        </Link>
-                      ) : (
-                        <div className="block h-full">{content}</div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            <SlideControls
-              count={photos.count}
-              held={photos.held}
-              interval={photos.interval}
-              onSelect={photos.goTo}
-              onToggle={photos.toggle}
-              playCount={photos.playCount}
-              playing={photos.playing}
-              selected={photos.selected}
-            />
-          </div>
-
-          {/* Right: the offer card, stationary */}
-          {/* Auto height on phones (the offer copy + button set it); fixed heights from @xl. */}
-          {offer && (
-            <div
-              className={clsx(
-                'relative h-auto overflow-hidden rounded-3xl @xl:h-[320px] @3xl:h-[350px]',
-                offer.image
-                  ? 'min-h-[240px] bg-contrast-100 text-white'
-                  : 'border border-contrast-100 bg-[#f9fafd]',
-              )}
-            >
-              {offer.image && (
-                <Image
-                  alt={offer.image.alt}
-                  className="object-cover"
-                  fill
-                  preload
-                  sizes="(min-width: 56rem) 35vw, 100vw"
-                  src={offer.image.src}
-                />
-              )}
-              {/* Eyebrow top-left; headline and line bottom-left; button bottom-right. Bottom
-                  padding matches the photo banner's (@xl:pb-8) so both buttons sit on one line
-                  across the two banners. No scrim: any darkening is baked into the photo. */}
-              <div className="relative flex h-full flex-col p-6 pb-8 @xl:p-8 @xl:pb-8">
-                <p className="self-start rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)] ring-1 ring-contrast-100">
-                  {offer.kicker}
-                </p>
-                <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-6">
-                  <div className="max-w-[30ch]">
-                    <p
-                      className={clsx(
-                        'font-heading text-xl font-bold leading-[1.1] @xl:text-2xl',
-                        offer.image && '[text-shadow:0_1px_2px_rgb(0_0_0/0.35)]',
-                      )}
-                    >
-                      {offer.headline.split('\n').map((line, lineIndex) => (
-                        <Fragment key={lineIndex}>
-                          {lineIndex > 0 && (
-                            <>
-                              {' '}
-                              <br />
-                            </>
-                          )}
-                          {line}
-                        </Fragment>
-                      ))}
-                    </p>
-                    {Boolean(offer.description) && (
-                      <p
-                        className={clsx(
-                          'mt-2 text-sm',
-                          offer.image ? 'text-white' : 'text-contrast-500',
-                        )}
-                      >
-                        {offer.description}
-                      </p>
-                    )}
-                  </div>
-                  {offer.showCta !== false && (
-                    <Link
-                      className={clsx(CTA_BASE, CTA_COLOR[offer.ctaColor ?? 'white'])}
-                      href={offer.href}
-                    >
-                      {offer.ctaLabel ?? 'See the offer'}
-                    </Link>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
+          {left}
+          {right}
         </div>
       </div>
     </section>
+  );
+}
+
+function HeadlineLines({ text }: { text: string }) {
+  return text.split('\n').map((line, lineIndex) => (
+    <Fragment key={lineIndex}>
+      {lineIndex > 0 && (
+        <>
+          {' '}
+          <br />
+        </>
+      )}
+      {line}
+    </Fragment>
+  ));
+}
+
+interface SlideshowProps {
+  slides: HeroSlide[];
+  /** Photo rotation, ms (8 s: three slides, headline and button only). */
+  slideInterval?: number;
+  className?: string;
+}
+
+// Left column: the rotating photo slideshow with a two-line headline bottom-left.
+export function HeroSlideshow({ slides, slideInterval = 8000, className }: SlideshowProps) {
+  const photos = useRotator(slideInterval, slides.length > 1);
+
+  return (
+    <div
+      className={clsx(
+        'relative h-[325px] overflow-hidden rounded-3xl bg-contrast-100 @xl:h-[320px] @3xl:h-[350px]',
+        className,
+      )}
+      onBlur={photos.resume}
+      onFocus={photos.suspend}
+      onMouseEnter={photos.suspend}
+      onMouseLeave={photos.resume}
+    >
+      <div className="h-full overflow-hidden" ref={photos.ref}>
+        <div className="flex h-full">
+          {slides.map((slide, index) => {
+            // Only the first slide is the page's h1; the others are h2 so the page keeps one.
+            const Heading = index === 0 ? 'h1' : 'h2';
+            const content = (
+              <>
+                {slide.image?.src ? (
+                  <>
+                    <Image
+                      alt={slide.image.alt}
+                      className={clsx(
+                        'object-cover',
+                        // A phone photo, when supplied, replaces this one below @xl.
+                        Boolean(slide.mobileImage?.src) && 'hidden @xl:block',
+                        // On phones the anchor eases toward the centre so the subject isn't cut off at the edge.
+                        slide.imagePosition === 'left' && 'object-[35%_50%] @xl:object-left',
+                        slide.imagePosition === 'right' && 'object-right',
+                      )}
+                      fetchPriority={index === 0 ? 'high' : undefined}
+                      fill
+                      preload={index === 0}
+                      sizes="(min-width: 56rem) 65vw, 100vw"
+                      src={slide.image.src}
+                    />
+                    {Boolean(slide.mobileImage?.src) && slide.mobileImage != null && (
+                      <Image
+                        alt={slide.mobileImage.alt}
+                        className="object-cover @xl:hidden"
+                        fetchPriority={index === 0 ? 'high' : undefined}
+                        fill
+                        preload={index === 0}
+                        sizes="100vw"
+                        src={slide.mobileImage.src}
+                      />
+                    )}
+                  </>
+                ) : (
+                  <div
+                    aria-hidden
+                    className="flex h-full w-full items-center justify-center bg-neutral-600 p-6 text-center text-sm text-white/70"
+                  >
+                    Photo: {slide.image?.alt ?? 'kitchen'}
+                  </div>
+                )}
+                {/* Bottom row: headline left, button right. No tint here — any darkening for
+                    legibility is baked into the photo itself. The button is a styled span
+                    because the whole slide is already the link. */}
+                <div
+                  className={clsx(
+                    'absolute inset-x-0 px-4 @xl:px-8',
+                    slide.textPosition === 'top'
+                      ? 'top-0 pb-10 pt-5 @xl:pt-7'
+                      : 'bottom-0 pb-5 pt-16 @xl:pb-8',
+                  )}
+                >
+                  <div
+                    className={clsx(
+                      'flex gap-x-2 gap-y-3 @xl:gap-x-6',
+                      slide.textPosition === 'top'
+                        ? 'flex-col items-start pr-28 @xl:pr-36'
+                        : 'flex-wrap items-end justify-between',
+                    )}
+                  >
+                    <div className="max-w-xl">
+                      {Boolean(slide.kicker) && (
+                        <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-white/70 [text-shadow:0_1px_2px_rgb(0_0_0/0.35),0_2px_14px_rgb(0_0_0/0.25)] @xl:text-xs">
+                          {slide.kicker}
+                        </p>
+                      )}
+                      <Heading
+                        className={clsx(
+                          'm-0 font-heading text-[28px] font-bold leading-[1.05] text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.35),0_2px_14px_rgb(0_0_0/0.25)]',
+                          // Top-left copy shares the frame with the photo's subject, so a step smaller.
+                          slide.textPosition === 'top'
+                            ? '@xl:text-2xl @4xl:text-[27px]'
+                            : '@xl:text-3xl @4xl:text-[2.5rem]',
+                        )}
+                      >
+                        <HeadlineLines text={slide.title} />
+                      </Heading>
+                    </div>
+                    {slide.showCta !== false && Boolean(slide.ctaLabel) && Boolean(slide.href) && (
+                      <span
+                        className={clsx(CTA_BASE, 'shrink-0', CTA_COLOR[slide.ctaColor ?? 'red'])}
+                      >
+                        {slide.ctaLabel}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </>
+            );
+
+            return (
+              <div className="relative h-full min-w-0 shrink-0 grow-0 basis-full" key={index}>
+                {slide.href ? (
+                  <Link className="block h-full" href={slide.href}>
+                    {content}
+                  </Link>
+                ) : (
+                  <div className="block h-full">{content}</div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <SlideControls
+        count={photos.count}
+        held={photos.held}
+        interval={photos.interval}
+        onSelect={photos.goTo}
+        onToggle={photos.toggle}
+        playCount={photos.playCount}
+        playing={photos.playing}
+        selected={photos.selected}
+      />
+    </div>
+  );
+}
+
+// Right column: one stationary offer card, so the offer is always readable while the photos move.
+// Auto height on phones (the offer copy + button set it); fixed heights from @xl.
+export function HeroOfferCard({ offer, className }: { offer: HeroOffer; className?: string }) {
+  return (
+    <div
+      className={clsx(
+        'relative h-auto overflow-hidden rounded-3xl @xl:h-[320px] @3xl:h-[350px]',
+        offer.image
+          ? 'min-h-[240px] bg-contrast-100 text-white'
+          : 'border border-contrast-100 bg-[#f9fafd]',
+        className,
+      )}
+    >
+      {offer.image && (
+        <Image
+          alt={offer.image.alt}
+          className="object-cover"
+          fill
+          preload
+          sizes="(min-width: 56rem) 35vw, 100vw"
+          src={offer.image.src}
+        />
+      )}
+      {/* Eyebrow top-left; headline and line bottom-left; button bottom-right. Bottom
+          padding matches the photo banner's (@xl:pb-8) so both buttons sit on one line
+          across the two banners. No scrim: any darkening is baked into the photo. */}
+      <div className="relative flex h-full flex-col p-6 pb-8 @xl:p-8 @xl:pb-8">
+        <p className="self-start rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)] ring-1 ring-contrast-100">
+          {offer.kicker}
+        </p>
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-6">
+          <div className="max-w-[30ch]">
+            <p
+              className={clsx(
+                'font-heading text-xl font-bold leading-[1.1] @xl:text-2xl',
+                offer.image && '[text-shadow:0_1px_2px_rgb(0_0_0/0.35)]',
+              )}
+            >
+              <HeadlineLines text={offer.headline} />
+            </p>
+            {Boolean(offer.description) && (
+              <p className={clsx('mt-2 text-sm', offer.image ? 'text-white' : 'text-contrast-500')}>
+                {offer.description}
+              </p>
+            )}
+          </div>
+          {offer.showCta !== false && (
+            <Link
+              className={clsx(CTA_BASE, CTA_COLOR[offer.ctaColor ?? 'white'])}
+              href={offer.href}
+            >
+              {offer.ctaLabel ?? 'See the offer'}
+            </Link>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface Props {
+  slides: HeroSlide[];
+  /** The offer card is stationary: the first offer is shown, so it is always on screen. */
+  offers: HeroOffer[];
+  slideInterval?: number;
+  className?: string;
+}
+
+// Home hero, 65 / 35: a rotating photo slideshow beside one stationary offer card. One moving
+// thing on the screen; the offer is always readable. (Pages mount the two halves separately via
+// HeroSplitFrame so each is its own Makeswift component.)
+export function HomeHeroSplit({ slides, offers, slideInterval = 8000, className }: Props) {
+  const offer = offers[0];
+
+  return (
+    <HeroSplitFrame
+      className={className}
+      left={<HeroSlideshow slideInterval={slideInterval} slides={slides} />}
+      right={offer ? <HeroOfferCard offer={offer} /> : undefined}
+    />
   );
 }
