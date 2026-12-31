@@ -1,0 +1,219 @@
+{
+ "id": 10,
+ "name": "MCR Customer Group",
+ "category_access": {
+  "type": "specific",
+  "categories": [
+   137,
+   138,
+   140,
+   141,
+   142,
+   143,
+   144,
+   145,
+   146,
+   147,
+   326,
+   329
+  ]
+ },
+ "discount_rules": [
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "20.6200",
+   "product_id": "28539"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "20.6200",
+   "product_id": "28534"
+  },
+  {
+   "type": "product",
+   "method": "fixed",
+   "amount": "605.0000",
+   "product_id": "28541"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28527"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28520"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "13.1600",
+   "product_id": "28486"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.9500",
+   "product_id": "28528"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "17.1600",
+   "product_id": "28502"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.7900",
+   "product_id": "28526"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "20.8100",
+   "product_id": "28512"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "17.3200",
+   "product_id": "28511"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.7900",
+   "product_id": "28522"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "15.2700",
+   "product_id": "28508"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.7600",
+   "product_id": "28500"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "19.7100",
+   "product_id": "28516"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28514"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "17.9700",
+   "product_id": "28513"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "29.9800",
+   "product_id": "28490"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50168"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "14.8500",
+   "product_id": "50161"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50561"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.7700",
+   "product_id": "50558"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "17.8800",
+   "product_id": "28537"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.7300",
+   "product_id": "28524"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28530"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "17.9700",
+   "product_id": "28515"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "10.9500",
+   "product_id": "28493"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "12.1100",
+   "product_id": "28494"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "11.3600",
+   "product_id": "28495"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "11.3600",
+   "product_id": "28496"
+  },
+  {
+   "type": "product",
+   "method": "fixed",
+   "amount": "520.0000",
+   "product_id": "50201"
+  },
+  {
+   "type": "product",
+   "method": "fixed",
+   "amount": "390.0000",
+   "product_id": "61390"
+  }
+ ],
+ "date_created": null,
+ "date_modified": "2025-10-16 14:18:36",
+ "is_group_for_guests": false,
+ "is_default": false
+}

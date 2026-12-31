@@ -47,6 +47,10 @@ export interface CategorySeo {
   programs?: { assembled: ProgramSeo; rta: ProgramSeo };
 }
 
+// Hidden per-program children (Avon > Assembled, …/assembled-pricing/) exist only so customer-group
+// discount rules can target one program; they have no page (scripts/live/create-program-subcategories.py).
+const isPricingOnly = (path: string) => path.endsWith('-pricing/');
+
 // Every category in the storefront's tree (the one holding the Cabinets parent), ordered by URL so
 // subcategories sit under their parent.
 export async function listSeoCategories(): Promise<SeoCategory[]> {
@@ -60,7 +64,7 @@ export async function listSeoCategories(): Promise<SeoCategory[]> {
       depth: (row.url?.path ?? '').split('/').filter(Boolean).length,
       isCabinetCollection: row.parent_id === CABINETS_PARENT_CATEGORY_ID,
     }))
-    .filter((row) => row.path !== '')
+    .filter((row) => row.path !== '' && !isPricingOnly(row.path))
     .sort((a, b) => a.path.localeCompare(b.path));
 }
 

@@ -1,0 +1,146 @@
+{
+ "id": 27,
+ "name": "ESP MF2CAR",
+ "category_access": {
+  "type": "specific",
+  "categories": [
+   21,
+   22,
+   30,
+   39,
+   40,
+   52,
+   59,
+   66,
+   74,
+   81,
+   86,
+   88,
+   90,
+   92,
+   136,
+   275,
+   290,
+   430,
+   433,
+   436,
+   439,
+   440,
+   441,
+   442,
+   443,
+   446,
+   447,
+   450,
+   451,
+   455,
+   458,
+   521,
+   522,
+   523,
+   612
+  ]
+ },
+ "discount_rules": [
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "450"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "433"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "430"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "436"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "446"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "447"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "439"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "440"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "451"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "441"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "455"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "442"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "443"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "612"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "11.6500",
+   "category_id": "22"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "38.6200",
+   "category_id": "458"
+  }
+ ],
+ "date_created": "2024-04-12 11:31:31",
+ "date_modified": "2025-10-14 15:30:18",
+ "is_group_for_guests": false,
+ "is_default": false
+}

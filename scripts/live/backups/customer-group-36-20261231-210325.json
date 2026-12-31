@@ -1,0 +1,709 @@
+{
+ "id": 36,
+ "name": "Appliance Level 2 + ESP MF2CAR",
+ "category_access": {
+  "type": "all"
+ },
+ "discount_rules": [
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28494"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61401"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50187"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61672"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61695"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50147"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28500"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61389"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61603"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28508"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61605"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50195"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28521"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61396"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50144"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50605"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50637"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50561"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28546"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50565"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61385"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61735"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61386"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61429"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61397"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61693"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61635"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61636"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61766"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61658"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50632"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61578"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28531"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28528"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61784"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "13.6400",
+   "product_id": "49291"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50193"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50223"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "13.6400",
+   "product_id": "61569"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28497"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50149"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50214"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61622"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61392"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61620"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61768"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61593"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28503"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61788"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61646"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61623"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61648"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50141"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28506"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61780"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61732"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61764"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50219"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "57499"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50543"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61594"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61719"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61726"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28522"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50150"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61575"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61791"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61723"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61744"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61745"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61761"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61717"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28523"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28527"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28524"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50142"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61382"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50550"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61687"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61692"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "28537"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50168"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50166"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61691"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61670"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61678"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "50152"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61673"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61637"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61730"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61720"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61743"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61734"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61398"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61737"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61739"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "30.0000",
+   "category_id": "322"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "450"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "433"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "430"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "436"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "446"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "447"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "439"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "440"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "451"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "441"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "455"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "442"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "443"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "34.0000",
+   "category_id": "612"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61830"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61832"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61556"
+  },
+  {
+   "type": "product",
+   "method": "percent",
+   "amount": "18.8300",
+   "product_id": "61557"
+  },
+  {
+   "type": "category",
+   "method": "percent",
+   "amount": "11.6500",
+   "category_id": "22"
+  }
+ ],
+ "date_created": "2024-06-12 18:10:36",
+ "date_modified": "2026-06-10 11:02:36",
+ "is_group_for_guests": false,
+ "is_default": false
+}
