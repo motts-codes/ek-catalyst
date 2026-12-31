@@ -1,18 +1,14 @@
 import 'server-only';
 
-import {
-  parseSeoContent,
-  parseSeoH1,
-  type SeoBlock,
-  type SeoContent,
-} from '~/lib/category/category-seo';
+import { parseSeoContent, type SeoBlock, type SeoContent } from '~/lib/category/category-seo';
 
 import { CABINETS_PARENT_CATEGORY_ID } from './collection-shape-const';
 import { listCategoryTree, listMetafields, upsertMetafield } from './metafields-api';
 
 // The "About <category>" copy at the foot of every category page: the `seo.content` metafield
-// ({ headline, blocks }) plus the `seo.h1` keyword heading, both owned by the SEO team. Seeded
-// from their sheet by scripts; edited here so they no longer need a developer for a wording change.
+// ({ headline, blocks }), owned by the SEO team. Seeded from their sheet by scripts; edited here so
+// they no longer need a developer for a wording change. (The page h1 / kicker is edited in
+// Makeswift's Category / Hero, not here.)
 
 export interface SeoCategory {
   id: number;
@@ -22,7 +18,6 @@ export interface SeoCategory {
 }
 
 export interface CategorySeo {
-  h1: string;
   headline: string;
   blocks: SeoBlock[];
 }
@@ -51,14 +46,13 @@ export async function readCategorySeo(categoryId: number): Promise<CategorySeo> 
   const content: SeoContent | null = parseSeoContent(edges);
 
   return {
-    h1: parseSeoH1(edges) ?? '',
     headline: content?.headline ?? '',
     blocks: content?.blocks ?? [],
   };
 }
 
 // Drops empty blocks and empty bullet items; an empty section clears the metafield so the page
-// hides the band. The h1 is plain text; blank = the BigCommerce category name.
+// hides the band.
 export function cleanCategorySeo(data: CategorySeo): CategorySeo {
   const blocks = data.blocks
     .map((block): SeoBlock | null => {
@@ -74,7 +68,7 @@ export function cleanCategorySeo(data: CategorySeo): CategorySeo {
     })
     .filter((block): block is SeoBlock => block !== null);
 
-  return { h1: data.h1.trim(), headline: data.headline.trim(), blocks };
+  return { headline: data.headline.trim(), blocks };
 }
 
 export async function writeCategorySeo(categoryId: number, data: CategorySeo): Promise<void> {
@@ -89,5 +83,4 @@ export async function writeCategorySeo(categoryId: number, data: CategorySeo): P
       ? JSON.stringify({ headline: clean.headline, blocks: clean.blocks })
       : '',
   );
-  await upsertMetafield('categories', categoryId, 'seo', 'h1', clean.h1);
 }

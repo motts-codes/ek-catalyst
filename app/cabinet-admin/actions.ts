@@ -237,7 +237,7 @@ export async function saveClosuresAction(closures: ShowroomClosure[]): Promise<A
   }
 }
 
-// Save a category's SEO copy (seo.content + seo.h1). Every category page is rendered from the
+// Save a category's SEO copy (seo.content). Every category page is rendered from the
 // same route, so the whole route is revalidated; pages regenerate on their next visit.
 export async function saveCategorySeoAction(
   categoryId: number,

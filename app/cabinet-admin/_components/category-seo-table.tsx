@@ -6,8 +6,8 @@ export function CategorySeoTable({ rows }: { rows: SeoCategory[] }) {
     <div>
       <h1 className="mb-1 text-2xl font-semibold">Category SEO copy</h1>
       <p className="mb-4 max-w-2xl text-sm text-gray-500">
-        The &ldquo;About &hellip;&rdquo; section at the foot of each category page, and the
-        page&apos;s keyword heading. Subcategories are listed under their parent.
+        The &ldquo;About &hellip;&rdquo; section at the foot of each category page. Subcategories
+        are listed under their parent.
       </p>
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
         <table className="w-full text-left text-sm">

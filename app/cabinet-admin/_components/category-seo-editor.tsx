@@ -31,8 +31,8 @@ function withType(block: SeoBlock, type: SeoBlock['type']): SeoBlock {
   return type === 'ul' ? { type: 'ul', items: text.split('\n') } : { type, text };
 }
 
-// The "About <category>" copy at the foot of one category page: keyword h1, headline, then blocks
-// (paragraphs, subheadings, bullet lists) in order.
+// The "About <category>" copy at the foot of one category page: headline, then blocks
+// (paragraphs, subheadings, bullet lists) in order. The page h1 lives in Makeswift, not here.
 export function CategorySeoEditor({
   category,
   initial,
@@ -85,16 +85,11 @@ export function CategorySeoEditor({
       </a>
       <h1 className="mb-1 text-2xl font-semibold">{category.name}</h1>
       <p className="mb-5 max-w-2xl text-sm text-gray-500">
-        {category.path} &middot; the &ldquo;About &hellip;&rdquo; section at the foot of the page
-        and its keyword heading. The page updates within a minute of saving.
+        {category.path} &middot; the &ldquo;About &hellip;&rdquo; section at the foot of the page.
+        The page updates within a minute of saving.
       </p>
 
       <section className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-        <Field
-          label="Page heading (h1). Blank = the BigCommerce category name."
-          onChange={(v) => setData((d) => ({ ...d, h1: v }))}
-          value={data.h1}
-        />
         <Field
           label="Section headline (under the “About …” kicker)"
           onChange={(v) => setData((d) => ({ ...d, headline: v }))}
