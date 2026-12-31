@@ -17,6 +17,7 @@ import { MSCategoryHero } from './hero';
 import { MSCategoryPoints } from './points';
 import { MSCategoryTiles } from './tiles';
 
+// Every icon the points row can draw (CategoryPointIcon in lib/category/category-content.ts).
 const ICON_OPTIONS = [
   { value: 'stock', label: 'In stock (box)' },
   { value: 'truck', label: 'Shipping (truck)' },
@@ -24,6 +25,10 @@ const ICON_OPTIONS = [
   { value: 'pickup', label: 'Pickup (pin)' },
   { value: 'clock', label: 'Time (clock)' },
   { value: 'price', label: 'Price (dollar)' },
+  { value: 'tag', label: 'Offer (tag)' },
+  { value: 'gift', label: 'Gift (box with bow)' },
+  { value: 'phone', label: 'Call (phone)' },
+  { value: 'zap', label: 'Fast (lightning)' },
 ] as const;
 
 // The category page header is three components so each part is edited on its own: the red hero,
