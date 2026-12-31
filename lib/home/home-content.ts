@@ -76,16 +76,26 @@ export const HERO_SLIDES: HeroSlide[] = [
 
 // One stationary card beside the slides. Only the first entry is rendered (the right side no
 // longer rotates), so keep this list to the live offer.
+// Jan 2027: the Free Closet offer starts 4 Jan. Until midnight Eastern that day the card is a
+// teaser (the appliance photo under a satin cloth, with a live countdown); then it shows the
+// offer below by itself. Offer copy drafted from Promotion #2743; confirm with EK before 4 Jan.
 export const HERO_OFFERS: HeroOffer[] = [
   {
     kicker: 'Kitchens @$299/month',
-    headline: 'FREE APPLIANCE\nwith every kitchen',
-    description: '+ up to 4 Bonus gifts: Roll-out trays, organizers, handle, faucet',
-    href: '/offers-free-appliance',
+    headline: 'FREE CLOSET\nwith every kitchen',
+    description: 'A $195 to $505 closet credit with Star or Euro Max kitchens from $2,000.',
+    href: '/promotions',
     ctaLabel: 'View offer',
-    image: {
-      src: '/images/home/offers/free-appliance.webp',
-      alt: 'A stainless-steel refrigerator and gas range, each tied with a red gift bow',
+    teaser: {
+      until: '2027-01-04T00:00:00-05:00',
+      headline: 'EXCITING OFFER\nrevealing soon',
+      description: 'Something new unwraps on January 4.',
+      image: {
+        src: '/images/home/offers/offer-reveal-satin.webp',
+        alt: 'A gift hidden under a red satin cloth, gold confetti falling around it',
+      },
+      href: '/promotions',
+      ctaLabel: 'See current offers',
     },
   },
 ];

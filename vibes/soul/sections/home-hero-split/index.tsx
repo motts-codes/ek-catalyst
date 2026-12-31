@@ -58,6 +58,24 @@ export interface HeroOffer {
    * (about 510×350 at 1×; double for retina).
    */
   image?: { src: string; alt: string };
+  /**
+   * Optional scheduled teaser. Until `until` the card shows the teaser's copy and photo with a live
+   * countdown; from that moment it shows the offer itself, with no deploy in between.
+   */
+  teaser?: HeroOfferTeaser;
+}
+
+export interface HeroOfferTeaser {
+  /** ISO time with its offset, e.g. 2027-01-04T00:00:00-05:00 (midnight Eastern). */
+  until: string;
+  headline: string;
+  description?: string;
+  image?: { src: string; alt: string };
+  /** Defaults to the offer's own link, button and colour. */
+  href?: string;
+  ctaLabel?: string;
+  showCta?: boolean;
+  ctaColor?: HeroCtaColor;
 }
 
 // Slightly smaller on phones so headline + button share one row at 390px wide.
@@ -430,27 +448,128 @@ export function HeroSlideshow({ slides, slideInterval = 8000, className }: Slide
   );
 }
 
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+interface CountdownParts {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
+
+function countdownParts(ms: number): CountdownParts {
+  const left = Math.max(0, ms);
+
+  return {
+    days: Math.floor(left / DAY),
+    hours: Math.floor((left % DAY) / HOUR),
+    minutes: Math.floor((left % HOUR) / MINUTE),
+    seconds: Math.floor((left % MINUTE) / SECOND),
+  };
+}
+
+// Time left until the teaser's reveal, ticking once a second while it is live; null once the
+// moment has passed (or with no teaser). Server and client each start from their own clock, so
+// only the digits can differ at hydration (suppressed on the digit spans); the home page renders
+// per request, so the teaser/offer choice itself matches.
+function useTeaserCountdown(teaser?: HeroOfferTeaser): CountdownParts | null {
+  const until = teaser ? Date.parse(teaser.until) : Number.NaN;
+  const [now, setNow] = useState(() => Date.now());
+  const active = Number.isFinite(until) && now < until;
+
+  useEffect(() => {
+    if (!active) return undefined;
+
+    const timer = window.setInterval(() => setNow(Date.now()), SECOND);
+
+    return () => window.clearInterval(timer);
+  }, [active]);
+
+  return active ? countdownParts(until - now) : null;
+}
+
+const COUNTDOWN_UNITS: ReadonlyArray<[keyof CountdownParts, string]> = [
+  ['days', 'Days'],
+  ['hours', 'Hrs'],
+  ['minutes', 'Min'],
+  ['seconds', 'Sec'],
+];
+
+// Four small tiles (days, hours, minutes, seconds) under the teaser headline. Screen readers get
+// one sentence instead of four ticking numbers.
+function CountdownRow({ parts, onPhoto }: { parts: CountdownParts; onPhoto: boolean }) {
+  return (
+    <p className="mt-3 flex gap-2 @xl:gap-2.5">
+      <span className="sr-only">
+        {`Revealed in ${parts.days} days, ${parts.hours} hours and ${parts.minutes} minutes.`}
+      </span>
+      {COUNTDOWN_UNITS.map(([key, label]) => (
+        <span
+          aria-hidden
+          className={clsx(
+            'flex min-w-11 flex-col items-center rounded-xl px-2 py-1.5 ring-1',
+            onPhoto
+              ? 'bg-white/15 ring-white/30 backdrop-blur-sm'
+              : 'bg-white text-foreground ring-contrast-100',
+          )}
+          key={key}
+        >
+          <span
+            className="font-heading text-xl font-bold tabular-nums leading-none @xl:text-2xl"
+            suppressHydrationWarning
+          >
+            {String(parts[key]).padStart(2, '0')}
+          </span>
+          <span className="mt-1 text-[10px] font-semibold uppercase tracking-wide opacity-90">
+            {label}
+          </span>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+// The teaser wears the offer's kicker, link and button colour unless it brings its own.
+function teaserFace(offer: HeroOffer, teaser: HeroOfferTeaser): HeroOffer {
+  return {
+    kicker: offer.kicker,
+    headline: teaser.headline,
+    description: teaser.description,
+    href: teaser.href ?? offer.href,
+    ctaLabel: teaser.ctaLabel ?? offer.ctaLabel,
+    showCta: teaser.showCta ?? offer.showCta,
+    ctaColor: teaser.ctaColor ?? offer.ctaColor,
+    image: teaser.image ?? offer.image,
+  };
+}
+
 // Right column: one stationary offer card, so the offer is always readable while the photos move.
 // Auto height on phones (the offer copy + button set it); fixed heights from @xl.
 export function HeroOfferCard({ offer, className }: { offer: HeroOffer; className?: string }) {
+  const countdown = useTeaserCountdown(offer.teaser);
+  const face = countdown && offer.teaser ? teaserFace(offer, offer.teaser) : offer;
+
   return (
     <div
       className={clsx(
         'relative h-auto overflow-hidden rounded-3xl @xl:h-[320px] @3xl:h-[350px]',
-        offer.image
+        face.image
           ? 'min-h-[240px] bg-contrast-100 text-white'
           : 'border border-contrast-100 bg-[#f9fafd]',
         className,
       )}
     >
-      {offer.image && (
+      {face.image && (
         <Image
-          alt={offer.image.alt}
+          alt={face.image.alt}
           className="object-cover"
           fill
           preload
           sizes="(min-width: 56rem) 35vw, 100vw"
-          src={offer.image.src}
+          src={face.image.src}
         />
       )}
       {/* Eyebrow top-left; headline and line bottom-left; button bottom-right. Bottom
@@ -458,30 +577,28 @@ export function HeroOfferCard({ offer, className }: { offer: HeroOffer; classNam
           across the two banners. No scrim: any darkening is baked into the photo. */}
       <div className="relative flex h-full flex-col p-6 pb-8 @xl:p-8 @xl:pb-8">
         <p className="self-start rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--button-primary-background,#d90716)] ring-1 ring-contrast-100">
-          {offer.kicker}
+          {face.kicker}
         </p>
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-6">
           <div className="max-w-[30ch]">
             <p
               className={clsx(
                 'font-heading text-xl font-bold leading-[1.1] @xl:text-2xl',
-                offer.image && '[text-shadow:0_1px_2px_rgb(0_0_0/0.35)]',
+                face.image && '[text-shadow:0_1px_2px_rgb(0_0_0/0.35)]',
               )}
             >
-              <HeadlineLines text={offer.headline} />
+              <HeadlineLines text={face.headline} />
             </p>
-            {Boolean(offer.description) && (
-              <p className={clsx('mt-2 text-sm', offer.image ? 'text-white' : 'text-contrast-500')}>
-                {offer.description}
+            {Boolean(face.description) && (
+              <p className={clsx('mt-2 text-sm', face.image ? 'text-white' : 'text-contrast-500')}>
+                {face.description}
               </p>
             )}
+            {countdown && <CountdownRow onPhoto={Boolean(face.image)} parts={countdown} />}
           </div>
-          {offer.showCta !== false && (
-            <Link
-              className={clsx(CTA_BASE, CTA_COLOR[offer.ctaColor ?? 'white'])}
-              href={offer.href}
-            >
-              {offer.ctaLabel ?? 'See the offer'}
+          {face.showCta !== false && (
+            <Link className={clsx(CTA_BASE, CTA_COLOR[face.ctaColor ?? 'white'])} href={face.href}>
+              {face.ctaLabel ?? 'See the offer'}
             </Link>
           )}
         </div>

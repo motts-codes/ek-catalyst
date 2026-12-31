@@ -39,5 +39,9 @@ runtime.registerComponent(MSHomeHeroOffer, {
         { value: 'black', label: 'Black' },
       ],
     }),
+    skipTeaser: Checkbox({
+      label: 'Skip the scheduled teaser countdown (show the offer now)',
+      defaultValue: false,
+    }),
   },
 });

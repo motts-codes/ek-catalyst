@@ -17,6 +17,7 @@ interface Props {
   showCta: boolean;
   ctaLabel?: string;
   ctaColor?: HeroCtaColor;
+  skipTeaser?: boolean;
 }
 
 // The hero's right column: one offer card. Every field is optional and falls back to the page's
@@ -32,6 +33,7 @@ export function MSHomeHeroOffer({
   showCta,
   ctaLabel,
   ctaColor,
+  skipTeaser,
 }: Props) {
   const defaults = useSectionDefaults();
   const base = defaults.offers?.[0] ?? HERO_OFFERS[0];
@@ -54,6 +56,9 @@ export function MSHomeHeroOffer({
         ctaLabel: ctaLabel || base.ctaLabel,
         showCta,
         ctaColor: ctaColor ?? base.ctaColor,
+        // A scheduled teaser (countdown to the next offer) is code-owned: the fields above are
+        // the offer it reveals. The builder can only switch the teaser off early.
+        teaser: skipTeaser ? undefined : base.teaser,
       }}
     />
   );
