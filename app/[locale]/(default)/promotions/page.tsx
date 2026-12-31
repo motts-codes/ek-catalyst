@@ -11,27 +11,9 @@ export const metadata: Metadata = pageMeta('/promotions');
 const DEC = 'Until December 31, 2026';
 const BANNERS = '/images/offers/banners';
 
-// The six current offers (Dec 2026 artwork), each as EK's banner in a card that links to its
+// The five current offers (Dec 2026 artwork; the free-appliance offer ended 31 Dec 2026), each as EK's banner in a card that links to its
 // offer page. The banner text is pixels, so the card says the offer in words as well.
 const OFFERS: OfferStackItem[] = [
-  {
-    title: 'Free appliance with every kitchen',
-    description:
-      'An appliance credit of $500 to $1,100 with your kitchen, plus up to 4 bonus gifts: roll-out trays, organizers, designer handles and a pull-down faucet.',
-    ends: DEC,
-    href: '/offers-free-appliance',
-    banner: {
-      src: `${BANNERS}/free-appliance-dec26.webp`,
-      width: 2078,
-      height: 757,
-      alt: 'Free appliance with every kitchen. Appliance credit of $500 on cabinet purchases of $3,000 or more, $700 on $5,000 or more, $900 on $7,500 or more, and $1,100 on $9,000 or more. Plus up to 4 bonus gifts: roll-out trays, cabinet organizers, designer handles and a pull-down faucet. Brands include Frigidaire, GE Appliances, Whirlpool, Samsung, Haier, LG, JennAir and Miele. Through December 31, 2026.',
-    },
-    mobileBanner: {
-      src: `${BANNERS}/free-appliance-mobile-dec26.webp`,
-      width: 1254,
-      height: 1254,
-    },
-  },
   {
     title: 'Up to $500 toward your countertop',
     description:
@@ -128,7 +110,7 @@ export default async function Promotions({ params }: { params: Promise<{ locale:
     <>
       <PageBreadcrumbs breadcrumbs={[{ label: 'Promotions', href: '/promotions' }]} />
       <PageHero
-        description="Six ways to get more kitchen for your money. Open any offer for the details and how to claim it."
+        description="Five ways to get more kitchen for your money. Open any offer for the details and how to claim it."
         kicker="Promotions"
         kickerIsHeading
         textOnly
