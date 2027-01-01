@@ -41,9 +41,10 @@ const JSON_QA =
   /"name"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"acceptedAnswer"\s*:\s*\{\s*"@type"\s*:\s*"Answer"\s*,\s*"text"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
 const FAQ_HEADING =
   /<h[23](?:\s[^>]*)?>(?:(?!<\/h[23]>)[\s\S])*?(?:faq|frequently asked)[\s\S]*?<\/h[23]>/i;
-// Visible Q&A after an FAQ heading: an <h3> (or bold paragraph) question, then its answer paragraphs.
-const VISIBLE_QA =
-  /<(?:h3(?:\s[^>]*)?|p(?:\s[^>]*)?>\s*<strong(?:\s[^>]*)?)>([\s\S]*?)<\/(?:h3|strong>\s*<\/p)>\s*((?:<p(?:\s[^>]*)?>(?!\s*<strong)[\s\S]*?<\/p>\s*)+)/gi;
+// The blocks a visible FAQ section is made of: an <h3> question, or a paragraph. A paragraph that
+// opens with a bold run is a question (its answer may follow a <br> in the same paragraph).
+const FAQ_BLOCK = /<(h3|p)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi;
+const BOLD_OPENER = /^\s*<(strong|b)(?:\s[^>]*)?>([\s\S]*?)<\/\1>\s*(?:<br\s*\/?>)?\s*([\s\S]*)$/i;
 const H2 = /<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/gi;
 const TAGS = /<[^>]+>/g;
 
@@ -122,7 +123,9 @@ function pairsFromScript(body: string): BlogFaqItem[] {
   }
 }
 
-// Visible Q&A under the post's FAQ heading, for posts that carry no pasted script.
+// Visible Q&A under the post's FAQ heading, for posts that carry no pasted script. Questions are
+// <h3>s or bold paragraphs ("1. Which faucet…"); the answer is the rest of that paragraph and the
+// plain paragraphs after it, up to the next question or the next <h2>.
 function pairsFromHeadings(html: string): BlogFaqItem[] {
   const heading = FAQ_HEADING.exec(html);
 
@@ -131,12 +134,25 @@ function pairsFromHeadings(html: string): BlogFaqItem[] {
   const after = html.slice(heading.index + heading[0].length);
   const end = after.search(/<h2(?:\s[^>]*)?>/i);
   const section = end === -1 ? after : after.slice(0, end);
+  const items: BlogFaqItem[] = [];
+  let current: BlogFaqItem | null = null;
 
-  return Array.from(section.matchAll(VISIBLE_QA)).flatMap(([, q = '', a = '']) => {
-    const item = { q: plain(q).replace(/^\d+[.)]\s*/, ''), a: plain(a) };
+  Array.from(section.matchAll(FAQ_BLOCK)).forEach(([, tag = '', inner = '']) => {
+    const bold = tag.toLowerCase() === 'p' ? BOLD_OPENER.exec(inner) : null;
+    const question = tag.toLowerCase() === 'h3' ? inner : bold?.[2];
 
-    return item.q && item.a ? [item] : [];
+    if (question !== undefined) {
+      current = {
+        q: plain(question).replace(/^(?:q\s*)?\d+[.)]\s*/i, ''),
+        a: plain(bold?.[3] ?? ''),
+      };
+      items.push(current);
+    } else if (current) {
+      current.a = `${current.a} ${plain(inner)}`.trim();
+    }
   });
+
+  return items.filter((item) => item.q !== '' && item.a !== '');
 }
 
 function uniqueFaq(items: BlogFaqItem[]): BlogFaqItem[] {
