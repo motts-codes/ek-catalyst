@@ -41,10 +41,18 @@ const JSON_QA =
   /"name"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"acceptedAnswer"\s*:\s*\{\s*"@type"\s*:\s*"Answer"\s*,\s*"text"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
 const FAQ_HEADING =
   /<h[23](?:\s[^>]*)?>(?:(?!<\/h[23]>)[\s\S])*?(?:faq|frequently asked)[\s\S]*?<\/h[23]>/i;
-// The blocks a visible FAQ section is made of: an <h3> question, or a paragraph. A paragraph that
-// opens with a bold run is a question (its answer may follow a <br> in the same paragraph).
-const FAQ_BLOCK = /<(h3|p)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi;
-const BOLD_OPENER = /^\s*<(strong|b)(?:\s[^>]*)?>([\s\S]*?)<\/\1>\s*(?:<br\s*\/?>)?\s*([\s\S]*)$/i;
+// The blocks a visible FAQ section is made of: an <h3> question, a paragraph, or a list item. A
+// paragraph or list item that opens with a bold run (or an <h3>) is a question; its answer may
+// follow a <br> in the same block. So is a paragraph that opens "1. Question<br>Answer".
+const FAQ_BLOCK = /<(h3|p|li)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi;
+const BOLD_OPENER =
+  /^\s*<(strong|b|h3)(?:\s[^>]*)?>([\s\S]*?)<\/\1>\s*(?:<br(?:\s[^>]*)?\/?>)?\s*([\s\S]*)$/i;
+const NUMBERED_OPENER = /^\s*((?:q\s*)?\d+[.)][^<]*?)\s*<br(?:\s[^>]*)?\/?>\s*([\s\S]*)$/i;
+// "Q1.", "Q:", "Question 2:", "3)" ahead of a question; a bold "A:" that merely labels an answer.
+const QUESTION_LABEL = /^(?:q(?:uestion)?\s*)?\d*\s*[:.)]\s*/i;
+const ANSWER_LABEL = /^a(?:nswer)?\s*[:.]?$/i;
+const ANSWER_PREFIX = /^a(?:nswer)?\s*\d*\s*[:.]\s*/i;
+const BR = /<br(?:\s[^>]*)?\/?>/i;
 const H2 = /<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/gi;
 const TAGS = /<[^>]+>/g;
 
@@ -138,14 +146,10 @@ function pairsFromHeadings(html: string): BlogFaqItem[] {
   let current: BlogFaqItem | null = null;
 
   Array.from(section.matchAll(FAQ_BLOCK)).forEach(([, tag = '', inner = '']) => {
-    const bold = tag.toLowerCase() === 'p' ? BOLD_OPENER.exec(inner) : null;
-    const question = tag.toLowerCase() === 'h3' ? inner : bold?.[2];
+    const question = questionIn(tag, inner);
 
-    if (question !== undefined) {
-      current = {
-        q: plain(question).replace(/^(?:q\s*)?\d+[.)]\s*/i, ''),
-        a: plain(bold?.[3] ?? ''),
-      };
+    if (question) {
+      current = question;
       items.push(current);
     } else if (current) {
       current.a = `${current.a} ${plain(inner)}`.trim();
@@ -153,6 +157,37 @@ function pairsFromHeadings(html: string): BlogFaqItem[] {
   });
 
   return items.filter((item) => item.q !== '' && item.a !== '');
+}
+
+// The question (and any answer sharing its block) a FAQ block opens with, or null for an answer.
+function questionIn(tag: string, inner: string): BlogFaqItem | null {
+  if (tag.toLowerCase() === 'h3') return { q: plain(inner).replace(QUESTION_LABEL, ''), a: '' };
+
+  // Editors leave empty bold runs ("<strong> </strong>") ahead of the real question.
+  const opener = BOLD_OPENER.exec(inner.replace(EMPTY_STRONG, ''));
+
+  if (opener) {
+    // "<strong>Q1. Question<br />A1. </strong>Answer": the bold run may hold the answer's label too.
+    const [labelRaw = '', ...labelRest] = (opener[2] ?? '').split(BR);
+    const label = plain(labelRaw);
+    const rest =
+      `${plain(labelRest.join(' ')).replace(ANSWER_PREFIX, '')} ${plain(opener[3] ?? '')}`.trim();
+
+    // "<b>A:</b> the answer" and "<b>No.</b> Never let water sit…" are answers, not questions: a
+    // question ends in "?", carries a "1." / "Q:" label, or is the whole block.
+    if (ANSWER_LABEL.test(label)) return null;
+    if (!label.endsWith('?') && !QUESTION_LABEL.exec(label)?.[0] && rest !== '') return null;
+
+    return { q: label.replace(QUESTION_LABEL, ''), a: rest };
+  }
+
+  const numbered = tag.toLowerCase() === 'p' ? NUMBERED_OPENER.exec(inner) : null;
+
+  if (numbered) {
+    return { q: plain(numbered[1] ?? '').replace(QUESTION_LABEL, ''), a: plain(numbered[2] ?? '') };
+  }
+
+  return null;
 }
 
 function uniqueFaq(items: BlogFaqItem[]): BlogFaqItem[] {
