@@ -21,6 +21,7 @@ import {
   getNewestProducts,
   GetProductsResponse,
 } from '~/client/queries/get-products';
+import { HostedVideoSchema } from '~/components/seo/video-schema';
 import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
 import { locales } from '~/i18n/locales';
@@ -104,6 +105,32 @@ type CollectionLoader = (args: {
 // lib/home/home-content.ts, so the page is complete now and marketing can replace any band in the
 // builder later. The catalog-driven sections ("Shop what's moving", best-seller collections, the
 // articles row) are code-only and read live store data.
+// The three clips the home page plays, for VideoObject markup (lengths and dates in
+// lib/pages/video-meta HOSTED_VIDEO_META).
+const HOME_VIDEOS = [
+  {
+    source: STORY.video.src,
+    name: STORY.video.title,
+    description:
+      'Inside the Express Kitchens factory in Bristol, Connecticut: 110 years of cabinet making, from the first workshop to the robotic line building kitchens today.',
+    poster: STORY.video.poster,
+  },
+  {
+    source: SAMPLES_VIDEO.mp4,
+    name: 'Order door and countertop samples',
+    description:
+      'Real door and countertop samples turning on the sample wheel, the way they are sent out so you can see the finish in your own kitchen light.',
+    poster: SAMPLES_VIDEO.poster,
+  },
+  {
+    source: 'https://player.vimeo.com/video/949136890',
+    name: 'Happiness is crafted',
+    description:
+      'A customer shows her finished Express Kitchens kitchen and talks about the design help, the cabinets and the countertops.',
+    poster: '/images/home/reviews/happiness-is-crafted.webp',
+  },
+];
+
 export default async function Home({ params }: Props) {
   const { locale } = await params;
 
@@ -193,7 +220,16 @@ export default async function Home({ params }: Props) {
 
   return (
     <>
-      <WebPageSchema aboutBusiness name="Express Kitchens" path="/" type="WebPage" />
+      {/* WebPage + the shopping navigation (the category tiles) as its ItemList, and a VideoObject
+          for each clip on the page: the factory story, the samples wheel and the video review. */}
+      <WebPageSchema
+        aboutBusiness
+        items={CATEGORY_TILES.map((tile) => ({ name: tile.name, path: tile.href }))}
+        name="Express Kitchens"
+        path="/"
+        type="WebPage"
+      />
+      <HostedVideoSchema path="/" videos={HOME_VIDEOS} />
       {/* 1 · Hero — 65/35: rotating photos + the offers. Two Makeswift components ("Home / Hero Slides", "Home / Hero Offer"). */}
       <HeroSplitFrame
         left={

@@ -8,6 +8,12 @@ export interface VideoMeta {
 }
 
 export const VIDEO_META: Record<string, VideoMeta> = {
+  // "How to assemble a wall cabinet" (the RTA explainer's timeline clip), read 1 Jan 2027.
+  LrShEET4g20: {
+    uploadDate: '2025-10-15T12:33:37-07:00',
+    seconds: 307,
+    title: 'How to Assemble a Wall Cabinet Step by Step | Express Kitchens',
+  },
   oRZQGo_oiXQ: {
     uploadDate: '2024-04-10T05:12:17-07:00',
     seconds: 444,
@@ -170,5 +176,26 @@ export const VIDEO_META: Record<string, VideoMeta> = {
     seconds: 50,
     title:
       'Happy customer 🔥✨🎁 | New Kitchen Cabinets | Express Kitchens #kitchencabinets #colorfulkitchen',
+  },
+};
+
+// Videos the site hosts itself or embeds from Vimeo, keyed by the path or player URL the page
+// uses. Length from ffprobe; the date is when the clip was published on this site (the file's
+// first commit) or, for Vimeo, the upload date its oEmbed record gives.
+export const HOSTED_VIDEO_META: Record<string, VideoMeta> = {
+  '/images/home/story/heritage-ad.mp4': {
+    uploadDate: '2026-10-25',
+    seconds: 30,
+    title: 'Express Kitchens: 110 years of craft',
+  },
+  '/images/home/samples/sample-wheel-marble-v8.mp4': {
+    uploadDate: '2026-12-08',
+    seconds: 10,
+    title: 'Door and countertop samples, turning on the sample wheel',
+  },
+  'https://player.vimeo.com/video/949136890': {
+    uploadDate: '2024-05-22',
+    seconds: 53,
+    title: 'Happiness is crafted | Express Kitchens',
   },
 };

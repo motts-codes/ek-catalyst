@@ -5,10 +5,24 @@
 // real `<h2>`s with anchor ids, so the "On this page" list can link to them and assistive tech
 // gets a proper outline. Empty paragraphs and empty `<strong>` runs the editor leaves behind are
 // dropped, and any `<h1>` inside the body steps down to `<h2>` (the page already has its h1).
+// Scripts pasted into the body (the SEO team's FAQPage JSON-LD) are removed and their questions
+// returned as data, so the page emits one well-formed FAQPage itself.
 
 export interface TocItem {
   id: string;
   text: string;
+}
+
+export interface BlogFaqItem {
+  q: string;
+  a: string;
+}
+
+export interface PreparedBlogPost {
+  html: string;
+  toc: TocItem[];
+  /** The post's FAQ, for FAQPage markup emitted by the page (empty when the post has none). */
+  faq: BlogFaqItem[];
 }
 
 const EMPTY_STRONG = /<strong>\s*<\/strong>/gi;
@@ -18,6 +32,18 @@ const EMPTY_PARAGRAPH = /<p(?:\s[^>]*)?>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/gi;
 const BOLD_PARAGRAPH = /<p(?:\s[^>]*)?>\s*((?:<strong>[^<]*<\/strong>\s*)+)<\/p>/gi;
 const STRONG_TEXT = /<strong>([^<]*)<\/strong>/gi;
 const BODY_H1 = /<(\/?)h1(\s[^>]*)?>/gi;
+// Any script the editor let through. The SEO team pastes FAQPage JSON-LD into post bodies (often
+// as a bare <script>, sometimes malformed); it is read here and re-emitted from code, never shipped.
+const SCRIPT = /<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi;
+// A Question/Answer pair as it sits in the pasted JSON, for scripts JSON.parse rejects (a
+// missing bracket, two objects run together, a stray </p> inside a value).
+const JSON_QA =
+  /"name"\s*:\s*"((?:[^"\\]|\\.)*)"\s*,\s*"acceptedAnswer"\s*:\s*\{\s*"@type"\s*:\s*"Answer"\s*,\s*"text"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
+const FAQ_HEADING =
+  /<h[23](?:\s[^>]*)?>(?:(?!<\/h[23]>)[\s\S])*?(?:faq|frequently asked)[\s\S]*?<\/h[23]>/i;
+// Visible Q&A after an FAQ heading: an <h3> (or bold paragraph) question, then its answer paragraphs.
+const VISIBLE_QA =
+  /<(?:h3(?:\s[^>]*)?|p(?:\s[^>]*)?>\s*<strong(?:\s[^>]*)?)>([\s\S]*?)<\/(?:h3|strong>\s*<\/p)>\s*((?:<p(?:\s[^>]*)?>(?!\s*<strong)[\s\S]*?<\/p>\s*)+)/gi;
 const H2 = /<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/gi;
 const TAGS = /<[^>]+>/g;
 
@@ -42,8 +68,108 @@ const slugify = (text: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 60) || 'section';
 
-export function prepareBlogPostHtml(html: string): { html: string; toc: TocItem[] } {
-  let out = html.replace(EMPTY_STRONG, '').replace(BODY_H1, '<$1h2$2>');
+const plain = (raw: string) => decode(raw.replace(TAGS, ''));
+
+// A JSON string literal's body ("It\u2019s \"fine\"") as text; the raw body when it will not parse.
+function unescapeJson(body: string): string {
+  try {
+    const parsed: unknown = JSON.parse(`"${body}"`);
+
+    return typeof parsed === 'string' ? parsed : body;
+  } catch {
+    return body;
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+// Question/Answer pairs from parsed FAQPage JSON (one node or a @graph of them).
+function pairsFromJson(value: unknown): BlogFaqItem[] {
+  if (Array.isArray(value)) return value.flatMap(pairsFromJson);
+  if (!isRecord(value)) return [];
+
+  if (value['@type'] === 'Question') {
+    const answer = value.acceptedAnswer;
+    const q = typeof value.name === 'string' ? plain(value.name) : '';
+    const a = isRecord(answer) && typeof answer.text === 'string' ? plain(answer.text) : '';
+
+    return q && a ? [{ q, a }] : [];
+  }
+
+  return [
+    ...pairsFromJson(value.mainEntity),
+    ...pairsFromJson(value['@graph']),
+    ...pairsFromJson(value.itemListElement),
+  ];
+}
+
+// The pairs in one pasted script: parsed when the JSON is sound, salvaged pair by pair when not.
+function pairsFromScript(body: string): BlogFaqItem[] {
+  const trimmed = body.trim();
+
+  if (!/FAQPage|Question/.test(trimmed)) return [];
+
+  try {
+    return pairsFromJson(JSON.parse(trimmed));
+  } catch {
+    return Array.from(trimmed.matchAll(JSON_QA)).flatMap(([, q = '', a = '']) => {
+      const item = { q: plain(unescapeJson(q)), a: plain(unescapeJson(a)) };
+
+      return item.q && item.a ? [item] : [];
+    });
+  }
+}
+
+// Visible Q&A under the post's FAQ heading, for posts that carry no pasted script.
+function pairsFromHeadings(html: string): BlogFaqItem[] {
+  const heading = FAQ_HEADING.exec(html);
+
+  if (!heading) return [];
+
+  const after = html.slice(heading.index + heading[0].length);
+  const end = after.search(/<h2(?:\s[^>]*)?>/i);
+  const section = end === -1 ? after : after.slice(0, end);
+
+  return Array.from(section.matchAll(VISIBLE_QA)).flatMap(([, q = '', a = '']) => {
+    const item = { q: plain(q).replace(/^\d+[.)]\s*/, ''), a: plain(a) };
+
+    return item.q && item.a ? [item] : [];
+  });
+}
+
+function uniqueFaq(items: BlogFaqItem[]): BlogFaqItem[] {
+  const seen = new Set<string>();
+
+  return items.filter((item) => {
+    const key = item.q.toLowerCase();
+
+    if (seen.has(key)) return false;
+    seen.add(key);
+
+    return true;
+  });
+}
+
+// Lifts every <script> out of the body. The FAQ it finds in them (or, failing that, in the visible
+// FAQ section) comes back as data for the page's own FAQPage markup.
+export function extractBlogFaq(html: string): { html: string; faq: BlogFaqItem[] } {
+  const scripts: string[] = [];
+  const stripped = html.replace(SCRIPT, (_match, body: string) => {
+    scripts.push(body);
+
+    return '';
+  });
+  const fromScripts = scripts.flatMap(pairsFromScript);
+  const faq = uniqueFaq(fromScripts.length > 0 ? fromScripts : pairsFromHeadings(stripped));
+
+  return { html: stripped, faq };
+}
+
+export function prepareBlogPostHtml(html: string): PreparedBlogPost {
+  const extracted = extractBlogFaq(html);
+  let out = extracted.html.replace(EMPTY_STRONG, '').replace(BODY_H1, '<$1h2$2>');
 
   out = out.replace(BOLD_PARAGRAPH, (_match, runs: string) => {
     const text = decode(
@@ -76,5 +202,5 @@ export function prepareBlogPostHtml(html: string): { html: string; toc: TocItem[
     return `<h2 id="${id}"${rest}>${inner}</h2>`;
   });
 
-  return { html: out, toc };
+  return { html: out, toc, faq: extracted.faq };
 }

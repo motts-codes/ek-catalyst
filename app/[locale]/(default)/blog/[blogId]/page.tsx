@@ -5,6 +5,7 @@ import { cache } from 'react';
 
 import { BlogPostContent, BlogPostContentBlogPost } from '@/vibes/soul/sections/blog-post-content';
 import { Breadcrumb } from '@/vibes/soul/sections/breadcrumbs';
+import { FaqSchema } from '@/vibes/soul/sections/faq/faq-schema';
 import { BlogPostingSchema } from '~/components/seo/blog-schema';
 import { BreadcrumbSchema } from '~/components/seo/breadcrumb-schema';
 import { WebPageSchema } from '~/components/seo/web-page-schema';
@@ -127,9 +128,15 @@ async function getBlogPostBreadcrumbs(props: Props): Promise<Breadcrumb[]> {
 }
 
 export default async function Blog(props: Props) {
-  const { locale } = await props.params;
+  const { blogId, locale } = await props.params;
 
   setRequestLocale(locale);
+
+  // Resolve the post before anything streams, so an unknown post is a real 404 response rather
+  // than a not-found body behind a 200 (the read is cached; the sections below reuse it).
+  if (!(await getBlogPageData(cachedBlogPageDataVariables(blogId)))?.post) {
+    return notFound();
+  }
 
   return (
     <>
@@ -139,8 +146,9 @@ export default async function Blog(props: Props) {
   );
 }
 
-// The post's structured data: its breadcrumb trail, the WebPage node and the BlogPosting itself
-// (with the post's summary, picture, date, author and tags), all joined by shared ids.
+// The post's structured data: its breadcrumb trail, the WebPage node, the BlogPosting itself
+// (with the post's summary, picture, date, author and tags), all joined by shared ids, and the
+// FAQPage for posts whose body carries a FAQ (pasted JSON-LD or a visible Q&A section).
 async function BlogPostSchemas({ props }: { props: Props }) {
   const { blogId } = await props.params;
   const blog = await getBlogPageData(cachedBlogPageDataVariables(blogId));
@@ -153,10 +161,12 @@ async function BlogPostSchemas({ props }: { props: Props }) {
   const schemaCrumbs = crumbs.map((crumb, index) =>
     index === crumbs.length - 1 ? { ...crumb, href: blogPost.path } : crumb,
   );
+  const { faq } = prepareBlogPostHtml(blogPost.htmlBody);
 
   return (
     <>
       <BreadcrumbSchema breadcrumbs={schemaCrumbs} />
+      <FaqSchema faq={faq.length > 0 ? { headline: 'FAQ', items: faq } : null} />
       <WebPageSchema
         description={blogPost.seo.metaDescription || blogPost.plainTextSummary}
         name={blogPost.name}

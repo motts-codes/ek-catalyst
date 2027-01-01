@@ -4,6 +4,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { CardsRow } from '@/vibes/soul/sections/cards-row';
 import { ClosingBand } from '@/vibes/soul/sections/closing-band';
 import { DeliveryLadder } from '@/vibes/soul/sections/delivery-ladder';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { ReviewMarquee } from '@/vibes/soul/sections/review-marquee';
 import {
   CabinetFilm,
@@ -35,6 +36,9 @@ export default async function WhyExpressKitchens({
 
   return (
     <>
+      <PageBreadcrumbs
+        breadcrumbs={[{ label: 'Why Express Kitchens', href: '/why-express-kitchens' }]}
+      />
       {/* The scroll story from the client's mockup: a kitchen assembles as you scroll, then the
           lead-time race, the cabinet turning on white, and the factory rail. Then the rest. */}
       <HeroScrub

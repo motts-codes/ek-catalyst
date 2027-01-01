@@ -6,6 +6,7 @@ import { KitchenGallery } from '@/vibes/soul/sections/kitchen-gallery';
 import { PageHero } from '@/vibes/soul/sections/page-kit';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { ReviewMarquee } from '@/vibes/soul/sections/review-marquee';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { getCabinetLines } from '~/lib/cabinets/cabinet-lines-data';
 import { FREE_DESIGN_HREF, HOME_REVIEWS, SHOWROOMS } from '~/lib/home/home-content';
 import { galleryKitchens, resolveGalleryColumns } from '~/lib/inspiration/kitchen-gallery-data';
@@ -34,6 +35,12 @@ export default async function BestSellers({ params }: { params: Promise<{ locale
           { label: 'Inspiration', href: '/inspiration/best-sellers' },
           { label: 'Best-selling designs', href: '/inspiration/best-sellers' },
         ]}
+      />
+      <WebPageSchema
+        items={kitchens.map((kitchen) => ({ name: kitchen.name, path: kitchen.href }))}
+        name="Best-selling designs"
+        path="/inspiration/best-sellers"
+        type="CollectionPage"
       />
       <PageHero
         actions={[

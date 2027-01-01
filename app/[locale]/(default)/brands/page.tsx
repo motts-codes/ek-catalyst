@@ -5,6 +5,7 @@ import { BrandGrid } from '@/vibes/soul/sections/brand-grid';
 import { HomeSection } from '@/vibes/soul/sections/home-section';
 import { PageHero } from '@/vibes/soul/sections/page-kit';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { getAllBrands } from '~/lib/brands/brands-data';
 import { pageMeta } from '~/lib/seo/page-meta';
 
@@ -22,6 +23,12 @@ export default async function Brands({ params }: { params: Promise<{ locale: str
   return (
     <>
       <PageBreadcrumbs breadcrumbs={[{ label: 'Brands', href: '/brands' }]} />
+      <WebPageSchema
+        items={brands.map((brand) => ({ name: brand.name, path: brand.href }))}
+        name="Shop by brand"
+        path="/brands"
+        type="CollectionPage"
+      />
       <PageHero
         description="Every brand we stock, from the appliances and sinks to the hardware and windows. Pick one to see all of its products."
         kicker="Shop by Brand"

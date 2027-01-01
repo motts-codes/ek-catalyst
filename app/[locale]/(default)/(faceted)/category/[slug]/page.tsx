@@ -30,6 +30,7 @@ import type { Filter } from '@/vibes/soul/sections/products-list-section/filters
 import { SeoContentSection } from '@/vibes/soul/sections/seo-content';
 import { getSessionCustomerAccessToken } from '~/auth';
 import { JsonLd } from '~/components/seo/json-ld';
+import { VideoListSchema } from '~/components/seo/video-schema';
 import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { facetsTransformer, withoutFacetCounts } from '~/data-transformers/facets-transformer';
 import { productCardTransformer } from '~/data-transformers/product-card-transformer';
@@ -1134,6 +1135,13 @@ export default async function Category(props: Props) {
                   />
                 )}
               </Stream>
+              {/* The program's assembly videos (RTA pages) as VideoObjects. */}
+              <VideoListSchema
+                path={listingPath}
+                videos={cabinetAssembly.flatMap((video) =>
+                  video.youtubeId ? [{ title: video.name, youtubeId: video.youtubeId }] : [],
+                )}
+              />
             </>
           )}
           {/* Cabinet collections: the empty "top content" slot sits under the collection header

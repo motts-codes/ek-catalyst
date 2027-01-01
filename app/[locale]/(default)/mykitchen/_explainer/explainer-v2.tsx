@@ -10,7 +10,9 @@ import {
   Timeline,
   TwoWays,
 } from '@/vibes/soul/sections/explainer/v2';
+import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
 import { MetricsTicker } from '@/vibes/soul/sections/why-us-scroll';
+import { VideoListSchema } from '~/components/seo/video-schema';
 import { type CabinetProgram } from '~/lib/cabinets/cabinet-lines-data';
 import { EXPLAINER_METRICS, type ExplainerV2 } from '~/lib/cabinets/explainer-v2-content';
 import { Slot } from '~/lib/makeswift/slot';
@@ -45,8 +47,20 @@ export function ExplainerV2Page({ program, content, avonPrices, avonImage, ships
     ),
   ];
 
+  const path = `/mykitchen/what-are-${program}-cabinets`;
+  const clip = content.timeline.media;
+
   return (
     <>
+      <PageBreadcrumbs
+        breadcrumbs={[
+          { label: 'My kitchen', href: '/mykitchen' },
+          { label: content.hero.title, href: path },
+        ]}
+      />
+      {clip?.youtubeId != null && (
+        <VideoListSchema path={path} videos={[{ title: clip.label, youtubeId: clip.youtubeId }]} />
+      )}
       <Slot fallback={<ExplainerIntro {...content.hero} />} {...slot('hero')} />
 
       <MetricsTicker metrics={EXPLAINER_METRICS[program]} />

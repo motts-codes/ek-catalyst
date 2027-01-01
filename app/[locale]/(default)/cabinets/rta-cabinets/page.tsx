@@ -8,6 +8,7 @@ import { CabinetLines } from '@/vibes/soul/sections/cabinet-lines';
 import { ListingFiltersProvider } from '@/vibes/soul/sections/cabinet-lines/filters-visibility';
 import { CabinetProgramContentSection } from '@/vibes/soul/sections/cabinet-program-content';
 import { PageBreadcrumbs } from '@/vibes/soul/sections/page-kit/page-breadcrumbs';
+import { WebPageSchema } from '~/components/seo/web-page-schema';
 import { CABINET_LINE_COPY } from '~/lib/cabinets/cabinet-line-copy';
 import {
   cabinetLineOptions,
@@ -72,6 +73,13 @@ export default async function RtaCabinets({ params, searchParams }: Props) {
           { label: 'Cabinets', href: '/cabinets' },
           { label: 'RTA', href: '/cabinets/rta-cabinets' },
         ]}
+      />
+      {/* CollectionPage + every collection card as its ItemList (the unfiltered list; filters are a view). */}
+      <WebPageSchema
+        items={lines.map((line) => ({ name: line.name, path: line.href }))}
+        name="RTA cabinets"
+        path="/cabinets/rta-cabinets"
+        type="CollectionPage"
       />
       {/* The tall deep-red hero. Editable in Makeswift ("Cabinets / Program Hero"); starting copy and
           photo in lib/cabinets/program-hero-content.ts. */}

@@ -40,6 +40,12 @@ const BlogPageQuery = graphql(`
 type Variables = VariablesOf<typeof BlogPageQuery>;
 
 export const getBlogPageData = cache(async (variables: Variables) => {
+  // A slug the router could not resolve lands here as the raw text; the API rejects a non-integer
+  // id with a 400, which surfaced as a 500 page. Unknown posts are a 404 like everything else.
+  if (!Number.isInteger(variables.entityId) || variables.entityId <= 0) {
+    return null;
+  }
+
   const response = await client.fetch({
     document: BlogPageQuery,
     variables,
