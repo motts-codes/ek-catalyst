@@ -45,12 +45,17 @@ export async function getMakeswiftPageMetadata({ path, locale }: { path: string;
 
   const { title, description } = pages[0];
 
-  // Makeswift's new-site placeholder titles read "Catalyst | …"; they are not real metadata,
-  // so the page's own title wins until marketing sets one in the builder.
+  // Makeswift's new-site placeholders read "Catalyst | …" and "This is Catalyst, BigCommerce's
+  // flagship composable storefront…"; they are not real metadata, so the page's own title and
+  // description win until marketing sets real ones in the builder.
   const realTitle = title && !/^catalyst\b/i.test(title.trim()) ? title : undefined;
+  const realDescription =
+    description && !/^this is catalyst\b|composable storefront framework/i.test(description.trim())
+      ? description
+      : undefined;
 
   return {
     ...(realTitle && { title: realTitle }),
-    ...(description && { description }),
+    ...(realDescription && { description: realDescription }),
   };
 }
